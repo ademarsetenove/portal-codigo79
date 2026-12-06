@@ -2325,11 +2325,11 @@ function inicio(){
   $('#iTitle').innerHTML=esc((hourNow<12?'Bom dia':hourNow<18?'Boa tarde':'Boa noite')+(pn?', '+pn:''))+'!';
   $('#iSub').textContent=`${c.nome} · ${c.seg} · ${c.cid}`;
   {const m=c.novo?null:mtdData(c),tk=c.fat30/c.ped30;$('#iHk').innerHTML=m?`<div><span>Faturamento do mês</span><b id="hkF" data-cu="${m.cur}" data-f="k">${brlK1(m.cur)}</b></div><div><span>Pedidos no mês</span><b id="hkP" data-cu="${m.ped}" data-f="n">${m.ped.toLocaleString('pt-BR')}</b></div><div><span>Ticket médio</span><b data-cu="${tk}" data-f="r">${brl2(tk)}</b></div>`:'<div><span>Faturamento do mês</span><b>—</b></div><div><span>Pedidos no mês</span><b>—</b></div><div><span>Ticket médio</span><b>—</b></div>'}
-  if(!isFinite(k.cmv)||(c.novo&&!c.fat30)){const C=2*Math.PI*52,mf=s.meta/50;$('#iRing').innerHTML=`<svg viewBox="0 0 132 132" role="img" aria-label="CMV real ainda sem dados"><circle cx="66" cy="66" r="52" fill="none" stroke="rgba(255,255,255,.14)" stroke-width="12"/><line x1="66" y1="8" x2="66" y2="22" stroke="#fff" stroke-width="3" transform="rotate(${mf*360} 66 66)"/><text class="rv" x="66" y="70" text-anchor="middle">—</text><text class="rl" x="66" y="90" text-anchor="middle">CMV real</text></svg><div><b>CMV real</b><p>Meta de ${s.meta}%. O número aparece quando as vendas do Cardápio Web e as suas compras estiverem no portal.</p></div>`}else
+  if(!isFinite(k.cmv)||(c.novo&&!c.fat30)||(c.vr&&!k.comp)){const C=2*Math.PI*52,mf=s.meta/50;$('#iRing').innerHTML=`<svg viewBox="0 0 132 132" role="img" aria-label="CMV real ainda sem dados"><circle cx="66" cy="66" r="52" fill="none" stroke="rgba(255,255,255,.14)" stroke-width="12"/><line x1="66" y1="8" x2="66" y2="22" stroke="#fff" stroke-width="3" transform="rotate(${mf*360} 66 66)"/><text class="rv" x="66" y="70" text-anchor="middle">—</text><text class="rl" x="66" y="90" text-anchor="middle">CMV real</text></svg><div><b>CMV real</b><p>Meta de ${s.meta}%. ${c.vr&&!c.novo?'As vendas já chegam do Cardápio Web. Lance as compras para o CMV aparecer.':'O número aparece quando as vendas do Cardápio Web e as suas compras estiverem no portal.'}</p></div>`}else
   {const C=2*Math.PI*52,fr=Math.min(1,k.cmv/50),ok=k.cmv<=s.meta,mf=s.meta/50;
   $('#iRing').innerHTML=`<svg viewBox="0 0 132 132" role="img" aria-label="CMV real ${pct(k.cmv)}"><circle cx="66" cy="66" r="52" fill="none" stroke="rgba(255,255,255,.14)" stroke-width="12"/><circle class="arc" cx="66" cy="66" r="52" fill="none" stroke="${ok?'#4ade9a':'#ffb347'}" stroke-width="12" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C}" data-to="${C*(1-fr)}" transform="rotate(-90 66 66)"/><line x1="66" y1="8" x2="66" y2="22" stroke="#fff" stroke-width="3" transform="rotate(${mf*360} 66 66)"/><text class="rv" x="66" y="70" text-anchor="middle">${pct(k.cmv)}</text><text class="rl" x="66" y="90" text-anchor="middle">CMV real</text></svg><div><b>${ok?'Dentro da meta':'Acima da meta'}</b><p>Meta de ${s.meta}% (o tracinho no anel). ${ok?'Siga assim.':`Faltam ${(k.cmv-s.meta).toFixed(1).replace('.',',')} pontos. Veja as compras e as fichas.`}</p></div>`;
   requestAnimationFrame(()=>requestAnimationFrame(()=>{const a=$('#iRing .arc');if(a)a.style.strokeDashoffset=a.dataset.to}));}
-  $('#iSync').className='sync'+(c.novo?' off':'');$('#iSync').innerHTML=c.novo?'<i></i>Cardápio Web aguardando autorização':'<i></i>Cardápio Web · sincronizado há 12 min';
+  $('#iSync').className='sync'+(c.novo?' off':'');$('#iSync').innerHTML=c.novo?'<i></i>Cardápio Web aguardando autorização':(c._syncAt?'<i></i>Cardápio Web · atualizado '+relT(c._syncAt).toLowerCase():'<i></i>Cardápio Web · sincronizado');
   const res=dreCalc(c).res;
   const prOk=s.pratos.length?s.pratos.filter(p=>custo(p)/p.p*100<=s.meta).length:0,abertas=s.contas.filter(x=>!x.pago);
   let K=[['Compras 30 dias',brlK1(k.comp),'lançadas no portal'],['Produtos na meta',`${prOk} de ${s.pratos.length}`,'fichas técnicas'],['Contas em aberto',brlK1(abertas.reduce((a,x)=>a+x.v,0)),`${abertas.length} conta(s)`],['Resultado 30 dias',brlK1(res),`<span class="${res>=0?'up':'down'}">${pct(res/c.fat30*100)} da receita</span>`]];
@@ -3057,8 +3057,18 @@ $('#iEnc').onclick=e=>{const o=e.target.closest('.slots button');if(o){o.parentN
     const [iz,h]=sel.dataset.s.split('|'),de=s.encNovo?s.encNovo.de:encLbl(encDate(c),1);s.encNovo={iso:iz,h:+h,de,msg:$('#encMot').value.trim()};s.enc={d:iz,st:'ok'};save(c);
     $('#iEnc')._redraw();if(location.hash==='#inicio'&&typeof agenda==='function')agenda(c);miniOk('Encontro remarcado! Já está na agenda do mentor.')}};
 const MN=i=>new Date(2000,i,1).toLocaleDateString('pt-BR',{month:'long'});
+function vendasApply(c,R){const T=new Date(),Y=T.getFullYear(),M=T.getMonth(),dimC=new Date(Y,M+1,0).getDate(),dimP=new Date(Y,M,0).getDate(),pm0=new Date(Y,M-1,1),t30=Date.now()-30*864e5;
+  const P=Array(dimP).fill(0),C=Array(dimC).fill(0),CH={'Mesa':{v:0,ped:0},'Delivery próprio':{v:0,ped:0},'Marketplace':{v:0,ped:0}};let ped=0,f30=0,p30=0;
+  (R||[]).forEach(r=>{if(r.status==='canceled'||r.status==='canceling')return;const d=new Date(r.criado_em),v=+r.total||0;
+    if(d.getFullYear()===Y&&d.getMonth()===M){C[d.getDate()-1]+=v;ped++;const k=r.canal==='ifood'?'Marketplace':(r.tipo==='onsite'||r.tipo==='closed_table')?'Mesa':'Delivery próprio';CH[k].v+=v;CH[k].ped++}
+    else if(d.getFullYear()===pm0.getFullYear()&&d.getMonth()===pm0.getMonth())P[d.getDate()-1]+=v;
+    if(d.getTime()>=t30){f30+=v;p30++}});
+  const ch=Object.entries(CH).map(([n,x])=>({n,v:x.v,ped:x.ped,tk:x.ped?x.v/x.ped:0,m:1}));
+  c.vr={P,C,ped,ch,n:(R||[]).length};c.fat30=f30;c.ped30=p30||1;c.months[11].fat=P.reduce((a,x)=>a+x,0);c.canais=ch;c.novo=!(f30>0||ped>0||c.months[11].fat>0)}
 function mtdData(c){
   const T=new Date(),Y=T.getFullYear(),M=T.getMonth(),dN=T.getDate(),dimC=new Date(Y,M+1,0).getDate(),dimP=new Date(Y,M,0).getDate();
+  if(c.vr){const P=c.vr.P,C=c.vr.C,cum=a=>{let t=0;return a.map(x=>t+=x)},cP=cum(P),cC=cum(C).slice(0,dN),today=C[dN-1]||0,base=dN>1?cC[dN-2]:0,cur=base+today,pm=cP[dimP-1]||0,cm=cur/dN*dimC,prevSame=()=>cP[Math.min(dN-1,dimP-1)]||0;
+    return {T,Y,M,dN,dimC,dimP,pm,cm,P,C,fr:1,cP,cC,today,base,prevSame,cur,ped:c.vr.ped}}
   const pm=c.months[11].fat,cm=pm*(1+(c.gap!=null?c.gap:.03));
   const daily=(tot,y,m,dim,key)=>{const w=[];for(let i=1;i<=dim;i++){const wd=new Date(y,m,i).getDay();w.push(WD[wd]*(.9+hsh(key+i)*.2))}const sm=w.reduce((a,x)=>a+x,0);return w.map(x=>x/sm*tot)};
   const P=daily(pm,Y,M-1,dimP,c.cnpj+'p'),C=daily(cm,Y,M,dimC,c.cnpj+'c');
@@ -3073,7 +3083,7 @@ function liveFat(c){const el=$('#iLive');
   let {T,Y,M,dN,dimC,dimP,pm,cm,P,C,fr,cP,cC,today,base,prevSame}=mtdData(c);
   const tk=c.fat30/c.ped30;let celebrated=sessionStorage.getItem('c79-fw-'+c.cnpj+'-'+iso(T))==='1';
   const W=640,H=210,px=i=>28+(i/(dimC-1))*(W-40),mx=Math.max(cP[dimP-1],cm)*1.05,py=v=>H-24-(v/mx)*(H-40);
-  function draw(flash){const cur=base+today,ps=prevSame(),dif=(cur/ps-1)*100,up=dif>=0;
+  function draw(flash){const cur=base+today,ps=prevSame(),dif=ps?(cur/ps-1)*100:0,up=dif>=0&&ps>0;
     if(flash){const f=$('#hkF'),p=$('#hkP');if(f){f.textContent=brlK1(cur);f.classList.remove('lv-flash');void f.offsetWidth;f.classList.add('lv-flash')}if(p)p.textContent=Math.round(cur/tk).toLocaleString('pt-BR')}
     const pts=cP.slice(0,dimC).map((v,i)=>`${px(i)},${py(v)}`).join(' ');
     const cc=cC.slice(0,dN-1).concat([cur]);const pc=cc.map((v,i)=>`${px(i)},${py(v)}`).join(' ');
@@ -3091,8 +3101,8 @@ function liveFat(c){const el=$('#iLive');
       <text x="${W-12}" y="${py(cP[dimP-1])-6}" text-anchor="end">${MN((M+11)%12)}: ${brlK1(cP[dimP-1])}</text>${ticks}</svg></div>
     <div class="lv-leg"><span><i style="background:var(--b2)"></i>${MN(M)} (este mês)</span><span><i style="background:var(--mut);opacity:.6"></i>${MN((M+11)%12)} (mês anterior)</span></div>`;
     if(up&&!celebrated){celebrated=true;sessionStorage.setItem('c79-fw-'+c.cnpj+'-'+iso(T),'1');fogos(`Você passou o faturamento de <b>${MN((M+11)%12)}</b> no mesmo período. É o trabalho de vocês aparecendo nos números.`)}
-    if(cur>=cP[dimP-1]&&!sessionStorage.getItem('c79-fwm-'+c.cnpj+'-'+M)){sessionStorage.setItem('c79-fwm-'+c.cnpj+'-'+M,'1');fogos(`Recorde: você já faturou mais que <b>todo o mês de ${MN((M+11)%12)}</b>!`)}}
-  draw();
+    if(cP[dimP-1]>0&&cur>=cP[dimP-1]&&!sessionStorage.getItem('c79-fwm-'+c.cnpj+'-'+M)){sessionStorage.setItem('c79-fwm-'+c.cnpj+'-'+M,'1');fogos(`Recorde: você já faturou mais que <b>todo o mês de ${MN((M+11)%12)}</b>!`)}}
+  draw();if(c.vr)return;
   TIMERS.push(setInterval(()=>{if(document.hidden)return;const amt=tk*(.6+Math.random()*.9)*(1+Math.floor(Math.random()*2));today+=amt;draw(true);updTix(c,amt)},3500))}
 function tickets(c){const el=$('#iTix');
   if(c.novo){el.innerHTML='<h2>Ticket médio real</h2><p class="sub">Aparece quando o Cardápio Web estiver conectado.</p>';return}
@@ -3101,7 +3111,7 @@ function tickets(c){const el=$('#iTix');
   const L=['Mesa','Delivery próprio','Marketplace'].map(n=>c.canais.find(x=>x.n===n)).filter(Boolean);
   // participação no mês: parecida com 30 dias, com 2º e 3º lugares disputados
   const sh=L.map(x=>x.v/c.fat30),ord=sh.map((v,i)=>i).sort((a,b)=>sh[b]-sh[a]);if(ord.length>2){const a2=ord[1],a3=ord[2],av=(sh[a2]+sh[a3])/2;sh[a2]=av+.002;sh[a3]=av-.002}
-  c._ch=L.map((x,i)=>({n:x.n,v:m.cur*sh[i],tk:x.tk,ped:Math.max(1,Math.round(m.cur*sh[i]/x.tk))}));
+  c._ch=c.vr?c.vr.ch.map(x=>({...x})):L.map((x,i)=>({n:x.n,v:m.cur*sh[i],tk:x.tk,ped:Math.max(1,Math.round(m.cur*sh[i]/x.tk))}));
   el.innerHTML=`<h2>Seus canais <span class="dot-live"><i></i>ao vivo</span></h2><p class="sub">Quem mais vende no mês e o ticket médio real.</p><div class="tix" id="tixL">${c._ch.map((x,i)=>`<div data-n="${esc(x.n)}"><span class="medal"><svg viewBox="0 0 40 48" aria-hidden="true"><path d="M12 0h7l-3 14h-7zM21 0h7l3 14h-7z" class="rb"/><circle cx="20" cy="30" r="15" class="md"/><circle cx="20" cy="30" r="11" class="mi"/><text x="20" y="35" text-anchor="middle" class="mn">1</text></svg></span>
     <span class="tb"><span class="tl"><span class="tn"><svg viewBox="0 0 24 24" aria-hidden="true">${IC2[x.n]}</svg><b>${x.n}</b></span><b class="v sh">0%</b></span>
     <span class="bar"><i></i></span>
@@ -3658,7 +3668,12 @@ async function rtEntrar(cn,auto){const {data:pf}=await SB.from('perfis').select(
   let zr=false;if(est&&est.dados&&Object.keys(est.dados).length&&!est.dados.zr){const D=est.dados;est.dados={zr:1};if(D.est)est.dados.est=D.est;if(D.cot)est.dados.cot=D.cot;zr=true}
   rtLoading=true;if(est&&est.dados&&Object.keys(est.dados).length){const D=est.dados;if(!D.compras){D.compras=[];D.contas=[];D.pratos=[];D.meta=c.meta;D.esI='';D.esF='';D.form=null;D.chat=[];D.tasks=[]}LS.set('c79-'+c.cnpj,D);c._s=null;st(c)}else{localStorage.removeItem('c79-'+c.cnpj);c._s=null;st(c).zr=1}rtLoading=false;
   user={c,real:true};if(zr||!est||!est.dados||!Object.keys(est.dados).length)rtPush();
-  rtMergeResp(c);location.hash=location.hash&&!['#entrar','#','#consultor'].includes(location.hash)?location.hash:'inicio';route();return true}
+  rtMergeResp(c);rtVendas(c,true);location.hash=location.hash&&!['#entrar','#','#consultor'].includes(location.hash)?location.hash:'inicio';route();return true}
+async function rtVendasLoad(c){const T=new Date(),ini=new Date(T.getFullYear(),T.getMonth()-1,1).toISOString();let R=[];for(let i=0;i<30;i++){const {data,error}=await SB.from('vendas').select('criado_em,status,tipo,canal,total').eq('cnpj',c.cnpj).gte('criado_em',ini).order('criado_em').range(i*1000,i*1000+999);if(error)return null;R=R.concat(data||[]);if(!data||data.length<1000)break}return R}
+let vdTimer=null;
+async function rtVendas(c,kick){const R=await rtVendasLoad(c);try{const {data:sy}=await SB.from('integracao_sync').select('ultima_em').eq('cnpj',c.cnpj).maybeSingle();if(sy&&sy.ultima_em)c._syncAt=new Date(sy.ultima_em).getTime()}catch(e){}if(!R||!user||user.c!==c)return;const was=c.novo,sig=JSON.stringify([R.length,R.reduce((a,r)=>a+(+r.total||0),0)]);if(sig!==c._vsig){c._vsig=sig;vendasApply(c,R);if(['#inicio','#estoque','#compras','#financeiro'].includes(location.hash)&&!document.querySelector('#esB input:focus,#esB select:focus'))route()}
+  if(kick){fetch(SB_URL+'/functions/v1/cardapio-sync',{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:'{}'}).then(()=>rtVendas(c)).catch(()=>{})}
+  clearInterval(vdTimer);vdTimer=setInterval(()=>{if(!document.hidden&&user&&user.c===c)rtVendas(c)},180000)}
 if(REAL){
   const oldLogin=$('#fLogin').onsubmit;
   $('#fLogin').onsubmit=async e=>{if(role==='G')return oldLogin(e);e.preventDefault();const cn=digits($('#cnpj').value),pw=$('#senha').value,er=$('#lErr'),bt=$('#fLogin button[type=submit]');
