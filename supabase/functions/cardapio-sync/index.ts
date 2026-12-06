@@ -59,7 +59,7 @@ Deno.serve(async (req) => {
       pages = j.pagination?.total_pages || 1;
       page++;
     } while (page <= pages && page < p0 + 4);
-    const prox = page > pages ? 1 : page;
+    let prox = page > pages ? 1 : page;
     // 2) pedidos mexidos nas últimas 8 horas (ainda abertos)
     try {
       const j = await get(`/orders?updated_since=${encodeURIComponent(fmt(new Date(agora.getTime() - 7.5 * 3600e3)))}`);
@@ -69,7 +69,7 @@ Deno.serve(async (req) => {
     // 3) o que já temos e com o mesmo status não precisa de detalhe
     const { data: tem } = await sb.from("vendas").select("pedido_id,status").eq("cnpj", CNPJ).gte("criado_em", ini.toISOString());
     const have = new Map((tem || []).map((r) => [Number(r.pedido_id), r.status]));
-    const falta = [...ids.entries()].filter(([id, st]) => have.get(id) !== st).map(([id]) => id).slice(0, 220);
+    const falta = [...ids.entries()].filter(([id, st]) => have.get(id) !== st).map(([id]) => id).slice(0, 280);
 
     const rows: Record<string, unknown>[] = [];
     for (let i = 0; i < falta.length; i += 5) {
@@ -89,6 +89,7 @@ Deno.serve(async (req) => {
       if (error) throw new Error("erro ao salvar");
     }
     const resto = Math.max(0, [...ids.entries()].filter(([id, st]) => have.get(id) !== st).length - falta.length);
+    if (resto > 0) prox = p0; // termina estas páginas antes de seguir
     const msg = `${rows.length} pedidos novos${resto ? `, faltam ${resto}` : ""}${prox > 1 ? `, histórico na página ${prox} de ${pages}` : ""}`;
     await marca(true, msg, prox);
     return json({ ok: true, msg, achados: ids.size });
