@@ -1506,6 +1506,7 @@ function makeClient(o){
   const B=fat30;
   const contas=[['Folha de pagamento',0,.24*B,-25,1],['Aluguel do ponto',1,.07*B,-20,1],['Energia elétrica',1,.035*B,-12,1],['Água e esgoto',1,.008*B,-10,1],['Gás GLP',1,.012*B,-6,1],['Taxas de cartão e apps',2,.045*B,-2,1],['Contador',3,1800,-15,1],['Mensalidade Cardápio Web',3,350,-8,1],['Tráfego pago Instagram',4,.015*B,-5,1],['Simples Nacional',5,.06*B,-14,1],['Boleto '+o.forn[0][0],6,0,2,0],['Pró-labore',0,.04*B,4,0],['Energia elétrica (próxima)',1,.035*B,9,0],['Aluguel do ponto (próximo)',1,.07*B,10,0]].map((c,i)=>({id:'p'+i,desc:c[0],cat:CATD[c[1]],v:Math.round((c[2]||alvo*.12)*100)/100,venc:iso(addD(c[3])),pago:!!c[4]}));
   const TM={'Mesa':1.18,'Delivery próprio':.95,'Marketplace':.82},cn=o.canais.map(([n,p])=>({n,v:fat30*p,m:TM[n]||1})),t0=cn.reduce((a,x)=>a+x.v/x.m,0)/ped30;cn.forEach(x=>{x.ped=Math.max(1,Math.round(x.v/(t0*x.m)));x.tk=x.v/x.ped});
+  if(o.zero){months.forEach(m=>m.fat=0);dias.forEach(d=>d.fat=0);cn.forEach(x=>{x.v=0;x.ped=0;x.tk=0});return {...o,months,dias,fat30:0,ped30:0,compras:[],contas:[],canais:cn,pratos:[],tasks:[]}}
   return {...o,months,dias,fat30,ped30,compras,contas,canais:cn};
 }
 const CLIENTES=[
@@ -1540,7 +1541,7 @@ const CLIENTES=[
    {n:'Café com leite',p:7,ing:[['Café','kg',.012,58],['Leite','L',.15,5.2]]}],
   tasks:['Montar escala de dezembro (encomendas de Natal)','Ficha técnica dos bolos de encomenda','Definir responsável pelo estoque de embalagens']})
 ];
-CLIENTES.push(makeClient({nome:'Burgueria Sete Nove',dono:'Ademar',real:true,cid:'Fortaleza, CE',seg:'Hamburgueria, salão e delivery',cnpj:'59139633000128',et:0,ini:2,prox:4,base:118000,g:.018,tick:54,cmv:32.8,meta:30,
+CLIENTES.push(makeClient({nome:'Burgueria Sete Nove',dono:'Ademar',real:true,novo:true,zero:true,cid:'Fortaleza, CE',seg:'Hamburgueria, salão e delivery',cnpj:'59139633000128',et:0,ini:2,prox:4,base:118000,g:.018,tick:54,cmv:32.8,meta:30,
   forn:[['Frigorífico Nordeste','Casa do Blend'],['Hortifruti Bom Preço'],['Laticínios Jaguaribe'],['Assaí'],['Distribuidora Litoral'],['Embalagens Ceará']],
   canais:[['Delivery próprio',.38],['Marketplace',.37],['Mesa',.25]],gap:.05,
   pratos:[{n:'Burger Sete Nove (180 g)',p:38.9,ing:[['Blend bovino','kg',.18,48],['Pão brioche','un',1,1.9],['Cheddar','kg',.03,52],['Bacon','kg',.03,38],['Embalagem','un',1,1.4]]},
@@ -1895,7 +1896,7 @@ document.addEventListener('change',e=>{if(!e.target.closest||!e.target.closest('
 /* login */
 const ACC=LS.get('c79-acc',{});const saveAcc=()=>LS.set('c79-acc',ACC);
 const genCode=()=>{const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let c='C79-';for(let i=0;i<4;i++)c+=A[Math.floor(Math.random()*A.length)];return c};
-function novoCliente(n,cid,cn,code){const c=makeClient({nome:n,cid:cid||'Não informado',seg:'Novo cliente',cnpj:cn,et:0,ini:11,prox:7,base:100000,g:.01,tick:60,cmv:35,meta:32,novo:true,forn:[['Fornecedor A'],['Fornecedor B'],['Fornecedor C'],['Fornecedor D'],['Fornecedor E'],['Fornecedor F']],canais:[['Mesa',.6],['Delivery próprio',.3],['Marketplace',.1]],pratos:[],tasks:['Autorizar o Cardápio Web no portal','Responder o questionário do assistente']});
+function novoCliente(n,cid,cn,code,zero){const c=makeClient({zero:!!zero,nome:n,cid:cid||'Não informado',seg:'Novo cliente',cnpj:cn,et:0,ini:11,prox:7,base:100000,g:.01,tick:60,cmv:35,meta:32,novo:true,forn:[['Fornecedor A'],['Fornecedor B'],['Fornecedor C'],['Fornecedor D'],['Fornecedor E'],['Fornecedor F']],canais:[['Mesa',.6],['Delivery próprio',.3],['Marketplace',.1]],pratos:[],tasks:['Autorizar o Cardápio Web no portal','Responder o questionário do assistente']});
   CLIENTES.push(c);if(!ACC[cn])ACC[cn]={code:code||genCode(),senha:null};return c}
 const NOVOS=LS.get('c79-novos',[]);
 const DEMO_P={n:'O Artesanal',cid:'Fortaleza, CE',cnpj:mkCnpj('273190440002'),code:'C79-ARTE'};
@@ -1958,6 +1959,7 @@ function inicio(){
   $('#iTitle').innerHTML=esc((hourNow<12?'Bom dia':hourNow<18?'Boa tarde':'Boa noite')+(pn?', '+pn:''))+'!';
   $('#iSub').textContent=`${c.nome} · ${c.seg} · ${c.cid}`;
   {const m=c.novo?null:mtdData(c),tk=c.fat30/c.ped30;$('#iHk').innerHTML=m?`<div><span>Faturamento do mês</span><b id="hkF" data-cu="${m.cur}" data-f="k">${brlK1(m.cur)}</b></div><div><span>Pedidos no mês</span><b id="hkP" data-cu="${m.ped}" data-f="n">${m.ped.toLocaleString('pt-BR')}</b></div><div><span>Ticket médio</span><b data-cu="${tk}" data-f="r">${brl2(tk)}</b></div>`:'<div><span>Faturamento do mês</span><b>—</b></div><div><span>Pedidos no mês</span><b>—</b></div><div><span>Ticket médio</span><b>—</b></div>'}
+  if(!isFinite(k.cmv)||(c.novo&&!c.fat30)){const C=2*Math.PI*52,mf=s.meta/50;$('#iRing').innerHTML=`<svg viewBox="0 0 132 132" role="img" aria-label="CMV real ainda sem dados"><circle cx="66" cy="66" r="52" fill="none" stroke="rgba(255,255,255,.14)" stroke-width="12"/><line x1="66" y1="8" x2="66" y2="22" stroke="#fff" stroke-width="3" transform="rotate(${mf*360} 66 66)"/><text class="rv" x="66" y="70" text-anchor="middle">—</text><text class="rl" x="66" y="90" text-anchor="middle">CMV real</text></svg><div><b>CMV real</b><p>Meta de ${s.meta}%. O número aparece quando as vendas do Cardápio Web e as suas compras estiverem no portal.</p></div>`}else
   {const C=2*Math.PI*52,fr=Math.min(1,k.cmv/50),ok=k.cmv<=s.meta,mf=s.meta/50;
   $('#iRing').innerHTML=`<svg viewBox="0 0 132 132" role="img" aria-label="CMV real ${pct(k.cmv)}"><circle cx="66" cy="66" r="52" fill="none" stroke="rgba(255,255,255,.14)" stroke-width="12"/><circle class="arc" cx="66" cy="66" r="52" fill="none" stroke="${ok?'#4ade9a':'#ffb347'}" stroke-width="12" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C}" data-to="${C*(1-fr)}" transform="rotate(-90 66 66)"/><line x1="66" y1="8" x2="66" y2="22" stroke="#fff" stroke-width="3" transform="rotate(${mf*360} 66 66)"/><text class="rv" x="66" y="70" text-anchor="middle">${pct(k.cmv)}</text><text class="rl" x="66" y="90" text-anchor="middle">CMV real</text></svg><div><b>${ok?'Dentro da meta':'Acima da meta'}</b><p>Meta de ${s.meta}% (o tracinho no anel). ${ok?'Siga assim.':`Faltam ${(k.cmv-s.meta).toFixed(1).replace('.',',')} pontos. Veja as compras e as fichas.`}</p></div>`;
   requestAnimationFrame(()=>requestAnimationFrame(()=>{const a=$('#iRing .arc');if(a)a.style.strokeDashoffset=a.dataset.to}));}
@@ -2022,7 +2024,7 @@ const ro=new ResizeObserver(drawFat);ro.observe($('#figFat'));
 $('#coC').innerHTML=CATC.map(c=>`<option>${c}</option>`).join('');
 function compras(){
   const c=user.c,s=st(c),k=calc(c);
-  $('#cTitle').textContent=`CMV real: ${pct(k.cmv)} ${k.cmv<=s.meta?'dentro':'acima'} da meta de ${s.meta}%`;
+  $('#cTitle').textContent=c.fat30>0?`CMV real: ${pct(k.cmv)} ${k.cmv<=s.meta?'dentro':'acima'} da meta de ${s.meta}%`:`CMV real: aguardando as vendas · meta de ${s.meta}%`;
   $('#cRulerSub').textContent=`Faturamento 30 dias pelo Cardápio Web: ${brl(c.fat30)}`;
   const lo=15,hi=50,P=v=>Math.max(0,Math.min(100,(v-lo)/(hi-lo)*100));
   $('#ruler').innerHTML=`<div class="trk"></div><div class="goal" style="left:${P(s.meta-3)}%;width:${P(s.meta)-P(s.meta-3)}%"></div><div class="fill" style="width:${P(k.cmv)}%;background:${k.cmv<=s.meta?'var(--ok)':'var(--bad)'}"></div><div class="mk" style="left:${Math.min(92,Math.max(8,P(k.cmv)))}%">${pct(k.cmv)}</div>`+[20,30,40].map(t=>`<div class="tk" style="left:${P(t)}%">${t}%</div>`).join('')+`<div class="tk" style="left:${P(s.meta)}%;color:var(--ok);font-weight:600;top:-2px;transform:translate(-50%,-100%)"></div>`;
@@ -2878,6 +2880,7 @@ function gSeed2(G){const ts=(n,h,mi)=>{const x=addD(-n);x.setHours(h,mi||0,0,0);
   [...mWeeks(pm),...mWeeks(m)].filter(W=>wEndD(W)<T).forEach((W,wi)=>{G.av[W]={};const CR=critW(W);G.eq.forEach((p,pi)=>{const b=PF[p.id]??3.5,k={};CR.forEach(([ck],ci)=>{k[ck]=Math.max(1,Math.min(5,Math.round(b+(((wi*7+pi*3+ci*5)%5)-2)*.45)))});G.av[W][p.id]={k,n:CR.reduce((t,[x])=>t+k[x],0)/CR.length,c:CM[(wi+pi)%6],at:fromIso(wEndD(W)).getTime()-4*36e5}})});
   const H=36e5,T0=Date.now();[['Conferir a validade de tudo na câmara fria e tirar o que venceu','hoje',3],['Montar 3 hambúrgueres em cima da balança e mandar foto do peso','hoje',2.5],['Organizar o estoque seco: o mais antigo na frente','semana',2]].forEach(([t,q,h],i)=>G.dem.push({id:'dx'+i+T0,t,q,d:T,at:T0-h*H,feito:null}))}
 function gS(c){const s=st(c);if(!s.gx){s.gx={dem:[],dif:[],ide:[],perg:[],hum:{},seen:0};save(c)}const G=s.gx;
+  if(!G.ex1&&c.real){G.ex1=1;G.ex2=1;save(c)}
   if(!G.ex1){G.ex1=1;const T=Date.now(),H=36e5,td=iso(addD(0));[['Conferir a validade de tudo na câmara fria e tirar o que venceu','hoje',3],['Montar 3 hambúrgueres em cima da balança e mandar foto do peso','hoje',2.5],['Organizar o estoque seco: o mais antigo na frente','semana',2]].forEach(([t,q,h],i)=>G.dem.push({id:'dx'+i+T,t,q,d:td,at:T-h*H,feito:null}));save(c)}
   if(!G.ex2){gSeed2(G);save(c)}
   return G}
@@ -3276,7 +3279,7 @@ const rtSched=()=>{clearTimeout(rtTimer);rtTimer=setTimeout(rtPush,1200)};
 if(REAL){const _set=LS.set.bind(LS);LS.set=(k,v)=>{_set(k,v);if(rtLoading)return;if(user&&user.real&&user.c&&k==='c79-'+user.c.cnpj)rtSched();else if(k==='c79-pub')pubSched()};
   addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&rtTimer){clearTimeout(rtTimer);rtTimer=null;rtPush()}});
   document.documentElement.classList.add('real')}
-function rtCliente(row){let c=CLIENTES.find(x=>x.cnpj===row.cnpj);if(!c){c=novoCliente(row.nome,row.cidade,row.cnpj,null);c.novo=false}c.real=true;c.nome=row.nome;if(row.dono)c.dono=row.dono;if(row.cidade)c.cid=row.cidade;return c}
+function rtCliente(row){let c=CLIENTES.find(x=>x.cnpj===row.cnpj);if(!c){c=novoCliente(row.nome,row.cidade,row.cnpj,null,true)}c.real=true;c.nome=row.nome;if(row.dono)c.dono=row.dono;if(row.cidade)c.cid=row.cidade;return c}
 async function rtMergeResp(c){if(!SB)return;const {data,error}=await SB.from('cot_resp').select('cot_id,forn_cnpj,dados').eq('cnpj',c.cnpj);if(error||!data||!data.length)return;
   const L=cotS(c);let ch=false;data.forEach(r=>{const Q=L.find(q=>q.id===r.cot_id);if(!Q||!r.dados||!r.dados.f)return;const i=Q.resp.findIndex(x=>(x.f&&x.f.cnpj||'').replace(/\D/g,'')===r.forn_cnpj);
     if(i<0){Q.resp.push(r.dados);ch=true}else if(JSON.stringify(Q.resp[i])!==JSON.stringify(r.dados)){Q.resp[i]=r.dados;ch=true}});
@@ -3286,8 +3289,9 @@ async function rtEntrar(cn,auto){const {data:pf}=await SB.from('perfis').select(
   const {data:cli}=await SB.from('clientes').select('cnpj,nome,dono,cidade').eq('cnpj',pf.cnpj).maybeSingle();if(!cli){await SB.auth.signOut();return false}
   const c=rtCliente(cli);const {data:est,error}=await SB.from('estado').select('dados').eq('cnpj',c.cnpj).maybeSingle();
   if(error){if(!auto)$('#lErr').textContent='Não conseguimos carregar seus dados. Confira a internet e tente de novo.';return false}
-  rtLoading=true;if(est&&est.dados&&Object.keys(est.dados).length){LS.set('c79-'+c.cnpj,est.dados);c._s=null;st(c)}else{c._s=null;st(c)}rtLoading=false;
-  user={c,real:true};if(!est||!est.dados||!Object.keys(est.dados).length)rtPush();
+  let zr=false;if(est&&est.dados&&Object.keys(est.dados).length&&!est.dados.zr){const D=est.dados;est.dados={zr:1};if(D.est)est.dados.est=D.est;if(D.cot)est.dados.cot=D.cot;zr=true}
+  rtLoading=true;if(est&&est.dados&&Object.keys(est.dados).length){const D=est.dados;if(!D.compras){D.compras=[];D.contas=[];D.pratos=[];D.meta=c.meta;D.esI='';D.esF='';D.form=null;D.chat=[];D.tasks=[]}LS.set('c79-'+c.cnpj,D);c._s=null;st(c)}else{localStorage.removeItem('c79-'+c.cnpj);c._s=null;st(c).zr=1}rtLoading=false;
+  user={c,real:true};if(zr||!est||!est.dados||!Object.keys(est.dados).length)rtPush();
   rtMergeResp(c);location.hash=location.hash&&!['#entrar','#','#consultor'].includes(location.hash)?location.hash:'inicio';route();return true}
 if(REAL){
   const oldLogin=$('#fLogin').onsubmit;
