@@ -91,6 +91,13 @@ function devida(g: Grp, h: ReturnType<typeof hojeFor>) {
   if (g.fr === "quinz" || g.fr === "mes") { if (!last) return true; return last + (g.fr === "quinz" ? 15 : 30) * 864e5 <= Date.now(); }
   return false;
 }
+type Inv = { fr?: string; dia?: number; last?: number };
+function invDevido(v: Inv | undefined, h: ReturnType<typeof hojeFor>) {
+  const i = v || { fr: "sem", dia: 1, last: 0 }, last = i.last || 0;
+  if ((i.fr || "sem") === "sem") { const d0 = h.t0 - ((h.dow - (i.dia ?? 1) + 7) % 7) * 864e5; return last < d0; }
+  if (!last) return true;
+  return last + (i.fr === "quinz" ? 15 : 30) * 864e5 <= Date.now();
+}
 const lista = (a: string[]) => a.length <= 1 ? (a[0] || "") : a.slice(0, -1).join(", ") + " e " + a[a.length - 1];
 
 async function lembretes(sb: Sb) {
@@ -102,11 +109,11 @@ async function lembretes(sb: Sb) {
   let env = 0, err = 0;
   for (const cnpj of Object.keys(porCnpj)) {
     const { data: est } = await sb.from("estado").select("dados").eq("cnpj", cnpj).maybeSingle();
-    const E = (est?.dados as { est?: { it?: { q?: number; min?: number }[]; grp?: Grp[] } })?.est;
+    const E = (est?.dados as { est?: { it?: { q?: number; min?: number }[]; grp?: Grp[]; inv?: Inv } })?.est;
     if (!E) continue;
     const { data: cli } = await sb.from("clientes").select("nome").eq("cnpj", cnpj).maybeSingle();
     const rest = cli?.nome || "sua empresa";
-    const grupos = (E.grp || []).filter((g) => devida(g, h)).map((g) => g.n || "Contagem");
+    const grupos = [...(invDevido(E.inv, h) ? ["Inventário (todos os itens)"] : []), ...(E.grp || []).filter((g) => devida(g, h)).map((g) => g.n || "Contagem")];
     const it = E.it || [];
     const zer = it.filter((x) => !((x.q || 0) > 0)).length, bx = it.filter((x) => (x.q || 0) > 0 && (x.min || 0) > 0 && (x.q || 0) < (x.min || 0)).length;
     for (const c of porCnpj[cnpj]!) {
