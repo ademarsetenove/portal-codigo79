@@ -6,6 +6,7 @@
 <title>Portal Código 79</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="vendor/supabase.js"></script>
 <script>(function(){var h=location.hash.slice(1);if(!h||h==="entrar")document.documentElement.dataset.theme="dark"})()</script>
 <style>
 /* VOICE work, mas com energia: painel que se mexe quando o dono abre
@@ -1137,6 +1138,7 @@ body.fvon{overflow:hidden}.fornV{position:fixed;inset:0;z-index:110;overflow:aut
 .esgr.hd>span:first-child{text-align:left}
 .cofil .eschips button{white-space:nowrap}
 @media(max-width:760px){.cofil{flex-direction:column;align-items:stretch}.cofil .eschips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:2px;margin:0 -2px}.cofil .eschips::-webkit-scrollbar{display:none}.cofo select{width:100%;min-width:0;box-sizing:border-box}}
+.rtst{position:fixed;left:50%;bottom:18px;transform:translate(-50%,20px);background:#1F2D3D;color:#fff;font-size:13px;padding:8px 14px;border-radius:999px;opacity:0;pointer-events:none;transition:opacity .4s,transform .4s;z-index:9999}.rtst.on{opacity:.92;transform:translate(-50%,0)}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -3258,6 +3260,69 @@ const _navG=nav;nav=function(){_navG();if(!(user&&user.ger&&user.c))return;const
   const a=(h,l)=>`<a href="#${h}"${cur===h?' aria-current="page"':''}>${ico(h)}${l}${h==='gdem'&&pn?`<span class="gbadge">${pn}</span>`:''}</a>`;
   const MP={fichas:'gfic',compras:'gcomp'},ex=['fichas','mentoria','assistente','financeiro'].filter(h=>user.ger.perms.includes(h)).map(h=>MP[h]||h);
   $('#nav').innerHTML=['ghoje','gdem','gag','gfala','gia'].map(h=>a(h,GN[h])).join('')+`<h4>Você e o time</h4>`+a('gcpf',GN.gcpf)+a('geq',GN.geq)+(ex.length?`<h4>Do restaurante</h4>`+ex.map(h=>a(h,GN[h]||T[h])).join(''):'')};
+
+/* ===== Versão real: Supabase (login, dados online, cotação pública) ===== */
+const SB_URL='https://rqvvfvkqmngamjzxkzhl.supabase.co',SB_KEY='sb_publishable_xJyp4ipbyGy9U4hLH2eq1A_zzN6xHjm';
+const REAL=!!(window.supabase&&(/vercel\.app$|codigo79/.test(location.hostname)||/[?&]real=1/.test(location.search)));
+const SB=REAL?window.supabase.createClient(SB_URL,SB_KEY):null;
+const emailDe=cn=>cn+'@clientes.codigo79.app';
+let rtTimer=null,rtBusy=false,rtAgain=false,pubTimer=null,rtLoading=false,pubSched=()=>{};
+const rtStatus=t=>{let e=document.getElementById('rtSt');if(!e){e=document.createElement('div');e.id='rtSt';e.className='rtst';document.body.appendChild(e)}e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),t.startsWith('Não')?6000:1600)};
+async function rtPush(){if(!SB||!user||!user.real||!user.c)return;if(rtBusy){rtAgain=true;return}rtBusy=true;const c=user.c;
+  try{const {error}=await SB.from('estado').upsert({cnpj:c.cnpj,dados:c._s||st(c),atualizado_em:new Date().toISOString()});if(error)throw error;rtStatus('Salvo')}
+  catch(e){rtStatus('Não foi possível salvar agora. Confira a internet; vamos tentar de novo.');setTimeout(rtSched,8000)}
+  rtBusy=false;if(rtAgain){rtAgain=false;rtSched()}}
+const rtSched=()=>{clearTimeout(rtTimer);rtTimer=setTimeout(rtPush,1200)};
+if(REAL){const _set=LS.set.bind(LS);LS.set=(k,v)=>{_set(k,v);if(rtLoading)return;if(user&&user.real&&user.c&&k==='c79-'+user.c.cnpj)rtSched();else if(k==='c79-pub')pubSched()};
+  addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&rtTimer){clearTimeout(rtTimer);rtTimer=null;rtPush()}});
+  document.documentElement.classList.add('real')}
+function rtCliente(row){let c=CLIENTES.find(x=>x.cnpj===row.cnpj);if(!c){c=novoCliente(row.nome,row.cidade,row.cnpj,null);c.novo=false}c.real=true;c.nome=row.nome;if(row.dono)c.dono=row.dono;if(row.cidade)c.cid=row.cidade;return c}
+async function rtMergeResp(c){if(!SB)return;const {data,error}=await SB.from('cot_resp').select('cot_id,forn_cnpj,dados').eq('cnpj',c.cnpj);if(error||!data||!data.length)return;
+  const L=cotS(c);let ch=false;data.forEach(r=>{const Q=L.find(q=>q.id===r.cot_id);if(!Q||!r.dados||!r.dados.f)return;const i=Q.resp.findIndex(x=>(x.f&&x.f.cnpj||'').replace(/\D/g,'')===r.forn_cnpj);
+    if(i<0){Q.resp.push(r.dados);ch=true}else if(JSON.stringify(Q.resp[i])!==JSON.stringify(r.dados)){Q.resp[i]=r.dados;ch=true}});
+  if(ch){save(c);if(location.hash==='#cotacao'&&typeof cotacao==='function')cotacao()}}
+async function rtEntrar(cn,auto){const {data:pf}=await SB.from('perfis').select('cnpj,papel').maybeSingle();
+  if(!pf||pf.papel!=='dono'||!pf.cnpj){await SB.auth.signOut();if(!auto)$('#lErr').textContent='Este acesso ainda não está liberado. Fale com a equipe Código 79.';return false}
+  const {data:cli}=await SB.from('clientes').select('cnpj,nome,dono,cidade').eq('cnpj',pf.cnpj).maybeSingle();if(!cli){await SB.auth.signOut();return false}
+  const c=rtCliente(cli);const {data:est,error}=await SB.from('estado').select('dados').eq('cnpj',c.cnpj).maybeSingle();
+  if(error){if(!auto)$('#lErr').textContent='Não conseguimos carregar seus dados. Confira a internet e tente de novo.';return false}
+  rtLoading=true;if(est&&est.dados&&Object.keys(est.dados).length){LS.set('c79-'+c.cnpj,est.dados);c._s=null;st(c)}else{c._s=null;st(c)}rtLoading=false;
+  user={c,real:true};if(!est||!est.dados||!Object.keys(est.dados).length)rtPush();
+  rtMergeResp(c);location.hash=location.hash&&!['#entrar','#','#consultor'].includes(location.hash)?location.hash:'inicio';route();return true}
+if(REAL){
+  const oldLogin=$('#fLogin').onsubmit;
+  $('#fLogin').onsubmit=async e=>{if(role==='G')return oldLogin(e);e.preventDefault();const cn=digits($('#cnpj').value),pw=$('#senha').value,er=$('#lErr'),bt=$('#fLogin button[type=submit]');
+    if(!validCnpj(cn)){er.textContent='Este CNPJ não é válido. Confira os 14 dígitos.';return}if(!pw){er.textContent='Digite sua senha.';return}
+    er.textContent='';bt.disabled=true;try{const {error}=await SB.auth.signInWithPassword({email:emailDe(cn),password:pw});
+      if(error){er.innerHTML=/invalid/i.test(error.message)?'CNPJ ou senha incorretos. Se ainda não criou sua senha, use a aba <b>Primeiro acesso</b>.':'Não conseguimos entrar agora. Confira a internet e tente de novo.';return}
+      await rtEntrar(cn,false)}finally{bt.disabled=false}};
+  const oldPrim=$('#fPrim').onsubmit;
+  $('#fPrim').onsubmit=async e=>{if(role==='G')return oldPrim(e);e.preventDefault();const er=$('#pErr'),cn=digits($('#pCnpj').value),cod=$('#pCod').value.trim().toUpperCase(),s1=$('#pS1').value,s2=$('#pS2').value,bt=$('#fPrim button[type=submit]');
+    if(!validCnpj(cn)){er.textContent='Este CNPJ não é válido. Confira os 14 dígitos.';return}if(!cod){er.textContent='Digite o código de acesso que você recebeu.';return}
+    if(s1.length<8){er.textContent='A senha precisa ter pelo menos 8 caracteres.';return}if(s1!==s2){er.textContent='As duas senhas não são iguais.';return}
+    er.textContent='';bt.disabled=true;try{const {data,error}=await SB.functions.invoke('primeiro-acesso',{body:{cnpj:cn,codigo:cod,senha:s1}});
+      if(error||!data||!data.ok){let m='Não foi possível criar o acesso. Tente de novo.';try{const j=await error.context.json();if(j&&j.erro)m=j.erro}catch(_){}if(data&&data.erro)m=data.erro;er.textContent=m;return}
+      const r=await SB.auth.signInWithPassword({email:emailDe(cn),password:s1});if(r.error){er.textContent='Senha criada. Agora entre pela aba Entrar.';return}
+      e.target.reset();await rtEntrar(cn,false);fogos('Bem-vindo ao portal, parceiro!')}finally{bt.disabled=false}};
+  document.addEventListener('click',async e=>{if(!e.target.closest('#sair')||!user||!user.real)return;const cn=user.c.cnpj;clearTimeout(rtTimer);if(rtTimer){rtTimer=null;await rtPush()}await SB.auth.signOut();localStorage.removeItem('c79-'+cn);const c=CLIENTES.find(x=>x.cnpj===cn);if(c)c._s=null},true);
+  addEventListener('hashchange',()=>{if(location.hash==='#cotacao'&&user&&user.real)rtMergeResp(user.c)});
+  /* fornecedor pelo link público */
+  const PUB={};const _find=cotFindL;
+  cotFindL=id=>{if(user&&user.real&&user.c&&id.startsWith(user.c.cnpj.replace(/\D/g,'')+'-'))return _find(id);const P=PUB[id];if(P&&P.c)return P;if(!P)pubLoad(id);return null};
+  async function pubLoad(id){PUB[id]={};const v=$('#fornV');if(v)v.innerHTML='<div class="fvw" style="padding:60px 20px;text-align:center"><p class="note">Carregando a cotação...</p></div>';
+    try{const r=await fetch(SB_URL+'/functions/v1/cotacao-publica?l='+encodeURIComponent(id),{headers:{apikey:SB_KEY}});const j=await r.json();
+      if(!r.ok||!j.q){PUB[id]={c:null};fvId===id&&fornRender();return}
+      const Q={...j.q,vis:0,resp:[]},c={cnpj:'pub',nome:j.cli.nome,cid:j.cli.cid,pub:true,_s:{cot:[Q]}};PUB[id]={c,Q};
+      const rid=sessionStorage.getItem('c79-fv-'+id),old=rid&&LS.get('c79-fvr-'+id,null);if(old&&old.id===rid)Q.resp.push(old);
+      if(fvId===id)fornRender()}catch(e){PUB[id]={c:null};if(fvId===id)fornRender()}}
+  pubSched=()=>{clearTimeout(pubTimer);pubTimer=setTimeout(pubSend,900)};
+  async function pubSend(){const id=fvId,P=id&&PUB[id];if(!P||!P.Q)return;const rid=sessionStorage.getItem('c79-fv-'+id),R=P.Q.resp.find(r=>r.id===rid);if(!R||!R.f)return;
+    LS.set('c79-fvr-'+id,R);try{const r=await fetch(SB_URL+'/functions/v1/cotacao-publica',{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({l:id,r:R})});
+      if(!r.ok){const j=await r.json().catch(()=>({}));rtStatus(j.erro||'Não foi possível enviar agora. Tente de novo.')}else rtStatus(R.sent?'Cotação enviada':'Salvo')}catch(e){rtStatus('Não foi possível enviar agora. Confira a internet.')}}
+  /* entrada: sem exemplos na versão real */
+  ['#demo','#demoT','#asCons'].forEach(s=>{const el=$(s);if(el)(el.closest('p')&&s==='#asCons'?el.closest('p'):el).hidden=true});
+  SB.auth.getSession().then(async({data})=>{if(data&&data.session&&!user){const cn=(data.session.user.email||'').split('@')[0];await rtEntrar(cn,true)}});
+}
 
 addEventListener('hashchange',route);
 route();
