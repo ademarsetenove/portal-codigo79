@@ -1287,11 +1287,12 @@ body.fvon{overflow:hidden}.fornV{position:fixed;inset:0;z-index:110;overflow:aut
 @media(max-width:860px){.esabg{grid-template-columns:1fr}}
 
 .esl2.w2{grid-template-columns:repeat(2,minmax(0,1fr))}
-.esr2.w{display:grid;grid-template-columns:minmax(0,1fr) 222px;gap:10px 16px;align-items:center;padding:14px 16px}
-.esr2.w .hd{grid-column:1;align-items:center}.esr2.w .bx{grid-column:2}.esr2.w .ft{grid-column:1/-1}
-.esr2.w .nm b{white-space:normal}.esr2.w .esnp{margin-top:5px}.esr2.w .ecat{max-width:none;white-space:nowrap}.esr2.w .bx{gap:6px}.esr2.w .bx>span{padding:7px 8px}.esr2.w .bx b{font-size:14px}
-@media(max-width:1100px){.esl2.w2{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:600px){.esr2.w{grid-template-columns:minmax(0,1fr)}.esr2.w .bx{grid-column:1}.esr2.w .nm b{white-space:normal}}
+.esr2.w{display:flex;flex-direction:column;gap:10px;padding:14px 16px}
+.esr2.w .hd{align-items:flex-start}.esr2.w .nm{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:10px;align-items:start}.esr2.w .nm b{grid-column:1}.esr2.w .nm small{grid-column:1}.esr2.w .esnp{grid-column:2;grid-row:1/span 2;margin:0}
+
+.esr2.w .nm b{white-space:normal}.esr2.w .ecat{max-width:none;white-space:nowrap}.esr2.w .bx{gap:6px;grid-template-columns:minmax(0,1.2fr) minmax(0,1.2fr) minmax(0,1fr)}.esr2.w .bx>span{padding:7px 9px}.esr2.w .bx b{font-size:14px;white-space:normal;overflow:visible;line-height:1.25}
+@media(max-width:1250px){.esl2.w2{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.esr2.w .nm{grid-template-columns:minmax(0,1fr)}.esr2.w .esnp{grid-column:1;grid-row:auto;margin-top:5px}}
 #esB select{-webkit-appearance:none;appearance:none;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232F4156' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 12px center/14px;padding-right:38px!important;text-overflow:ellipsis;cursor:pointer}
 .esfnr{display:flex;gap:8px;align-items:center}.esfnr select{flex:1;min-width:0}.esfnr .btn{flex:none;white-space:nowrap}
 .esfnw{display:flex;gap:8px;margin-top:8px}.esfnw input{flex:1;min-width:0}
