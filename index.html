@@ -2,8 +2,16 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Portal Código 79</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#1F2D3D">
+<link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png">
+<link rel="apple-touch-icon" href="/icons/icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Código 79">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="vendor/supabase.js"></script>
@@ -1471,6 +1479,8 @@ body.fvon{overflow:hidden}.fornV{position:fixed;inset:0;z-index:110;overflow:aut
 @media(min-width:901px){.esselbar{left:calc(50% + 130px);width:min(620px,calc(100% - 300px))}}
 .esr2.w .hd>.esck{width:24px!important;height:24px!important;min-width:0;flex:0 0 24px;align-self:center}
 #esB:has(.esselbar){padding-bottom:90px}
+.navapp{display:flex;align-items:center;gap:10px;width:100%;margin-top:14px;font:inherit;font-size:14.5px;font-weight:600;color:#F5EFEB;background:rgba(200,217,230,.08);border:1px dashed rgba(200,217,230,.35);border-radius:12px;padding:10px 12px;cursor:pointer;transition:background .2s ease}.navapp:hover{background:rgba(200,217,230,.16)}.navapp svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.instm{position:fixed;inset:0;z-index:90;background:rgba(15,23,32,.45);display:grid;place-items:center;padding:20px;animation:fadeT .3s ease both}.instc{background:#fff;color:#1F2D3D;border-radius:20px;max-width:380px;width:100%;padding:22px 22px 18px;box-shadow:0 24px 60px -20px rgba(15,23,32,.5)}.instc h3{margin:0 0 10px;font:700 19px Sora,sans-serif}.instc ol{margin:0 0 10px;padding-left:20px;line-height:1.6;font-size:15px}.instc p{margin:0 0 14px;color:#5E6670;font-size:14px}.instc .btn{width:100%}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -1910,6 +1920,7 @@ function nav(){
   let cur=location.hash.slice(1),T=Object.fromEntries(TABS),pend=user&&user.c&&!user.ger&&!user.cons&&cpfPend(user.c),a=h=>`<a href="#${h}"${cur===h?' aria-current="page"':''}>${ico(h==='acessos'?'consultor':h)}${BSN[h]||(h==='acessos'?'Acesso do gerente':T[h])}${h==='cpf'&&pend?'<span class="dot" aria-label="Check-in pendente"></span>':''}</a>`;const a0=a;a=h=>h==='estoque'&&user&&user.c&&!user.ger?`<div class="nvx${cur==='estoque'?' open':''}">${a0(h).replace('</a>','<svg class="chv" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></a>')}${cur==='estoque'?`<div class="nvs">${ESNAV.map(([k,t])=>`<button type="button" data-esnav="${k}">${t}</button>`).join('')}</div>`:''}</div>`:a0(h);
   let o='';if(user&&user.cons)o+=`<h4>Backstage</h4>`+BSK.map(a).join('')+(user.c?`<h4>Vendo: ${esc(user.c.nome)}</h4>`:'');
   if(user&&user.c)o+=GROUPS.map(([g,L])=>{L=L.filter(h=>h==='acessos'?!user.ger&&!user.cons:h==='cpf'?!user.ger&&(!user.cons||!!st(user.c).cpfShare):can(h));return L.length?(g?`<h4>${g}</h4>`:'')+L.map(a).join(''):''}).join('');
+  if(user&&user.c&&window.C79APP&&!window.C79APP())o+=`<button type="button" class="navapp" data-instalar><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M12 8v6M9.5 11.5L12 14l2.5-2.5M10.5 18.5h3"/></svg>Instalar o app</button>`;
   $('#nav').innerHTML=o;$('#app').classList.toggle('out',!user);
   if(user&&user.c)empApply(user.c);$('#store').innerHTML=user&&user.c?(user.ger?`<b>${esc(user.c.nome)}</b><span>${esc(user.c.cid)}</span>`:`<a href="#empresa" title="Dados da empresa"><b>${esc(user.c.nome)}</b><span>${esc(user.c.cid)}</span></a>`):'';
   const nm=user?(user.cons?'Consultor':user.ger?user.ger.nome:user.c.nome):'';
@@ -3979,6 +3990,12 @@ const _navG=nav;nav=function(){_navG();if(!(user&&user.ger&&user.c))return;const
 /* ===== Versão real: Supabase (login, dados online, cotação pública) ===== */
 const SB_URL='https://rqvvfvkqmngamjzxkzhl.supabase.co',SB_KEY='sb_publishable_xJyp4ipbyGy9U4hLH2eq1A_zzN6xHjm';
 const REAL=!!(window.supabase&&(/vercel\.app$|codigo79/.test(location.hostname)||/[?&]real=1/.test(location.search)));
+let instEv=null;const APPM=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e});
+document.addEventListener('click',async e=>{if(!e.target.closest('[data-instalar]'))return;if(instEv){instEv.prompt();const r=await instEv.userChoice.catch(()=>null);instEv=null;if(r&&r.outcome==='accepted')miniOk('App instalado. Ele aparece na tela inicial.');return}
+  const ios=/iphone|ipad|ipod/i.test(navigator.userAgent),m=document.createElement('div');m.className='instm';m.innerHTML=`<div class="instc" role="dialog" aria-label="Instalar o app"><h3>Instalar o Código 79</h3>${ios?'<ol><li>No Safari, toque no botão <b>Compartilhar</b> (o quadrado com a seta para cima).</li><li>Toque em <b>Adicionar à Tela de Início</b>.</li><li>Toque em <b>Adicionar</b>.</li></ol>':'<ol><li>Abra o menu do navegador (os 3 pontinhos).</li><li>Toque em <b>Instalar app</b> ou <b>Adicionar à tela inicial</b>.</li><li>Confirme.</li></ol>'}<p>Depois é só abrir pelo ícone, como qualquer aplicativo.</p><button type="button" class="btn" data-instx>Entendi</button></div>`;document.body.appendChild(m);m.addEventListener('click',ev=>{if(ev.target===m||ev.target.closest('[data-instx]'))m.remove()})});
+if(REAL)window.C79APP=APPM;
+if(REAL&&'serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));
 const SB=REAL?window.supabase.createClient(SB_URL,SB_KEY):null;
 const emailDe=cn=>cn+'@clientes.codigo79.app';
 let rtTimer=null,rtBusy=false,rtAgain=false,pubTimer=null,rtLoading=false,pubSched=()=>{};
