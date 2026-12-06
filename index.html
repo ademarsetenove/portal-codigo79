@@ -1932,8 +1932,11 @@ const GROUPS=[[null,['inicio']],['Você primeiro',['cpf']],['Mentoria',['assiste
 const GK=['ghoje','gdem','gfala','gia','gcpf','gfic','gcomp','geq','gag'],GN={gag:'Sua agenda',geq:'Sua equipe',gfic:'Como fazer cada produto',gcomp:'O que chegou',ghoje:'Hoje',gdem:'Pedidos do dono',gfala:'Fale com o dono',gia:'Fale com o Tino',gcpf:'Como você está'};
 const PERMS=[['fichas','Fichas técnicas'],['compras','Compras e CMV'],['financeiro','Contas e DRE'],['assistente','Assistente IA'],['mentoria','Trilha e materiais']];
 const can=h=>!user||!user.ger?true:(h==='inicio'||GK.includes(h)||user.ger.perms.includes(h));
+let navEsC=false;
+document.addEventListener('click',e=>{const a=e.target.closest('#nav [data-nvest]');if(a&&e.target.closest('.chv')){e.preventDefault();if(location.hash==='#estoque'){navEsC=!navEsC;nav()}else{navEsC=false;location.hash='estoque'}return}if(a&&location.hash==='#estoque'){e.preventDefault();if(navEsC){navEsC=false;nav()}if(esV||esCnt){esV='';esCnt=null;estoque();window.scrollTo(0,0)}return}const f=e.target.closest('#nav a[href="#fichas"]');if(f)fTab='insumos'});
+window.addEventListener('hashchange',()=>{if(location.hash!=='#estoque')navEsC=false});
 function nav(){
-  let cur=location.hash.slice(1),T=Object.fromEntries(TABS),pend=user&&user.c&&!user.ger&&!user.cons&&cpfPend(user.c),a=h=>`<a href="#${h}"${cur===h?' aria-current="page"':''}>${ico(h==='acessos'?'consultor':h)}${BSN[h]||(h==='acessos'?'Acesso do gerente':T[h])}${h==='cpf'&&pend?'<span class="dot" aria-label="Check-in pendente"></span>':''}</a>`;const a0=a;a=h=>h==='estoque'&&user&&user.c&&!user.ger?`<div class="nvx${cur==='estoque'?' open':''}">${a0(h).replace('</a>','<svg class="chv" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></a>')}${cur==='estoque'?`<div class="nvs">${ESNAV.map(([k,t])=>`<button type="button" data-esnav="${k}">${t}</button>`).join('')}</div>`:''}</div>`:a0(h);
+  let cur=location.hash.slice(1),T=Object.fromEntries(TABS),pend=user&&user.c&&!user.ger&&!user.cons&&cpfPend(user.c),a=h=>`<a href="#${h}"${cur===h?' aria-current="page"':''}>${ico(h==='acessos'?'consultor':h)}${BSN[h]||(h==='acessos'?'Acesso do gerente':T[h])}${h==='cpf'&&pend?'<span class="dot" aria-label="Check-in pendente"></span>':''}</a>`;const a0=a;a=h=>h==='estoque'&&user&&user.c&&!user.ger?`<div class="nvx${cur==='estoque'&&!navEsC?' open':''}">${a0(h).replace('<a href="#estoque"','<a href="#estoque" data-nvest aria-expanded="'+(cur==='estoque'&&!navEsC)+'"').replace('</a>','<svg class="chv" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></a>')}${cur==='estoque'&&!navEsC?`<div class="nvs">${ESNAV.map(([k,t])=>`<button type="button" data-esnav="${k}">${t}</button>`).join('')}</div>`:''}</div>`:a0(h);
   let o='';if(user&&user.cons)o+=`<h4>Backstage</h4>`+BSK.map(a).join('')+(user.c?`<h4>Vendo: ${esc(user.c.nome)}</h4>`:'');
   if(user&&user.c)o+=GROUPS.map(([g,L])=>{L=L.filter(h=>h==='acessos'?!user.ger&&!user.cons:h==='cpf'?!user.ger&&(!user.cons||!!st(user.c).cpfShare):can(h));return L.length?(g?`<h4>${g}</h4>`:'')+L.map(a).join(''):''}).join('');
   if(user&&user.c&&window.C79APP&&!window.C79APP())o+=`<button type="button" class="navapp" data-instalar><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M12 8v6M9.5 11.5L12 14l2.5-2.5M10.5 18.5h3"/></svg>Instalar o app</button>`;
@@ -2865,7 +2868,7 @@ $('#tCompras').onclick=e=>{const b=e.target.closest('.x');if(!b)return;const c=u
 
 /* fichas */
 const custo=p=>p.ing.reduce((a,i)=>a+i[2]*i[3],0)+(p.embOn?(+p.emb||0):0);
-let fIns='',fFil='todos',fTab='pratos',drwMode='ficha',drwIns='';
+let fIns='',fFil='todos',fTab='insumos',drwMode='ficha',drwIns='';
 const UF={kg:['kg',1],g:['kg',.001],L:['L',1],ml:['L',.001],un:['un',1]},fam=u=>(UF[u]||['un'])[0],nf=v=>String(+(+v).toFixed(3)).replace('.',',');
 function insS(c){const s=st(c);if(!s.insumos){const I={};s.pratos.forEach(p=>p.ing.forEach(g=>{const k=g[0].toLowerCase();if(!I[k])I[k]={n:g[0],cq:1,cu:g[1]==='L'?'L':g[1]==='un'?'un':'kg',pr:g[3],rd:100}}));
   const X=(n,o)=>{const k=n.toLowerCase();if(I[k]||o.add)I[k]={n,...o}};X('Pescada amarela',{cq:1,cu:'kg',pr:37.2,rd:60});X('Camarão médio limpo',{cq:2,cu:'kg',pr:110.4,rd:60});
