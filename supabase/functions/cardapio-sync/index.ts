@@ -55,7 +55,7 @@ Deno.serve(async (req) => {
     do {
       const q = `/orders/history?start_date=${encodeURIComponent(fmt(ini))}&end_date=${encodeURIComponent(fmt(agora))}&status[]=closed&status[]=canceled&per_page=100&page=${page}`;
       const j = await get(q);
-      for (const o of j.orders || []) ids.set(o.id, o.status);
+      for (const o of j.orders || []) ids.set(Number(o.id), o.status);
       pages = j.pagination?.total_pages || 1;
       page++;
     } while (page <= pages && page < p0 + 4);
@@ -63,7 +63,7 @@ Deno.serve(async (req) => {
     // 2) pedidos mexidos nas últimas 8 horas (ainda abertos)
     try {
       const j = await get(`/orders?updated_since=${encodeURIComponent(fmt(new Date(agora.getTime() - 7.5 * 3600e3)))}`);
-      for (const o of Array.isArray(j) ? j : []) ids.set(o.id, o.status);
+      for (const o of Array.isArray(j) ? j : []) ids.set(Number(o.id), o.status);
     } catch (_) { /* segue só com o histórico */ }
 
     // 3) o que já temos e com o mesmo status não precisa de detalhe
