@@ -1124,7 +1124,8 @@ body.fvon{overflow:hidden}.fornV{position:fixed;inset:0;z-index:110;overflow:aut
   .esbt .note{width:100%;margin-left:0}
 }
 .cofil{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:8px;margin-bottom:10px}.cofil .eschips{margin:0;flex:1;min-width:0}.cofo{display:flex;flex-direction:column;gap:4px;font-size:12.5px;font-weight:600;color:#3b4a58}.cofo select{font:inherit;font-size:14px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:#fff;min-width:180px}
-.esbk{display:inline-flex;align-items:center;gap:4px;background:none;border:0;font:inherit;font-size:13.5px;color:#567C8D;font-weight:600;padding:0;margin-bottom:6px;cursor:pointer}
+.esbk svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.esbk{display:inline-flex;align-items:center;gap:4px;white-space:nowrap;background:none;border:0;font:inherit;font-size:13.5px;color:#567C8D;font-weight:600;padding:0;margin-bottom:6px;cursor:pointer}
 .esgr .nm{display:grid!important;grid-template-columns:8px minmax(0,1fr);column-gap:8px;align-items:center}.esgr .nm small{grid-column:2;width:auto!important;padding:0!important}.esgr .nm .esd{align-self:center}
 .esgh .chev{margin-left:auto;flex:none}
 @media(max-width:760px){.eskp>*{grid-column:auto!important}
@@ -1145,6 +1146,124 @@ body.fvon{overflow:hidden}.fornV{position:fixed;inset:0;z-index:110;overflow:aut
 .emg input,.emg select{font:inherit;font-size:15px;font-weight:400;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:inherit;width:100%;box-sizing:border-box;min-width:0}
 .emg input:disabled{background:#f3efeb;color:#6b7785}.emf .err{color:#B4432F;font-size:13.5px;min-height:18px;margin:10px 0 0}.emf .bsbt{display:flex;align-items:center;gap:12px}
 @media(max-width:760px){.emg{grid-template-columns:1fr 1fr}.emg .w2{grid-column:1/-1}}
+
+/* estoque v3: subtelas e gráficos */
+.nvx>a{position:relative}.nvx .chv{width:16px!important;height:16px!important;margin-left:auto;transition:transform .3s ease}.nvx.open .chv{transform:rotate(180deg)}
+.nvs{display:flex;flex-direction:column;gap:1px;margin:2px 0 6px 21px;padding-left:12px;border-left:1px solid rgba(255,255,255,.16);animation:nvsIn .35s ease both}
+@keyframes nvsIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+.nvs button{all:unset;cursor:pointer;font-size:14px;color:#c9d6e0;padding:8px 12px;border-radius:9px;min-height:22px;transition:background .25s ease,color .25s ease}
+.nvs button:hover{background:rgba(255,255,255,.07);color:#fff}.nvs button[aria-current=page]{background:#F5EFEB;color:#1F2D3D;font-weight:600}
+.nvs button:focus-visible{outline:2px solid #C8D9E6;outline-offset:1px}
+@media(max-width:900px){.nvx,.nvs{display:contents}.nvs button{flex:none;white-space:nowrap;font-size:13px;padding:8px 12px;border:1px solid rgba(255,255,255,.18);border-radius:999px;align-self:center}.nvx .chv{display:none}}
+.eshero{background:#1F2D3D;color:#fff;border-radius:20px;padding:26px 28px;margin-bottom:14px;position:relative;overflow:hidden}
+.eshero::after{content:"";position:absolute;right:-60px;top:-60px;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,rgba(86,124,141,.45),transparent 70%);pointer-events:none}
+.eshero .lb{display:block;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#C8D9E6;font-weight:600}
+.eshero .big{display:block;font:700 clamp(38px,6vw,58px)/1.05 Sora,sans-serif;margin:8px 0 6px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.eshero>small{color:#C8D9E6;font-size:13.5px}
+.eshr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:20px;padding-top:18px;border-top:1px solid rgba(255,255,255,.14)}
+.eshr span{display:block;font-size:12.5px;color:#C8D9E6}.eshr b{font:600 17px Sora,sans-serif}
+.eshn{margin:18px 0 0;padding-top:14px;border-top:1px solid rgba(255,255,255,.14);color:#C8D9E6;font-size:13.5px;max-width:620px}
+.eshbar{display:grid;gap:8px;margin-top:16px}.eshbar>span{display:grid;grid-template-columns:150px minmax(0,1fr);align-items:center;gap:10px}.eshbar i{font-style:normal;font-size:12.5px;color:#C8D9E6}
+.eshbar em{display:block;height:10px;border-radius:0 5px 5px 0;background:#C8D9E6}.eshbar em.st{background:#F5EFEB}
+.esbig{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:22px}
+.esbb{display:flex;align-items:center;gap:14px;text-align:left;font:inherit;color:#1F2D3D;background:#fff;border:1px solid var(--line);border-radius:18px;padding:22px 24px;cursor:pointer;position:relative;overflow:hidden;box-shadow:0 1px 2px rgba(31,45,61,.05);transition:transform .35s ease,box-shadow .35s ease}
+.esbb::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--ac)}
+.esbb.buy{--ac:#B5412F}.esbb.make{--ac:#567C8D}
+.esbb:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(31,45,61,.09)}.esbb:active{transform:translateY(1px)}
+.esbb .tt{flex:1;min-width:0}.esbb b{display:block;font:700 19px Sora,sans-serif}.esbb small{display:block;margin-top:4px;color:var(--mut,#5b6b7a);font-size:13.5px}
+.esbb em{font:700 34px Sora,sans-serif;font-style:normal;color:var(--ac);font-variant-numeric:tabular-nums}
+.esgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:26px}
+.estl{display:flex;align-items:center;gap:12px;text-align:left;font:inherit;color:#1F2D3D;background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;cursor:pointer;min-height:76px;transition:transform .35s ease,box-shadow .35s ease,border-color .35s ease}
+.estl:hover{transform:translateY(-2px);box-shadow:0 8px 22px rgba(31,45,61,.08);border-color:#C8D9E6}.estl:active{transform:translateY(1px)}
+.estl .ti{width:40px;height:40px;border-radius:12px;background:#EEF3F7;display:grid;place-items:center;flex:none}
+.estl svg{width:20px;height:20px;fill:none;stroke:#2F4156;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.estl .tt{flex:1;min-width:0}.estl b{display:block;font-size:15px}.estl small{display:block;font-size:12.5px;color:var(--mut,#5b6b7a);margin-top:2px}
+.estl em{font:700 18px Sora,sans-serif;font-style:normal;color:#2F4156}.estl .ar{width:16px;height:16px;stroke:#9aa8b4}
+.essh{font:700 18px Sora,sans-serif;margin:8px 0 12px}
+.eschg{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:14px;margin-bottom:14px}
+.eschp{margin-bottom:14px}.eschh{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;margin-bottom:14px}.eschh h2{margin:0;font-size:16px}.eschh .note{font-size:12.5px}
+.eshb{display:flex;flex-direction:column;gap:4px}
+.eshb button{all:unset;cursor:pointer;display:grid;grid-template-columns:170px minmax(0,1fr) 110px;align-items:center;gap:12px;padding:7px 8px;border-radius:10px;transition:background .25s ease}
+.eshb button:hover{background:#F4F7FA}.eshb button:focus-visible{outline:2px solid #567C8D}
+.eshb .k{display:flex;align-items:center;gap:8px;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.eshb .k i{width:8px;height:8px;border-radius:50%;flex:none}
+.eshb .tr{height:12px;background:#F1F3F5;border-radius:0 6px 6px 0;overflow:hidden}.eshb .fl{display:block;height:100%;background:#567C8D;border-radius:0 6px 6px 0;transform-origin:left;animation:esGrow .9s cubic-bezier(.2,.7,.2,1) both}
+@keyframes esGrow{from{transform:scaleX(0)}to{transform:none}}
+.eshb .v{text-align:right;font:600 14px Sora,sans-serif;font-variant-numeric:tabular-nums}.eshb .v small{display:block;font:500 11.5px Manrope,sans-serif;color:var(--mut,#5b6b7a)}
+.esdn{display:flex;align-items:center;gap:18px}.esdn svg{width:150px;height:150px;flex:none}
+.esdn circle{transition:stroke-dasharray .9s ease}.esdn .n1{font:700 19px Sora,sans-serif;fill:#1F2D3D}.esdn .n2{font:500 10px Manrope,sans-serif;fill:#5b6b7a}
+.esdl{display:flex;flex-direction:column;gap:4px;flex:1;min-width:0}
+.esdl button{all:unset;cursor:pointer;display:grid;grid-template-columns:10px minmax(0,1fr) auto;align-items:center;gap:10px;padding:9px 10px;border-radius:10px;font-size:13.5px;transition:background .25s ease}
+.esdl button:hover{background:#F4F7FA}.esdl i{width:10px;height:10px;border-radius:3px}.esdl b{font:700 15px Sora,sans-serif}
+.eslg{display:flex;gap:14px;margin-left:auto;font-size:12.5px}.eslg span{display:flex;align-items:center;gap:6px}.eslg i,.esmvc i{display:block}
+.eslg i{width:10px;height:10px;border-radius:3px}.eslg .in,.esmvc .in{background:#567C8D}.eslg .out,.esmvc .out{background:#C8A46A}
+.esmvc{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:10px;height:170px;align-items:end;padding-bottom:22px;position:relative;border-bottom:1px solid var(--line)}
+.esmvc>span{display:flex;align-items:flex-end;justify-content:center;gap:2px;height:100%;position:relative}
+.esmvc>span i{width:min(16px,40%);border-radius:4px 4px 0 0;min-height:0;transform-origin:bottom;animation:esUp .9s cubic-bezier(.2,.7,.2,1) both}
+@keyframes esUp{from{transform:scaleY(0)}to{transform:none}}
+.esmvc small{position:absolute;bottom:-20px;font-size:11px;color:var(--mut,#5b6b7a)}
+.esmvc.empty i{background:#EEF0F2!important;animation:none}.esmvc.empty{height:70px}
+.esih{margin-bottom:16px}.esit{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.esit h1{margin:0 0 4px}.esif{margin:0 0 8px;color:var(--mut,#5b6b7a)}
+.espl2{flex:none;font-size:12.5px;font-weight:700;border-radius:999px;padding:5px 12px;background:rgba(47,122,85,.1);color:#2F7A55}.espl2.low{background:rgba(208,138,30,.13);color:#8A5A0F}.espl2.zero{background:rgba(181,65,47,.1);color:#A23A2C}
+.esik{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:14px}
+.esik>div{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px 18px}.esik span{display:block;font-size:12.5px;color:var(--mut,#5b6b7a)}
+.esik b{display:block;font:700 22px Sora,sans-serif;margin-top:6px;font-variant-numeric:tabular-nums}.esik b.low{color:#8A5A0F}.esik b.zero{color:#A23A2C}.esik small{display:block;font-size:12px;color:var(--mut,#5b6b7a);margin-top:4px}
+.esik.sm b{font-size:17px}
+.esiact{display:flex;flex-wrap:wrap;gap:10px;margin:4px 0 16px}
+.esmvt{display:flex;flex-wrap:wrap;gap:6px}.esmvt button{font:inherit;font-size:13.5px;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:#fff;color:inherit;cursor:pointer;transition:background .25s ease}
+.esmvt button[aria-selected=true]{background:#1F2D3D;color:#fff;border-color:#1F2D3D}.esmvt.flt{margin-bottom:10px}
+.esml.lg>div{padding:11px 0}.esmd{font-size:13px;color:var(--mut,#5b6b7a);margin:16px 0 2px;font-weight:600}
+.escg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.escc{position:relative}.escc>button:first-child{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;width:100%;background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px 18px 16px 22px;position:relative;overflow:hidden;transition:transform .35s ease,box-shadow .35s ease}
+.escc>button:first-child:hover{transform:translateY(-2px);box-shadow:0 8px 22px rgba(31,45,61,.08)}
+.escc .bar{position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--cc)}
+.escc b{font-size:15.5px;grid-column:1}.escc .n{grid-column:1;font-size:13px;color:var(--mut,#5b6b7a)}.escc .v{grid-column:2;grid-row:1;font:700 16px Sora,sans-serif;text-align:right}
+.escc .lo,.escc .ok{grid-column:2;grid-row:2;justify-self:end;font-size:12px;font-weight:700}.escc .lo{color:#A23A2C}.escc .ok{color:#2F7A55}
+.escc .gmore{position:absolute;right:10px;bottom:-22px;font-size:12px}
+.esfsem{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}.esfsem h2{margin:0 0 4px}
+.esnewp h2{margin:0 0 12px;font-size:16px}
+.escmv{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) auto minmax(0,1fr);gap:10px;align-items:stretch;margin-bottom:14px}
+.esck{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:6px}.esck span{font-size:13px;color:var(--mut,#5b6b7a)}
+.esck b{font:700 24px Sora,sans-serif;color:#2F4156;font-variant-numeric:tabular-nums}.esck small{font-size:12px;color:var(--mut,#5b6b7a)}
+.esck input{font:inherit;font-size:15px;padding:9px 11px;border:1px solid var(--line);border-radius:10px;width:100%;box-sizing:border-box}
+.esop{align-self:center;font:700 22px Sora,sans-serif;color:#9aa8b4}
+.escmr{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:18px 24px;align-items:center}
+.escmr .lb{display:block;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut,#5b6b7a);font-weight:600}
+.escmr .big{display:block;font:700 clamp(32px,5vw,46px)/1.1 Sora,sans-serif;color:#1F2D3D;margin:6px 0 10px;font-variant-numeric:tabular-nums}
+.escf{display:flex;flex-direction:column;gap:6px;font-size:13px}.escf label{font-weight:600}.escf b{font:700 20px Sora,sans-serif}.escf small{color:var(--mut,#5b6b7a)}.escf .essr{margin:0}
+.esmeta{grid-column:1/-1}.esmeta .tr{position:relative;height:12px;background:#F1F3F5;border-radius:6px}.esmeta .fl{display:block;height:100%;border-radius:6px;background:#2F7A55;transform-origin:left;animation:esGrow .9s ease both}.esmeta .fl.low{background:#D08A1E}.esmeta .fl.zero{background:#B5412F}
+.esmeta .mk{position:absolute;top:-4px;bottom:-4px;width:2px;background:#1F2D3D}.esmeta .note{margin:10px 0 0}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media(max-width:1100px){.esgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:900px){.eschg{grid-template-columns:minmax(0,1fr)}.escg{grid-template-columns:repeat(2,minmax(0,1fr))}.esik{grid-template-columns:repeat(2,minmax(0,1fr))}.escmv{grid-template-columns:minmax(0,1fr)}.esop{justify-self:center;line-height:1}.escmr{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.eshero{padding:20px;border-radius:18px}.eshr{grid-template-columns:minmax(0,1fr);gap:8px}.eshr>div{display:flex;justify-content:space-between;gap:10px}.eshbar>span{grid-template-columns:110px minmax(0,1fr)}
+  .esbig{grid-template-columns:minmax(0,1fr);gap:10px}.esbb{padding:16px 18px}.esbb b{font-size:17px}.esbb em{font-size:28px}
+  .esgrid{gap:8px}.estl{flex-direction:column;align-items:flex-start;gap:8px;padding:14px;min-height:0;position:relative}.estl .ar{display:none}.estl em{position:absolute;right:14px;top:14px;font-size:16px}
+  .eshb button{grid-template-columns:minmax(0,1fr) 92px;row-gap:6px}.eshb .tr{grid-column:1/-1;grid-row:2}.eshb .v{grid-row:1;grid-column:2}
+  .esdn{flex-direction:column;align-items:stretch}.esdn svg{align-self:center;width:140px;height:140px}
+  .esmvc{gap:4px;height:150px}.esmvc small{font-size:9.5px}.eslg{margin-left:0;width:100%}
+  .escg{grid-template-columns:minmax(0,1fr)}.esik{gap:8px}.esik>div{padding:12px 14px}.esik b{font-size:18px}.esit{flex-direction:column}
+}
+
+.esl2{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.esr2{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;gap:12px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px 16px 14px;position:relative;overflow:hidden;transition:transform .35s ease,box-shadow .35s ease,border-color .35s ease}
+.esr2:hover{transform:translateY(-2px);box-shadow:0 8px 22px rgba(31,45,61,.08);border-color:#C8D9E6}.esr2:active{transform:translateY(1px)}.esr2:focus-visible{outline:2px solid #567C8D;outline-offset:2px}
+.esr2 .hd{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.esr2 .nm{min-width:0}.esr2 .nm b{display:block;font-size:15px;line-height:1.3}.esr2 .nm small{display:block;font-size:12.5px;color:var(--mut,#5b6b7a);margin-top:2px}
+.esr2 .ecat{flex:none;font-size:11px}
+.esr2 .bx{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.esr2 .bx>span{background:#F6F8FA;border-radius:10px;padding:8px 10px;min-width:0}
+.esr2 .bx i{display:block;font-style:normal;font-size:11px;color:var(--mut,#5b6b7a)}.esr2 .bx b{display:block;font:700 15px Sora,sans-serif;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.esr2 .bx b small{font:500 11.5px Manrope,sans-serif;color:var(--mut,#5b6b7a)}
+.esr2 .bx b.low{color:#8A5A0F}.esr2 .bx b.zero{color:#A23A2C}.esr2 .bx b.fi{color:#567C8D;font-size:14px}
+.esr2 .ft{display:flex;align-items:center;gap:10px}.esr2 .mb{flex:1;height:6px;border-radius:3px;background:#EEF0F2;overflow:hidden}.esr2 .mb em{display:block;height:100%;background:#2F7A55;border-radius:3px}.esr2 .mb em.low{background:#D08A1E}.esr2 .mb em.zero{background:#B5412F}
+.sl{font-size:11.5px;font-weight:700;color:#2F7A55;white-space:nowrap}.sl.low{color:#8A5A0F}.sl.zero{color:#A23A2C}
+.esr2.pr .hd .sl{background:#F6F8FA;border-radius:999px;padding:4px 10px}.esr2.pr.ok .hd .sl{background:rgba(47,122,85,.1)}.esr2.pr.low .hd .sl{background:rgba(208,138,30,.13)}.esr2.pr.zero .hd .sl{background:rgba(181,65,47,.1)}
+.esnc{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0 0;padding:12px;border-radius:12px;background:#F4F7FA}.esnc input{flex:1;min-width:180px;font:inherit;font-size:15px;padding:9px 11px;border:1px solid var(--line);border-radius:10px}
+.esfn2{margin:10px 0 0;font-size:12.5px}
+.esbulk select{font:inherit;font-size:14px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:#fff;min-width:180px}
+.eslot{display:inline-flex;align-items:center;gap:10px;margin-left:auto;background:#F4F7FA;border-radius:999px;padding:4px}.eslot button{all:unset;cursor:pointer;width:32px;height:32px;border-radius:50%;background:#fff;border:1px solid var(--line);display:grid;place-items:center;font-size:18px}.eslot b{min-width:18px;text-align:center;font:700 16px Sora,sans-serif}
+.espi{display:flex;flex-direction:column;gap:8px}.espi>div{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,1fr) 70px;gap:10px;align-items:center;padding:12px 14px;border:1px solid var(--line);border-radius:12px;border-left:4px solid #C8D9E6}
+.espi>div.ok{border-left-color:#2F7A55}.espi>div.no{border-left-color:#B5412F;background:#FCF7F6}.espi .nm b{display:block;font-size:14.5px}.espi .nm small{font-size:12px;color:var(--mut,#5b6b7a)}
+.espi i{display:block;font-style:normal;font-size:11px;color:var(--mut,#5b6b7a)}.espi span>b{font:600 14px Sora,sans-serif}.espi .sl{text-align:right;color:#567C8D}.espi .ok .sl{color:#2F7A55}.espi .no .sl{color:#A23A2C}
+.esiact .coqt{display:inline-flex;align-items:center;gap:6px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:0 10px}.esiact .coqt input{border:0;font:inherit;font-size:15px;width:80px;padding:10px 0;background:none}
+@media(max-width:600px){.esl2{grid-template-columns:minmax(0,1fr);gap:10px}.espi>div{grid-template-columns:minmax(0,1fr) minmax(0,1fr);row-gap:6px}.espi .nm{grid-column:1/-1}.espi .sl{grid-column:2;grid-row:1;text-align:right}.espi .nm{grid-column:1}.eslot{margin-left:0}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -1581,7 +1700,7 @@ const GK=['ghoje','gdem','gfala','gia','gcpf','gfic','gcomp','geq','gag'],GN={ga
 const PERMS=[['fichas','Fichas técnicas'],['compras','Compras e CMV'],['financeiro','Contas e DRE'],['assistente','Assistente IA'],['mentoria','Trilha e materiais']];
 const can=h=>!user||!user.ger?true:(h==='inicio'||GK.includes(h)||user.ger.perms.includes(h));
 function nav(){
-  const cur=location.hash.slice(1),T=Object.fromEntries(TABS),pend=user&&user.c&&!user.ger&&!user.cons&&cpfPend(user.c),a=h=>`<a href="#${h}"${cur===h?' aria-current="page"':''}>${ico(h==='acessos'?'consultor':h)}${BSN[h]||(h==='acessos'?'Acesso do gerente':T[h])}${h==='cpf'&&pend?'<span class="dot" aria-label="Check-in pendente"></span>':''}</a>`;
+  let cur=location.hash.slice(1),T=Object.fromEntries(TABS),pend=user&&user.c&&!user.ger&&!user.cons&&cpfPend(user.c),a=h=>`<a href="#${h}"${cur===h?' aria-current="page"':''}>${ico(h==='acessos'?'consultor':h)}${BSN[h]||(h==='acessos'?'Acesso do gerente':T[h])}${h==='cpf'&&pend?'<span class="dot" aria-label="Check-in pendente"></span>':''}</a>`;const a0=a;a=h=>h==='estoque'&&user&&user.c&&!user.ger?`<div class="nvx${cur==='estoque'?' open':''}">${a0(h).replace('</a>','<svg class="chv" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></a>')}${cur==='estoque'?`<div class="nvs">${ESNAV.map(([k,t])=>`<button type="button" data-esnav="${k}">${t}</button>`).join('')}</div>`:''}</div>`:a0(h);
   let o='';if(user&&user.cons)o+=`<h4>Backstage</h4>`+BSK.map(a).join('')+(user.c?`<h4>Vendo: ${esc(user.c.nome)}</h4>`:'');
   if(user&&user.c)o+=GROUPS.map(([g,L])=>{L=L.filter(h=>h==='acessos'?!user.ger&&!user.cons:h==='cpf'?!user.ger&&(!user.cons||!!st(user.c).cpfShare):can(h));return L.length?(g?`<h4>${g}</h4>`:'')+L.map(a).join(''):''}).join('');
   $('#nav').innerHTML=o;$('#app').classList.toggle('out',!user);
@@ -1650,40 +1769,126 @@ let esN=25;
 window.addEventListener('hashchange',()=>{if(location.hash!=='#estoque'){esV='';esCnt=null}});
 const EALR=[['','Alerta: todos'],['low','Abaixo do mínimo'],['zero','Zerados'],['nopr','Sem preço'],['nomin','Sem estoque mínimo'],['nof','Sem fornecedor']];
 const eAl=(x,a)=>!a||(a==='low'?eSt(x)!=='ok':a==='zero'?eSt(x)==='zero':a==='nopr'?!eP(x):a==='nomin'?!x.min:a==='nof'?!x.f&&x.cat!==EPROD:true);
-function estoque(){const c=user.c,E=estS(c),L=E.it,O=$('#esB');if(esCnt)return estCntH(c,E);if(esV==='comprar')return estBuyH(c,E);if(esV==='produzir')return estMakeH(c,E);
-  const buy=eBuy(L),make=eMake(L),val=L.reduce((a,x)=>a+eV(x),0),lastC=E.cont[E.cont.length-1],cats=eCats(E),FO=eForns(E);
-  const F=L.filter(x=>(!esCat||x.cat===esCat)&&(!esFo||(esFo==='-'?!x.f:x.f===esFo))&&eAl(x,esF)&&(!esQ||nrm(x.n).includes(nrm(esQ)))).sort((a,b)=>a.n.localeCompare(b.n));
+function estoque(){estoque0();esNavSync()}
+function estoque0(){const c=user.c,E=estS(c),L=E.it,O=$('#esB');if(esCnt)return estCntH(c,E);if(esV==='comprar')return estBuyH(c,E);if(esV==='produzir')return estMakeH(c,E);
+  if(esV==='itens')return estItensH(c,E);if(esV==='item'&&L.some(x=>x.id===esOpen))return estItemH(c,E);if(esV==='cats')return estCatsV(c,E);if(esV==='forn')return estFornV(c,E);if(esV==='mov')return estMovV(c,E);if(esV==='cmv')return estCmvV(c,E);if(esV==='prodx'&&L.some(x=>x.id===esOpen))return estProdX(c,E);
+  esV='';const buy=eBuy(L),make=eMake(L),val=L.reduce((a,x)=>a+eV(x),0),lastC=E.cont[E.cont.length-1],cats=eCats(E).filter(k=>L.some(x=>x.cat===k)),FO=eForns(E);
   const bc=[...new Set(buy.map(x=>x.cat))].length,buyV=buy.reduce((a,x)=>a+eNeed(x)*eP(x),0);
+  const fm=!c.novo&&c.fat30>0?mtdData(c).cur:0,dia=c.fat30>0?c.fat30/30:0,dias=dia?val/dia:0;
+  const rel=fm?`<div class="eshr"><div><span>Faturamento do mês</span><b>${brl(fm)}</b></div><div><span>Estoque equivale a</span><b>${dias<1?'menos de 1 dia':Math.round(dias)+' dia'+(Math.round(dias)!==1?'s':'')} de venda</b></div><div><span>Estoque sobre o faturamento</span><b>${pct(val/fm*100)}</b></div></div><div class="eshbar" title="Estoque ${brl(val)} · faturamento do mês ${brl(fm)}"><span><i>Faturamento do mês</i><em style="width:100%"></em></span><span><i>Dinheiro em estoque</i><em class="st" style="width:${Math.min(100,val/fm*100)}%"></em></span></div>`
+    :`<p class="eshn">Quando o Cardápio Web estiver conectado, mostramos aqui quanto esse dinheiro representa do que você vende: em dias de venda e em % do faturamento do mês.</p>`;
+  const nAl=L.filter(x=>eSt(x)==='zero'||!eP(x)||!x.min).length,nMv=E.mov.length;
+  const tile=(v,ic,t,n,sub,cls)=>`<button type="button" class="estl${cls?' '+cls:''}" ${v}><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true">${ic}</svg></span><span class="tt"><b>${t}</b><small>${sub}</small></span>${n!=null?`<em>${n}</em>`:''}<svg class="ar" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>`;
+  O.innerHTML=`<div class="head"><div><h1>Estoque</h1><p>O que tem na casa, o que está acabando e quanto dinheiro está parado na prateleira.</p></div><button type="button" class="btn ghost sm exp" data-esexp><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg> Exportar</button></div>
+  <div class="eshero gan" style="--d:0"><span class="lb">Dinheiro em estoque</span><b class="big" data-escu="${val}">${brl(val)}</b><small>${L.length} itens${lastC?` · última contagem em ${dBR(iso(new Date(lastC.at)))}`:' · ainda sem contagem'}</small>${rel}</div>
+  <div class="esbig gan" style="--d:1"><button type="button" class="esbb buy" data-esv="comprar"><span class="tt"><b>Preciso comprar</b><small>${buy.length?`${bc} categoria${bc!==1?'s':''} · cerca de ${brl(buyV)}`:'Nada abaixo do mínimo'}</small></span><em>${buy.length}</em></button>
+    <button type="button" class="esbb make" data-esv="produzir"><span class="tt"><b>Preciso produzir</b><small>${make.length?'Produção própria abaixo do mínimo':'Produção em dia'}</small></span><em>${make.length}</em></button></div>
+  <div class="esgrid gan" style="--d:2">
+    ${tile('data-esv="itens"','<path d="M4 6h16M4 12h16M4 18h10"/>','Itens do estoque',L.length,nAl?`${nAl} pedem atenção`:'Tudo cadastrado')}
+    ${tile('data-esv="cats"','<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>','Categorias',cats.length,'Frio, seco, bebidas...')}
+    ${tile('data-esv="forn"','<path d="M3 7h11v9H3zM14 10h4l3 3v3h-7z"/><circle cx="7" cy="18" r="1.6"/><circle cx="17" cy="18" r="1.6"/>','Fornecedores',FO.length,FO.length?'De quem você compra':'Ainda sem fornecedores')}
+    ${tile('data-esv="mov"','<path d="M7 7h11l-3-3M17 17H6l3 3"/>','Movimentações',nMv||null,nMv?'Entradas, saídas e contagens':'Nada registrado ainda')}
+    ${tile('data-esv="cmv"','<path d="M4 19V5M4 19h16M8 15l3-4 3 2 5-6"/>','CMV do mês',null,'Estoque inicial, compras e final')}
+    ${tile('data-escnt','<path d="M9 5h10M9 12h10M9 19h10M4 5l1 1 2-2M4 12l1 1 2-2M4 19l1 1 2-2"/>','Contar estoque',null,lastC?'Última: '+relT(lastC.at):'Fazer a primeira contagem')}
+  </div
+  <h2 class="essh gan" style="--d:3">Gráficos do estoque</h2>
+  <div class="eschg gan" style="--d:3">${estChCat(E,L)}${estChSt(L)}</div>
+  <div class="gan" style="--d:4">${estChMov(E,L)}</div>`;
+  const b=O.querySelector('[data-escu]');if(b&&val>0){const to=val,t0=performance.now();const st2=t=>{const p=Math.min(1,(t-t0)/1100),e=1-(1-p)**3;b.textContent=brl(to*e);if(p<1)requestAnimationFrame(st2)};requestAnimationFrame(st2)}}
+const esBack=(v,t)=>`<button type="button" class="esbk" data-esv="${v}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>${t}</button>`;
+function eFornAll(c,E){const S=new Set(E.it.map(x=>x.f).filter(Boolean));try{cotS(c).forEach(q=>(q.resp||[]).forEach(r=>r.f&&r.f.n&&S.add(r.f.n.trim())))}catch(e){}(st(c).compras||[]).forEach(x=>x.f&&S.add(x.f));return [...S].sort((a,b)=>a.localeCompare(b))}
+const catOpts=(cats,sel)=>cats.map(k=>`<option${k===sel?' selected':''}>${esc(k)}</option>`).join('')+'<option value="__nova">+ Criar nova categoria</option>';
+const fornOpts=(FA,sel)=>`<option value=""${!sel?' selected':''}>Sem fornecedor</option>`+[...new Set([...(sel?[sel]:[]),...FA])].map(k=>`<option${k===sel?' selected':''}>${esc(k)}</option>`).join('');
+let esNewCat=false;
+const esNewCatH=()=>esNewCat?`<div class="esnc"><input id="esCn" placeholder="Nome da nova categoria (ex.: Congelados)"><button type="button" class="btn sm" data-escatn>Criar</button><button type="button" class="gmore" data-esncx>Cancelar</button></div>`:'';
+const esFornNote=`<p class="note esfn2">O fornecedor novo entra pela aba Cotações: quem responde uma cotação aparece nesta lista.</p>`;
+function estItensH(c,E){const L=E.it,cats=eCats(E),FO=eForns(E),FA=eFornAll(c,E);
+  const F=L.filter(x=>(!esCat||x.cat===esCat)&&(!esFo||(esFo==='-'?!x.f:x.f===esFo))&&eAl(x,esF)&&(!esQ||nrm(x.n).includes(nrm(esQ)))).sort((a,b)=>a.n.localeCompare(b.n));
   const al=[['zero',L.filter(x=>eSt(x)==='zero').length,'zerados'],['nopr',L.filter(x=>!eP(x)).length,'sem preço'],['nomin',L.filter(x=>!x.min).length,'sem estoque mínimo'],['nof',L.filter(x=>!x.f&&x.cat!==EPROD).length,'sem fornecedor']].filter(a=>a[1]);
   const flt=esCat||esFo||esF||esQ;
-  O.innerHTML=`<div class="head"><div><h1>Estoque</h1><p>O que tem na casa, o que está acabando e quanto dinheiro está parado na prateleira.</p></div><div class="esha"><button type="button" class="btn" data-escnt>Contar estoque</button><button type="button" class="btn ghost sm exp" data-esexp><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg> Exportar</button></div></div>
-  <div class="eskp gan" style="--d:0"><div><span>Dinheiro no estoque</span><b>${brl(val)}</b></div><div><span>Itens</span><b>${L.length}</b></div><div><span>Categorias</span><b>${cats.filter(k=>L.some(x=>x.cat===k)).length}</b></div><div><span>Última contagem</span><b>${lastC?dBR(iso(new Date(lastC.at))):'—'}</b></div></div>
-  <div class="esact gan" style="--d:1"><button type="button" class="esac buy" data-esv="comprar"><span class="ic2"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.4 11.2a1 1 0 0 0 1 .8h9.2a1 1 0 0 0 1-.8L20 8H6"/><circle cx="9" cy="20" r="1.3"/><circle cx="17" cy="20" r="1.3"/></svg></span><span class="tx"><b>Preciso comprar</b><small>${buy.length?`${buy.length} itens em ${bc} categoria${bc!==1?'s':''} · cerca de ${brl(buyV)}`:'Nada abaixo do mínimo'}</small></span><em>${buy.length}</em></button>
-    <button type="button" class="esac make" data-esv="produzir"><span class="ic2"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 13h12v5a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2zM4 13h16M9 9c0-2 1-3 1-5M14 9c0-2 1-3 1-5"/></svg></span><span class="tx"><b>Preciso produzir</b><small>${make.length?`${make.length} ite${make.length!==1?'ns':'m'} de produção própria`:'Produção em dia'}</small></span><em>${make.length}</em></button></div>
-  ${al.length?`<div class="esal gan" style="--d:2">${al.map(([k,n,t])=>`<button type="button" data-esal="${k}" aria-pressed="${esF===k}"><b>${n}</b> ${t}</button>`).join('')}</div>`:''}
-  <div class="panel gan" style="--d:3"><div class="estb"><div class="essr"><input id="esQ" placeholder="Buscar item" value="${esc(esQ)}"></div>
-    <select id="esSc" aria-label="Categoria"><option value="">Categoria: todas</option>${cats.map(k=>`<option value="${esc(k)}"${esCat===k?' selected':''}>${esc(k)} (${L.filter(x=>x.cat===k).length})</option>`).join('')}</select>
+  $('#esB').innerHTML=`<div class="head"><div>${esBack('','Estoque')}<h1>${esCat?esc(esCat):esFo&&esFo!=='-'?esc(esFo):'Itens do estoque'}</h1><p>Toque em um item para ver os detalhes, movimentar ou editar.</p></div><button type="button" class="btn" data-esadd>+ Cadastrar item</button></div>
+  ${esAdd?`<div class="panel gan esnewp" style="--d:0"><h2>Novo item</h2><div class="emg"><label class="w2">Nome<input id="esNn" placeholder="Ex.: Bacon fatiado 1kg"></label><label>Categoria<select id="esNc" data-escsel>${catOpts(cats,esCat)}</select></label><label>Fornecedor<select id="esNf">${fornOpts(FA,esFo&&esFo!=='-'?esFo:'')}</select></label><label>Unidade<select id="esNu">${EUN.map(u=>`<option>${u}</option>`).join('')}</select></label><label>Tem agora<input id="esNq" inputmode="decimal"></label><label>Estoque mínimo<input id="esNm" inputmode="decimal"></label><label>Preço (R$)<input id="esNp" inputmode="decimal"></label></div>${esNewCatH()}${esFornNote}<div class="bsbt" style="margin-top:14px"><button type="button" class="btn" data-esnok>Adicionar</button><button type="button" class="btn ghost" data-esnx>Cancelar</button></div></div>`:''}
+  ${al.length?`<div class="esal gan" style="--d:1">${al.map(([k,n,t])=>`<button type="button" data-esal="${k}" aria-pressed="${esF===k}"><b>${n}</b> ${t}</button>`).join('')}</div>`:''}
+  <div class="panel gan" style="--d:2"><div class="estb"><div class="essr"><input id="esQ" placeholder="Buscar item" value="${esc(esQ)}"></div>
+    <select id="esSc" aria-label="Categoria"><option value="">Categoria: todas</option>${cats.map(k=>`<option value="${esc(k)}"${esCat===k?' selected':''}>${esc(k)} (${L.filter(x=>x.cat===k).length})</option>`).join('')}<option value="__nova">+ Criar nova categoria</option></select>
     <select id="esSf" aria-label="Fornecedor"><option value="">Fornecedor: todos</option>${FO.map(k=>`<option value="${esc(k)}"${esFo===k?' selected':''}>${esc(k)}</option>`).join('')}<option value="-"${esFo==='-'?' selected':''}>Sem fornecedor</option></select>
     <select id="esSa" aria-label="Alerta">${EALR.map(([k,t])=>`<option value="${k}"${esF===k?' selected':''}>${t}</option>`).join('')}</select></div>
-  <div class="esbt"><button type="button" class="btn sm" data-esadd>+ Cadastrar item</button><button type="button" class="btn ghost sm" data-escats>Categorias</button>${flt?`<button type="button" class="gmore" data-esclr>Limpar filtros</button>`:''}<span class="note">${F.length} ite${F.length!==1?'ns':'m'}</span></div>
-  ${esCatEd?estCatsH(E):''}
-  ${esAdd?`<div class="esnew"><input id="esNn" placeholder="Nome do item"><select id="esNc">${cats.map(k=>`<option${k===esCat?' selected':''}>${esc(k)}</option>`).join('')}</select><input id="esNf" placeholder="Fornecedor" list="esFl"><select id="esNu">${EUN.map(u=>`<option>${u}</option>`).join('')}</select><input id="esNq" inputmode="decimal" placeholder="Tem"><input id="esNm" inputmode="decimal" placeholder="Mínimo"><input id="esNp" inputmode="decimal" placeholder="Preço R$"><button type="button" class="btn sm" data-esnok>Adicionar</button><button type="button" class="btn ghost sm" data-esnx>Cancelar</button></div>`:''}
+  ${esAdd?'':esNewCatH()}<div class="esbt">${flt?`<button type="button" class="gmore" data-esclr>Limpar filtros</button>`:''}<span class="note">${F.length} ite${F.length!==1?'ns':'m'}</span></div>
   <datalist id="esFl">${FO.map(k=>`<option value="${esc(k)}">`).join('')}</datalist>
-  ${(esCat||esFo==='-')&&F.length?`<div class="esbulk"><span>Definir o fornecedor destes ${F.length} itens:</span><input id="esBf" list="esFl" placeholder="Nome do fornecedor"><button type="button" class="btn ghost sm" data-esbf>Aplicar</button></div>`:''}
-  <div class="esth" aria-hidden="true"><span>Item</span><span>Categoria</span><span>Em estoque</span><span>Mínimo</span><span>Preço unitário</span><span>Valor</span></div>
-  <div class="esl">${F.slice(0,flt?400:esN).map(x=>estRow(E,x)).join('')||'<p class="gempty">Nenhum item com esses filtros.</p>'}</div>
-  ${!flt&&F.length>esN?`<button type="button" class="btn ghost sm" data-esmore style="margin-top:12px;width:100%">Ver mais ${Math.min(40,F.length-esN)} itens (faltam ${F.length-esN})</button>`:''}</div>
-  ${E.mov.length?`<div class="panel gan" style="--d:4"><h2>Últimas movimentações</h2><div class="esml">${E.mov.slice(-6).reverse().map(m=>{const x=L.find(y=>y.id===m.id);return `<div><span class="esd ${m.t==='in'||m.t==='prod'?'ok':m.t==='out'?'low':'cnt'}"></span><span>${{in:'Entrada',out:'Saída',cnt:'Contagem',prod:'Produção'}[m.t]}: <b>${esc(x?x.n:m.n||'item')}</b> ${m.t==='cnt'?'ficou em ':m.t==='out'?'−':'+'}${eQ(m.q,x?x.u:'')}${x?' '+esc(x.u):''}</span><small>${relT(m.at)}</small></div>`}).join('')}</div></div>`:''}`}
-function estRow(E,x){const st2=eSt(x),op=esOpen===x.id,cats=eCats(E);return `<div class="esr ${st2}${op?' open':''}"><button type="button" class="esrb" data-esop="${esc(x.id)}" aria-expanded="${op}">
-  <span class="nm"><b>${esc(x.n)}</b>${x.f?`<small>${esc(x.f)}</small>`:x.cat===EPROD?'<small>Feito na casa</small>':''}</span>${ePill(x.cat)}
-  <span class="ev q"><i>Em estoque</i><b class="${st2}">${eQ(x.q,x.u)} ${esc(x.u)}</b></span><span class="ev"><i>Mínimo</i>${x.min?`${eQ(x.min,x.u)} ${esc(x.u)}`:'<em>—</em>'}</span><span class="ev"><i>Preço</i>${eP(x)?`${brl2(eP(x))}/${esc(x.u)}`:'<em>sem preço</em>'}</span><span class="ev"><i>Valor</i>${eV(x)?brl2(eV(x)):'<em>—</em>'}</span></button>
-  ${op?`<div class="esed"><div class="esmv"><span>Movimentar</span><div><button type="button" class="btn sm" data-esmv="in">${x.cat===EPROD?'+ Produzi':'+ Entrada'}</button><button type="button" class="btn ghost sm" data-esmv="out">− Saída ou perda</button><input id="esMq" inputmode="decimal" placeholder="Quantos ${esc(x.u)}"></div></div>
-    <div class="esg"><label>Tem agora<input data-esf2="q" inputmode="decimal" value="${eQ(x.q,x.u)}"></label><label>Mínimo<input data-esf2="min" inputmode="decimal" value="${eQ(x.min,x.u)}"></label><label>Último preço (R$)<input data-esf2="pr" inputmode="decimal" value="${x.pr?String(x.pr).replace('.',','):''}"></label><label>Unidade<select data-esf2="u">${[...new Set([x.u,...EUN])].map(u=>`<option${u===x.u?' selected':''}>${u}</option>`).join('')}</select></label><label>Categoria<select data-esf2="cat">${[...new Set([x.cat,...cats])].map(k=>`<option${k===x.cat?' selected':''}>${esc(k)}</option>`).join('')}</select></label><label>Fornecedor<input data-esf2="f" list="esFl" value="${esc(x.f||'')}" placeholder="De quem compra"></label></div>
-    ${(()=>{const M=E.mov.filter(m=>m.id===x.id).slice(-4).reverse();return M.length?`<div class="eshi">${M.map(m=>`<span class="${m.t}">${{in:'Entrada',out:'Saída',cnt:'Contagem',prod:'Produção'}[m.t]} ${m.t==='cnt'?'':(m.t==='out'?'−':'+')}${eQ(m.q,x.u)} · ${relT(m.at)}</span>`).join('')}</div>`:''})()}
-    <button type="button" class="gmore esdel" data-esdel="${esc(x.id)}">Tirar este item do estoque</button></div>`:''}</div>`}
-function estCatsH(E){const cats=eCats(E);return `<div class="escats"><div class="bsh"><b>Categorias</b><button type="button" class="gmore" data-escatsx>Fechar</button></div>
-  <div class="esccl">${cats.map(k=>{const n=E.it.filter(x=>x.cat===k).length;return `<span>${ePill(k)}<small>${n} ite${n!==1?'ns':'m'}</small>${!ECAT.includes(k)&&!n?`<button type="button" class="gmore" data-escatd="${esc(k)}">Tirar</button>`:''}</span>`}).join('')}</div>
-  <div class="essr" style="margin-top:10px"><input id="esCn" placeholder="Nova categoria (ex.: Congelados)"><button type="button" class="btn ghost sm" data-escatn>Criar categoria</button></div></div>`}
+  ${(esCat||esFo==='-')&&F.length?`<div class="esbulk"><span>Definir o fornecedor destes ${F.length} itens:</span><select id="esBf"><option value="">Escolha o fornecedor</option>${FA.map(k=>`<option>${esc(k)}</option>`).join('')}</select><button type="button" class="btn ghost sm" data-esbf>Aplicar</button></div>`:''}
+  <div class="esl2">${F.slice(0,flt?400:esN).map(x=>estRow(E,x)).join('')||'<p class="gempty">Nenhum item com esses filtros.</p>'}</div>
+  ${!flt&&F.length>esN?`<button type="button" class="btn ghost sm" data-esmore style="margin-top:12px;width:100%">Ver mais ${Math.min(40,F.length-esN)} itens (faltam ${F.length-esN})</button>`:''}</div>`}
+function estRow(E,x){const st2=eSt(x),fr=x.min?Math.min(1,Math.max(0,x.q)/x.min):1;return `<button type="button" class="esr2 ${st2}" data-esop="${esc(x.id)}">
+  <span class="hd"><span class="nm"><b>${esc(x.n)}</b><small>${x.f?esc(x.f):x.cat===EPROD?'Feito na casa':'Sem fornecedor'}</small></span>${ePill(x.cat)}</span>
+  <span class="bx"><span><i>Tem</i><b class="${st2}">${eQ(x.q,x.u)} <small>${esc(x.u)}</small></b></span><span><i>Mínimo</i><b>${x.min?`${eQ(x.min,x.u)} <small>${esc(x.u)}</small>`:'—'}</b></span><span><i>Valor</i><b>${eV(x)?brl(eV(x)):'—'}</b></span></span>
+  <span class="ft"><span class="mb"><em class="${st2}" style="width:${Math.round(fr*100)}%"></em></span><span class="sl ${st2}">${st2==='zero'?'Zerado':st2==='low'?'Abaixo do mínimo':x.min?'Em dia':'Sem mínimo'}</span></span></button>`}
+let esMvT='in',esEdit=false,esHf='';
+const mvV=(m,x)=>m.q*(m.p!=null?m.p:eP(x||{}));
+function estItemH(c,E){const x=E.it.find(y=>y.id===esOpen),cats=eCats(E),FO=eForns(E),st2=eSt(x),M=E.mov.filter(m=>m.id===x.id),MF=M.filter(m=>!esHf||m.t===esHf||(esHf==='in'&&m.t==='prod')).slice().reverse();
+  const ent=M.filter(m=>m.t==='in'||m.t==='prod'),sai=M.filter(m=>m.t==='out');const sq=a=>a.reduce((s,m)=>s+m.q,0),sv=a=>a.reduce((s,m)=>s+mvV(m,x),0);
+  $('#esB').innerHTML=`<div class="esih gan" style="--d:0">${esBack('itens','Itens do estoque')}<div class="esit"><div><h1>${esc(x.n)}</h1><p class="esif">${x.f?esc(x.f):x.cat===EPROD?'Feito na casa':'Sem fornecedor'}</p>${ePill(x.cat)}</div><span class="espl2 ${st2}">${st2==='zero'?'Zerado':st2==='low'?'Abaixo do mínimo':'Em dia'}</span></div></div>
+  <div class="esik gan" style="--d:1"><div><span>Quantidade</span><b class="${st2}">${eQ(x.q,x.u)} ${esc(x.u)}</b></div><div><span>Estoque mínimo</span><b>${x.min?eQ(x.min,x.u)+' '+esc(x.u):'—'}</b></div><div><span>Preço unitário</span><b>${eP(x)?brl2(eP(x)):'—'}</b>${x.pm&&x.pr&&Math.abs(x.pm-x.pr)>.005?`<small>médio ${brl2(x.pm)} · último ${brl2(x.pr)}</small>`:x.pr?`<small>por ${esc(x.u)}</small>`:''}</div><div><span>Valor em estoque</span><b>${eV(x)?brl2(eV(x)):'—'}</b></div></div>
+  <div class="esiact gan" style="--d:2"><button type="button" class="btn" data-esmvo="1">${x.cat===EPROD?'Registrar produção ou saída':'Registrar movimentação'}</button><button type="button" class="btn ghost" data-esedit>${esEdit?'Fechar edição':'Editar item'}</button></div>
+  ${esMvT!=null&&esMvOpen?`<div class="panel esmvp gan" style="--d:0"><h2>Registrar movimentação</h2><div class="esmvt" role="tablist">${[['in',x.cat===EPROD?'Produzi':'Entrada (compra)'],['out','Saída (uso)'],['loss','Perda']].map(([k,t])=>`<button type="button" role="tab" data-esmvt="${k}" aria-selected="${esMvT===k}">${t}</button>`).join('')}</div>
+    <div class="emg" style="margin-top:12px"><label>Quantidade (${esc(x.u)})<input id="esMq" inputmode="decimal" placeholder="0"></label>${esMvT==='in'&&x.cat!==EPROD?`<label>Preço pago por ${esc(x.u)} (R$)<input id="esMp" inputmode="decimal" placeholder="${x.pr?String(x.pr).replace('.',','):'0,00'}"></label>`:''}<label class="${esMvT==='in'&&x.cat!==EPROD?'':'w2'}">Observação<input id="esMo" placeholder="${esMvT==='loss'?'Ex.: venceu, caiu no chão':'Opcional'}"></label></div>
+    <div class="bsbt" style="margin-top:14px"><button type="button" class="btn" data-esmv="${esMvT}">Salvar</button><button type="button" class="btn ghost" data-esmvo="0">Cancelar</button></div></div>`:''}
+  ${esEdit?`<div class="panel gan" style="--d:0"><h2>Editar item</h2><div class="emg"><label class="w2">Nome<input data-esf2="n" value="${esc(x.n)}"></label><label>Categoria<select data-esf2="cat" data-escsel>${catOpts([...new Set([x.cat,...cats])],x.cat)}</select></label><label>Fornecedor<select data-esf2="f">${fornOpts(eFornAll(c,E),x.f||'')}</select></label><label>Unidade<select data-esf2="u">${[...new Set([x.u,...EUN])].map(u=>`<option${u===x.u?' selected':''}>${u}</option>`).join('')}</select></label><label>Tem agora<input data-esf2="q" inputmode="decimal" value="${eQ(x.q,x.u)}"></label><label>Estoque mínimo<input data-esf2="min" inputmode="decimal" value="${eQ(x.min,x.u)}"></label><label>Último preço (R$)<input data-esf2="pr" inputmode="decimal" value="${x.pr?String(x.pr).replace('.',','):''}"></label></div><datalist id="esFl">${FO.map(k=>`<option value="${esc(k)}">`).join('')}</datalist>${esNewCatH()}${esFornNote}<p class="note" style="margin:10px 0 0">As mudanças salvam sozinhas.</p><button type="button" class="gmore esdel" data-esdel="${esc(x.id)}">Tirar este item do estoque</button></div>`:''}
+  <div class="gan" style="--d:3">${estChMov(E,E.it,x.id)}</div>
+  <h2 class="essh gan" style="--d:3">Histórico de movimentações</h2>
+  <div class="esik sm gan" style="--d:3"><div><span>Entradas (R$)</span><b>${brl2(sv(ent))}</b></div><div><span>Entradas (qtd.)</span><b>${eQ(sq(ent),x.u)} ${esc(x.u)}</b></div><div><span>Saídas (R$)</span><b>${brl2(sv(sai))}</b></div><div><span>Saídas (qtd.)</span><b>${eQ(sq(sai),x.u)} ${esc(x.u)}</b></div></div>
+  <div class="panel gan" style="--d:4"><div class="esmvt flt">${[['','Tudo'],['in','Entradas'],['out','Saídas'],['loss','Perdas'],['cnt','Contagens']].map(([k,t])=>`<button type="button" data-eshf="${k}" aria-selected="${esHf===k}">${t}</button>`).join('')}</div>
+  ${MF.length?`<div class="esml lg">${MF.slice(0,40).map(m=>estMovRow(m,x)).join('')}</div>`:'<p class="gempty">Nenhuma movimentação ainda. Use "Registrar movimentação" quando chegar mercadoria ou sair da prateleira.</p>'}</div>`}
+const MVN={in:'Entrada',out:'Saída',cnt:'Contagem',prod:'Produção',loss:'Perda'};
+function estMovRow(m,x,showN){return `<div><span class="esd ${m.t==='in'||m.t==='prod'?'ok':m.t==='out'?'low':m.t==='loss'?'zero':'cnt'}"></span><span>${MVN[m.t]||m.t}${showN?`: <b>${esc(x?x.n:m.n||'item')}</b>`:''} ${m.t==='cnt'?'ficou em ':m.t==='out'||m.t==='loss'?'−':'+'}${eQ(m.q,x?x.u:'')}${x?' '+esc(x.u):''}${m.t!=='cnt'&&x&&mvV(m,x)?` · ${brl2(mvV(m,x))}`:''}${m.o?` · <i>${esc(m.o)}</i>`:''}</span><small>${relT(m.at)}</small></div>`}
+let esMvOpen=false;
+function estCatsV(c,E){const cats=eCats(E),L=E.it;
+  $('#esB').innerHTML=`<div class="head"><div>${esBack('','Estoque')}<h1>Categorias</h1><p>Toque em uma categoria para ver os itens dela.</p></div></div>
+  <div class="escg gan" style="--d:0">${cats.map(k=>{const I=L.filter(x=>x.cat===k),v=I.reduce((a,x)=>a+eV(x),0),lo=I.filter(x=>eSt(x)!=='ok').length;return `<div class="escc" style="--cc:${ECOL[k]||'#2F4156'}"><button type="button" data-escat2="${esc(k)}"><span class="bar"></span><b>${esc(k)}</b><span class="n">${I.length} ite${I.length!==1?'ns':'m'}</span><span class="v">${brl(v)}</span>${lo?`<span class="lo">${lo} acabando</span>`:'<span class="ok">Em dia</span>'}</button>${!ECAT.includes(k)&&!I.length?`<button type="button" class="gmore" data-escatd="${esc(k)}">Tirar</button>`:''}</div>`}).join('')}</div>
+  <div class="panel gan" style="--d:1"><h2>Nova categoria</h2><div class="essr"><input id="esCn" placeholder="Ex.: Congelados"><button type="button" class="btn ghost sm" data-escatn>Criar categoria</button></div></div>`}
+function estFornV(c,E){const L=E.it.filter(x=>x.cat!==EPROD),FO=eForns(E),sem=L.filter(x=>!x.f);
+  const card=(k,I,lab)=>{const v=I.reduce((a,x)=>a+eV(x),0),lo=I.filter(x=>eSt(x)!=='ok').length;return `<div class="escc" style="--cc:#567C8D"><button type="button" data-esfo2="${esc(k)}"><span class="bar"></span><b>${esc(lab||k)}</b><span class="n">${I.length} ite${I.length!==1?'ns':'m'}</span><span class="v">${brl(v)}</span>${lo?`<span class="lo">${lo} acabando</span>`:'<span class="ok">Em dia</span>'}</button></div>`};
+  $('#esB').innerHTML=`<div class="head"><div>${esBack('','Estoque')}<h1>Fornecedores</h1><p>De quem você compra cada item. Toque para ver os itens de cada um.</p></div></div>
+  ${FO.length?`<div class="escg gan" style="--d:0">${FO.map(k=>card(k,L.filter(x=>x.f===k))).join('')}</div>`:''}
+  ${sem.length?`<div class="panel gan esfsem" style="--d:1"><div><h2>${sem.length} itens sem fornecedor</h2><p class="note">Abra a lista, filtre por categoria e defina o fornecedor de vários itens de uma vez.</p></div><button type="button" class="btn" data-esfo2="-">Definir fornecedores</button></div>`:''}`}
+function estMovV(c,E){const L=E.it,M=E.mov.filter(m=>!esHf||m.t===esHf||(esHf==='in'&&m.t==='prod')).slice().reverse();const G={};M.slice(0,150).forEach(m=>{const d=iso(new Date(m.at));(G[d]=G[d]||[]).push(m)});
+  $('#esB').innerHTML=`<div class="head"><div>${esBack('','Estoque')}<h1>Movimentações</h1><p>Tudo o que entrou, saiu, foi perdido ou contado.</p></div></div>
+  <div class="panel gan" style="--d:0"><div class="esmvt flt">${[['','Tudo'],['in','Entradas'],['out','Saídas'],['loss','Perdas'],['cnt','Contagens']].map(([k,t])=>`<button type="button" data-eshf="${k}" aria-selected="${esHf===k}">${t}</button>`).join('')}</div>
+  ${Object.keys(G).length?Object.entries(G).map(([d,A])=>`<h3 class="esmd">${dBR(d)}</h3><div class="esml lg">${A.map(m=>estMovRow(m,L.find(y=>y.id===m.id),true)).join('')}</div>`).join(''):'<p class="gempty">Nada registrado ainda. As entradas e saídas aparecem aqui quando você movimenta um item.</p>'}</div>`}
+
+function estChCat(E,L){const tot=L.reduce((a,x)=>a+eV(x),0),R=eCats(E).map(k=>{const I=L.filter(x=>x.cat===k);return [k,I.reduce((a,x)=>a+eV(x),0),I.length]}).filter(r=>r[2]).sort((a,b)=>b[1]-a[1]),mx=Math.max(1,...R.map(r=>r[1]));
+  return `<div class="panel eschp"><div class="eschh"><h2>Onde está o dinheiro</h2><span class="note">Valor em estoque por categoria</span></div>
+  <div class="eshb">${R.map(([k,v,n])=>`<button type="button" data-escat2="${esc(k)}" title="${esc(k)}: ${brl2(v)} em ${n} itens (${tot?pct(v/tot*100):'0%'})"><span class="k"><i style="background:${ECOL[k]||'#2F4156'}"></i>${esc(k)}</span><span class="tr"><span class="fl" style="width:${Math.max(v?2:0,v/mx*100)}%"></span></span><span class="v">${brl(v)}<small>${tot?pct(v/tot*100):'—'}</small></span></button>`).join('')}</div></div>`}
+function estChSt(L){const ok=L.filter(x=>eSt(x)==='ok').length,lo=L.filter(x=>eSt(x)==='low').length,ze=L.filter(x=>eSt(x)==='zero').length,n=L.length||1;
+  const S=[['ok',ok,'Em dia','#2F7A55',''],['low',lo,'Abaixo do mínimo','#D08A1E','low'],['zero',ze,'Zerados','#B5412F','zero']];let a0=-90;const r=42,C=2*Math.PI*r;
+  const arcs=S.filter(s=>s[1]).map(s=>{const f=s[1]/n,len=Math.max(0,f*C-(S.filter(z=>z[1]).length>1?2:0)),off=(a0+90)/360*C;a0+=f*360;return `<circle r="${r}" cx="60" cy="60" fill="none" stroke="${s[3]}" stroke-width="14" stroke-dasharray="${len} ${C}" stroke-dashoffset="${-off}" transform="rotate(-90 60 60)"><title>${s[2]}: ${s[1]} itens</title></circle>`}).join('');
+  return `<div class="panel eschp"><div class="eschh"><h2>Situação dos itens</h2><span class="note">Toque para ver a lista</span></div>
+  <div class="esdn"><svg viewBox="0 0 120 120" role="img" aria-label="${ok} em dia, ${lo} abaixo do mínimo, ${ze} zerados"><circle r="${r}" cx="60" cy="60" fill="none" stroke="#EEF0F2" stroke-width="14"/>${arcs}<text x="60" y="58" text-anchor="middle" class="n1">${pct(ok/n*100)}</text><text x="60" y="74" text-anchor="middle" class="n2">em dia</text></svg>
+  <div class="esdl">${S.map(s=>`<button type="button" data-esvf="${s[4]}"><i style="background:${s[3]}"></i><span>${s[2]}</span><b>${s[1]}</b></button>`).join('')}</div></div></div>`}
+function estChMov(E,L,id){const W=8,now=new Date();now.setHours(0,0,0,0);const d0=new Date(now);d0.setDate(d0.getDate()-((d0.getDay()+6)%7));const ws=[];for(let i=W-1;i>=0;i--){const s=new Date(d0);s.setDate(s.getDate()-7*i);ws.push(s.getTime())}
+  const B=ws.map((s,i)=>{const e=s+7*864e5,M=E.mov.filter(m=>m.at>=s&&m.at<e&&(!id||m.id===id));const v=t=>M.filter(m=>t.includes(m.t)).reduce((a,m)=>a+mvV(m,L.find(y=>y.id===m.id)),0);return {s,i:v(['in','prod']),o:v(['out','loss'])}});
+  const mx=Math.max(...B.map(b=>Math.max(b.i,b.o)));
+  const tt=id?'Entradas e saídas deste item':'Entradas e saídas',sub='Últimas 8 semanas, em R$';
+  if(!mx)return `<div class="panel eschp"><div class="eschh"><h2>${tt}</h2><span class="note">${sub}</span></div><div class="esmvc empty">${B.map(()=>'<span><i style="height:8%"></i><i style="height:5%"></i></span>').join('')}</div><p class="note" style="margin:8px 0 0">O gráfico aparece quando você começar a registrar entradas (compras) e saídas.</p></div>`;
+  return `<div class="panel eschp"><div class="eschh"><h2>${tt}</h2><span class="note">${sub}</span><span class="eslg"><span><i class="in"></i>Entradas</span><span><i class="out"></i>Saídas e perdas</span></span></div>
+  <div class="esmvc">${B.map(b=>{const d=new Date(b.s);return `<span title="Semana de ${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}: entradas ${brl2(b.i)}, saídas ${brl2(b.o)}"><i class="in" style="height:${b.i/mx*100}%"></i><i class="out" style="height:${b.o/mx*100}%"></i><small>${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}</small></span>`}).join('')}</div></div>`}
+function estCmvV(c,E){const s=st(c),L=E.it,T=new Date(),m0=new Date(T.getFullYear(),T.getMonth(),1).getTime(),mk=iso(new Date(m0)).slice(0,7),ms=T.toLocaleDateString('pt-BR',{month:'long',year:'numeric'});
+  const cAnt=E.cont.filter(k=>k.at<m0&&k.v!=null).pop(),eiS=num(s.esI),ei=isFinite(eiS)?eiS:0;
+  const cpA=(s.compras||[]).filter(x=>fromIso(x.d)>=m0).reduce((a,x)=>a+x.v,0),cpE=E.mov.filter(m=>m.t==='in'&&m.at>=m0).reduce((a,m)=>a+mvV(m,L.find(y=>y.id===m.id)),0),cp=cpA||cpE,cpSrc=cpA?'Compras lançadas na aba Compras e CMV':cpE?'Entradas registradas no estoque':'Nenhuma compra lançada neste mês';
+  const ef=L.reduce((a,x)=>a+eV(x),0),fatA=!c.novo&&c.fat30>0?mtdData(c).cur:0,fatS=num((s.cmvFat||{})[mk]),fat=fatA||(isFinite(fatS)?fatS:0);
+  const cmv=ei+cp-ef,p=fat>0?cmv/fat*100:null,meta=s.meta||c.meta||30,stc=p==null?'':p<=meta?'ok':p<=meta+3?'low':'zero';
+  $('#esB').innerHTML=`<div class="head"><div>${esBack('','Estoque')}<h1>CMV do mês</h1><p>Custo da mercadoria vendida em ${ms}: o estoque do começo do mês, mais o que você comprou, menos o que sobrou hoje.</p></div></div>
+  <div class="escmv gan" style="--d:0">
+    <div class="esck"><span>Estoque inicial</span><b>${brl2(ei)}</b><label class="sr" for="esCi">Estoque inicial</label><input id="esCi" inputmode="decimal" value="${s.esI||''}" placeholder="Valor no dia 1"><small>${cAnt?`<button type="button" class="gmore" data-escmvi="${cAnt.v}">Usar a contagem de ${dBR(iso(new Date(cAnt.at)))}: ${brl2(cAnt.v)}</button>`:'Valor do estoque no dia 1 do mês. Daqui para frente, a contagem do fim do mês preenche sozinha.'}</small></div>
+    <span class="esop" aria-hidden="true">+</span>
+    <div class="esck"><span>Total em compras</span><b>${brl2(cp)}</b><small>${cpSrc}</small></div>
+    <span class="esop" aria-hidden="true">−</span>
+    <div class="esck"><span>Estoque final (hoje)</span><b>${brl2(ef)}</b><small>Valor do estoque agora, pelos itens cadastrados.</small></div>
+  </div>
+  <div class="panel escmr gan ${stc}" style="--d:1"><div><span class="lb">Custo da mercadoria vendida</span><b class="big">${brl2(cmv)}</b>${p!=null?`<span class="espl2 ${stc}">${pct(p)} do faturamento · meta ${pct(meta)}</span>`:''}</div>
+    <div class="escf">${fatA?`<span>Faturamento do mês</span><b>${brl2(fatA)}</b><small>Pelas vendas do Cardápio Web</small>`:`<label for="esCf">Faturamento do mês (R$)</label><div class="essr"><input id="esCf" inputmode="decimal" value="${(s.cmvFat||{})[mk]||''}" placeholder="0,00"><button type="button" class="btn" data-escmvc>Calcular</button></div><small>Enquanto o Cardápio Web não está ligado, digite o faturamento do mês.</small>`}</div>
+    ${p!=null?`<div class="esmeta"><div class="tr"><span class="fl ${stc}" style="width:${Math.min(100,p/Math.max(meta*1.6,p)*100)}%"></span><span class="mk" style="left:${meta/Math.max(meta*1.6,p)*100}%" title="Meta ${pct(meta)}"></span></div><p class="note">${stc==='ok'?'Dentro da meta. Bom trabalho.':stc==='low'?'Um pouco acima da meta. Vale olhar as perdas e as porções.':'Acima da meta. Confira as perdas, as porções e os preços de compra.'}</p></div>`:''}</div>`}
+const ESNAV=[['','Visão geral'],['itens','Lista de itens'],['comprar','Preciso comprar'],['produzir','Preciso produzir'],['cmv','CMV'],['mov','Movimentações'],['cnt','Contagem']];
+function esNavSync(){document.querySelectorAll('#nav [data-esnav]').forEach(b=>{const k=b.dataset.esnav,on=k==='cnt'?!!esCnt:!esCnt&&(esV===k||(k==='itens'&&esV==='item'));b.setAttribute('aria-current',on&&location.hash==='#estoque'?'page':'false')})}
 function estBuyH(c,E){const B=eBuy(E.it),G={};B.forEach(x=>{const k=esBy==='cat'?x.cat:(x.f||'Sem fornecedor');(G[k]=G[k]||[]).push(x)});
   const ks=Object.keys(G).sort((a,b)=>esBy==='cat'?eCats(E).indexOf(a)-eCats(E).indexOf(b):(a==='Sem fornecedor')-(b==='Sem fornecedor')||G[b].length-G[a].length);if(esGo==null)esGo=ks[0]||'';
   $('#esB').innerHTML=`<div class="head"><div><button type="button" class="esbk" data-esv="">← Voltar ao estoque</button><h1>Preciso comprar</h1><p>Itens zerados ou abaixo do mínimo, sem a produção própria. A quantidade sugerida completa o mínimo.</p></div>${B.length?`<button type="button" class="btn" data-escotg="*">Cotar tudo (${B.length} itens)</button>`:''}</div>
@@ -1691,10 +1896,25 @@ function estBuyH(c,E){const B=eBuy(E.it),G={};B.forEach(x=>{const k=esBy==='cat'
   ${B.length?`<div class="esgl">${ks.map((k,i)=>{const L=G[k].sort((a,b)=>(eSt(a)==='zero'?0:1)-(eSt(b)==='zero'?0:1)||a.n.localeCompare(b.n)),op=esGo===k,v=L.reduce((a,x)=>a+eNeed(x)*eP(x),0),z=L.filter(x=>eSt(x)==='zero').length;return `<div class="panel esgp gan${op?' open':''}" style="--d:${Math.min(i+1,6)}"><button type="button" class="esgh" data-esgo="${esc(k)}" aria-expanded="${op}">${esBy==='cat'?ePill(k):`<span class="esfn">${esc(k)}</span>`}<span class="tx">${L.length} ite${L.length!==1?'ns':'m'}${z?` · ${z} zerado${z!==1?'s':''}`:''}${v?` · cerca de ${brl(v)}`:''}</span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
     ${op?`<div class="esgb"><div class="esgr hd"><span>Item</span><span>Tem</span><span>Mínimo</span><span>Comprar</span></div>${L.map(x=>`<div class="esgr"><span class="nm"><span class="esd ${eSt(x)}"></span><b>${esc(x.n)}</b>${esBy==='cat'?(x.f?`<small>${esc(x.f)}</small>`:''):`<small>${esc(x.cat)}</small>`}</span><span>${eQ(x.q,x.u)}</span><span>${eQ(x.min,x.u)}</span><span class="by">${eQ(eNeed(x),x.u)} ${esc(x.u)}</span></div>`).join('')}
       <div class="bsbt" style="margin-top:12px"><button type="button" class="btn sm" data-escotg="${esc(k)}">${esBy==='cat'?'Cotar esta categoria':k==='Sem fornecedor'?'Cotar estes itens':'Cotar com '+esc(k.split(' ')[0])}</button></div></div>`:''}</div>`}).join('')}</div>`:'<div class="panel"><p class="gempty">Nada abaixo do mínimo. Estoque em dia.</p></div>'}`}
+function prodFind(c,x){const P=prodS(c),k=nrm(x.n);let i=P.findIndex(p=>nrm(p.n)===k);if(i<0)i=P.findIndex(p=>nrm(p.n).includes(k)||k.includes(nrm(p.n)));return i}
 function estMakeH(c,E){const P=E.it.filter(x=>x.cat===EPROD).sort((a,b)=>({zero:0,low:1,ok:2}[eSt(a)]-{zero:0,low:1,ok:2}[eSt(b)])||a.n.localeCompare(b.n)),M=P.filter(x=>eSt(x)!=='ok');
-  $('#esB').innerHTML=`<div class="head"><div><button type="button" class="esbk" data-esv="">← Voltar ao estoque</button><h1>Preciso produzir</h1><p>O que é feito na casa e está abaixo do mínimo. Quando produzir, toque em "Produzi" e o estoque já sobe.</p></div></div>
-  <div class="panel gan" style="--d:0">${P.length?`<div class="esgr hd mk"><span>Item</span><span>Tem</span><span>Mínimo</span><span>Produzir</span><span></span></div>${P.map(x=>{const ok=eSt(x)==='ok';return `<div class="esgr mk${ok?' ok':''}"><span class="nm"><span class="esd ${eSt(x)}"></span><b>${esc(x.n)}</b></span><span>${eQ(x.q,x.u)}</span><span>${eQ(x.min,x.u)}</span><span class="by">${ok?'em dia':eQ(eNeed(x),x.u)+' '+esc(x.u)}</span><span class="mka"><label class="coqt"><input inputmode="decimal" data-esmkq="${esc(x.id)}" placeholder="${ok?'0':eQ(eNeed(x),x.u)}" aria-label="Quanto produziu de ${esc(x.n)}"><span>${esc(x.u)}</span></label><button type="button" class="btn sm${ok?' ghost':''}" data-esmk="${esc(x.id)}">Produzi</button></span></div>`}).join('')}`:'<p class="gempty">Nenhum item na categoria Produção própria.</p>'}
-  ${P.length&&!M.length?'<p class="note" style="margin-top:10px">Tudo em dia na produção.</p>':''}</div>`}
+  $('#esB').innerHTML=`<div class="head"><div>${esBack('','Estoque')}<h1>Preciso produzir</h1><p>O que é feito na casa. Toque em um item para ver a ficha de produção e se os insumos estão no estoque.</p></div></div>
+  ${P.length?`<div class="esl2 gan" style="--d:0">${P.map(x=>{const st2=eSt(x),fi=prodFind(c,x)>=0;return `<button type="button" class="esr2 pr ${st2}" data-esprx="${esc(x.id)}"><span class="hd"><span class="nm"><b>${esc(x.n)}</b><small>${fi?'Tem ficha de produção':'Ainda sem ficha de produção'}</small></span><span class="sl ${st2}">${st2==='ok'?'Em dia':'Produzir '+eQ(eNeed(x),x.u)+' '+esc(x.u)}</span></span>
+    <span class="bx"><span><i>Tem agora</i><b class="${st2}">${eQ(x.q,x.u)} <small>${esc(x.u)}</small></b></span><span><i>Mínimo</i><b>${x.min?eQ(x.min,x.u)+' <small>'+esc(x.u)+'</small>':'—'}</b></span><span><i>Ficha</i><b class="fi">${fi?'Ver ficha':'Criar'}</b></span></span></button>`}).join('')}</div>`:'<div class="panel"><p class="gempty">Nenhum item na categoria Produção própria.</p></div>'}
+  ${P.length&&!M.length?'<p class="note" style="margin-top:10px">Tudo em dia na produção.</p>':''}`}
+let esLot=1;
+function estProdX(c,E){const x=E.it.find(y=>y.id===esOpen),st2=eSt(x),pi=prodFind(c,x),R=pi>=0?prodS(c)[pi]:null;
+  const find=n=>{const k=nrm(n);if(!k)return null;return E.it.find(y=>y.cat!==EPROD&&nrm(y.n)===k)||E.it.find(y=>y.cat!==EPROD&&(nrm(y.n).includes(k)||k.includes(nrm(y.n))))};
+  const conv=(q,u,to)=>{if(u===to)return q;const a=UF[u],b=UF[to==='litro'?'L':to];if(a&&b&&a[0]===b[0])return q*a[1]/b[1];return null};
+  const ing=R?R.ing.filter(g=>g[0]).map(g=>{const y=find(g[0]),need=g[2]*esLot,have=y?conv(need,g[1],y.u):null,ok=y&&have!=null?y.q>=have:null;return {g,y,need,have,ok}}):[];
+  const falt=ing.filter(o=>o.ok===false).length,semE=ing.filter(o=>!o.y).length;
+  $('#esB').innerHTML=`<div class="esih gan" style="--d:0">${esBack('produzir','Preciso produzir')}<div class="esit"><div><h1>${esc(x.n)}</h1><p class="esif">Produção própria</p></div><span class="espl2 ${st2}">${st2==='zero'?'Zerado':st2==='low'?'Abaixo do mínimo':'Em dia'}</span></div></div>
+  <div class="esik gan" style="--d:1"><div><span>Tem agora</span><b class="${st2}">${eQ(x.q,x.u)} ${esc(x.u)}</b></div><div><span>Mínimo</span><b>${x.min?eQ(x.min,x.u)+' '+esc(x.u):'—'}</b></div><div><span>Precisa produzir</span><b>${st2==='ok'?'Nada agora':eQ(eNeed(x),x.u)+' '+esc(x.u)}</b></div><div><span>Uma receita rende</span><b>${R?nf(R.rq)+' '+esc(R.ru):'—'}</b></div></div>
+  ${R?`<div class="panel gan" style="--d:2"><div class="eschh"><h2>Ficha de produção</h2><span class="note">O que vai em ${esLot} receita${esLot!==1?'s':''} e o que tem no estoque</span><span class="eslot"><button type="button" data-eslot="-1" aria-label="Menos uma receita">−</button><b>${esLot}</b><button type="button" data-eslot="1" aria-label="Mais uma receita">+</button></span></div>
+    <div class="espi">${ing.map(o=>`<div class="${o.ok===false?'no':o.ok?'ok':'q'}"><span class="nm"><b>${esc(o.g[0])}</b><small>${o.y?esc(o.y.n):'Não achei no estoque'}</small></span><span><i>Vai na receita</i><b>${nf(o.need)} ${esc(o.g[1])}</b></span><span><i>Tem no estoque</i><b>${o.y?eQ(o.y.q,o.y.u)+' '+esc(o.y.u):'—'}</b></span><span class="sl">${o.ok===false?'Falta':o.ok?'Tem':o.y?'Confira':'Sem item'}</span></div>`).join('')||'<p class="gempty">A ficha ainda não tem insumos.</p>'}</div>
+    <p class="note" style="margin:12px 0 0">${falt?`Falta${falt>1?'m':''} ${falt} insumo${falt>1?'s':''} para fazer ${esLot} receita${esLot!==1?'s':''}. Dá para mandar para a cotação.`:ing.length&&!semE?'Tem tudo no estoque para produzir.':'"Confira" aparece quando a unidade da ficha é diferente da unidade do estoque (por exemplo, kg na ficha e pacote no estoque).'}</p></div>`
+  :`<div class="panel gan esfsem" style="--d:2"><div><h2>Ainda sem ficha de produção</h2><p class="note">Crie a ficha (o que vai e quanto rende) e o portal passa a mostrar aqui se os insumos estão no estoque.</p></div><button type="button" class="btn" data-esprf="new">Criar ficha de produção</button></div>`}
+  <div class="esiact gan" style="--d:3"><label class="coqt"><input inputmode="decimal" data-esmkq="${esc(x.id)}" placeholder="${st2==='ok'?'0':eQ(eNeed(x),x.u)}" aria-label="Quanto produziu"><span>${esc(x.u)}</span></label><button type="button" class="btn" data-esmk="${esc(x.id)}">Produzi</button>${R?`<button type="button" class="btn ghost" data-esprf="${pi}">Abrir ficha</button>`:''}</div>`}
 function estCntH(c,E){const cats=eCats(E).filter(k=>E.it.some(x=>x.cat===k));if(!esCntCat||!cats.includes(esCntCat))esCntCat=cats[0]||'';const L=E.it.filter(x=>x.cat===esCntCat).sort((a,b)=>a.n.localeCompare(b.n)),done=Object.keys(esCnt).length;
   $('#esB').innerHTML=`<div class="head"><div><h1>Contar estoque</h1><p>Vá na prateleira e digite quanto tem de cada item. Pode fazer por categoria. No fim o portal mostra o que sobrou e o que faltou.</p></div><button type="button" class="btn ghost" data-escntx>Sair sem salvar</button></div>
   <div class="panel gan" style="--d:0"><div class="fvpg"><span class="bar"><i style="width:${Math.round(done/E.it.length*100)}%"></i></span><small>${done} de ${E.it.length} contados</small></div>
@@ -1703,24 +1923,39 @@ function estCntH(c,E){const cats=eCats(E).filter(k=>E.it.some(x=>x.cat===k));if(
   <div class="bsbt"><button type="button" class="btn" data-escsv ${done?'':'disabled'}>Salvar contagem de ${done} ite${done!==1?'ns':'m'}</button></div>`}
 const pNum=v=>{v=String(v||'').trim();if(!v)return null;const n=parseFloat(v.replace(/\.(?=\d{3}(\D|$))/g,'').replace(',','.'));return isFinite(n)?n:null};
 const cap1=n=>n.charAt(0).toUpperCase()+n.slice(1);
+document.addEventListener('click',e=>{const nb=e.target.closest('[data-esnav]');if(!nb||!user||!user.c)return;const k=nb.dataset.esnav;esCnt=k==='cnt'?{}:null;esCntCat='';if(k!=='cnt')esV=k;if(k==='itens'){esCat='';esFo='';esF='';esQ=''}if(location.hash!=='#estoque')location.hash='estoque';else{estoque();window.scrollTo(0,0)}document.body.classList.remove('menu');});
 document.addEventListener('click',e=>{if(!user||!user.c||user.ger||location.hash!=='#estoque')return;const c=user.c,E=estS(c),t=e.target;
   const vv=t.closest('[data-esv]');if(vv){esV=vv.dataset.esv;esGo=null;estoque();window.scrollTo(0,0);return}
   const by=t.closest('[data-esby]');if(by){esBy=by.dataset.esby;esGo=null;estoque();return}
   const go=t.closest('[data-esgo]');if(go){esGo=esGo===go.dataset.esgo?'':go.dataset.esgo;estoque();return}
   const cg=t.closest('[data-escotg]');if(cg){const k=cg.dataset.escotg,B=eBuy(E.it).filter(x=>k==='*'||(esBy==='cat'?x.cat===k:(x.f||'Sem fornecedor')===k)),P={};B.forEach(x=>P['e:'+x.id]=Math.max(1,eNeed(x)));coNewInit(c,null,P);if(k!=='*'&&coNew){if(esBy==='cat')coCat=k;else coFo=k==='Sem fornecedor'?'-':k}if(k!=='*'&&coNew)coNew.t=(esBy==='cat'?k:k==='Sem fornecedor'?'Itens sem fornecedor':k)+' · '+dBR(iso(new Date()));location.hash='cotacao';return}
   const mk=t.closest('[data-esmk]');if(mk){const x=E.it.find(y=>y.id===mk.dataset.esmk),inp=document.querySelector(`[data-esmkq="${mk.dataset.esmk}"]`),q=pNum(inp&&inp.value)||eNeed(x);if(!q){miniOk('Digite quanto produziu.');return}x.q=+(x.q+q).toFixed(4);E.mov.push({id:x.id,t:'prod',q,at:Date.now()});save(c);estoque();miniOk(`${x.n}: +${eQ(q,x.u)} ${x.u}.`);if(!eMake(E.it).length)fogos('Produção em dia!');return}
-  const ct=t.closest('[data-escat]');if(ct){esCat=ct.dataset.escat;esOpen=null;estoque();return}
+  const ct=t.closest('[data-escat]');if(ct){esCat=ct.dataset.escat;esOpen=null;esV='itens';estoque();return}
   const al=t.closest('[data-esal]');if(al){esF=esF===al.dataset.esal?'':al.dataset.esal;estoque();return}
   if(t.closest('[data-esclr]')){esCat='';esFo='';esF='';esQ='';estoque();return}
-  if(t.closest('[data-escats]')){esCatEd=!esCatEd;estoque();return}if(t.closest('[data-escatsx]')){esCatEd=false;estoque();return}
-  if(t.closest('[data-escatn]')){const n=$('#esCn').value.trim();if(!n)return;const k=cap1(n.toLowerCase());if(eCats(E).some(y=>nrm(y)===nrm(k))){miniOk('Essa categoria já existe.');return}E.cats.push(k);save(c);estoque();miniOk('Categoria criada.');return}
+  if(t.closest('[data-escatn]')){const n=$('#esCn').value.trim();if(!n)return;const k=cap1(n.toLowerCase());if(eCats(E).some(y=>nrm(y)===nrm(k))){miniOk('Essa categoria já existe.');return}E.cats.push(k);if(esNewCat==='edit'){const x=E.it.find(y=>y.id===esOpen);if(x)x.cat=k}else if(esNewCat==='filt'){esCat=k}esNewCat=false;save(c);estoque();if(esAdd&&$('#esNc'))$('#esNc').value=k;miniOk('Categoria criada.');return}
   const cd=t.closest('[data-escatd]');if(cd){E.cats=E.cats.filter(k=>k!==cd.dataset.escatd);save(c);estoque();return}
-  if(t.closest('[data-esbf]')){const f=$('#esBf').value.trim();if(!f)return;const F=E.it.filter(x=>(!esCat||x.cat===esCat)&&(!esFo||(esFo==='-'?!x.f:x.f===esFo))&&eAl(x,esF)&&(!esQ||nrm(x.n).includes(nrm(esQ))));F.forEach(x=>x.f=f);save(c);estoque();miniOk(`Fornecedor definido em ${F.length} itens.`);return}
-  const op=t.closest('[data-esop]');if(op){esOpen=esOpen===op.dataset.esop?null:op.dataset.esop;estoque();return}
-  const mv=t.closest('[data-esmv]');if(mv){const x=E.it.find(y=>y.id===esOpen),q=pNum($('#esMq').value);if(!q||q<=0){miniOk('Digite a quantidade.');return}const k=mv.dataset.esmv,kk=k==='in'&&x.cat===EPROD?'prod':k;x.q=+(x.q+(k==='in'?q:-q)).toFixed(4);if(x.q<0)x.q=0;E.mov.push({id:x.id,t:kk,q,at:Date.now()});save(c);estoque();miniOk(k==='in'?'Entrada registrada.':'Saída registrada.');return}
-  const dl=t.closest('[data-esdel]');if(dl){E.it=E.it.filter(y=>y.id!==dl.dataset.esdel);esOpen=null;save(c);estoque();miniOk('Item tirado do estoque.');return}
+  if(t.closest('[data-esbf]')){const f=$('#esBf').value.trim();if(!f){miniOk('Escolha o fornecedor.');return}const F=E.it.filter(x=>(!esCat||x.cat===esCat)&&(!esFo||(esFo==='-'?!x.f:x.f===esFo))&&eAl(x,esF)&&(!esQ||nrm(x.n).includes(nrm(esQ))));F.forEach(x=>x.f=f);save(c);estoque();miniOk(`Fornecedor definido em ${F.length} itens.`);return}
+  const op=t.closest('[data-esop]');if(op){esOpen=op.dataset.esop;esV='item';esEdit=false;esMvOpen=false;esHf='';esMvT='in';estoque();window.scrollTo(0,0);return}
+  const px=t.closest('[data-esprx]');if(px){esOpen=px.dataset.esprx;esV='prodx';esLot=1;estoque();window.scrollTo(0,0);return}
+  const lt=t.closest('[data-eslot]');if(lt){esLot=Math.max(1,esLot+ +lt.dataset.eslot);estoque();return}
+  const pf=t.closest('[data-esprf]');if(pf){let i=pf.dataset.esprf;if(i==='new'){const x=E.it.find(y=>y.id===esOpen);prodS(c).push({n:x.n,rq:1,ru:x.u==='kg'||x.u==='g'?x.u:x.u==='litro'?'L':'un',ing:[['','kg',0,0]]});save(c);i=prodS(c).length-1}fTab='prod';location.hash='fichas';setTimeout(()=>abrirProd(+i),250);return}
+  if(t.closest('[data-esncx]')){esNewCat=false;estoque();return}
+  const mvo=t.closest('[data-esmvo]');if(mvo){esMvOpen=mvo.dataset.esmvo==='1';if(esMvOpen)esEdit=false;estoque();if(esMvOpen)$('#esMq')?.focus();return}
+  const mvt=t.closest('[data-esmvt]');if(mvt){esMvT=mvt.dataset.esmvt;estoque();$('#esMq')?.focus();return}
+  if(t.closest('[data-esedit]')){esEdit=!esEdit;if(esEdit)esMvOpen=false;estoque();return}
+  const hf=t.closest('[data-eshf]');if(hf){esHf=hf.dataset.eshf;estoque();return}
+  const c2=t.closest('[data-escat2]');if(c2){esCat=c2.dataset.escat2;esFo='';esF='';esQ='';esV='itens';estoque();window.scrollTo(0,0);return}
+  const f2=t.closest('[data-esfo2]');if(f2){esFo=f2.dataset.esfo2;esCat='';esF='';esQ='';esV='itens';estoque();window.scrollTo(0,0);return}
+  const vf=t.closest('[data-esvf]');if(vf){esF=vf.dataset.esvf;esCat='';esFo='';esQ='';esV='itens';estoque();window.scrollTo(0,0);return}
+  const cmi=t.closest('[data-escmvi]');if(cmi){const s=st(c);s.esI=String(+cmi.dataset.escmvi).replace('.',',');save(c);estoque();miniOk('Estoque inicial preenchido.');return}
+  if(t.closest('[data-escmvc]')){const s=st(c),mk=iso(new Date()).slice(0,7);s.cmvFat=s.cmvFat||{};s.cmvFat[mk]=$('#esCf').value.trim();save(c);estoque();return}
+  const mv=t.closest('[data-esmv]');if(mv){const x=E.it.find(y=>y.id===esOpen),q=pNum($('#esMq').value);if(!x)return;if(!q||q<=0){miniOk('Digite a quantidade.');return}const k=mv.dataset.esmv,kk=k==='in'&&x.cat===EPROD?'prod':k,pe=$('#esMp'),pr=pe?pNum(pe.value):null,o=($('#esMo')?.value||'').trim();
+    if(k==='in'&&pr>0){const base=Math.max(0,x.q);x.pm=base>0&&eP(x)?(base*eP(x)+q*pr)/(base+q):pr;x.pr=pr}
+    x.q=+(x.q+(k==='in'?q:-q)).toFixed(4);if(x.q<0)x.q=0;const m={id:x.id,t:kk,q,at:Date.now()};if(k==='in'&&pr>0)m.p=pr;else m.p=eP(x);if(o)m.o=o;E.mov.push(m);esMvOpen=false;save(c);estoque();miniOk(k==='in'?(kk==='prod'?'Produção registrada.':'Entrada registrada.'):k==='loss'?'Perda registrada.':'Saída registrada.');return}
+  const dl=t.closest('[data-esdel]');if(dl){E.it=E.it.filter(y=>y.id!==dl.dataset.esdel);esOpen=null;esV='itens';save(c);estoque();miniOk('Item tirado do estoque.');return}
   if(t.closest('[data-esadd]')){esAdd=true;estoque();$('#esNn').focus();return}if(t.closest('[data-esnx]')){esAdd=false;estoque();return}
-  if(t.closest('[data-esnok]')){const n=$('#esNn').value.trim();if(!n){miniOk('Coloque o nome.');return}const x={id:'n'+Date.now(),n:cap1(n),cat:$('#esNc').value,f:$('#esNf').value.trim(),u:$('#esNu').value,q:pNum($('#esNq').value)||0,min:pNum($('#esNm').value)||0,pr:pNum($('#esNp').value)||0,pm:null};E.it.push(x);esAdd=false;save(c);estoque();miniOk('Item adicionado.');return}
+  if(t.closest('[data-esnok]')){const n=$('#esNn').value.trim();if(!n){miniOk('Coloque o nome.');return}const x={id:'n'+Date.now(),n:cap1(n),cat:$('#esNc').value==='__nova'?eCats(E)[0]:$('#esNc').value,f:$('#esNf').value.trim(),u:$('#esNu').value,q:pNum($('#esNq').value)||0,min:pNum($('#esNm').value)||0,pr:pNum($('#esNp').value)||0,pm:null};E.it.push(x);esAdd=false;save(c);estoque();miniOk('Item adicionado.');return}
   if(t.closest('[data-esmore]')){esN+=40;estoque();return}
   if(t.closest('[data-escot]')){const P={};eBuy(E.it).forEach(x=>P['e:'+x.id]=Math.max(1,eNeed(x)));coNewInit(c,null,P);location.hash='cotacao';return}
   if(t.closest('[data-esexp]')){saveFile('estoque-'+c.nome.replace(/\W+/g,'-').toLowerCase()+'.csv','﻿'+[['Item','Categoria','Fornecedor','Quantidade','Unidade','Mínimo','Último preço','Preço médio','Valor em estoque','Situação']].concat(E.it.map(x=>[x.n,x.cat,x.f||'',eQ(x.q,x.u),x.u,eQ(x.min,x.u),(x.pr||0).toFixed(2).replace('.',','),x.pm?x.pm.toFixed(2).replace('.',','):'',eV(x).toFixed(2).replace('.',','),{zero:'Zerado',low:'Abaixo do mínimo',ok:'Ok'}[eSt(x)]])).map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(';')).join('\n'),'Estoque exportado');return}
@@ -1728,11 +1963,11 @@ document.addEventListener('click',e=>{if(!user||!user.c||user.ger||location.hash
   if(t.closest('[data-escntx]')){esCnt=null;estoque();return}
   const cc=t.closest('[data-escc]');if(cc){esCntCat=cc.dataset.escc;estoque();return}
   const sm=t.closest('[data-escsame]');if(sm){const x=E.it.find(y=>y.id===sm.dataset.escsame);esCnt[x.id]=x.q;estoque();return}
-  if(t.closest('[data-escsv]')){const ids=Object.keys(esCnt);let dv=0;ids.forEach(id=>{const x=E.it.find(y=>y.id===id);if(!x)return;dv+=(esCnt[id]-x.q)*eP(x);x.q=esCnt[id];E.mov.push({id,t:'cnt',q:esCnt[id],at:Date.now()})});E.cont.push({at:Date.now(),n:ids.length,dv});esCnt=null;save(c);estoque();fogos(`Contagem salva: ${ids.length} itens. ${Math.abs(dv)<1?'Bateu com o sistema.':dv<0?`Faltou ${brl2(-dv)} em mercadoria.`:`Sobrou ${brl2(dv)} em mercadoria.`}`)}});
+  if(t.closest('[data-escsv]')){const ids=Object.keys(esCnt);let dv=0;ids.forEach(id=>{const x=E.it.find(y=>y.id===id);if(!x)return;dv+=(esCnt[id]-x.q)*eP(x);x.q=esCnt[id];E.mov.push({id,t:'cnt',q:esCnt[id],at:Date.now()})});E.cont.push({at:Date.now(),n:ids.length,dv,v:+E.it.reduce((a,x)=>a+eV(x),0).toFixed(2)});esCnt=null;save(c);estoque();fogos(`Contagem salva: ${ids.length} itens. ${Math.abs(dv)<1?'Bateu com o sistema.':dv<0?`Faltou ${brl2(-dv)} em mercadoria.`:`Sobrou ${brl2(dv)} em mercadoria.`}`)}});
 document.addEventListener('change',e=>{if(location.hash!=='#estoque'||!user||!user.c)return;const t=e.target,c=user.c,E=estS(c);
-  if(t.id==='esSc'){esCat=t.value;esOpen=null;estoque();return}if(t.id==='esSf'){esFo=t.value;esOpen=null;estoque();return}if(t.id==='esSa'){esF=t.value;esOpen=null;estoque();return}
+  if(t.value==='__nova'&&(t.id==='esSc'||t.id==='esNc'||t.dataset.esf2==='cat')){esNewCat=t.id==='esSc'?'filt':t.id==='esNc'?'add':'edit';if(t.id==='esSc'){t.value=esCat}else if(t.dataset.esf2==='cat'){estoque()}else{t.value=eCats(E)[0]}const nn=$('#esB .esnc');if(!nn){const sv=['esNn','esNq','esNm','esNp'].map(id=>$('#'+id)?.value);estoque();['esNn','esNq','esNm','esNp'].forEach((id,i)=>{if($('#'+id)&&sv[i]!=null)$('#'+id).value=sv[i]})}$('#esCn')?.focus();return}if(t.id==='esSc'){esCat=t.value;esOpen=null;estoque();return}if(t.id==='esSf'){esFo=t.value;esOpen=null;estoque();return}if(t.id==='esSa'){esF=t.value;esOpen=null;estoque();return}
   if(t.dataset.escq!=null){const v=pNum(t.value);if(v==null)delete esCnt[t.dataset.escq];else esCnt[t.dataset.escq]=v;estoque();const nx=document.querySelector(`[data-escq="${t.dataset.escq}"]`)?.closest('.escr')?.nextElementSibling?.querySelector('[data-escq]');if(nx)nx.focus();return}
-  const f=t.dataset.esf2;if(f){const x=E.it.find(y=>y.id===esOpen);if(!x)return;if(f==='u'||f==='cat')x[f]=t.value;else if(f==='f')x.f=t.value.trim();else{const v=pNum(t.value);if(v==null)return;if(f==='q'&&v!==x.q)E.mov.push({id:x.id,t:'cnt',q:v,at:Date.now()});x[f]=v}save(c);estoque();miniOk('Salvo.')}});
+  const f=t.dataset.esf2;if(f){const x=E.it.find(y=>y.id===esOpen);if(!x)return;if(f==='n'){const v=t.value.trim();if(!v)return;x.n=cap1(v)}else if(f==='u'||f==='cat')x[f]=t.value;else if(f==='f')x.f=t.value.trim();else{const v=pNum(t.value);if(v==null)return;if(f==='q'&&v!==x.q)E.mov.push({id:x.id,t:'cnt',q:v,at:Date.now()});x[f]=v}save(c);estoque();miniOk('Salvo.')}});
 document.addEventListener('input',e=>{if(e.target.id==='esQ'){esQ=e.target.value;const pos=e.target.selectionStart;estoque();const q=$('#esQ');q.focus();q.setSelectionRange(pos,pos)}});
 
 
