@@ -67,8 +67,15 @@ Deno.serve(async (req) => {
     } catch (_) { /* segue só com o histórico */ }
 
     // 3) o que já temos e com o mesmo status não precisa de detalhe
-    const { data: tem } = await sb.from("vendas").select("pedido_id,status").eq("cnpj", CNPJ).gte("criado_em", ini.toISOString());
-    const have = new Map((tem || []).map((r) => [Number(r.pedido_id), r.status]));
+    // a API do banco devolve no máximo 1000 linhas por vez: lê em páginas
+    const have = new Map<number, string>();
+    for (let k = 0; k < 50; k++) {
+      const { data: tem, error: et } = await sb.from("vendas").select("pedido_id,status").eq("cnpj", CNPJ)
+        .gte("criado_em", ini.toISOString()).order("pedido_id").range(k * 1000, k * 1000 + 999);
+      if (et) throw new Error("erro ao ler as vendas salvas");
+      for (const r of tem || []) have.set(Number(r.pedido_id), r.status);
+      if (!tem || tem.length < 1000) break;
+    }
     const falta = [...ids.entries()].filter(([id, st]) => have.get(id) !== st).map(([id]) => id).slice(0, 280);
 
     const rows: Record<string, unknown>[] = [];
