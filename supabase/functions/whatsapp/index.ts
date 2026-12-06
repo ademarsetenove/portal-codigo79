@@ -1,0 +1,198 @@
+// WhatsApp da Código 79 (Cloud API oficial da Meta).
+// Público: GET ?t=<token> e POST {t, resp} para a pessoa aceitar ou recusar receber mensagens.
+// Dono (login): POST {acao:'status'} e POST {acao:'enviar', ids, tipo, texto}.
+// Agendador: POST {acao:'lembretes'} com o header x-c79-cron.
+import { createClient } from "npm:@supabase/supabase-js@2";
+
+const cors = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-c79-cron",
+  "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+};
+const json = (b: unknown, s = 200) =>
+  new Response(JSON.stringify(b), { status: s, headers: { ...cors, "Content-Type": "application/json" } });
+
+const TOKEN = Deno.env.get("WHATSAPP_TOKEN") || "";
+const PHONE = Deno.env.get("WHATSAPP_PHONE_ID") || "";
+const WABA = Deno.env.get("WHATSAPP_WABA_ID") || "";
+const VER = Deno.env.get("WHATSAPP_API_VERSION") || "v23.0";
+const G = `https://graph.facebook.com/${VER}`;
+const SITE = "portalcodigo79.com.br";
+const configurado = () => !!(TOKEN && PHONE && WABA);
+
+const MODELOS: { name: string; text: string; ex: string[] }[] = [
+  { name: "c79_teste", text: "Olá, {{1}}! Este é um teste do WhatsApp do Portal Código 79 para a {{2}}. A partir de agora você recebe por aqui os avisos combinados com a sua equipe.", ex: ["Maria", "Burgueria Sete Nove"] },
+  { name: "c79_recado", text: "Olá, {{1}}! Recado da {{2}}, enviado pelo Portal Código 79: {{3}}. Qualquer dúvida, fale direto com a sua equipe.", ex: ["Maria", "Burgueria Sete Nove", "a contagem do estoque de hoje fica para as 15h"] },
+  { name: "c79_contagem", text: "Olá, {{1}}! Hoje é dia de contar o estoque da {{2}}: {{3}}. Faça a contagem pelo portal em " + SITE + ".", ex: ["Maria", "Burgueria Sete Nove", "Curva A e Bebidas"] },
+  { name: "c79_zerados", text: "Olá, {{1}}! Na {{2}}, {{3}} itens do estoque estão zerados e {{4}} estão abaixo do mínimo. Veja o que comprar em " + SITE + ".", ex: ["Maria", "Burgueria Sete Nove", "5", "12"] },
+];
+const TIPO_MODELO: Record<string, string> = { teste: "c79_teste", recado: "c79_recado", contagem: "c79_contagem", zerados: "c79_zerados" };
+
+const limpa = (s: unknown, n = 400) => String(s ?? "").replace(/[\r\n\t]+/g, " ").replace(/ {4,}/g, "   ").trim().slice(0, n);
+
+async function graph(path: string, init?: RequestInit) {
+  const r = await fetch(G + path, { ...init, headers: { Authorization: `Bearer ${TOKEN}`, "Content-Type": "application/json", ...(init?.headers || {}) } });
+  const j = await r.json().catch(() => ({}));
+  return { ok: r.ok, j };
+}
+
+async function modelos(criar: boolean) {
+  const { ok, j } = await graph(`/${WABA}/message_templates?fields=name,status,language,category&limit=200`);
+  if (!ok) return { erro: (j as { error?: { message?: string } })?.error?.message || "Não consegui ler os modelos.", lista: [] as unknown[] };
+  const lista = ((j as { data?: { name: string; status: string; language: string }[] }).data || []).filter((m) => m.name.startsWith("c79_"));
+  if (criar) {
+    for (const m of MODELOS) {
+      if (lista.some((x) => x.name === m.name)) continue;
+      const r = await graph(`/${WABA}/message_templates`, {
+        method: "POST",
+        body: JSON.stringify({ name: m.name, language: "pt_BR", category: "UTILITY", components: [{ type: "BODY", text: m.text, example: { body_text: [m.ex] } }] }),
+      });
+      lista.push({ name: m.name, status: r.ok ? "PENDING" : "ERRO", language: "pt_BR" });
+    }
+  }
+  return { lista };
+}
+
+type Sb = ReturnType<typeof createClient>;
+async function enviar(sb: Sb, cnpj: string, ct: { id: string; telefone: string }, tipo: string, params: string[], chave?: string) {
+  const name = TIPO_MODELO[tipo];
+  const texto = params.join(" | ");
+  if (chave) {
+    const { error } = await sb.from("wa_envios").insert({ cnpj, contato_id: ct.id, tipo, chave, status: "enviando", texto });
+    if (error) return { ok: false, pulado: true };
+  }
+  const { ok, j } = await graph(`/${PHONE}/messages`, {
+    method: "POST",
+    body: JSON.stringify({
+      messaging_product: "whatsapp", to: ct.telefone, type: "template",
+      template: { name, language: { code: "pt_BR" }, components: [{ type: "body", parameters: params.map((t) => ({ type: "text", text: limpa(t) || "-" })) }] },
+    }),
+  });
+  const erro = ok ? null : ((j as { error?: { message?: string } })?.error?.message || "Falha ao enviar");
+  const wamid = ok ? (j as { messages?: { id: string }[] }).messages?.[0]?.id || null : null;
+  const reg = { status: ok ? "enviado" : "erro", erro, wamid };
+  if (chave) await sb.from("wa_envios").update(reg).eq("chave", chave);
+  else await sb.from("wa_envios").insert({ cnpj, contato_id: ct.id, tipo, texto, ...reg });
+  return { ok, erro };
+}
+
+// Data e dia da semana em Fortaleza (UTC-3, sem horário de verão).
+function hojeFor() {
+  const d = new Date(Date.now() - 3 * 3600e3);
+  const ymd = d.toISOString().slice(0, 10);
+  const t0 = Date.parse(ymd + "T00:00:00-03:00");
+  return { ymd, dow: d.getUTCDay(), t0 };
+}
+type Grp = { n?: string; fr?: string; dias?: number[]; last?: number };
+function devida(g: Grp, h: ReturnType<typeof hojeFor>) {
+  const last = g.last || 0;
+  if (g.fr === "dia") return last < h.t0;
+  if (g.fr === "sem") return (g.dias && g.dias.length ? g.dias : [1]).includes(h.dow) && last < h.t0;
+  if (g.fr === "quinz" || g.fr === "mes") { if (!last) return true; return last + (g.fr === "quinz" ? 15 : 30) * 864e5 <= Date.now(); }
+  return false;
+}
+const lista = (a: string[]) => a.length <= 1 ? (a[0] || "") : a.slice(0, -1).join(", ") + " e " + a[a.length - 1];
+
+async function lembretes(sb: Sb) {
+  if (!configurado()) return { ok: false, erro: "WhatsApp não configurado" };
+  const h = hojeFor();
+  const { data: cts } = await sb.from("wa_contatos").select("id,cnpj,nome,telefone,tipos").not("aceite_em", "is", null).is("recusa_em", null);
+  const porCnpj: Record<string, typeof cts> = {};
+  (cts || []).forEach((c) => { (porCnpj[c.cnpj] ||= []).push(c); });
+  let env = 0, err = 0;
+  for (const cnpj of Object.keys(porCnpj)) {
+    const { data: est } = await sb.from("estado").select("dados").eq("cnpj", cnpj).maybeSingle();
+    const E = (est?.dados as { est?: { it?: { q?: number; min?: number }[]; grp?: Grp[] } })?.est;
+    if (!E) continue;
+    const { data: cli } = await sb.from("clientes").select("nome").eq("cnpj", cnpj).maybeSingle();
+    const rest = cli?.nome || "sua empresa";
+    const grupos = (E.grp || []).filter((g) => devida(g, h)).map((g) => g.n || "Contagem");
+    const it = E.it || [];
+    const zer = it.filter((x) => !((x.q || 0) > 0)).length, bx = it.filter((x) => (x.q || 0) > 0 && (x.min || 0) > 0 && (x.q || 0) < (x.min || 0)).length;
+    for (const c of porCnpj[cnpj]!) {
+      const nome = String(c.nome).split(" ")[0];
+      if (c.tipos.includes("contagem") && grupos.length) {
+        const r = await enviar(sb, cnpj, c, "contagem", [nome, rest, lista(grupos.slice(0, 6))], `${c.id}:contagem:${h.ymd}`);
+        if (r.ok) env++; else if (!("pulado" in r)) err++;
+      }
+      if (c.tipos.includes("zerados") && (zer || bx)) {
+        const r = await enviar(sb, cnpj, c, "zerados", [nome, rest, String(zer), String(bx)], `${c.id}:zerados:${h.ymd}`);
+        if (r.ok) env++; else if (!("pulado" in r)) err++;
+      }
+    }
+  }
+  return { ok: true, enviados: env, erros: err };
+}
+
+Deno.serve(async (req) => {
+  if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
+  const url = Deno.env.get("SUPABASE_URL")!;
+  const sb = createClient(url, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
+
+  if (req.method === "GET") {
+    const t = new URL(req.url).searchParams.get("t") || "";
+    if (!/^[a-f0-9]{24}$/.test(t)) return json({ erro: "Link inválido." }, 404);
+    const { data: c } = await sb.from("wa_contatos").select("nome,funcao,cnpj,tipos,aceite_em,recusa_em").eq("token", t).maybeSingle();
+    if (!c) return json({ erro: "Link inválido." }, 404);
+    const { data: cli } = await sb.from("clientes").select("nome").eq("cnpj", c.cnpj).maybeSingle();
+    return json({ nome: c.nome, rest: cli?.nome || "", tipos: c.tipos, aceito: !!c.aceite_em && !c.recusa_em, recusado: !!c.recusa_em });
+  }
+  if (req.method !== "POST") return json({ erro: "Método não permitido." }, 405);
+  let b: Record<string, unknown>;
+  try { b = await req.json(); } catch { return json({ erro: "Pedido inválido." }, 400); }
+
+  if (b.t && b.resp) {
+    const t = String(b.t);
+    if (!/^[a-f0-9]{24}$/.test(t)) return json({ erro: "Link inválido." }, 404);
+    const sim = b.resp === "sim";
+    const { data, error } = await sb.from("wa_contatos")
+      .update(sim ? { aceite_em: new Date().toISOString(), recusa_em: null } : { recusa_em: new Date().toISOString() })
+      .eq("token", t).select("id").maybeSingle();
+    if (error || !data) return json({ erro: "Link inválido." }, 404);
+    return json({ ok: true, aceito: sim });
+  }
+
+  if (b.acao === "lembretes") {
+    const k = req.headers.get("x-c79-cron") || "";
+    const { data: ok } = await sb.rpc("wa_cron_ok", { p: k });
+    if (!ok) return json({ erro: "Não autorizado." }, 401);
+    return json(await lembretes(sb));
+  }
+
+  // Ações do dono: precisa do login.
+  const auth = req.headers.get("Authorization") || "";
+  if (!auth.startsWith("Bearer ")) return json({ erro: "Entre no portal primeiro." }, 401);
+  const us = createClient(url, Deno.env.get("SUPABASE_ANON_KEY")!, { auth: { persistSession: false }, global: { headers: { Authorization: auth } } });
+  const { data: cnpj } = await us.rpc("cnpj_dono");
+  if (!cnpj) return json({ erro: "Só o dono do restaurante pode fazer isso." }, 403);
+
+  if (b.acao === "status") {
+    if (!configurado()) return json({ configurado: false, modelos: [] });
+    const m = await modelos(true);
+    return json({ configurado: true, modelos: m.lista, erro: m.erro || null });
+  }
+
+  if (b.acao === "enviar") {
+    if (!configurado()) return json({ erro: "O WhatsApp da Código 79 ainda não está ligado." }, 400);
+    const tipo = b.tipo === "recado" ? "recado" : "teste";
+    const texto = limpa(b.texto, 500);
+    if (tipo === "recado" && texto.length < 3) return json({ erro: "Escreva o recado." }, 400);
+    const ids = (Array.isArray(b.ids) ? b.ids : []).map(String).slice(0, 30);
+    const { data: cts } = await us.from("wa_contatos").select("id,nome,telefone,aceite_em,recusa_em").in("id", ids);
+    const ok = (cts || []).filter((c) => c.aceite_em && !c.recusa_em);
+    if (!ok.length) return json({ erro: "Ninguém da lista aceitou receber ainda." }, 400);
+    const desde = new Date(Date.now() - 864e5).toISOString();
+    const { count } = await sb.from("wa_envios").select("id", { count: "exact", head: true }).eq("cnpj", cnpj).in("tipo", ["teste", "recado"]).gte("criado_em", desde);
+    if ((count || 0) + ok.length > 60) return json({ erro: "Limite de 60 mensagens por dia atingido." }, 429);
+    const { data: cli } = await sb.from("clientes").select("nome").eq("cnpj", cnpj).maybeSingle();
+    const rest = cli?.nome || "sua empresa";
+    let env = 0; const erros: string[] = [];
+    for (const c of ok) {
+      const nome = String(c.nome).split(" ")[0];
+      const r = await enviar(sb, String(cnpj), c, tipo, tipo === "recado" ? [nome, rest, texto] : [nome, rest]);
+      if (r.ok) env++; else erros.push(`${c.nome}: ${r.erro}`);
+    }
+    return json({ ok: true, enviados: env, erros, pulados: (cts || []).length - ok.length });
+  }
+  return json({ erro: "Ação desconhecida." }, 400);
+});
