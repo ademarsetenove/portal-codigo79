@@ -1139,6 +1139,12 @@ body.fvon{overflow:hidden}.fornV{position:fixed;inset:0;z-index:110;overflow:aut
 .cofil .eschips button{white-space:nowrap}
 @media(max-width:760px){.cofil{flex-direction:column;align-items:stretch}.cofil .eschips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:2px;margin:0 -2px}.cofil .eschips::-webkit-scrollbar{display:none}.cofo select{width:100%;min-width:0;box-sizing:border-box}}
 .rtst{position:fixed;left:50%;bottom:18px;transform:translate(-50%,20px);background:#1F2D3D;color:#fff;font-size:13px;padding:8px 14px;border-radius:999px;opacity:0;pointer-events:none;transition:opacity .4s,transform .4s;z-index:9999}.rtst.on{opacity:.92;transform:translate(-50%,0)}
+.store a{display:block;color:inherit;text-decoration:none;border-radius:10px;transition:background .3s}.store a:hover{background:rgba(255,255,255,.06)}
+.emf h2{font-size:17px;margin:0 0 10px}.emg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.emg .w2{grid-column:span 2}
+.emg label{display:flex;flex-direction:column;gap:5px;font-size:13px;font-weight:600;color:#3b4a58}
+.emg input,.emg select{font:inherit;font-size:15px;font-weight:400;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:inherit;width:100%;box-sizing:border-box;min-width:0}
+.emg input:disabled{background:#f3efeb;color:#6b7785}.emf .err{color:#B4432F;font-size:13.5px;min-height:18px;margin:10px 0 0}.emf .bsbt{display:flex;align-items:center;gap:12px}
+@media(max-width:760px){.emg{grid-template-columns:1fr 1fr}.emg .w2{grid-column:1/-1}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -1239,6 +1245,7 @@ body.fvon{overflow:hidden}.fornV{position:fixed;inset:0;z-index:110;overflow:aut
   </div>
 </section>
 
+<section class="view" id="v-empresa"><div id="emB"></div></section>
 <section class="view" id="v-estoque"><div id="esB"></div></section>
 <section class="view" id="v-cotacao"><div id="coB"></div></section>
 <section class="view" id="v-compras">
@@ -1563,13 +1570,13 @@ function st(c){ // estado editável por cliente
 const save=c=>LS.set('c79-'+c.cnpj,c._s);
 
 let user=null,curFicha=0;
-const IC={estoque:'<path d="M3 8l9-4 9 4v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/><path d="M7 20v-7h10v7M7 16h10"/>',cotacao:'<path d="M4 5h16v4H4zM6 9v10h12V9"/><path d="M9.5 13h5M9.5 16h3"/>',inicio:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',fichas:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/>',compras:'<path d="M3 4h2l2 12h11l2-8H6"/><circle cx="9" cy="20" r="1.5"/><circle cx="17" cy="20" r="1.5"/>',financeiro:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',assistente:'<path d="M4 5h16v11H9l-5 4z"/><path d="M9 10h.01M12 10h.01M15 10h.01"/>',mentoria:'<path d="M2 8l10-4 10 4-10 4z"/><path d="M6 10v5c3 2 9 2 12 0v-5"/>',consultor:'<circle cx="9" cy="8" r="3"/><path d="M3 20c0-3 3-5 6-5s6 2 6 5"/><circle cx="17" cy="9" r="2.5"/><path d="M16 15c3 0 5 2 5 5"/>',conta:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h4"/>',cpf:'<path d="M12 21s-7-4.5-9-9.5C1.6 7.8 4 5 7 5c2 0 3.4 1.1 5 3 1.6-1.9 3-3 5-3 3 0 5.4 2.8 4 6.5-2 5-9 9.5-9 9.5z"/>',aula:'<rect x="3" y="5" width="18" height="12" rx="2"/><path d="M10 9l5 2-5 2z"/><path d="M8 21h8"/>'};
+const IC={empresa:'<path d="M4 21V7l8-4 8 4v14"/><path d="M9 21v-5h6v5M8 10h2M14 10h2M8 13h2M14 13h2"/>',estoque:'<path d="M3 8l9-4 9 4v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/><path d="M7 20v-7h10v7M7 16h10"/>',cotacao:'<path d="M4 5h16v4H4zM6 9v10h12V9"/><path d="M9.5 13h5M9.5 16h3"/>',inicio:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',fichas:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/>',compras:'<path d="M3 4h2l2 12h11l2-8H6"/><circle cx="9" cy="20" r="1.5"/><circle cx="17" cy="20" r="1.5"/>',financeiro:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',assistente:'<path d="M4 5h16v11H9l-5 4z"/><path d="M9 10h.01M12 10h.01M15 10h.01"/>',mentoria:'<path d="M2 8l10-4 10 4-10 4z"/><path d="M6 10v5c3 2 9 2 12 0v-5"/>',consultor:'<circle cx="9" cy="8" r="3"/><path d="M3 20c0-3 3-5 6-5s6 2 6 5"/><circle cx="17" cy="9" r="2.5"/><path d="M16 15c3 0 5 2 5 5"/>',conta:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h4"/>',cpf:'<path d="M12 21s-7-4.5-9-9.5C1.6 7.8 4 5 7 5c2 0 3.4 1.1 5 3 1.6-1.9 3-3 5-3 3 0 5.4 2.8 4 6.5-2 5-9 9.5-9 9.5z"/>',aula:'<rect x="3" y="5" width="18" height="12" rx="2"/><path d="M10 9l5 2-5 2z"/><path d="M8 21h8"/>'};
 Object.assign(IC,{painel:'<rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="5" rx="2"/><rect x="13" y="10" width="8" height="11" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/>',clientes:IC.consultor,agendac:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',materiais:'<path d="M4 5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5M9 8h6"/>',mapa:'<path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/>',bsfin:'<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/>'});
 Object.assign(IC,{gag:'<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M8 14.5l2.2 2 4-4"/>',geq:'<circle cx="8" cy="8" r="3"/><circle cx="16" cy="8" r="3"/><path d="M2.5 19c0-3 2.5-5 5.5-5s5.5 2 5.5 5M10.5 19c0-3 2.5-5 5.5-5s5.5 2 5.5 5"/>',gfic:IC.fichas,gcomp:IC.compras,ghoje:IC.inicio,gdem:'<path d="M8 12.5l3 3 6-7"/><rect x="3" y="3" width="18" height="18" rx="4"/>',gfala:'<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9.5h8M8 12.5h5"/>',gia:IC.assistente,gcpf:IC.cpf,gideia:'<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>',gerente:'<circle cx="12" cy="7.5" r="3.5"/><path d="M4.5 21c0-4 3.4-6.5 7.5-6.5s7.5 2.5 7.5 6.5"/><path d="M12 14.5l-1.4 2.6L12 21l1.4-3.9z"/>'});
 const BSK=['painel','mapa','clientes','agendac','bsfin','materiais'],BSN={gerente:'Seu gerente',painel:'Painel',mapa:'Mapa dos clientes',clientes:'Clientes',agendac:'Agenda',bsfin:'Financeiro',materiais:'Materiais'};
 const ico=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg>`;
-const TABS=[['inicio','Início'],['fichas','Fichas técnicas'],['compras','Compras e CMV'],['estoque','Estoque'],['cotacao','Cotações'],['financeiro','Contas e DRE'],['assistente','Assistente IA'],['mentoria','Trilha e materiais'],['cpf','Seu CPF']];
-const GROUPS=[[null,['inicio']],['Você primeiro',['cpf']],['Cardápio e custo',['fichas','compras','estoque','cotacao']],['Vendas e financeiro',['financeiro']],['Mentoria',['assistente','mentoria']],['Seu restaurante',['gerente','acessos']]];
+const TABS=[['inicio','Início'],['fichas','Fichas técnicas'],['compras','Compras e CMV'],['estoque','Estoque'],['cotacao','Cotações'],['financeiro','Contas e DRE'],['assistente','Assistente IA'],['mentoria','Trilha e materiais'],['cpf','Seu CPF'],['empresa','Dados da empresa']];
+const GROUPS=[[null,['inicio']],['Você primeiro',['cpf']],['Cardápio e custo',['fichas','compras','estoque','cotacao']],['Vendas e financeiro',['financeiro']],['Mentoria',['assistente','mentoria']],['Seu restaurante',['empresa','gerente','acessos']]];
 const GK=['ghoje','gdem','gfala','gia','gcpf','gfic','gcomp','geq','gag'],GN={gag:'Sua agenda',geq:'Sua equipe',gfic:'Como fazer cada produto',gcomp:'O que chegou',ghoje:'Hoje',gdem:'Pedidos do dono',gfala:'Fale com o dono',gia:'Fale com o Tino',gcpf:'Como você está'};
 const PERMS=[['fichas','Fichas técnicas'],['compras','Compras e CMV'],['financeiro','Contas e DRE'],['assistente','Assistente IA'],['mentoria','Trilha e materiais']];
 const can=h=>!user||!user.ger?true:(h==='inicio'||GK.includes(h)||user.ger.perms.includes(h));
@@ -1578,7 +1585,7 @@ function nav(){
   let o='';if(user&&user.cons)o+=`<h4>Backstage</h4>`+BSK.map(a).join('')+(user.c?`<h4>Vendo: ${esc(user.c.nome)}</h4>`:'');
   if(user&&user.c)o+=GROUPS.map(([g,L])=>{L=L.filter(h=>h==='acessos'?!user.ger&&!user.cons:h==='cpf'?!user.ger&&(!user.cons||!!st(user.c).cpfShare):can(h));return L.length?(g?`<h4>${g}</h4>`:'')+L.map(a).join(''):''}).join('');
   $('#nav').innerHTML=o;$('#app').classList.toggle('out',!user);
-  $('#store').innerHTML=user&&user.c?`<b>${esc(user.c.nome)}</b><span>${esc(user.c.cid)}</span>`:'';
+  if(user&&user.c)empApply(user.c);$('#store').innerHTML=user&&user.c?(user.ger?`<b>${esc(user.c.nome)}</b><span>${esc(user.c.cid)}</span>`:`<a href="#empresa" title="Dados da empresa"><b>${esc(user.c.nome)}</b><span>${esc(user.c.cid)}</span></a>`):'';
   const nm=user?(user.cons?'Consultor':user.ger?user.ger.nome:user.c.nome):'';
   $('#who').innerHTML=user?`<span class="av">${esc(nm.split(' ').map(w=>w[0]).slice(0,2).join(''))}</span><span class="nm">${esc(user.cons?(user.c?'Consultor (vendo cliente)':'Consultor'):user.ger?user.ger.nome+' · gerente':'Proprietário')}</span><button id="sair" type="button">Sair</button>`:'';
   if(user)$('#sair').onclick=()=>{user=null;tab('E');$('#fLogin').reset();location.hash='entrar'};
@@ -1598,7 +1605,7 @@ function route(){
   document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+h));
   if(BSK.includes(h)&&user)user.c=null;
   if(user&&user.c&&!user.cons&&!user.ger){const S=LS.get('c79-seen',{});S[user.c.cnpj]=Date.now();LS.set('c79-seen',S)}
-  nav();({estoque,cotacao,gag,geq,gfic,gcomp,ghoje,gdem,gfala,gia,gcpf,gerente,inicio,compras,fichas,financeiro,assistente,mentoria,consultor,acessos,cpf,painel,clientes,agendac,materiais,mapa,bsfin})[h]?.();
+  nav();({empresa,estoque,cotacao,gag,geq,gfic,gcomp,ghoje,gdem,gfala,gia,gcpf,gerente,inicio,compras,fichas,financeiro,assistente,mentoria,consultor,acessos,cpf,painel,clientes,agendac,materiais,mapa,bsfin})[h]?.();
   scrollTo(0,0);
 }
 
@@ -1728,6 +1735,41 @@ document.addEventListener('change',e=>{if(location.hash!=='#estoque'||!user||!us
   const f=t.dataset.esf2;if(f){const x=E.it.find(y=>y.id===esOpen);if(!x)return;if(f==='u'||f==='cat')x[f]=t.value;else if(f==='f')x.f=t.value.trim();else{const v=pNum(t.value);if(v==null)return;if(f==='q'&&v!==x.q)E.mov.push({id:x.id,t:'cnt',q:v,at:Date.now()});x[f]=v}save(c);estoque();miniOk('Salvo.')}});
 document.addEventListener('input',e=>{if(e.target.id==='esQ'){esQ=e.target.value;const pos=e.target.selectionStart;estoque();const q=$('#esQ');q.focus();q.setSelectionRange(pos,pos)}});
 
+
+/* ===== Dados da empresa ===== */
+const UFS=['AC','AL','AP','AM','BA','CE','DF','ES','GO','MA','MT','MS','MG','PA','PB','PR','PE','PI','RJ','RN','RS','RO','RR','SC','SP','SE','TO'];
+const SEGS=['Hamburgueria','Pizzaria','Restaurante','Lanchonete','Bar e petiscaria','Cafeteria','Doceria e confeitaria','Comida japonesa','Açaí e sorveteria','Marmitaria','Padaria'];
+function empApply(c){const e=st(c).emp;if(!e)return;if(e.nome)c.nome=e.nome;if(e.dono)c.dono=e.dono;if(e.seg)c.seg=e.seg;if(e.cidade)c.cid=e.cidade+(e.uf?', '+e.uf:'')}
+function empresa(){const c=user.c,e=st(c).emp||{},[cid0,uf0]=String(c.cid||'').split(/,\s*/);const v=(k,d)=>esc(e[k]!=null?e[k]:d||'');
+  $('#emB').innerHTML=`<div class="head"><div><h1>Dados da empresa</h1><p>Confira e complete os dados do seu restaurante. Eles aparecem no portal e ajudam a equipe Código 79 a falar com você.</p></div></div>
+  <form class="panel emf gan" style="--d:0" id="emF" novalidate>
+    <h2>Restaurante</h2>
+    <div class="emg"><label class="w2">Nome do restaurante<input id="emNome" value="${v('nome',c.nome)}" required placeholder="Como o cliente conhece"></label>
+    <label class="w2">Razão social<input id="emRazao" value="${v('razao')}" placeholder="Como está no CNPJ"></label>
+    <label>CNPJ<input value="${fmtCnpj(c.cnpj)}" disabled></label>
+    <label>Tipo de negócio<input id="emSeg" list="emSegL" value="${v('seg',c.seg)}" placeholder="Ex.: Hamburgueria"><datalist id="emSegL">${SEGS.map(x=>`<option value="${x}">`).join('')}</datalist></label>
+    <label>Nome do dono<input id="emDono" value="${v('dono',c.dono)}"></label>
+    <label>WhatsApp<input id="emTel" inputmode="tel" value="${v('tel')}" placeholder="(85) 99999-9999"></label>
+    <label>E-mail<input id="emMail" type="email" value="${v('email')}" placeholder="contato@restaurante.com.br"></label>
+    <label>Instagram<input id="emInsta" value="${v('insta')}" placeholder="@seurestaurante"></label></div>
+    <h2 style="margin-top:20px">Endereço</h2>
+    <div class="emg"><label>CEP<input id="emCep" inputmode="numeric" value="${v('cep')}" placeholder="00000-000" maxlength="9"></label>
+    <label class="w2">Rua e número<input id="emEnd" value="${v('end')}" placeholder="Ex.: Rua das Flores, 79"></label>
+    <label>Bairro<input id="emBairro" value="${v('bairro')}"></label>
+    <label>Cidade<input id="emCid" value="${v('cidade',cid0)}"></label>
+    <label>Estado<select id="emUf"><option value="">Escolha</option>${UFS.map(u=>`<option${(e.uf||uf0||'')===u?' selected':''}>${u}</option>`).join('')}</select></label></div>
+    <p class="err" id="emErr" role="alert"></p>
+    <div class="bsbt"><button class="btn" type="submit">Salvar dados</button>${e.at?`<span class="note">Atualizado ${relT(e.at)}</span>`:''}</div>
+  </form>`}
+document.addEventListener('input',e=>{if(e.target.id==='emCep'){const d=e.target.value.replace(/\D/g,'').slice(0,8);e.target.value=d.length>5?d.slice(0,5)+'-'+d.slice(5):d}if(e.target.id==='emTel'){const d=e.target.value.replace(/\D/g,'').slice(0,11);e.target.value=d.length>6?`(${d.slice(0,2)}) ${d.slice(2,d.length-4)}-${d.slice(-4)}`:d.length>2?`(${d.slice(0,2)}) ${d.slice(2)}`:d}});
+document.addEventListener('submit',async ev=>{if(ev.target.id!=='emF')return;ev.preventDefault();const c=user.c,g=id=>$('#'+id).value.trim(),er=$('#emErr');
+  const e={nome:g('emNome'),razao:g('emRazao'),seg:g('emSeg'),dono:g('emDono'),tel:g('emTel'),email:g('emMail'),insta:g('emInsta'),cep:g('emCep'),end:g('emEnd'),bairro:g('emBairro'),cidade:g('emCid'),uf:$('#emUf').value,at:Date.now()};
+  if(!e.nome){er.textContent='Coloque o nome do restaurante.';return}if(e.email&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e.email)){er.textContent='Confira o e-mail.';return}
+  if(e.insta&&!e.insta.startsWith('@'))e.insta='@'+e.insta.replace(/^https?:\/\/(www\.)?instagram\.com\//,'').replace(/\/$/,'');
+  er.textContent='';st(c).emp=e;empApply(c);save(c);
+  if(typeof SB!=='undefined'&&SB&&user.real){const {error}=await SB.from('clientes').update({nome:e.nome,razao_social:e.razao||null,dono:e.dono||null,segmento:e.seg||null,telefone:e.tel||null,email:e.email||null,instagram:e.insta||null,cep:e.cep||null,endereco:e.end||null,bairro:e.bairro||null,cidade:e.cidade||null,uf:e.uf||null,atualizado_em:new Date().toISOString()}).eq('cnpj',c.cnpj);
+    if(error){er.textContent='Salvamos aqui, mas não conseguimos mandar para o servidor. Tente de novo em instantes.';return}}
+  nav();empresa();miniOk('Dados da empresa salvos.')});
 /* ===== Cotações com fornecedores ===== */
 const FUN=['pacote','caixa','fardo','saco','bandeja'];
 const PZ=['À vista (Pix)','Boleto 7 dias','Boleto 14 dias','Boleto 21 dias','Boleto 28 dias'];
@@ -3279,14 +3321,14 @@ const rtSched=()=>{clearTimeout(rtTimer);rtTimer=setTimeout(rtPush,1200)};
 if(REAL){const _set=LS.set.bind(LS);LS.set=(k,v)=>{_set(k,v);if(rtLoading)return;if(user&&user.real&&user.c&&k==='c79-'+user.c.cnpj)rtSched();else if(k==='c79-pub')pubSched()};
   addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&rtTimer){clearTimeout(rtTimer);rtTimer=null;rtPush()}});
   document.documentElement.classList.add('real')}
-function rtCliente(row){let c=CLIENTES.find(x=>x.cnpj===row.cnpj);if(!c){c=novoCliente(row.nome,row.cidade,row.cnpj,null,true)}c.real=true;c.nome=row.nome;if(row.dono)c.dono=row.dono;if(row.cidade)c.cid=row.cidade;return c}
+function rtCliente(row){let c=CLIENTES.find(x=>x.cnpj===row.cnpj);if(!c){c=novoCliente(row.nome,row.cidade,row.cnpj,null,true)}c.real=true;c.nome=row.nome;if(row.dono)c.dono=row.dono;if(row.cidade)c.cid=row.cidade+(row.uf&&!/,/.test(row.cidade)?', '+row.uf:'');if(row.segmento)c.seg=row.segmento;return c}
 async function rtMergeResp(c){if(!SB)return;const {data,error}=await SB.from('cot_resp').select('cot_id,forn_cnpj,dados').eq('cnpj',c.cnpj);if(error||!data||!data.length)return;
   const L=cotS(c);let ch=false;data.forEach(r=>{const Q=L.find(q=>q.id===r.cot_id);if(!Q||!r.dados||!r.dados.f)return;const i=Q.resp.findIndex(x=>(x.f&&x.f.cnpj||'').replace(/\D/g,'')===r.forn_cnpj);
     if(i<0){Q.resp.push(r.dados);ch=true}else if(JSON.stringify(Q.resp[i])!==JSON.stringify(r.dados)){Q.resp[i]=r.dados;ch=true}});
   if(ch){save(c);if(location.hash==='#cotacao'&&typeof cotacao==='function')cotacao()}}
 async function rtEntrar(cn,auto){const {data:pf}=await SB.from('perfis').select('cnpj,papel').maybeSingle();
   if(!pf||pf.papel!=='dono'||!pf.cnpj){await SB.auth.signOut();if(!auto)$('#lErr').textContent='Este acesso ainda não está liberado. Fale com a equipe Código 79.';return false}
-  const {data:cli}=await SB.from('clientes').select('cnpj,nome,dono,cidade').eq('cnpj',pf.cnpj).maybeSingle();if(!cli){await SB.auth.signOut();return false}
+  const {data:cli}=await SB.from('clientes').select('cnpj,nome,dono,cidade,uf,segmento').eq('cnpj',pf.cnpj).maybeSingle();if(!cli){await SB.auth.signOut();return false}
   const c=rtCliente(cli);const {data:est,error}=await SB.from('estado').select('dados').eq('cnpj',c.cnpj).maybeSingle();
   if(error){if(!auto)$('#lErr').textContent='Não conseguimos carregar seus dados. Confira a internet e tente de novo.';return false}
   let zr=false;if(est&&est.dados&&Object.keys(est.dados).length&&!est.dados.zr){const D=est.dados;est.dados={zr:1};if(D.est)est.dados.est=D.est;if(D.cot)est.dados.cot=D.cot;zr=true}
