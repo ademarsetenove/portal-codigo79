@@ -1,7 +1,7 @@
 // WhatsApp da Código 79 (Cloud API oficial da Meta).
 // Público: GET ?t=<token> e POST {t, resp} para a pessoa aceitar ou recusar receber mensagens.
 // Dono (login): POST {acao:'status'} e POST {acao:'enviar', ids, tipo, texto}.
-// Agendador: POST {acao:'lembretes'} com o header x-c79-cron.
+// Agendador (de hora em hora): POST {acao:'lembretes'} com o header x-c79-cron. Cada pessoa recebe no horário dela (hora, de Fortaleza); se uma rodada falhar, as 2 horas seguintes ainda mandam.
 import { createClient } from "npm:@supabase/supabase-js@2";
 
 const cors = {
@@ -81,7 +81,7 @@ function hojeFor() {
   const d = new Date(Date.now() - 3 * 3600e3);
   const ymd = d.toISOString().slice(0, 10);
   const t0 = Date.parse(ymd + "T00:00:00-03:00");
-  return { ymd, dow: d.getUTCDay(), t0 };
+  return { ymd, dow: d.getUTCDay(), t0, hora: d.getUTCHours() };
 }
 type Grp = { n?: string; fr?: string; dias?: number[]; last?: number };
 function devida(g: Grp, h: ReturnType<typeof hojeFor>) {
@@ -103,7 +103,7 @@ const lista = (a: string[]) => a.length <= 1 ? (a[0] || "") : a.slice(0, -1).joi
 async function lembretes(sb: Sb) {
   if (!configurado()) return { ok: false, erro: "WhatsApp não configurado" };
   const h = hojeFor();
-  const { data: cts } = await sb.from("wa_contatos").select("id,cnpj,nome,telefone,tipos").not("aceite_em", "is", null).is("recusa_em", null);
+  const { data: cts } = await sb.from("wa_contatos").select("id,cnpj,nome,telefone,tipos,hora").not("aceite_em", "is", null).is("recusa_em", null).lte("hora", h.hora).gte("hora", h.hora - 2);
   const porCnpj: Record<string, typeof cts> = {};
   (cts || []).forEach((c) => { (porCnpj[c.cnpj] ||= []).push(c); });
   let env = 0, err = 0;
