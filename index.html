@@ -1583,6 +1583,7 @@ button.gmore{background:none;border:0;padding:0;font-family:inherit;cursor:point
 .fimgb svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;margin-right:6px;vertical-align:-3px}
 .undot{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);z-index:95;background:#1F2D3D;color:#fff;padding:10px 10px 10px 20px;border-radius:999px;font-weight:600;font-size:14.5px;box-shadow:0 10px 30px rgba(0,0,0,.25);display:flex;gap:14px;align-items:center;max-width:calc(100vw - 24px);animation:undoIn .25s ease}.undot button{font:inherit;font-weight:700;background:#F5EFEB;color:#1F2D3D;border:0;border-radius:999px;padding:8px 16px;cursor:pointer}.undot.out{opacity:0;transition:opacity .3s}
 @keyframes undoIn{from{opacity:0;transform:translate(-50%,10px)}to{opacity:1;transform:translate(-50%,0)}}
+.fcnb{display:flex;flex-wrap:wrap;gap:8px}.mceg>span{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.mcegy{display:inline-flex}.mcegy button{font:inherit;font-size:13px;font-weight:700;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:9px;padding:5px 12px;cursor:pointer}.mcegy button[aria-pressed=true]{background:var(--b2);border-color:var(--b2);color:#fff}.mcegn{margin:-4px 0 6px;font-size:12.5px}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -3250,17 +3251,19 @@ document.addEventListener('click',e=>{const b=e.target.closest('.pick button');i
     const nx=document.querySelector(`#fEdit [data-cvj="${j}"]`);{if(!(g[2]>0))g[4]=F==='kg'?'g':F==='L'?'ml':'un';save(c);fichas();setTimeout(()=>{const q=document.querySelector(`#fEdit input[data-j="${j}"][data-k="2"]`);q?.focus();q?.select()},60)}}
   else{g[0]=nomeOk(inp.value).v;save(c);pickHide();fichas();document.querySelector(`#fEdit [data-cvj="${j}"]`)?.click()}},true);
 function taxS(c){const s=st(c);if(!s.tax)s.tax={imp:6,maq:3.5};return s.tax}
-function mcCalc(c,preco,ct,dl){const T=taxS(c),imp=preco*T.imp/100,maq=preco*T.maq/100,app=dl?preco*(+T.app||0)/100:0,sob=preco-imp-maq-app-ct;return {imp,maq,app,ct,sob,pc:preco?sob/preco*100:0}}
-function mcHTML(c,preco,ct,lbl,dl){const T=taxS(c),m=mcCalc(c,preco,ct,dl),ok=m.sob>0,o=lbl==='combo'?'Este combo':'Este produto';
+function mcCalc(c,preco,ct,ch,eg,cp){const T=taxS(c),imp=preco*T.imp/100,maq=preco*T.maq/100,app=ch==='mkt'?preco*(+T.app||0)/100:0,ent=(ch==='mkt'||ch==='delivery')&&eg>0?+eg:0,cup=ch==='mkt'&&cp>0?+cp:0,sob=preco-imp-maq-app-ent-cup-ct;return {imp,maq,app,ent,cup,ct,sob,pc:preco?sob/preco*100:0}}
+function mcHTML(c,preco,ct,lbl,ch,P){const T=taxS(c),dlv=ch==='mkt'||ch==='delivery',egOn=dlv&&P&&P.egOn,cpOn=ch==='mkt'&&P&&P.cpOn,m=mcCalc(c,preco,ct,ch,egOn?+P.egv||0:0,cpOn?+P.cpv||0:0),ok=m.sob>0,o=lbl==='combo'?'Este combo':'Este produto';
   return `<div class="mc"><h3>Quanto sobra de cada venda</h3>
   <div class="mcr"><span>Venda</span><b>${brl2(preco)}</b></div>
   <div class="mcr"><span>Imposto <input data-tax="imp" inputmode="decimal" value="${nf(T.imp)}" aria-label="Imposto em porcentagem">%</span><b>− ${brl2(m.imp)}</b></div>
   <div class="mcr"><span>Maquininha<span class="lg"> com antecipação</span> <span class="nw"><input data-tax="maq" inputmode="decimal" value="${nf(T.maq)}" aria-label="Taxa da maquininha com antecipação em porcentagem">%</span></span><b>− ${brl2(m.maq)}</b></div>
-  ${dl?`<div class="mcr"><span>Taxa do delivery<span class="lg"> (aplicativo)</span> <span class="nw"><input data-tax="app" inputmode="decimal" value="${nf(+T.app||0)}" aria-label="Taxa do delivery em porcentagem">%</span></span><b>− ${brl2(m.app)}</b></div>`:''}
+  ${ch==='mkt'?`<div class="mcr"><span>Taxa do aplicativo<span class="lg"> (marketplace)</span> <span class="nw"><input data-tax="app" inputmode="decimal" value="${nf(+T.app||0)}" aria-label="Taxa do aplicativo em porcentagem">%</span></span><b>− ${brl2(m.app)}</b></div>`:''}
+  ${dlv?`<div class="mcr mceg"><span>Entrega grátis? <span class="yn mcegy" role="group" aria-label="Entrega grátis"><button type="button" data-feg="1" aria-pressed="${!!egOn}">Sim</button><button type="button" data-feg="0" aria-pressed="${!egOn}">Não</button></span>${egOn?` <span class="nw">R$ <input id="fEgv" inputmode="decimal" value="${(+P.egv||0).toFixed(2).replace('.',',')}" aria-label="Quanto você paga pela entrega"></span>`:''}</span><b>${egOn?'− '+brl2(m.ent):'—'}</b></div>${egOn?'<p class="note mcegn">Quanto você paga ao entregador ou ao app por pedido, já que o cliente não paga a entrega.</p>':''}`:''}
+  ${ch==='mkt'?`<div class="mcr mceg"><span>Cupom pago pela loja? <span class="yn mcegy" role="group" aria-label="Cupom pago pela loja"><button type="button" data-fcp="1" aria-pressed="${!!cpOn}">Sim</button><button type="button" data-fcp="0" aria-pressed="${!cpOn}">Não</button></span>${cpOn?` <span class="nw">R$ <input id="fCpv" inputmode="decimal" value="${(+P.cpv||0).toFixed(2).replace('.',',')}" aria-label="Valor do cupom pago pela loja"></span>`:''}</span><b>${cpOn?'− '+brl2(m.cup):'—'}</b></div>${cpOn?'<p class="note mcegn">Desconto que sai do seu bolso em cada pedido. O cupom pago pelo iFood não entra aqui.</p>':''}`:''}
   <div class="mcr"><span>CMV (custo dos insumos)</span><b>− ${brl2(ct)}</b></div>
   <div class="mcr tot"><span>Margem de contribuição</span><b class="${ok?'up':'down'}">${brl2(m.sob)} <small>(${pct(m.pc)})</small></b></div>
   <p class="mct ${ok?'':'bad'}">${ok?`${o} está sobrando <b>${brl2(m.sob)}</b> para seus custos fixos e variáveis.`:`${o} não paga nem o imposto, a maquininha e o CMV. Cada venda tira ${brl2(-m.sob)} do caixa.`}</p>
-  <p class="note" style="margin:4px 0 0">Imposto e maquininha valem para todos os produtos do restaurante.${dl?' A taxa do delivery vale para todos os produtos de delivery. Se vende só no delivery próprio, deixe em 0.':''}</p></div>`}
+  <p class="note" style="margin:4px 0 0">Imposto e maquininha valem para todos os produtos do restaurante.${ch==='mkt'?' A taxa do aplicativo vale para todos os produtos do marketplace.':''}</p></div>`}
 /* nomes: corretor + padrão "Primeira letra maiúscula" */
 const ORTO={mussarela:'muçarela',mucarela:'muçarela',muzzarela:'muçarela',mozarela:'muçarela',file:'filé',camarao:'camarão',feijao:'feijão',limao:'limão',acucar:'açúcar',pao:'pão',oleo:'óleo',calabreza:'calabresa',tilapia:'tilápia',agua:'água',cafe:'café',acai:'açaí',linguica:'linguiça',lingüiça:'linguiça',maracuja:'maracujá',caja:'cajá',abobora:'abóbora',brocolis:'brócolis',brocolos:'brócolis',pure:'purê',chesse:'cheese',chedar:'cheddar',ceddar:'cheddar',hamburguer:'hambúrguer',brioxe:'brioche',brioche:'brioche',hamburger:'hambúrguer',maionese:'maionese',mainese:'maionese',macarrao:'macarrão',salmao:'salmão',acem:'acém',patinho:'patinho',musculo:'músculo',coracao:'coração',pimentao:'pimentão',alcatra:'alcatra',picanha:'picanha',paprica:'páprica',oregano:'orégano',manjericao:'manjericão',pessego:'pêssego',limonada:'limonada',refrigerante:'refrigerante',refri:'refrigerante',cachaca:'cachaça',cerveija:'cerveja',espetinho:'espetinho',queijo:'queijo',quejo:'queijo',presunto:'presunto',frango:'frango',fango:'frango',bacom:'bacon',beicon:'bacon',tomatte:'tomate',cebolla:'cebola',farinha:'farinha',fermento:'fermento',acafrao:'açafrão',gengibre:'gengibre',tempero:'tempero',dende:'dendê',coco:'coco',caldo:'caldo',feijoada:'feijoada',aipim:'aipim',mandioca:'mandioca',maca:'maçã',sorvete:'sorvete',chocolate:'chocolate'};
 function nomeOk(v){const raw=String(v||'').replace(/\s+/g,' ').trim();if(!raw)return {v:raw,fix:[]};const fix=[];
@@ -3364,7 +3367,7 @@ function fichas(){
   $('#fTitle').textContent=ac.length?`${ac.length} de ${P.length} produtos prontos acima da meta de CMV`:`Todos os ${P.length} produtos prontos dentro da meta`;
   prodSync(c);const IN=Object.values(insS(c));
   if(fTab!=='pratos'){$('#fTitle').textContent=fTab==='prod'?'Sua produção própria':fTab==='insumos'?`Seus insumos`:fTab==='combos'?'Seus combos':'Suas promoções';$('#fTitle').nextElementSibling.textContent=fTab==='prod'?'O que você mesmo prepara, como maionese, molhos e massas. Vira insumo para usar nos produtos.':fTab==='insumos'?'Cadastre do jeito que você compra. O portal converte para a receita.':fTab==='combos'?'Junte produtos prontos e veja o CMV e quanto sobra do combo.':'Escolha a força da promoção e veja se ela vale a pena.'}else $('#fTitle').nextElementSibling.textContent='Toque num produto pronto para ver a ficha, o CMV e quanto sobra de cada venda.';
-  $('#fTabs').innerHTML=`<span class="fseg" role="group" aria-label="Ver"><button type="button" data-t="insumos" aria-pressed="${fTab==='insumos'}">Insumos</button><button type="button" data-t="prod" aria-pressed="${fTab==='prod'}">Produção própria</button><button type="button" data-t="pratos" aria-pressed="${fTab==='pratos'}">Produtos prontos</button><button type="button" data-t="combos" aria-pressed="${fTab==='combos'}">Combos</button><button type="button" data-t="promos" aria-pressed="${fTab==='promos'}">Promoções</button></span>`;$('#fChips').innerHTML=(fTab!=='pratos'?'':[['todos','Todos',P.length],['acima','Acima da meta',ac.length],['ok','Na meta',P.length-ac.length]].concat(P.some(x=>x.p.cn)?[['salao','Salão',P.filter(x=>x.p.cn!=='delivery').length],['delivery','Delivery',P.filter(x=>x.p.cn!=='salao').length]]:[]).map(([k,t,n])=>`<button type="button" role="tab" data-f="${k}" aria-selected="${fFil===k}">${t}<span>${n}</span></button>`).join(''));
+  $('#fTabs').innerHTML=`<span class="fseg" role="group" aria-label="Ver"><button type="button" data-t="insumos" aria-pressed="${fTab==='insumos'}">Insumos</button><button type="button" data-t="prod" aria-pressed="${fTab==='prod'}">Produção própria</button><button type="button" data-t="pratos" aria-pressed="${fTab==='pratos'}">Produtos prontos</button><button type="button" data-t="combos" aria-pressed="${fTab==='combos'}">Combos</button><button type="button" data-t="promos" aria-pressed="${fTab==='promos'}">Promoções</button></span>`;$('#fChips').innerHTML=(fTab!=='pratos'?'':[['todos','Todos',P.length],['acima','Acima da meta',ac.length],['ok','Na meta',P.length-ac.length]].concat(P.some(x=>x.p.cn)?FCNS.map(k=>[k,FCN[k],P.filter(x=>!x.p.cn||x.p.cn===k).length]):[]).map(([k,t,n])=>`<button type="button" role="tab" data-f="${k}" aria-selected="${fFil===k}">${t}<span>${n}</span></button>`).join(''));
   if(fTab==='prod'){const P=prodS(c),I=insS(c);
     $('#fichas').innerHTML=lstHTML('<button type="button" class="btn sm" id="novoProd">+ Nova produção</button>','Buscar produção',P.map((p,i)=>({p,i})).filter(({p})=>nrm(p.n).includes(nrm(fQ))).map(({p,i})=>{const ii=I[p.n.toLowerCase()],F=fam(p.ru);return rowHTML(`data-prod="${i}"`,p.n,`Rende ${nf(p.rq)} ${p.ru}`,'',brl2(ii?insCost(ii):0),`por ${F==='un'?'unidade':F}`,'',p.foto)}).join(''),'');lstBind();
     if(!$('#fDrw').hidden&&drwMode==='prod')ficha();return}
@@ -3382,7 +3385,7 @@ function fichas(){
      <p class="note" style="margin:10px 4px 0">${IN.length} insumos. Toque em um para ver a conversão ou mudar o preço.</p></div>`;
     const qi=$('#insQ');qi.oninput=()=>{fIns=qi.value;const pos=qi.selectionStart;fichas();const n=$('#insQ');n.focus();n.setSelectionRange(pos,pos)};
     if(!$('#fDrw').hidden&&drwMode==='ins')insDrw(drwIns);return}
-  const L=P.filter(x=>fFil==='todos'||(fFil==='acima'?x.cm>s.meta:fFil==='ok'?x.cm<=s.meta:fFil==='salao'?x.p.cn!=='delivery':x.p.cn!=='salao')).sort((a,b)=>b.cm-a.cm);
+  const L=P.filter(x=>fFil==='todos'||(fFil==='acima'?x.cm>s.meta:fFil==='ok'?x.cm<=s.meta:!x.p.cn||x.p.cn===fFil)).sort((a,b)=>b.cm-a.cm);
   $('#fichas').innerHTML=lstHTML('<button type="button" class="btn sm" id="novaF">+ Cadastre o produto que você vende</button>','Buscar produto',L.filter(({p})=>nrm(p.n).includes(nrm(fQ))).map(({p,i,cm})=>{const ok=cm<=s.meta;return rowHTML(`data-i="${i}"`,p.n,(p.cn?FCN[p.cn]+' · ':'')+(ok?'Na meta':'Acima da meta'),ok?'ok':'bad',pct(cm),`CMV · venda ${brl2(p.p)}`,ok?'up':'down',p.foto)}).join(''),'');lstBind();
   if(!$('#fDrw').hidden&&drwMode==='ficha')ficha();
 }
@@ -3421,7 +3424,7 @@ function fEsSave(c,id){const E=estS(c),x=E.it.find(y=>y.id===id);if(!x)return fa
   x.n=n;x.cat=v('fqCat')||x.cat;x.f=v('fqF').trim();x.u=v('fqU')||x.u;x.fu=fu;x.uf=v('fqUf')||x.uf;x.uc=v('fqUc')||x.uc;x.cf=cf;
   if(pr!=null&&pr>=0&&pr!==x.pr){x.pr=pr;x.pm=null}if(mn!=null&&mn>=0)x.min=mn;if(q!=null&&q>=0&&q!==x.q){E.mov.push({id:x.id,t:'cnt',q,at:Date.now()});x.q=q}
   try{eInsSync(c)}catch(e){}save(c);return true}
-const FCN={salao:'Salão',delivery:'Delivery'};
+const FCN={salao:'Salão',delivery:'Delivery próprio',mkt:'Marketplace'},FCNS=['salao','delivery','mkt'];
 /* ===== Imagem da ficha para a equipe (sem custos) ===== */
 let fMpT=null;document.addEventListener('input',e=>{if(e.target.id!=='fMp'||!user||!user.c)return;const p0=curRec(user.c);if(!p0)return;p0.mp=e.target.value;clearTimeout(fMpT);fMpT=setTimeout(()=>save(user.c),600)});
 document.addEventListener('click',e=>{if(e.target.closest('#fImg')&&user&&user.c){const p0=curRec(user.c);if(p0){const m=$('#fMp');if(m)p0.mp=m.value;fichaImg(user.c,p0,drwMode==='prod')}}});
@@ -3467,15 +3470,15 @@ async function fichaImg(c,p,prod){try{await Promise.all(['800 60px Sora','700 30
     const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=fn;document.body.appendChild(a);a.click();a.remove();miniOk('Imagem da ficha baixada. Mande no grupo da equipe.')},'image/png')}
 
 function fTwin(c,p){return p&&p.tw?st(c).pratos.find(q=>q!==p&&q.tw===p.tw):null}
-function fCnH(c,p){const tw=fTwin(c,p),ot=p.cn==='salao'?'delivery':p.cn==='delivery'?'salao':null;
-  return `<div class="fcnw"><span class="lb">Onde este produto é vendido</span><div class="yn fcn" role="group" aria-label="Onde é vendido">${[['salao','Salão'],['delivery','Delivery'],['','Nos dois, igual']].map(([k,t])=>`<button type="button" data-fcn="${k}" aria-pressed="${(p.cn||'')===k}">${t}</button>`).join('')}</div>
-  <p class="note">${!p.cn?'Se no delivery vai embalagem ou muda a porção, escolha Salão ou Delivery e crie a outra versão. Cada uma tem seu custo e seu preço.':tw?`A versão do ${FCN[tw.cn]||'outro canal'} é <b>${esc(tw.n)}</b>.`:`Ainda não tem a versão do ${FCN[ot].toLowerCase()}.`}</p>
-  ${p.cn?(tw?`<button type="button" class="btn ghost sm" data-fcntw="go">Abrir a versão do ${FCN[tw.cn].toLowerCase()}</button>`:`<button type="button" class="btn sm" data-fcntw="new">+ Criar a versão do ${FCN[ot].toLowerCase()}</button>`):''}</div>`}
-function fCnTwin(c,i){const s=st(c),p=s.pratos[i];if(!p||!p.cn)return -1;const ot=p.cn==='salao'?'delivery':'salao';
-  const base=p.n.replace(/\s*\((salão|salao|delivery)\)\s*$/i,'').trim();p.tw=p.tw||('t'+Date.now().toString(36));
-  if(!/\((salão|salao|delivery)\)\s*$/i.test(p.n)&&!s.pratos.some(q=>q!==p&&q.n===base)){}
+function fTwins(c,p){return p&&p.tw?st(c).pratos.filter(q=>q!==p&&q.tw===p.tw):[]}
+function fCnH(c,p){const T=fTwins(c,p),miss=p.cn?FCNS.filter(k=>k!==p.cn&&!T.some(q=>q.cn===k)):[];
+  return `<div class="fcnw"><span class="lb">Onde este produto é vendido</span><div class="yn fcn" role="group" aria-label="Onde é vendido">${[['salao','Salão'],['delivery','Delivery próprio'],['mkt','Marketplace'],['','Em todos, igual']].map(([k,t])=>`<button type="button" data-fcn="${k}" aria-pressed="${(p.cn||'')===k}">${t}</button>`).join('')}</div>
+  <p class="note">${!p.cn?'Se no delivery vai embalagem, muda a porção ou o preço, escolha o canal e crie as outras versões. Cada uma tem seu custo e seu preço.':p.cn==='mkt'?'No marketplace (iFood e outros) entra a taxa do aplicativo.':p.cn==='delivery'?'No delivery próprio não tem taxa de aplicativo.':'No salão não tem embalagem nem entrega.'}${T.length?` Outras versões: ${T.map(q=>`<b>${esc(q.n)}</b>`).join(', ')}.`:''}</p>
+  ${p.cn?`<div class="fcnb">${T.map(q=>`<button type="button" class="btn ghost sm" data-fcntw="go" data-k="${st(c).pratos.indexOf(q)}">Abrir ${esc(FCN[q.cn]||'outra versão')}</button>`).join('')}${miss.map(k=>`<button type="button" class="btn sm" data-fcntw="new" data-ch="${k}">+ Versão ${k==='salao'?'do salão':k==='mkt'?'do marketplace':'do delivery próprio'}</button>`).join('')}</div>`:''}</div>`}
+function fCnTwin(c,i,ot){const s=st(c),p=s.pratos[i];if(!p||!p.cn||!ot)return -1;
+  const base=p.n.replace(/\s*\((salão|salao|delivery|delivery próprio|marketplace)( \d+)?\)\s*$/i,'').trim();p.tw=p.tw||('t'+Date.now().toString(36));
   let n=`${base} (${FCN[ot]})`;let k=2;while(s.pratos.some(q=>q.n===n))n=`${base} (${FCN[ot]} ${k++})`;
-  const q=JSON.parse(JSON.stringify(p));delete q.foto;if(p.foto)q.foto=p.foto;q.n=n;q.cn=ot;q.tw=p.tw;if(ot==='delivery'&&!q.embOn){q.embOn=true;q.emb=+q.emb||0}
+  const q=JSON.parse(JSON.stringify(p));q.n=n;q.cn=ot;q.tw=p.tw;if(ot!=='salao'&&!q.embOn){q.embOn=true;q.emb=+q.emb||0}if(ot==='salao'){q.egOn=false}
   s.pratos.splice(i+1,0,q);save(c);return i+1}
 function ficha(){
   const c=user.c,s=st(c),p0=curRec(c);if(!p0){fecharFicha();return}const p=drwMode==='prod'?{...p0,p:1}:p0;
@@ -3496,7 +3499,7 @@ function ficha(){
     ${p0.embOn?`<label class="embv">Custo da embalagem R$ <input id="fEmb" inputmode="decimal" value="${(+p0.emb||0).toFixed(2).replace('.',',')}" aria-label="Custo da embalagem em reais"></label>`:''}</div>
   <div class="cbstep cst"><span class="cbn">2</span><div><h3>Custo e preço</h3><p class="note">Calculado a partir da ficha acima.</p></div></div>
   <div class="fx-st"><div><span>Custo</span><b>${brl2(ct)}</b></div><div><span>CMV</span><b class="${ok?'up':'down'}">${pct(cm)}</b></div><div><span>Meta</span><b>${s.meta}%</b></div></div>
-  ${mcHTML(c,p.p,ct,'prod',p0.cn==='delivery')}
+  ${mcHTML(c,p.p,ct,'prod',p0.cn||'',p0)}
   ${ok?`<div class="fx-ok">✓ Dentro da meta. Sobram ${brl2(p.p*s.meta/100-ct)} de folga no custo.</div>`:fix}
   <div class="fmpw"><label for="fMp">Modo de preparo <span class="note">(vai na imagem para a equipe; um passo por linha)</span></label><textarea id="fMp" rows="4" placeholder="Ex.:\nSelar o blend 2 min de cada lado\nQueijo por cima e abafar 30 s\nMontar: pão, molho, blend, salada">${esc(p0.mp||'')}</textarea></div>
   <div class="fxsv"><button class="btn" id="saveF" type="button">Salvar</button><button class="btn ghost sm fimgb" id="fImg" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 16l5-5 4 4 3-3 6 6M15 9h.01"/></svg>Imagem para a equipe</button><button class="btn ghost sm" id="delF" type="button">Excluir ficha</button></div>
@@ -3525,6 +3528,7 @@ $('#fEdit').onchange=e=>{if(drwMode==='promo'){const c=user.c,k=prS(c)[curPr],t=
   if(drwMode==='combo'){const c=user.c,k=cbS(c)[curCb],t=e.target;if(t.dataset.cbf==='n')k.n=t.value.trim()||k.n;else if(t.dataset.cbf==='p'){const v=num(t.value);if(v>0)k.p=v}else if(t.dataset.cbf==='cm'){const v=num(t.value);if(v>=10&&v<=80)k.cm=v}else if(t.dataset.cbj!=null){const x=k.it[+t.dataset.cbj];if(t.dataset.cbk==='n')x.n=t.value;else{const v=Math.round(num(t.value));if(v>0)x.q=v}}save(c);fichas();return}
   if(e.target.id==='prdQ'||e.target.id==='prdU'){const c=user.c,p=prodS(c)[curProd];if(e.target.id==='prdQ'){const v=num(e.target.value);if(v>0)p.rq=v}else p.ru=e.target.value;save(c);fichas();return}
   if(e.target.closest('.conv')||(drwMode!=='ficha'&&drwMode!=='prod')){const b=e.target.closest('.conv');if(b)convCalc(b);return}const c=user.c,s=st(c),p=curRec(c),t=e.target;
+  if(t.id==='fEgv'||t.id==='fCpv'){const v=num(t.value);if(v>=0){if(t.id==='fEgv'){p.egv=v;taxS(c).egv=v}else{p.cpv=v;taxS(c).cpv=v}}save(c);fichas();return}
   if(t.id==='fEmb'){const v=num(t.value);if(v>=0)p.emb=v;save(c);fichas();return}
   if(t.id==='fN')p.n=t.value.trim()||p.n;else if(t.id==='fP'){const v=num(t.value);if(v>0)p.p=v}
   else if(t.dataset.du){p.ing[+t.dataset.j][4]=t.value}
@@ -3535,7 +3539,7 @@ $('#fEdit').addEventListener('change',e=>{if(e.target.id==='fqU')document.queryS
 $('#fEdit').onclick=e=>{const c=user.c,s=st(c),p=curRec(c);
   const yn=e.target.closest('[data-yn]');if(yn){const b=yn.closest('.conv');b.querySelectorAll('[data-yn]').forEach(x=>x.setAttribute('aria-pressed',x===yn));b.querySelectorAll('.pe').forEach(x=>x.hidden=yn.dataset.yn==='0');convCalc(b);if(yn.dataset.yn==='1')b.querySelector('[data-cv=pt]').focus();return}
   const fcn=e.target.closest('[data-fcn]');if(fcn&&drwMode==='ficha'){p.cn=fcn.dataset.fcn||undefined;if(!p.cn)delete p.cn;save(c);fichas();ficha();return}
-  const fct=e.target.closest('[data-fcntw]');if(fct&&drwMode==='ficha'){if(fct.dataset.fcntw==='go'){const tw=fTwin(c,p);const k=st(c).pratos.indexOf(tw);if(k>=0)abrirFicha(k);return}const k=fCnTwin(c,curFicha);if(k>=0){fichas();abrirFicha(k);miniOk('Versão criada. Ajuste embalagem e preço.')}return}
+  const fct=e.target.closest('[data-fcntw]');if(fct&&drwMode==='ficha'){if(fct.dataset.fcntw==='go'){const k=+fct.dataset.k;if(k>=0)abrirFicha(k);return}const k=fCnTwin(c,curFicha,fct.dataset.ch);if(k>=0){fichas();abrirFicha(k);miniOk('Versão criada. Ajuste embalagem e preço.')}return}
   const fq=e.target.closest('[data-fesq]');if(fq){fEsModal(c,fq.dataset.fesq);return}
   if(e.target.closest('[data-esqok]')){const id=e.target.closest('[data-esqid]').dataset.esqid;if(fEsSave(c,id)){$('#fEdit .cvmod')?.remove();fichas();if(!$('#fDrw').hidden&&(drwMode==='ficha'||drwMode==='prod'))ficha();miniOk('Salvo no estoque. A ficha já usa o custo novo.')}return}
   if(e.target.closest('[data-esqopen]')){const id=e.target.closest('[data-esqid]').dataset.esqid;$('#fEdit .cvmod')?.remove();fecharFicha();esV='item';esOpen=id;esEdit=true;if(location.hash==='#estoque')estoque();else location.hash='#estoque';return}
@@ -3561,6 +3565,7 @@ $('#fEdit').onclick=e=>{const c=user.c,s=st(c),p=curRec(c);
     else if(a.dataset.cbact==='del'){cbS(c).splice(curCb,1);save(c);fecharFicha();fichas()}return}
   if(drwMode!=='ficha'&&drwMode!=='prod')return;
   const ac=e.target.closest('[data-act]');if(ac&&ac.dataset.act==='preco'){p.p=+ac.dataset.v;save(c);fichas();miniOk('Preço ajustado. Produto dentro da meta!');return}
+  const feg=e.target.closest('[data-feg],[data-fcp]');if(feg&&drwMode==='ficha'){const T=taxS(c);if(feg.dataset.feg!=null){p.egOn=feg.dataset.feg==='1';if(p.egOn&&p.egv==null)p.egv=+T.egv||0}else{p.cpOn=feg.dataset.fcp==='1';if(p.cpOn&&p.cpv==null)p.cpv=+T.cpv||0}save(c);fichas();if(p.egOn||p.cpOn)setTimeout(()=>{const x=$(feg.dataset.feg!=null?'#fEgv':'#fCpv');x?.focus();x?.select()},60);return}
   const emb=e.target.closest('[data-emb]');if(emb){p.embOn=emb.dataset.emb==='1';save(c);fichas();if(p.embOn)setTimeout(()=>{const x=$('#fEmb');x?.focus();x?.select()},60);return}
   if(e.target.id==='addIng'){p.ing.push(['','kg',0,0]);save(c);fichas();setTimeout(()=>{const L=document.querySelectorAll('#fEdit input.nm');L[L.length-1]?.focus()},60)}
   else if(e.target.id==='saveF'){const nm=($('#fN')||{}).value;save(c);fecharFicha();fichas();miniOk((drwMode==='prod'?'Receita':'Ficha')+' salva'+(nm?': '+nm.trim():''));return}
