@@ -1581,6 +1581,8 @@ button.gmore{background:none;border:0;padding:0;font-family:inherit;cursor:point
 .eszrban{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px;padding:10px 14px;margin:0 0 14px;border-radius:12px;background:#FFF4E5;border:1px solid #F0D3A8;font-size:14px}
 .fmpw{margin-top:16px;display:flex;flex-direction:column;gap:6px}.fmpw label{font-size:13.5px;font-weight:700;color:#3b4a58}.fmpw label .note{font-weight:400}.fmpw textarea{font:inherit;font-size:15px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;resize:vertical;min-height:96px;background:#fff}
 .fimgb svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;margin-right:6px;vertical-align:-3px}
+.undot{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);z-index:95;background:#1F2D3D;color:#fff;padding:10px 10px 10px 20px;border-radius:999px;font-weight:600;font-size:14.5px;box-shadow:0 10px 30px rgba(0,0,0,.25);display:flex;gap:14px;align-items:center;max-width:calc(100vw - 24px);animation:undoIn .25s ease}.undot button{font:inherit;font-weight:700;background:#F5EFEB;color:#1F2D3D;border:0;border-radius:999px;padding:8px 16px;cursor:pointer}.undot.out{opacity:0;transition:opacity .3s}
+@keyframes undoIn{from{opacity:0;transform:translate(-50%,10px)}to{opacity:1;transform:translate(-50%,0)}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -2081,7 +2083,7 @@ async function waAct(t){const c=user.c,cn=c.cnpj.replace(/\D/g,''),D=waD;if(!D)r
     if(D.proto){D.ct.push({...row,id:'w'+Date.now().toString(36),token:Math.random().toString(16).slice(2).padEnd(24,'0').slice(0,24),criado_em:new Date().toISOString()});save(c)}
     else{const {error}=await SB.from('wa_contatos').insert(row);if(error){miniOk('Não consegui salvar. Tente de novo.');return}}
     waNew=false;miniOk('Cadastrado. Agora mande o convite para a pessoa aceitar.');re();return}
-  const del=t.closest('[data-wqdel]');if(del){const id=del.dataset.wqdel;if(D.proto){const i=D.ct.findIndex(x=>x.id===id);if(i>=0)D.ct.splice(i,1);save(c)}else{await SB.from('wa_contatos').delete().eq('id',id)}miniOk('Removido.');re();return}
+  const del=t.closest('[data-wqdel]');if(del){const id=del.dataset.wqdel;const i=D.ct.findIndex(x=>x.id===id);if(i<0)return;const x=D.ct.splice(i,1)[0];if(D.proto)save(c);re();undoToast('Contato removido.',()=>{D.ct.splice(Math.min(i,D.ct.length),0,x);if(D.proto)save(c);re()},D.proto?null:()=>SB.from('wa_contatos').delete().eq('id',id));return}
   const cp=t.closest('[data-wqcp]');if(cp){try{await navigator.clipboard.writeText(waLink(cp.dataset.wqcp));miniOk('Link copiado.')}catch(e){miniOk(waLink(cp.dataset.wqcp))}return}
   const ts=t.closest('[data-wqtest]');if(ts){await waSend(c,[ts.dataset.wqtest],'teste','');return}
   if(t.closest('[data-wqsend]')){const tx=$('#wqR').value.trim(),ids=[...document.querySelectorAll('[data-wqr]:checked')].map(x=>x.dataset.wqr);if(tx.length<3){miniOk('Escreva o recado.');$('#wqR').focus();return}if(!ids.length){miniOk('Marque quem recebe.');return}await waSend(c,ids,'recado',tx);return}}
@@ -4626,6 +4628,24 @@ if(REAL){
 
 addEventListener('hashchange',route);
 route();
+
+/* ===== Desfazer em toda exclusão (pedido do Ademar, 06/12) ===== */
+let UNDO=null;
+function undoCommit(){const u=UNDO;UNDO=null;if(u&&u.commit)try{u.commit()}catch(e){console.error(e)}}
+function undoToast(msg,undo,commit){undoCommit();document.querySelectorAll('.mini,.undot').forEach(x=>x.remove());const m=document.createElement('div');m.className='undot';m.setAttribute('role','status');
+  m.innerHTML=`<span>${esc(msg)}</span><button type="button">Desfazer</button>`;document.body.appendChild(m);
+  const u={undo,commit,el:m,tm:setTimeout(()=>{if(UNDO===u){m.classList.add('out');setTimeout(()=>m.remove(),300);undoCommit()}},10000)};UNDO=u;
+  m.querySelector('button').onclick=()=>{clearTimeout(u.tm);if(UNDO===u)UNDO=null;m.remove();try{undo()}catch(e){console.error(e)}miniOk('Pronto, desfeito.')}}
+addEventListener('pagehide',undoCommit);
+const DELSEL='#delF,#insDel,[data-codelok],[data-esdel],[data-esgdel],[data-del],[data-wqdel],.x[aria-label^="Remover"],[aria-label^="Excluir"],[aria-label^="Remover"],[aria-label^="Apagar"]';
+const DELTX=/^\s*(excluir|remover|apagar|sim, apagar|sim, excluir|tirar)\b/i;
+document.addEventListener('click',e=>{if(!user||!user.c||user.cons&&!user.c)return;const b=e.target.closest('button,a');if(!b||b.closest('.undot'))return;
+  if(b.matches('[data-wqdel]'))return; /* WhatsApp tem o desfazer próprio */
+  if(!(b.matches(DELSEL)||DELTX.test(b.textContent||'')))return;
+  const c=user.c,cn=c.cnpj,before=JSON.stringify({s:st(c),a:ACC[cn]||null});
+  setTimeout(()=>{const now=JSON.stringify({s:st(c),a:ACC[cn]||null});if(now===before)return;document.querySelectorAll('.mini').forEach(x=>x.remove());
+    const lb=(b.textContent||b.getAttribute('aria-label')||'').trim(),msg=/cotaç/i.test(lb)?'Cotação apagada.':/ficha/i.test(lb)?'Ficha excluída.':/produç/i.test(lb)?'Produção excluída.':/combo/i.test(lb)?'Combo excluído.':/promo/i.test(lb)?'Promoção excluída.':/insumo/i.test(lb)?'Insumo excluído.':/grupo/i.test(lb)?'Grupo excluído.':/item/i.test(lb)?'Item tirado do estoque.':/acesso/i.test(lb)?'Acesso removido.':/conta/i.test(lb)?'Conta excluída.':/compra/i.test(lb)?'Compra excluída.':'Excluído.';
+    undoToast(msg,()=>{const o=JSON.parse(before);c._s=o.s;save(c);if(o.a)ACC[cn]=o.a;else delete ACC[cn];saveAcc();try{route()}catch(er){}try{if(location.hash==='#fichas'&&typeof fichas==='function')fichas()}catch(er){}})},0)},true);
 }
 </script>
 
