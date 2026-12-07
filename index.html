@@ -1562,6 +1562,10 @@ button.gmore{background:none;border:0;padding:0;font-family:inherit;cursor:point
  .esinv .seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.esinv .seg button{padding:9px 8px;font-size:13px;align-items:center;text-align:center}
  .esinv .dias{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}.esinv .dias .lb{grid-column:1/-1}.esinv .dias button{padding:7px 0;font-size:12px}
 }
+.cpst{display:flex;gap:10px;align-items:flex-start;margin:12px 0 0;padding:10px 12px;border-radius:12px;background:#F4F7F9}.cpst svg{width:20px;height:20px;flex:none;fill:none;stroke:#2F4156;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;margin-top:1px}.cpst span{display:flex;flex-direction:column;gap:2px;font-size:14px}.cpst small{font-size:12.5px;color:#5E6670}.cpst.ok{background:#EAF5EF}.cpst.ok svg{stroke:#2E7D5B}
+.cpin{display:flex;flex-direction:column;margin:8px 0 4px}.cpin>div{display:grid;grid-template-columns:1fr 120px 130px;gap:10px;align-items:end;padding:10px 0;border-top:1px solid var(--line)}.cpin>div.off{opacity:.6}.cpin .nm{display:flex;flex-direction:column;font-size:14px;min-width:0}.cpin .nm small{font-size:12px;color:#5E6670}.cpin label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:#5E6670}.cpin label i{font-style:normal}.cpin input{font:inherit;font-size:15px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;width:100%;box-sizing:border-box;text-align:right}
+.cpdv{grid-column:1/-1;font-style:normal;font-size:12.5px;font-weight:600;padding:5px 10px;border-radius:8px;justify-self:start}.cpdv.up{background:#FBEDE9;color:#B4432F}.cpdv.dn{background:#EAF5EF;color:#2E7D5B}.esnfl .nfdv{display:block;margin-top:6px}.nfped{margin:10px 0 0}
+@media(max-width:600px){.cpin>div{grid-template-columns:1fr 1fr}.cpin .nm{grid-column:1/-1}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -2498,12 +2502,13 @@ function nfGuess(E,f,r){const k=(f||'')+'|'+r.cp;if(E.nfm&&E.nfm[k]){const y=E.i
   const tk=a=>nrm(a).replace(/[^a-z0-9 ]/g,' ').split(/\s+/).filter(w=>w.length>2&&!/^\d+$/.test(w)),T=tk(r.n);let best=null,bs=0;
   E.it.forEach(y=>{if(y.cat===EPROD)return;const Y=tk(y.n);if(!Y.length)return;const hit=Y.filter(w=>T.some(t=>t.startsWith(w)||w.startsWith(t))).length,sc=hit/Y.length+hit*.05;if(hit&&sc>bs){bs=sc;best=y}});
   if(!best||bs<.5)return {id:'',f:1};return {id:best.id,f:nfF(r.u,best)}}
-function estNfH(c,E){const N=esNF,items=E.it.filter(y=>y.cat!==EPROD).slice().sort((a,b)=>a.n.localeCompare(b.n,'pt'));let tot=0;
+function estNfH(c,E){const N=esNF,items=E.it.filter(y=>y.cat!==EPROD).slice().sort((a,b)=>a.n.localeCompare(b.n,'pt'));let tot=0,ndv=0;const PF=pedFind(c,N.cnpj,N.forn),pd=PF&&PF.pd;
   return `<div class="panel esnf gan" style="--d:0"><div class="eschh"><h2>Nota fiscal ${esc(N.num||'')}</h2><span class="note">${esc(N.forn||'Fornecedor')} · ${N.dt?dBR(N.dt):''} · ${N.it.length} ite${N.it.length!==1?'ns':'m'}</span></div>
     <p class="note">Confira de qual item do seu estoque é cada produto da nota e quanto vem em cada unidade. O portal lembra da próxima vez.</p>
     <div class="esnfl">${N.it.map((r,i)=>{const y=r.id?E.it.find(z=>z.id===r.id):null,qq=y?r.q*r.f:0,pu=y&&r.f>0?r.vu/r.f:0;if(y)tot+=r.vt;return `<div class="${r.id==='x'?'off':y?'ok':'no'}"><span class="nm"><b>${esc(r.n)}</b><small>${nf(r.q)} ${esc(r.u)} × ${brl2(r.vu)} = ${brl2(r.vt)}</small></span>
       <label><i>É o item</i><select data-nfi="${i}"><option value="">Escolha o item</option><option value="x"${r.id==='x'?' selected':''}>Não entra no estoque</option><option value="+"${r.id==='+'?' selected':''}>+ Cadastrar como item novo</option>${items.map(z=>`<option value="${esc(z.id)}"${z.id===r.id?' selected':''}>${esc(z.n)}</option>`).join('')}</select></label>
-      ${y?`<label><i>1 ${esc(r.u||'un')} da nota =</i><span class="nfu"><input data-nff="${i}" inputmode="decimal" value="${nf(r.f)}"> ${esc(y.u)}</span></label><span class="res">Entra <b>${eQ(qq,y.u)} ${esc(uP(qq,y.u))}</b><small>${brl2(pu)} por ${esc(y.u)}</small></span>`:'<span></span><span></span>'}</div>`}).join('')}</div>
+      ${y?`<label><i>1 ${esc(r.u||'un')} da nota =</i><span class="nfu"><input data-nff="${i}" inputmode="decimal" value="${nf(r.f)}"> ${esc(y.u)}</span></label><span class="res">Entra <b>${eQ(qq,y.u)} ${esc(uP(qq,y.u))}</b><small>${brl2(pu)} por ${esc(y.u)}</small></span>`:'<span></span><span></span>'}${(()=>{const D=y&&pedDif(pd,y.id,pu);if(!D)return '';ndv++;return `<em class="cpdv ${D.d>0?'up':'dn'} nfdv">Combinado na cotação: ${brl2(D.o.p)} por ${esc(y.u)}. A nota veio ${D.d>0?'mais cara':'mais barata'} (${pctS(D.d)})</em>`})()}</div>`}).join('')}</div>
+    ${pd?`<p class="${ndv?'cowarn':'note'} nfped">${ndv?`<b>${ndv} ite${ndv!==1?'ns vieram':'m veio'} com preço diferente do combinado</b> no pedido de ${dtHM(pd.at)} (cotação "${esc(PF.Q.t)}"). Vale conferir com o fornecedor antes de pagar.`:`Preços conferidos com o pedido de ${dtHM(pd.at)} (cotação "${esc(PF.Q.t)}"): tudo igual ao combinado.`}</p>`:''}
     <div class="esbkt">Vai para o estoque: <b>${brl2(tot)}</b> de ${brl2(N.it.reduce((a,r)=>a+r.vt,0))} da nota</div>
     <div class="esreca"><button type="button" class="btn" data-nfok>Dar entrada</button><button type="button" class="btn ghost" data-nfx>Cancelar</button></div></div>`}
 // ===== Tela "Baixa pelas vendas" =====
@@ -2524,7 +2529,8 @@ function esPkOpen(c,n){const E=estS(c),S=eSysAll(c,E),s=st(c),P=s.pratos||[],K=(
   :`<p class="esnone">Você ainda não tem produto pronto nem combo. Crie a ficha primeiro.</p><div class="esqa"><button type="button" class="btn sm" data-esgofic="pratos">Criar produto pronto</button><button type="button" class="btn ghost sm" data-esgofic="combos">Criar combo</button></div>`}
   <div class="esqa"><button type="button" class="btn ghost sm" data-espko="x">Não tira do estoque</button>${cur?'<button type="button" class="btn ghost sm" data-espko="">Desligar</button>':''}</div></div></div>`);
   setTimeout(()=>$('#esPkq')?.focus(),60)}
-document.addEventListener('input',e=>{if(e.target.id==='esVq'){esVq=e.target.value;esVqApply();return}
+document.addEventListener('input',e=>{const cp=e.target.closest&&e.target.closest('[data-cpp]');if(cp){const ok=+cp.dataset.ok,v=pNum(cp.value),m=document.querySelector(`[data-cpdv="${cp.dataset.cpp}"]`);if(m){const d=v>0&&ok>0?v/ok-1:0;m.hidden=Math.abs(d)<.01;m.className='cpdv '+(d>0?'up':'dn');m.textContent=(d>0?'Mais caro':'Mais barato')+' que o combinado ('+pctS(d)+')'}return}
+  if(e.target.id==='esVq'){esVq=e.target.value;esVqApply();return}
   if(e.target.id==='esPkq'){const q=nrm(e.target.value).trim(),B=document.querySelector('.esvpk');let n=0;B.querySelectorAll('.esvpo').forEach(o=>{const ok=o.dataset.sg?!q:(!q||o.dataset.vn.includes(q));o.hidden=!ok;if(ok&&!o.dataset.sg)n++});B.querySelectorAll('.esvpg').forEach(g=>{let x=g.nextElementSibling,any=false;while(x&&!x.classList.contains('esvpg')){if(x.classList.contains('esvpo')&&!x.hidden)any=true;x=x.nextElementSibling}g.hidden=!any});const z=B.querySelector('[data-pnone]');if(z)z.hidden=!!n}});
 document.addEventListener('click',e=>{const t=e.target;if(!user||!user.c)return;
   const pk=t.closest('[data-espk]');if(pk){esPkOpen(user.c,pk.dataset.espk);return}
@@ -2691,7 +2697,7 @@ document.addEventListener('click',e=>{if(!user||!user.c||user.ger||location.hash
       if(pu>0){ePriceUp(E,y,pu,N.forn);const base=Math.max(0,y.q);y.pm=base>0&&eP(y)?(base*eP(y)+q*pu)/(base+q):pu;y.pr=+pu.toFixed(4)}
       y.q=+(Math.max(0,y.q)+q).toFixed(4);if(N.forn&&!y.f)y.f=N.forn;E.mov.push({id:y.id,t:'in',q:+q.toFixed(4),at,p:pu>0?+pu.toFixed(4):eP(y),f:N.forn||'',o:'NF '+(N.num||'')});E.nfm[(N.forn||'')+'|'+r.cp]={id:y.id,f:r.f||1};n++});
     N.it.filter(r=>r.id==='x').forEach(r=>{E.nfm[(N.forn||'')+'|'+r.cp]={id:'x',f:1}});
-    if(!n){miniOk('Escolha o item de pelo menos um produto da nota.');return}esNF=null;save(c);estoque();miniOk(`Entrada da nota registrada em ${n} ite${n!==1?'ns':'m'}.`);return}
+    if(!n){miniOk('Escolha o item de pelo menos um produto da nota.');return}{const PF=pedFind(c,N.cnpj,N.forn);if(PF){let dif=0;N.it.forEach(r=>{const y=r.id&&r.id!=='x'&&E.it.find(z=>z.id===r.id);if(y&&pedDif(PF.pd,y.id,r.f>0?r.vu/r.f:0))dif++});PF.pd.chg={at,n,dif,via:'nota '+(N.num||'')}}}esNF=null;save(c);estoque();miniOk(`Entrada da nota registrada em ${n} ite${n!==1?'ns':'m'}.`);return}
   const lt=t.closest('[data-eslot]');if(lt){esLot=Math.max(1,esLot+ +lt.dataset.eslot);estoque();return}
   const pf=t.closest('[data-esprf]');if(pf){let i=pf.dataset.esprf;if(i==='new'){const x=E.it.find(y=>y.id===esOpen);prodS(c).push({n:x.n,rq:1,ru:x.u==='kg'||x.u==='g'?x.u:x.u==='litro'?'L':'un',ing:[['','kg',0,0]]});save(c);i=prodS(c).length-1}fTab='prod';location.hash='fichas';setTimeout(()=>abrirProd(+i),250);return}
   if(t.closest('[data-esncx]')){esNewCat=false;estoque();return}
@@ -2854,7 +2860,7 @@ function cotDet(c,Q){const op=Q.lim>Date.now(),C=cotCalc(Q),lk=cotLink(c,Q),eco=
       <div class="copi">${P.L.map(o=>{const v=o.best.v,sec=o.L[1];return `<div><span>${esc(o.x.n)}<small>${nf(o.x.q)} ${o.x.b} · ${brl2(o.best.p)}/${o.x.b}${mcTx(v,o.x.b)?' · '+mcTx(v,o.x.b):''}${o.best.disc?` · com ${v.dp}% de desconto por quantidade`:''}${sec?(sec.p/o.best.p-1<.01?` · quase o mesmo preço de ${esc(sec.r.f.n.split(' ')[0])}`:` · ${((sec.p/o.best.p-1)*100).toFixed(0)}% mais barato que ${esc(sec.r.f.n.split(' ')[0])}`):' · só ele cotou'}</small></span><b>${brl2(o.x.q*o.best.p)}</b></div>`}).join('')}</div>
       ${below?`<p class="cowarn">Abaixo do pedido mínimo dele (${brl2(r.min)}). Junte mais itens ou compre do segundo mais barato.</p>`:''}
       ${PL.length?`<div class="copg"><span>Como vou pagar</span><div>${PL.map(x=>`<button type="button" data-copg="${esc(r.f.cnpj)}" data-v="${esc(x)}" aria-pressed="${x===pg}">${esc(x)}</button>`).join('')}</div></div>`:''}
-      <div class="bsbt"><a class="btn sm" target="_blank" rel="noopener" href="https://wa.me/55${r.f.tel}?text=${encodeURIComponent(txt)}">Mandar pedido no WhatsApp</a></div></div>`}).join('')}</div>
+      ${cotPedH(c,Q,r,txt)}</div>`}).join('')}</div>
     ${C.items.some(o=>!o.best)?`<p class="cowarn">Ninguém cotou: ${C.items.filter(o=>!o.best).map(o=>esc(o.x.n)).join(', ')}.</p>`:''}
     <button type="button" class="btn ghost sm exp" data-coexp style="margin-top:12px"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg> Exportar comparativo</button>`}
   if(coTab==='cmp')body=`<p class="note" style="margin:0 0 10px">Preço por ${'kg, litro ou unidade'}, já com desconto por quantidade quando a sua quantidade chega lá. Verde é o mais barato.</p><div class="cotb" style="--n:${Q.resp.length}"><div class="cotr hd"><span>Item</span><span>Hoje</span>${Q.resp.map(r=>`<span title="${esc(r.f.n)}">${esc(r.f.n.split(' ')[0])}</span>`).join('')}</div>
@@ -2885,7 +2891,25 @@ function cotNewH(c){const SR=cotSrc(c),I=Object.entries(SR).map(([k,i])=>({k,i})
 const dtl=d=>`${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}T${p2(d.getHours())}:${p2(d.getMinutes())}`;
 let coCat='',coFo='',coLow=false;
 const coMatch=i=>(nrm(i.n).includes(nrm(coQ))||nrm(i.cat||'').includes(nrm(coQ)))&&(!coCat||i.cat===coCat)&&(!coFo||(coFo==='-'?!i.f:i.f===coFo))&&(!coLow||(i.min!=null&&i.st<i.min));
-let coDel=null;
+let coDel=null,coChg=null;
+const cnD=v=>String(v||'').replace(/\D/g,''),dtHM=at=>new Date(at).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}).replace(',',' às');
+/* pedido feito: guarda o que foi combinado com cada fornecedor (Q.ped[cnpj]) */
+function cotPedSnap(c,Q,cn){const P=cotCalc(Q).plan.find(p=>p.r.f.cnpj===cn);if(!P)return null;const E=estS(c),PL=pzL(P.r),pgE=(Q.pg||{})[cn];
+  return {at:Date.now(),f:P.r.f.n,t:P.t,pg:PL.includes(pgE)?pgE:PL[0]||'',L:P.L.map(o=>{const v=o.best.v,qv=v.qv||1,pk=unQ(v,o.x.q),k=o.x.k;let y=String(k).startsWith('e:')?E.it.find(z=>z.id===k.slice(2)):null;if(!y)y=E.it.find(z=>z.cat!==EPROD&&nrm(z.n)===nrm(o.x.n));
+    return {k,id:y?y.id:'',n:o.x.n,b:o.x.b,q:+(pk*qv).toFixed(4),p:+o.best.p.toFixed(4),mc:v.mc||''}})}}
+function cotPedH(c,Q,r,txt){const cn=r.f.cnpj,pd=(Q.ped||{})[cn],wa=`https://wa.me/55${r.f.tel}?text=${encodeURIComponent(txt)}`;
+  if(!pd)return `<div class="bsbt"><a class="btn sm" target="_blank" rel="noopener" href="${wa}" data-coped="${esc(cn)}">Mandar pedido no WhatsApp</a><button type="button" class="btn ghost sm" data-coped="${esc(cn)}">Já pedi por outro meio</button></div>`;
+  if(pd.chg)return `<div class="cpst ok"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg><span><b>Chegou ${dtHM(pd.chg.at)}</b><small>Entrada feita no estoque${pd.chg.via?' pela '+esc(pd.chg.via):''}${pd.chg.dif?` · ${pd.chg.dif} ite${pd.chg.dif!==1?'ns':'m'} com preço diferente do combinado`:' · preços iguais ao combinado'}</small></span></div>`;
+  if(coChg===cn){const E=estS(c);return `<div class="cpst"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7M7 19a2 2 0 100-4 2 2 0 000 4zM17 19a2 2 0 100-4 2 2 0 000 4z"/></svg><span><b>Conferir o que chegou</b><small>Já vem com o que foi combinado. Mude só o que veio diferente. Se um item não veio, deixe 0.</small></span></div>
+    <div class="cpin">${pd.L.map((o,i)=>{const y=o.id&&E.it.find(z=>z.id===o.id),u=y?y.u:o.b;return `<div${y?'':' class="off"'}><span class="nm"><b>${esc(o.n)}</b><small>${y?`Combinado: ${eQ(o.q,u)} ${esc(uP(o.q,u))} a ${brl2(o.p)}/${esc(u)}${o.mc?' · marca '+esc(o.mc):''}`:'Não está no estoque, não entra'}</small></span>${y?`<label><i>Chegou (${esc(u)})</i><input data-cpq="${i}" inputmode="decimal" value="${nf(o.q)}"></label><label><i>Preço por ${esc(u)}</i><input data-cpp="${i}" data-ok="${o.p}" inputmode="decimal" value="${String(+o.p.toFixed(2)).replace('.',',')}"></label><em class="cpdv" data-cpdv="${i}" hidden></em>`:''}</div>`}).join('')}</div>
+    <div class="esreca"><button type="button" class="btn" data-cochgok="${esc(cn)}">Dar entrada no estoque</button><button type="button" class="btn ghost" data-cochgx>Cancelar</button></div>`}
+  return `<div class="cpst"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg><span><b>Pedido feito ${dtHM(pd.at)}</b><small>${brl2(pd.t)}${pd.pg?' · '+esc(pd.pg):''} · quando a mercadoria chegar, toque em "Chegou"</small></span></div>
+    <div class="bsbt"><button type="button" class="btn sm" data-cochg="${esc(cn)}">Chegou</button><a class="btn ghost sm" target="_blank" rel="noopener" href="${wa}">Mandar de novo</a><button type="button" class="gmore" data-copedx="${esc(cn)}">Desfazer pedido</button></div>`}
+/* acha o pedido em aberto do fornecedor da nota (pelo CNPJ ou pelo nome) */
+function pedFind(c,cnpj,nome){const cn=cnD(cnpj),nm=nrm(nome||''),lim=Date.now()-45*864e5;let best=null;
+  cotS(c).forEach(Q=>Object.entries(Q.ped||{}).forEach(([k,pd])=>{if(pd.chg||pd.at<lim)return;if((cn&&cnD(k)===cn)||(nm&&nrm(pd.f)===nm)){if(!best||pd.at>best.pd.at)best={Q,pd}}}));return best}
+function pedDif(pd,id,pu){const o=pd&&pd.L.find(z=>z.id===id);if(!o||!(o.p>0)||!(pu>0))return null;const d=pu/o.p-1;return Math.abs(d)<.01?null:{o,d}}
+const pctS=d=>(d>0?'+':'−')+Math.abs(d*100).toFixed(1).replace('.',',').replace(',0','')+'%';
 function coNewInit(c,from,pre){coCat='';coFo='';coLow=false;const d=new Date(Date.now()+2*864e5);d.setHours(18,0,0,0);coOpen=null;const de=new Date(Date.now()+3*864e5);coNew={t:'Cotação da semana '+dBR(iso(new Date())),lim:dtl(d),it:{},resp:c.dono||'',ed:iso(de),ep:'Manhã',h1:'08:00',h2:'12:00'};coQ='';const SR=cotSrc(c);if(from)from.it.forEach(x=>{if(SR[x.k])coNew.it[x.k]=x.q});if(pre)Object.entries(pre).forEach(([k,q])=>{if(SR[k])coNew.it[k]=q})}
 function coKeep(){if(!coNew)return;const t=$('#coT'),l=$('#coL');if(t)coNew.t=t.value;if(l)coNew.lim=l.value;[['coR','resp'],['coEd','ed'],['coEp','ep'],['coH1','h1'],['coH2','h2']].forEach(([id,k])=>{const e=$('#'+id);if(e)coNew[k]=e.value});document.querySelectorAll('[data-coq]').forEach(e=>{const v=parseFloat(e.value.replace(',','.'));if(v>0)coNew.it[e.dataset.coq]=v})}
 document.addEventListener('click',e=>{if(!user||!user.c||user.ger||location.hash!=='#cotacao')return;const c=user.c,L=cotS(c),Q=L.find(q=>q.id===coSel),t=e.target;
@@ -2897,6 +2921,17 @@ document.addEventListener('click',e=>{if(!user||!user.c||user.ger||location.hash
   if(t.closest('[data-codel]')&&Q){coDel=Q.id;cotacao();return}
   if(t.closest('[data-codelx]')){coDel=null;cotacao();return}
   if(t.closest('[data-codelok]')&&Q){const i=L.indexOf(Q);if(i>=0)L.splice(i,1);coDel=null;coSel=null;save(c);cotacao();window.scrollTo(0,0);miniOk('Cotação apagada.');return}
+  const kp=()=>{const y0=window.scrollY;cotacao();window.scrollTo(0,y0)};
+  const pdb=t.closest('[data-coped]');if(pdb&&Q){const cn=pdb.dataset.coped,sn=cotPedSnap(c,Q,cn);if(sn){Q.ped=Q.ped||{};Q.ped[cn]=sn;save(c);setTimeout(()=>{kp();miniOk('Pedido marcado como feito.')},pdb.tagName==='A'?400:0)}return}
+  const pdx=t.closest('[data-copedx]');if(pdx&&Q&&Q.ped){delete Q.ped[pdx.dataset.copedx];coChg=null;save(c);kp();return}
+  const chb=t.closest('[data-cochg]');if(chb&&Q){coChg=chb.dataset.cochg;kp();setTimeout(()=>document.querySelector('.cpin')?.scrollIntoView({behavior:'smooth',block:'center'}),50);return}
+  if(t.closest('[data-cochgx]')){coChg=null;kp();return}
+  const cko=t.closest('[data-cochgok]');if(cko&&Q&&Q.ped){const cn=cko.dataset.cochgok,pd=Q.ped[cn];if(!pd)return;const E=estS(c),at=Date.now();let n=0,dif=0;
+    if(pd.f){E.forn=E.forn||[];if(!eFornAll(c,E).includes(pd.f))E.forn.push(pd.f)}
+    pd.L.forEach((o,i)=>{const x=o.id&&E.it.find(z=>z.id===o.id),qi=document.querySelector(`[data-cpq="${i}"]`);if(!x||!qi)return;const q=pNum(qi.value),pr=pNum(document.querySelector(`[data-cpp="${i}"]`).value);if(!(q>0))return;
+      if(pr>0){ePriceUp(E,x,pr,pd.f||x.f);const base=Math.max(0,x.q);x.pm=base>0&&eP(x)?(base*eP(x)+q*pr)/(base+q):pr;x.pr=+pr.toFixed(4);if(pedDif(pd,x.id,pr))dif++}
+      x.q=+(Math.max(0,x.q)+q).toFixed(4);if(pd.f&&!x.f)x.f=pd.f;E.mov.push({id:x.id,t:'in',q:+q.toFixed(4),at,p:pr>0?+pr.toFixed(4):eP(x),f:pd.f||'',o:'Cotação: '+Q.t});n++});
+    if(!n){miniOk('Coloque a quantidade de pelo menos um item.');return}pd.chg={at,n,dif};coChg=null;save(c);kp();miniOk(`Entrada feita em ${n} ite${n!==1?'ns':'m'} do estoque.`);return}
   const pgb=t.closest('[data-copg]');if(pgb&&Q){Q.pg=Q.pg||{};Q.pg[pgb.dataset.copg]=pgb.dataset.v;save(c);const y0=window.scrollY;cotacao();window.scrollTo(0,y0);return}
   if(t.closest('[data-cocp]')){const v=$('#coLk').value;(navigator.clipboard?navigator.clipboard.writeText(v):Promise.reject()).then(()=>miniOk('Link copiado. Cole no WhatsApp do fornecedor.'),()=>{$('#coLk').select();miniOk('Link selecionado. Copie e mande.')});return}
   if(t.closest('[data-coext]')){Q.lim+=864e5;save(c);cotacao();miniOk('Prazo aumentado em 1 dia.');return}
