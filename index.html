@@ -1579,6 +1579,8 @@ button.gmore{background:none;border:0;padding:0;font-family:inherit;cursor:point
 .eszrp{border:1px solid #E7B9AE;background:#FFF8F6;margin-top:18px}.eszrp h2{margin:0 0 8px;color:#8E2F1E}.eszrp p{margin:0 0 8px;font-size:14.5px}.eszrl{display:flex;flex-direction:column;gap:6px;font-size:13.5px;color:#3b4a58;margin-top:10px;max-width:280px}.eszrl input{font:inherit;font-size:16px;letter-spacing:.08em;padding:10px 12px;border:1px solid #E7B9AE;border-radius:10px;background:#fff}
 .eszrok{background:#B4432F!important;border-color:#B4432F!important}.eszrok:disabled{opacity:.45;cursor:not-allowed}
 .eszrban{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px;padding:10px 14px;margin:0 0 14px;border-radius:12px;background:#FFF4E5;border:1px solid #F0D3A8;font-size:14px}
+.fmpw{margin-top:16px;display:flex;flex-direction:column;gap:6px}.fmpw label{font-size:13.5px;font-weight:700;color:#3b4a58}.fmpw label .note{font-weight:400}.fmpw textarea{font:inherit;font-size:15px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;resize:vertical;min-height:96px;background:#fff}
+.fimgb svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;margin-right:6px;vertical-align:-3px}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -3418,6 +3420,50 @@ function fEsSave(c,id){const E=estS(c),x=E.it.find(y=>y.id===id);if(!x)return fa
   if(pr!=null&&pr>=0&&pr!==x.pr){x.pr=pr;x.pm=null}if(mn!=null&&mn>=0)x.min=mn;if(q!=null&&q>=0&&q!==x.q){E.mov.push({id:x.id,t:'cnt',q,at:Date.now()});x.q=q}
   try{eInsSync(c)}catch(e){}save(c);return true}
 const FCN={salao:'Salão',delivery:'Delivery'};
+/* ===== Imagem da ficha para a equipe (sem custos) ===== */
+let fMpT=null;document.addEventListener('input',e=>{if(e.target.id!=='fMp'||!user||!user.c)return;const p0=curRec(user.c);if(!p0)return;p0.mp=e.target.value;clearTimeout(fMpT);fMpT=setTimeout(()=>save(user.c),600)});
+document.addEventListener('click',e=>{if(e.target.closest('#fImg')&&user&&user.c){const p0=curRec(user.c);if(p0){const m=$('#fMp');if(m)p0.mp=m.value;fichaImg(user.c,p0,drwMode==='prod')}}});
+const ldImg=src=>new Promise(r=>{if(!src)return r(null);const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src});
+function cvWrap(x,t,w){const W=String(t).split(/\s+/),L=[];let l='';W.forEach(p=>{const tt=l?l+' '+p:p;if(x.measureText(tt).width>w&&l){L.push(l);l=p}else l=tt});if(l)L.push(l);return L}
+async function fichaImg(c,p,prod){try{await Promise.all(['800 60px Sora','700 30px Sora','500 28px Manrope','700 28px Manrope'].map(f=>document.fonts.load(f)))}catch(e){}
+  const NAV='#2F4156',DK='#1F2D3D',BG='#F5EFEB',TL='#567C8D',MUT='#5E6670',W=1080,PAD=64;
+  const ing=p.ing.filter(g=>g[0]&&g[2]>0).map(g=>{const du=dUn(g);return {n:g[0],q:nf(g[2]/UF[du][1]),u:du}});
+  const steps=String(p.mp||'').split(/\n+/).map(t=>t.trim().replace(/^\d+[\.\)\-]\s*/,'')).filter(Boolean);
+  const m=document.createElement('canvas').getContext('2d');m.font='800 60px Sora';const tl=cvWrap(m,p.n,W-PAD*2-(p.foto?230:0));m.font='500 28px Manrope';const SL=steps.map(t=>cvWrap(m,t,W-PAD*2-70));
+  const hHead=150,hTit=Math.max(tl.length*70+112,p.foto?270:0),hIng=70+ing.length*64+20,hMp=steps.length?90+SL.reduce((a,l)=>a+l.length*38+22,0):0,hFt=120,H=hHead+hTit+hIng+hMp+hFt+40;
+  const cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');
+  x.fillStyle=BG;x.fillRect(0,0,W,H);
+  // cabeçalho
+  const gr=x.createLinearGradient(0,0,W,hHead);gr.addColorStop(0,DK);gr.addColorStop(1,NAV);x.fillStyle=gr;x.fillRect(0,0,W,hHead);
+  const lg=await ldImg(document.querySelector('.brand img.lg-l')?.src);if(lg){const lh=70,lw=lh*(lg.naturalWidth/lg.naturalHeight||3);x.drawImage(lg,PAD,(hHead-lh)/2,lw,lh)}
+  x.textAlign='right';x.fillStyle='#C8D9E6';x.font='700 22px Manrope';x.fillText(prod?'FICHA DE PRODUÇÃO':'FICHA DE MONTAGEM',W-PAD,64);x.fillStyle='#F5EFEB';x.font='600 26px Manrope';x.fillText(c.nome,W-PAD,100);x.textAlign='left';
+  // título
+  let y=hHead+70;x.fillStyle=DK;x.font='800 60px Sora';tl.forEach(l=>{x.fillText(l,PAD,y);y+=70});
+  const tags=[prod?`Rende ${nf(p.rq)} ${p.ru}`:(p.cn?FCN[p.cn]:p.cn===''?'':''),`${ing.length} ingrediente${ing.length!==1?'s':''}`].filter(Boolean);
+  x.font='700 24px Manrope';let tx=PAD;y-=22;tags.forEach(t=>{const tw=x.measureText(t).width+36;x.fillStyle='#fff';x.beginPath();x.roundRect(tx,y,tw,44,22);x.fill();x.strokeStyle='#D9D2CB';x.lineWidth=2;x.stroke();x.fillStyle=TL;x.fillText(t,tx+18,y+30);tx+=tw+12});
+  if(p.foto){const im=await ldImg(p.foto);if(im){const S=210,cx=W-PAD-S,cy=hHead+36;x.save();x.beginPath();x.roundRect(cx,cy,S,S,28);x.clip();x.drawImage(im,cx,cy,S,S);x.restore();x.strokeStyle='#fff';x.lineWidth=6;x.beginPath();x.roundRect(cx,cy,S,S,28);x.stroke()}}
+  y=hHead+hTit;
+  // ingredientes
+  const sec=(t,yy)=>{x.fillStyle=TL;x.font='700 22px Manrope';x.fillText(t,PAD,yy);x.fillStyle='#D9D2CB';x.fillRect(PAD+x.measureText(t).width+16,yy-8,W-PAD*2-x.measureText(t).width-16,2)};
+  sec('INGREDIENTES',y+30);y+=56;
+  x.fillStyle='#fff';x.beginPath();x.roundRect(PAD,y,W-PAD*2,ing.length*64+8,20);x.fill();
+  ing.forEach((g,i)=>{const yy=y+4+i*64;if(i){x.fillStyle='#EFE9E3';x.fillRect(PAD+24,yy,W-PAD*2-48,2)}
+    x.strokeStyle='#B9C6D1';x.lineWidth=2.5;x.beginPath();x.roundRect(PAD+24,yy+20,24,24,6);x.stroke();
+    x.fillStyle=DK;x.font='600 28px Manrope';const nm=cvWrap(x,g.n,W-PAD*2-330)[0];x.fillText(nm+(nm.length<g.n.length?'…':''),PAD+68,yy+42);
+    x.textAlign='right';x.font='700 30px Sora';x.fillStyle=NAV;const qt=g.q;x.fillText(qt,W-PAD-90,yy+43);x.font='600 24px Manrope';x.fillStyle=MUT;x.textAlign='left';x.fillText(g.u==='un'?'un':g.u,W-PAD-80,yy+42);x.textAlign='left'});
+  y+=ing.length*64+8+28;
+  // preparo
+  if(steps.length){sec('MODO DE PREPARO',y+30);y+=62;SL.forEach((L,i)=>{x.fillStyle=TL;x.beginPath();x.arc(PAD+20,y+8,20,0,7);x.fill();x.fillStyle='#fff';x.font='700 20px Sora';x.textAlign='center';x.fillText(String(i+1),PAD+20,y+15);x.textAlign='left';
+    x.fillStyle=DK;x.font='500 28px Manrope';L.forEach((l,k)=>x.fillText(l,PAD+60,y+18+k*38));y+=L.length*38+22})}
+  // rodapé
+  const fy=H-hFt;x.fillStyle=NAV;x.fillRect(0,fy,W,hFt);x.fillStyle='#F5EFEB';x.font='700 26px Manrope';x.fillText('Siga a ficha: é ela que garante o mesmo sabor sempre.',PAD,fy+54);
+  x.fillStyle='#C8D9E6';x.font='500 20px Manrope';x.fillText('Portal Código 79 · atualizada em '+new Date().toLocaleDateString('pt-BR'),PAD,fy+88);
+  const fn=(prod?'producao-':'ficha-')+nrm(p.n).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')+'.png';
+  cv.toBlob(async b=>{if(!b)return;const f=new File([b],fn,{type:'image/png'});
+    if(navigator.canShare&&navigator.canShare({files:[f]})&&matchMedia('(pointer:coarse)').matches){try{await navigator.share({files:[f],title:p.n});return}catch(e){if(e&&e.name==='AbortError')return}}
+    const d=await getDL();if(d){try{await d.save({filename:fn,data:b});miniOk('Imagem da ficha pronta.');return}catch(e){}}
+    const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=fn;document.body.appendChild(a);a.click();a.remove();miniOk('Imagem da ficha baixada. Mande no grupo da equipe.')},'image/png')}
+
 function fTwin(c,p){return p&&p.tw?st(c).pratos.find(q=>q!==p&&q.tw===p.tw):null}
 function fCnH(c,p){const tw=fTwin(c,p),ot=p.cn==='salao'?'delivery':p.cn==='delivery'?'salao':null;
   return `<div class="fcnw"><span class="lb">Onde este produto é vendido</span><div class="yn fcn" role="group" aria-label="Onde é vendido">${[['salao','Salão'],['delivery','Delivery'],['','Nos dois, igual']].map(([k,t])=>`<button type="button" data-fcn="${k}" aria-pressed="${(p.cn||'')===k}">${t}</button>`).join('')}</div>
@@ -3450,7 +3496,8 @@ function ficha(){
   <div class="fx-st"><div><span>Custo</span><b>${brl2(ct)}</b></div><div><span>CMV</span><b class="${ok?'up':'down'}">${pct(cm)}</b></div><div><span>Meta</span><b>${s.meta}%</b></div></div>
   ${mcHTML(c,p.p,ct,'prod',p0.cn==='delivery')}
   ${ok?`<div class="fx-ok">✓ Dentro da meta. Sobram ${brl2(p.p*s.meta/100-ct)} de folga no custo.</div>`:fix}
-  <div class="fxsv"><button class="btn" id="saveF" type="button">Salvar</button><button class="btn ghost sm" id="delF" type="button">Excluir ficha</button></div>
+  <div class="fmpw"><label for="fMp">Modo de preparo <span class="note">(vai na imagem para a equipe; um passo por linha)</span></label><textarea id="fMp" rows="4" placeholder="Ex.:\nSelar o blend 2 min de cada lado\nQueijo por cima e abafar 30 s\nMontar: pão, molho, blend, salada">${esc(p0.mp||'')}</textarea></div>
+  <div class="fxsv"><button class="btn" id="saveF" type="button">Salvar</button><button class="btn ghost sm fimgb" id="fImg" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 16l5-5 4 4 3-3 6 6M15 9h.01"/></svg>Imagem para a equipe</button><button class="btn ghost sm" id="delF" type="button">Excluir ficha</button></div>
   <p class="note" style="margin:14px 0 0">A linha embaixo de cada insumo mostra o peso dele no custo. Na versão real o custo vem da última compra lançada e o preço vem do Cardápio Web.</p>`;
   if(drwMode==='prod'){const ingH=$('#fEdit .ing').outerHTML,ct2=custo(p),q=+p.rq||0,F=fam(p.ru),per=q>0?ct2/(q*UF[p.ru][1]):0;
     $('#fEdit').innerHTML=`<div class="fx-h">${fotoHTML(p0.foto,'rec')}<div class="field" style="flex:1"><label for="fN">Produção própria</label><input id="fN" spellcheck="true" lang="pt-BR" autocapitalize="sentences" value="${esc(p.n)}"></div></div>
@@ -3460,7 +3507,8 @@ function ficha(){
     <div class="field"><label>Quanto a receita rende</label><div class="rendebox"><div class="ln">Rende <input id="prdQ" inputmode="decimal" value="${nf(p.rq)}" aria-label="Rendimento"> <select id="prdU" aria-label="Unidade do rendimento">${Object.keys(UF).map(u=>`<option${u===p.ru?' selected':''}>${u}</option>`).join('')}</select></div></div></div>
     <div class="fx-st"><div><span>Custo da receita</span><b>${brl2(ct2)}</b></div><div><span>Rende</span><b>${nf(p.rq)} ${p.ru}</b></div><div><span>1 ${F==='un'?'unidade':F} sai por</span><b class="up">${brl2(per)}</b></div></div>
     <div class="fx-ok" style="font-weight:500">Ela já aparece nos <b>Insumos</b> com esse custo. É só escolher "${esc(p.n)}" na ficha do produto, como qualquer insumo.</div>
-    <div class="fxsv"><button class="btn" id="saveF" type="button">Salvar</button><button class="btn ghost sm" id="delF" type="button">Excluir produção</button></div>`}
+    <div class="fmpw"><label for="fMp">Modo de preparo <span class="note">(vai na imagem para a equipe; um passo por linha)</span></label><textarea id="fMp" rows="4" placeholder="Ex.:\nSelar o blend 2 min de cada lado\nQueijo por cima e abafar 30 s\nMontar: pão, molho, blend, salada">${esc(p0.mp||'')}</textarea></div>
+    <div class="fxsv"><button class="btn" id="saveF" type="button">Salvar</button><button class="btn ghost sm fimgb" id="fImg" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 16l5-5 4 4 3-3 6 6M15 9h.01"/></svg>Imagem para a equipe</button><button class="btn ghost sm" id="delF" type="button">Excluir produção</button></div>`}
 }
 $('#fTabs').onclick=$('#fChips').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.t){if(fTab!==b.dataset.t){fQ='';const F=$('#fichas');F.classList.add('anim');clearTimeout(F._a);F._a=setTimeout(()=>F.classList.remove('anim'),900)}fTab=b.dataset.t}else fFil=b.dataset.f;fichas()};
 $('#fichas').onclick=e=>{const b=e.target.closest('button');if(!b)return;const c=user.c,s=st(c);if(b.dataset.cat!=null){fCat=b.dataset.cat;fichas();return}if(b.dataset.prod){abrirProd(+b.dataset.prod);return}if(b.id==='novoProd'){prodS(c).push({n:'Nova produção',rq:1,ru:'kg',ing:[['','kg',0,0]]});save(c);fichas();abrirProd(prodS(c).length-1);return}
