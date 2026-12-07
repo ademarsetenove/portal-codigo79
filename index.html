@@ -1603,6 +1603,67 @@ button.gmore{background:none;border:0;padding:0;font-family:inherit;cursor:point
 .eshl{display:flex;flex-direction:column}.eshl>div{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}.eshl>div:first-child{border-top:0}.eshl .nm{display:flex;flex-direction:column}.eshl small{font-size:12.5px;color:#5E6670}.eshl .v{white-space:nowrap;font-size:14px}.eshl .on .v b{color:#8E2F1E}.eshl em{font-style:normal;color:#2E7D5B;font-weight:600}.eshoje{margin-bottom:14px;border:1px solid #C8D9E6}
 .esvl input,.nfvl input{font:inherit;font-size:13px;padding:6px 8px;border:1px solid var(--line);border-radius:8px}.nfvl{display:flex;align-items:center;gap:6px;font-size:12px;color:#5E6670;margin-top:4px}
 @media(max-width:760px){.esfuk{grid-template-columns:1fr 1fr}.esfuk>div:first-child{grid-column:1/-1}.cpin>div{grid-template-columns:1fr 1fr}}
+/* financeiro */
+.fzhd{align-items:flex-end;gap:12px;flex-wrap:wrap}.fzact{display:flex;gap:8px;flex-wrap:wrap}
+.fztabs{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:0 0 14px}.fztabs>button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 14px;font:inherit;font-size:14px;cursor:pointer}.fztabs>button[aria-selected="true"]{background:var(--b1);color:#fff;border-color:var(--b1)}
+.fzn{display:inline-grid;place-items:center;min-width:20px;height:20px;border-radius:10px;background:#c47a1c;color:#fff;font-size:12px;padding:0 5px;margin-left:4px}
+.fzper{display:flex;align-items:center;gap:6px;margin-left:auto}.fzper b{font-size:15px;min-width:9.5em;text-align:center}
+.fzhero{background:linear-gradient(135deg,#1f2d3d,#2f4156);color:#fff;border-radius:20px;padding:22px;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,2fr);gap:22px;margin-bottom:14px}
+.fzh1 span,.fzh3 span{font-size:13px;opacity:.8}.fzh1 b{display:block;font:700 44px/1.1 Sora,sans-serif;margin:4px 0}.fzh1 small,.fzh3 small{display:block;font-size:12.5px;opacity:.75;line-height:1.4}
+.fzh1 b.ok{color:#7fe0b0}.fzh1 b.warn{color:#ffcf7a}.fzh1 b.bad{color:#ff9a8f}
+.fzh3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.fzh3>div{background:rgba(255,255,255,.08);border-radius:14px;padding:14px}.fzh3 b{display:block;font:700 24px/1.2 Sora,sans-serif;margin:4px 0}.fzh3 b.bad{color:#ff9a8f}
+.fzbar{position:relative;height:12px;border-radius:6px;background:rgba(127,140,155,.25);margin-top:10px}.fzbar i{position:absolute;left:0;top:0;bottom:0;border-radius:6px;background:#4ade9a}.fzbar i.warn{background:#f0b350}.fzbar i.bad{background:#e5675c}.fzbar b{position:absolute;top:-4px;bottom:-4px;width:3px;border-radius:2px;background:#fff}
+.fzbar.sm{height:8px;margin:0;background:#edf1f4}.fzbar.sm i{background:var(--b2)}.fzbar.sm i.warn{background:#d9952c}.fzbar.sm i.bad{background:var(--bad)}
+.fzfat label{display:block;font-weight:600;margin-bottom:8px}.fzfat small{color:var(--mut)}
+.fzpend{display:flex;flex-direction:column;gap:2px;width:100%;text-align:left;border:1px solid #f0d2a6;background:#fff7ec;color:#8a5208;border-radius:14px;padding:12px 16px;margin-bottom:14px;cursor:pointer;font:inherit}.fzpend span{font-size:13px}
+.fzgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}.fzgrid>.panel{margin:0}
+.fzls{display:flex;flex-direction:column;gap:6px}
+.fzrow{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;text-align:left;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:10px 12px;cursor:pointer;font:inherit;color:var(--ink)}.fzrow:hover{border-color:var(--b2)}
+.fzrc{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font:700 13px Sora,sans-serif;background:#e4edf3;color:#2f4156}.fzrc.tv{background:#fdecd6;color:#8a5208}.fzrc.tx{background:#ececec;color:#555}.fzrc.tc{background:#dff3ea;color:#2e7d5b}
+.fzrn b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fzrn small{color:var(--mut);font-size:12.5px}.fzrv{text-align:right}.fzrv b{display:block;white-space:nowrap}.fzrv small{font-size:12px;color:var(--mut)}.fzrv small.bad{color:var(--bad);font-weight:600}.fzrv small.warn{color:#b26a0c;font-weight:600}
+.fzr{color:var(--bad)}
+.fzrem{margin-top:12px;border-top:1px dashed var(--line);padding-top:10px}.fzrem>b{display:block;font-size:13.5px;margin-bottom:6px}.fzrem>div{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:5px 0}.fzrem small{color:var(--mut)}
+.fzmt{display:grid;grid-template-columns:minmax(0,1fr) minmax(90px,40%);gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}.fzmt b{display:block}.fzmt small{color:var(--mut);font-size:12.5px}
+.fzal{font-size:12px;color:var(--mut);display:flex;flex-direction:column;gap:3px}.fzal input{font:inherit;font-size:15px;padding:7px 9px;border:1px solid var(--line);border-radius:9px}
+.fzbt{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.fzup1{padding:12px 0;border-bottom:1px solid var(--line)}.fzup1:last-child{border:0}.fzuph{display:flex;justify-content:space-between;gap:8px}.fzuph span{color:var(--mut);font-size:13px}.fzupc{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;margin:4px 0}.fzup1 ul{margin:6px 0 0;padding-left:18px;font-size:13.5px;color:#3d4b5a}
+.fzup{color:var(--bad);font-weight:600}.fzdn{color:var(--ok);font-weight:600}.fzeq{color:var(--mut)}
+.fztop>div{display:grid;grid-template-columns:26px minmax(0,1.2fr) minmax(60px,1fr) auto 3.4em;gap:10px;align-items:center;padding:7px 0}.fzi{width:24px;height:24px;border-radius:50%;background:var(--b1);color:#fff;display:grid;place-items:center;font-size:12px}.fztop b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fztop small{color:var(--mut);text-align:right}
+.fzflt{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px}.fzflt select,.fzflt input{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card)}.fzflt input{flex:1;min-width:140px}
+.fzchips{display:flex;gap:6px;flex-wrap:wrap}.fzchips button{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:7px 12px;font:inherit;font-size:13.5px;cursor:pointer}.fzchips button[aria-pressed="true"]{background:var(--b2);color:#fff;border-color:var(--b2)}
+.fzempty{border:1px dashed var(--line);border-radius:14px;padding:22px;text-align:center;display:flex;flex-direction:column;gap:4px;color:var(--mut)}.fzempty b{color:var(--ink)}
+.fzdre{padding-bottom:10px}.fzdh{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.fzdl{display:grid;grid-template-columns:minmax(0,1fr) 9em 4.5em 4em;gap:10px;align-items:center;padding:8px 4px;border-bottom:1px solid var(--line);font-size:14.5px}.fzdl b{text-align:right;font-weight:600;white-space:nowrap}.fzdl small{text-align:right;color:var(--mut)}.fzdl em{font-style:normal;text-align:right;font-size:12.5px;color:var(--mut)}
+.fzdc{border:0;font-size:12px;color:var(--mut);padding-bottom:2px}.fzdc b{font-weight:500}
+.fzdt{background:#f4f7f9;border-radius:8px;border:0;margin:4px 0;font-weight:700}.fzdt span{font-weight:700}.fzdr.ok b{color:var(--ok)}.fzdr.bad b{color:var(--bad)}
+.fzdg button{display:flex;align-items:center;gap:6px;border:0;background:none;font:inherit;color:var(--ink);cursor:pointer;padding:0;text-align:left}.fzdg svg{width:18px;height:18px;flex:none;fill:none;stroke:var(--b2);stroke-width:2.4;background:#e4edf3;border-radius:6px}
+.fzds{padding-left:30px;font-size:13.5px;color:#3d4b5a}.fzds b{font-weight:500}
+.fzkp{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:14px 0}.fzkp>div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}.fzkp span{font-size:12.5px;color:var(--mut)}.fzkp b{display:block;font:700 20px/1.3 Sora,sans-serif}.fzkp b.bad{color:var(--bad)}.fzkp small{color:var(--mut);font-size:12px}
+.fzdrop{display:flex;flex-direction:column;align-items:center;gap:4px;border:2px dashed #b9cbd8;border-radius:16px;padding:26px;cursor:pointer;background:#f6f9fb;margin:8px 0}.fzdrop input{position:absolute;opacity:0;width:1px;height:1px}.fzdrop b{color:var(--b1)}.fzdrop span{font-size:13px;color:var(--mut)}
+.fzhow{margin:8px 0;font-size:14px}.fzhow summary{cursor:pointer;color:var(--b2);font-weight:600}.fzhow li{margin:6px 0}
+.fzimp{display:flex;flex-direction:column;gap:6px;max-height:60vh;overflow:auto}.fzir{display:grid;grid-template-columns:22px minmax(0,1fr) auto minmax(120px,210px);gap:10px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:8px 10px}.fzir.off{opacity:.55}.fzirn b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fzirn small{font-size:12px;color:var(--mut)}.fzirv{white-space:nowrap}.fzir select{font:inherit;font-size:13.5px;padding:6px;border:1px solid var(--line);border-radius:8px;width:100%}.fzir select.fzsc{border-color:#e0a24a;background:#fff8ee}
+.fzcf{display:flex;flex-wrap:wrap;gap:8px}.fzcf input,.fzcf select{font:inherit;padding:9px 10px;border:1px solid var(--line);border-radius:10px;flex:1;min-width:140px}
+.fzcg h3{margin:0 0 6px;font-size:15px}.fzcr{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}.fzcr>div{flex:1;min-width:150px}.fzcr b{display:block}.fzcr small{color:var(--mut);font-size:12.5px}.fzcr select{width:auto;max-width:180px;font:inherit;font-size:13px;padding:6px;border:1px solid var(--line);border-radius:8px}
+.fzmod .cvbox{max-width:500px}.fzvl{display:block;font-size:13px;color:var(--mut);margin:6px 0 12px}.fzvl span{display:flex;align-items:center;gap:6px;border:2px solid var(--b3);border-radius:14px;padding:6px 14px;margin-top:4px}.fzvl i{font-style:normal;font:600 20px Sora,sans-serif;color:var(--mut)}.fzvl input{border:0;outline:0;font:700 30px Sora,sans-serif;width:100%;color:var(--ink);background:none}
+.fzlb{display:block;font-size:13px;color:var(--mut);margin:10px 0 5px}.fzcats{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}.fzcats button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 12px;font:inherit;font-size:13.5px;cursor:pointer}.fzcats button[aria-pressed="true"]{background:var(--b1);color:#fff;border-color:var(--b1)}
+.fzmod select,.fzmod input[type=date],#fzDi{width:100%;font:inherit;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:#fff}
+.fztp{font-size:12.5px;color:var(--mut);margin:6px 0 0}
+.fzpg{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:12px}.fzpg button{border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px;font:inherit;cursor:pointer}.fzpg button[aria-pressed="true"]{background:#e4edf3;border-color:var(--b2);font-weight:600}
+.fzft{margin-top:12px}.fzftb{display:flex;align-items:center;gap:8px;border:1px dashed #b9cbd8;border-radius:12px;padding:11px 12px;cursor:pointer;color:var(--b1);font-size:14px}.fzftb input{position:absolute;opacity:0;width:1px;height:1px}.fzftb svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8}
+.fzfti{display:flex;align-items:center;gap:10px}.fzfti img{width:72px;height:72px;object-fit:cover;border-radius:10px;border:1px solid var(--line);background:#f4f7f9}
+/* Tito */
+.titob{position:fixed;right:18px;bottom:18px;z-index:90;display:flex;align-items:center;gap:8px;border:0;background:var(--b1);color:#fff;border-radius:999px;padding:10px 16px 10px 10px;font:600 14px Manrope,sans-serif;box-shadow:0 12px 28px -10px rgba(20,30,42,.55);cursor:pointer}
+.titob span,.titoa{width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,#567c8d,#c8d9e6);display:grid;place-items:center;font:700 15px Sora,sans-serif;color:#1f2d3d;flex:none}
+.titom{position:fixed;inset:0;z-index:125;background:rgba(20,30,42,.3);display:flex;justify-content:flex-end;align-items:flex-end;padding:16px}
+.titop{position:relative;width:min(400px,100%);max-height:min(620px,calc(100svh - 32px));display:flex;flex-direction:column;background:var(--card);border-radius:18px;box-shadow:0 30px 60px -20px rgba(20,30,42,.45);padding:16px;animation:rise .3s var(--ease)}
+.titoh{display:flex;align-items:center;gap:10px;margin-bottom:10px}.titoh small{display:block;color:var(--mut);font-size:12.5px}.titoh .cvx{top:14px;right:14px}
+.titoc{flex:1;overflow:auto;display:flex;flex-direction:column;gap:8px;padding:4px 2px;min-height:90px}.titoc .msg{white-space:pre-line;font-size:14px}
+.titoq{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.titoq button{border:1px solid var(--line);background:#f4f7f9;border-radius:999px;padding:7px 12px;font:inherit;font-size:13px;cursor:pointer;text-align:left}
+.titop .note{margin:8px 0 0;font-size:12px}
+@media(max-width:760px){.fzhero{grid-template-columns:1fr;padding:18px}.fzh1 b{font-size:38px}.fzh3{gap:8px}.fzh3>div{padding:10px}.fzh3 b{font-size:16px}.fzh3 small{font-size:11.5px}.fzgrid{grid-template-columns:1fr}.fzper{margin-left:0;width:100%;justify-content:space-between}
+ .fzdl{grid-template-columns:minmax(0,1fr) 7.5em 3.6em;font-size:13.5px}.fzdl em{display:none}.fzkp{grid-template-columns:1fr 1fr}
+ .fzir{grid-template-columns:22px minmax(0,1fr) auto}.fzir select{grid-column:2/4}.fztop>div{grid-template-columns:24px minmax(0,1fr) auto 3em}.fztop .fzbar{display:none}
+ .titob{right:12px;bottom:12px;padding:8px 14px 8px 8px}.titom{padding:8px}.fzact{width:100%}.fzact .btn{flex:1}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -1747,26 +1808,7 @@ button.gmore{background:none;border:0;padding:0;font-family:inherit;cursor:point
   <div class="drw" id="fDrw" hidden><div class="drw-bg" data-close></div><aside class="drw-p" role="dialog" aria-modal="true" aria-label="Ficha técnica"><button type="button" class="drw-x" data-close aria-label="Fechar">✕</button><div id="fEdit"></div></aside></div>
 </section>
 
-<section class="view" id="v-financeiro">
-  <div class="head"><div><h1 id="dTitle"></h1><p id="dSub"></p></div></div>
-  <div class="grid2">
-    <div class="col">
-      <div class="panel"><h2>DRE instantâneo</h2><p class="sub">Últimos 30 dias. Receita do Cardápio Web, CMV das compras, despesas das contas abaixo.</p><div class="dre" id="dre"></div></div>
-      <div class="panel"><h2>Contas a pagar</h2><p class="sub" id="pSub"></p><div class="scroll"><table class="tbl stack" id="tContas"></table></div></div>
-    </div>
-    <div class="col">
-      <div class="panel"><h2>Nova conta</h2><p class="sub">No BPO, quem lança pode ser o restaurante ou o consultor.</p>
-        <form id="fConta" novalidate>
-          <div class="field"><label for="ctD">Descrição</label><input id="ctD" placeholder="Ex.: Conta de energia"></div>
-          <div class="row"><div class="field"><label for="ctC">Categoria</label><select id="ctC"></select></div><div class="field"><label for="ctV">Valor (R$)</label><input id="ctV" inputmode="decimal" placeholder="0,00"></div></div>
-          <div class="field"><label for="ctVc">Vencimento</label><input id="ctVc" type="date"></div>
-          <div class="err" id="ctErr" role="alert"></div>
-          <button class="btn" type="submit" style="width:100%">Adicionar conta</button>
-        </form>
-      </div>
-    </div>
-  </div>
-</section>
+<section class="view" id="v-financeiro"><div id="fzB"></div></section>
 
 <section class="view" id="v-assistente">
   <div class="head"><div><h1>Assistente do restaurante</h1><p id="aSub"></p></div></div>
@@ -2036,10 +2078,10 @@ Object.assign(IC,{painel:'<rect x="3" y="3" width="8" height="8" rx="2"/><rect x
 Object.assign(IC,{gag:'<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M8 14.5l2.2 2 4-4"/>',geq:'<circle cx="8" cy="8" r="3"/><circle cx="16" cy="8" r="3"/><path d="M2.5 19c0-3 2.5-5 5.5-5s5.5 2 5.5 5M10.5 19c0-3 2.5-5 5.5-5s5.5 2 5.5 5"/>',gfic:IC.fichas,gcomp:IC.compras,ghoje:IC.inicio,gdem:'<path d="M8 12.5l3 3 6-7"/><rect x="3" y="3" width="18" height="18" rx="4"/>',gfala:'<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9.5h8M8 12.5h5"/>',gia:IC.assistente,gcpf:IC.cpf,gideia:'<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>',gerente:'<circle cx="12" cy="7.5" r="3.5"/><path d="M4.5 21c0-4 3.4-6.5 7.5-6.5s7.5 2.5 7.5 6.5"/><path d="M12 14.5l-1.4 2.6L12 21l1.4-3.9z"/>'});
 const BSK=['painel','mapa','clientes','agendac','bsfin','materiais'],BSN={gerente:'Seu gerente',painel:'Painel',mapa:'Mapa dos clientes',clientes:'Clientes',agendac:'Agenda',bsfin:'Financeiro',materiais:'Materiais'};
 const ico=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg>`;
-const TABS=[['inicio','Início'],['fichas','Fichas técnicas'],['compras','Compras e CMV'],['estoque','Estoque'],['cotacao','Cotações'],['financeiro','Contas e DRE'],['assistente','Assistente IA'],['mentoria','Trilha e materiais'],['cpf','Seu CPF'],['empresa','Dados da empresa'],['whats','WhatsApp da equipe']];
+const TABS=[['inicio','Início'],['fichas','Fichas técnicas'],['compras','Compras e CMV'],['estoque','Estoque'],['cotacao','Cotações'],['financeiro','Financeiro e DRE'],['assistente','Tito, seu agente'],['mentoria','Trilha e materiais'],['cpf','Seu CPF'],['empresa','Dados da empresa'],['whats','WhatsApp da equipe']];
 const GROUPS=[[null,['inicio']],['Você primeiro',['cpf']],['Mentoria',['assistente','mentoria']],['Cardápio e custo',['estoque','fichas','cotacao','compras']],['Vendas e financeiro',['financeiro']],['Seu restaurante',['empresa','gerente','acessos','whats']]];
 const GK=['ghoje','gdem','gfala','gia','gcpf','gfic','gcomp','geq','gag'],GN={gag:'Sua agenda',geq:'Sua equipe',gfic:'Como fazer cada produto',gcomp:'O que chegou',ghoje:'Hoje',gdem:'Pedidos do dono',gfala:'Fale com o dono',gia:'Fale com o Tino',gcpf:'Como você está'};
-const PERMS=[['fichas','Fichas técnicas'],['compras','Compras e CMV'],['financeiro','Contas e DRE'],['assistente','Assistente IA'],['mentoria','Trilha e materiais']];
+const PERMS=[['fichas','Fichas técnicas'],['compras','Compras e CMV'],['financeiro','Financeiro e DRE'],['assistente','Tito, seu agente'],['mentoria','Trilha e materiais']];
 const can=h=>!user||!user.ger?true:(h==='inicio'||GK.includes(h)||user.ger.perms.includes(h));
 let navEsC=false;
 document.addEventListener('click',e=>{const a=e.target.closest('#nav [data-nvest]');if(a&&e.target.closest('.chv')){e.preventDefault();if(location.hash==='#estoque'){navEsC=!navEsC;nav()}else{navEsC=false;location.hash='estoque'}return}if(a&&location.hash==='#estoque'){e.preventDefault();if(navEsC){navEsC=false;nav()}if(esV||esCnt){esV='';esCnt=null;estoque();window.scrollTo(0,0)}return}const f=e.target.closest('#nav a[href="#fichas"]');if(f)fTab='insumos'});
@@ -2145,6 +2187,7 @@ function route(){
   if(BSK.includes(h)&&user)user.c=null;
   if(user&&user.c&&!user.cons&&!user.ger){const S=LS.get('c79-seen',{});S[user.c.cnpj]=Date.now();LS.set('c79-seen',S)}
   nav();({whats:()=>{waD=null;waNew=false;whats()},empresa,estoque,cotacao,gag,geq,gfic,gcomp,ghoje,gdem,gfala,gia,gcpf,gerente,inicio,compras,fichas,financeiro,assistente,mentoria,consultor,acessos,cpf,painel,clientes,agendac,materiais,mapa,bsfin})[h]?.();
+  document.querySelector('.titob')?.remove();if(TITO[h]&&user&&user.c&&!user.cons)document.body.insertAdjacentHTML('beforeend',titoBtn(h));
   scrollTo(0,0);
 }
 
@@ -3268,9 +3311,9 @@ function inicio(){
   requestAnimationFrame(()=>requestAnimationFrame(()=>{const a=$('#iRing .arc');if(a)a.style.strokeDashoffset=a.dataset.to}));}
   $('#iSync').className='sync'+(c.novo?' off':'');$('#iSync').innerHTML=c.novo?'<i></i>Cardápio Web aguardando autorização':(c._syncAt?'<i></i>Cardápio Web · atualizado '+relT(c._syncAt).toLowerCase():'<i></i>Cardápio Web · sincronizado');
   const res=dreCalc(c).res;
-  const prOk=s.pratos.length?s.pratos.filter(p=>custo(p)/p.p*100<=s.meta).length:0,abertas=s.contas.filter(x=>!x.pago);
-  let K=[['Compras 30 dias',brlK1(k.comp),'lançadas no portal'],['Produtos na meta',`${prOk} de ${s.pratos.length}`,'fichas técnicas'],['Contas em aberto',brlK1(abertas.reduce((a,x)=>a+x.v,0)),`${abertas.length} conta(s)`],['Resultado 30 dias',brlK1(res),`<span class="${res>=0?'up':'down'}">${pct(res/c.fat30*100)} da receita</span>`]];
-  if(!can('financeiro'))K=K.filter(x=>!/Contas|Resultado/.test(x[0]));
+  const prOk=s.pratos.length?s.pratos.filter(p=>custo(p)/p.p*100<=s.meta).length:0,abertas=fzContas(c),fzR=fzRes(c);
+  let K=[['Compras 30 dias',brlK1(k.comp),'lançadas no portal'],['Produtos na meta',`${prOk} de ${s.pratos.length}`,'fichas técnicas'],['Contas em aberto',brlK1(abertas.reduce((a,x)=>a+x.v,0)),`${abertas.length} conta(s)`],['Custo fixo + variável',fzR.opP==null?'—':pct(fzR.opP),`<span class="${fzR.opP!=null&&fzR.opP>fzR.alvo?'down':'up'}">meta: até ${fzR.alvo}%</span>`]];
+  if(!can('financeiro'))K=K.filter(x=>!/Contas|Resultado|Custo fixo/.test(x[0]));
   $('#iKpis').innerHTML=K.map(x=>`<div class="kpi"><div class="l">${x[0]}</div><div class="num">${x[1]}</div><div class="d note">${x[2]}</div></div>`).join('');
   const bef=c.months.slice(0,c.ini),aft=c.months.slice(c.ini),av=a=>a.reduce((x,d)=>x+d.fat,0)/a.length;
   $('#fatSub').textContent=bef.length&&aft.length?`Média mensal ${((av(aft)/av(bef)-1)*100>=0?'+':'')}${((av(aft)/av(bef)-1)*100).toFixed(0)}% desde o início da mentoria`:'Primeiros meses de mentoria';
@@ -3278,14 +3321,15 @@ function inicio(){
   $('#iCanais').innerHTML=c.canais.map(x=>`<div style="display:grid;grid-template-columns:minmax(7em,11em) minmax(0,1fr) 6.5em;gap:10px;align-items:center;margin:8px 0"><span>${x.n}</span><div style="height:16px;border-radius:4px;background:${x.v===mx?'var(--b2)':'#c8d9e6'};width:${x.v/mx*100}%"></div><span class="r" style="text-align:right;white-space:nowrap">${brlK1(x.v)}</span></div>`).join('');
   $('#iCmv').textContent=pct(k.cmv);$('#iCmv').style.color=k.cmv<=s.meta?'var(--ok)':'var(--bad)';
   $('#iCmvTxt').textContent=`${brl(k.cmvV)} em compras para ${brl(c.fat30)} vendidos. Meta: ${s.meta}%.`;
-  const prox=s.contas.filter(x=>!x.pago&&daysTo(x.venc)<=7).sort((a,b)=>a.venc.localeCompare(b.venc));
+  const prox=fzContas(c).filter(x=>daysTo(x.venc)<=7).sort((a,b)=>a.venc.localeCompare(b.venc));
   $('#iContas').closest('.panel').hidden=!can('financeiro');
   $('#iContasSub').textContent=prox.length?`${prox.length} conta(s), ${brl(prox.reduce((a,x)=>a+x.v,0))}`:'Nada vencendo esta semana';
   $('#iContas').innerHTML=prox.map(x=>`<li><span style="flex:1">${esc(x.desc)}<br><span class="note">${daysTo(x.venc)<0?'Venceu ':'Vence '}${dBR(x.venc)}</span></span><b style="white-space:nowrap">${brl2(x.v)}</b></li>`).join('');
   encontro(c);agenda(c);liveFat(c);tickets(c);
   $('#nextS').textContent=encDate(c).toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'})+' · etapa '+(c.et+1)+': '+ETAPAS[c.et].t;
   $('#tasks').innerHTML=c.tasks.map((t,i)=>`<li class="${s.tasks.includes(i)?'done-t':''}"><input type="checkbox" id="tk${i}" data-i="${i}"${s.tasks.includes(i)?' checked':''}><label for="tk${i}"><span>${esc(t)}</span></label></li>`).join('');
-  const s2=s,pr=s2.pratos.filter(p=>custo(p)/p.p*100>s2.meta),vc=s2.contas.filter(x=>!x.pago&&daysTo(x.venc)<0),att=[];
+  const s2=s,pr=s2.pratos.filter(p=>custo(p)/p.p*100>s2.meta),vc=fzContas(c).filter(x=>daysTo(x.venc)<0),att=[];
+  {const R=fzRes(c),F=fzS(c);if(R.opP!=null&&R.opP>R.alvo&&R.T.n)att.push(['b',`Custo fixo + variável em ${pct(R.opP)} do faturamento. Meta: até ${R.alvo}%.`,'financeiro','Custos acima da meta','Ver onde subiu']);const pd=F.gas.filter(x=>!x.ok).length;if(pd)att.push(['',`${pd} gasto${pd>1?'s':''} do extrato para conferir.`,'financeiro','Gastos para conferir','Conferir'])}
   if(k.cmv>s2.meta)att.push(['b',`CMV real em ${pct(k.cmv)}, acima da meta de ${s2.meta}%.`,'compras']);
   if(pr.length)att.push(['',`${pr.length} produto(s) com preço abaixo do necessário para a meta de CMV.`,'fichas']);
   if(vc.length)att.push(['b',`${vc.length} conta(s) vencida(s), somando ${brl(vc.reduce((a,x)=>a+x.v,0))}.`,'financeiro']);
@@ -3303,7 +3347,7 @@ function inicio(){
   if(att.length>3)att.length=3;
   $('#iAttN').textContent=att.length||'';$('#iAttN').hidden=!att.length;
   $('#iAtt').innerHTML=att.length?att.map((x,i)=>`<a href="#${x[2]}"${x[5]?` data-esup="${x[5]}"`:''} class="ac ${x[0]==='b'?'urg':'warn'}${x[2]==='cpf'?' cpfc':''}" style="animation-delay:${i*.07}s"><span class="ai">${ico(CTA[x[2]][1])}</span><span class="at"><b>${x[3]||TIT[x[2]]}</b><span>${x[4]||CTA[x[2]][0]}</span></span><span class="ab" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>`).join(''):'<div class="ac okc"><span class="ai">'+ico('inicio')+'</span><span class="at"><b>Tudo em dia</b><span>Nada pendente agora. Bom trabalho, parceiro.</span></span></div>';
-  $('#iActs').innerHTML=[['compras','compras','Registrar compra'],['fichas','fichas','Nova ficha'],['financeiro','conta','Lançar conta'],['assistente','assistente','Perguntar à IA']].filter(x=>can(x[0])).map(x=>`<a href="#${x[0]}"><span>${ico(x[1])}</span>${x[2]}</a>`).join('');
+  $('#iActs').innerHTML=[['compras','compras','Registrar compra'],['fichas','fichas','Nova ficha'],['financeiro','conta','Lançar gasto'],['assistente','assistente','Perguntar ao Tito']].filter(x=>can(x[0])).map(x=>`<a href="#${x[0]}"><span>${ico(x[1])}</span>${x[2]}</a>`).join('');
   animBars=true;drawFat();animBars=false;countUp();
 }
 function countUp(){const f={k:brlK1,n:v=>Math.round(v).toLocaleString('pt-BR'),r:brl2};
@@ -3707,31 +3751,290 @@ let DLP=null;function getDL(){if(!DLP)DLP=window.claude&&window.claude.use?windo
 async function saveFile(name,data,msg){const d=await getDL();if(d){try{await d.save({filename:name,data});miniOk(msg)}catch(e){}return}
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'text/csv;charset=utf-8'}));a.download=name;document.body.appendChild(a);a.click();a.remove();miniOk(msg)}
 
-/* financeiro */
-function dreCalc(c){
-  const k=calc(c),r=c.fat30,d=k.desp,L=[['Receita bruta (Cardápio Web)',r,'in'],['Impostos',-d['Impostos'],'out'],['Taxas (apps, cartão)',-d['Taxas (apps, cartão)'],'out'],['CMV (compras)',-k.cmvV,'out'],['Pessoal',-d['Pessoal'],'out'],['Ocupação',-d['Ocupação'],'out'],['Administrativo e sistemas',-d['Administrativo e sistemas'],'out'],['Marketing',-d['Marketing'],'out']];
-  const res=L.reduce((a,x)=>a+x[1],0);return {L,res,k};
-}
-$('#ctC').innerHTML=CATD.map(c=>`<option>${c}</option>`).join('');
-function financeiro(){
-  const c=user.c,s=st(c),{L,res}=dreCalc(c);
-  $('#dTitle').textContent=`Resultado dos últimos 30 dias: ${brl(res)} (${pct(res/c.fat30*100)})`;
-  const ab=s.contas.filter(x=>!x.pago),venc=ab.filter(x=>daysTo(x.venc)<0);
-  $('#dSub').textContent=`${ab.length} contas em aberto somando ${brl(ab.reduce((a,x)=>a+x.v,0))}${venc.length?`, ${venc.length} vencida(s)`:''}.`;
-  const mx=c.fat30;
-  $('#dre').innerHTML=L.map(x=>`<div class="ln"><span>${x[0]}</span><div class="bar" style="width:${Math.abs(x[1])/mx*100}%;background:${x[2]==='in'?'var(--b1)':'#8fb0c2'}"></div><span class="val">${x[1]<0?'− ':''}${brl(Math.abs(x[1]))}</span><span class="pc">${pct(Math.abs(x[1])/mx*100)}</span></div>`).join('')+
-    `<div class="ln tot"><b>Resultado operacional</b><div class="bar" style="width:${Math.abs(res)/mx*100}%;background:${res>=0?'var(--ok)':'var(--bad)'}"></div><b class="val ${res>=0?'up':'down'}">${res<0?'− ':''}${brl(Math.abs(res))}</b><span class="pc">${pct(res/mx*100)}</span></div>`;
-  const C=s.contas.slice().sort((a,b)=>(a.pago-b.pago)||a.venc.localeCompare(b.venc));
-  $('#pSub').textContent='Marque como paga quando o pagamento sair. Boletos de fornecedor entram no CMV pelas compras, não aqui.';
-  $('#tContas').innerHTML='<thead><tr><th>Conta</th><th>Categoria</th><th>Vencimento</th><th class="r">Valor</th><th>Situação</th><th></th></tr></thead><tbody>'+C.map(x=>{const dd=daysTo(x.venc),stt=x.pago?['ok','Paga']:dd<0?['bad','Vencida']:dd<=3?['warn','Vence logo']:['','Em aberto'];
-    return `<tr><td>${esc(x.desc)}</td><td class="note">${esc(x.cat)}</td><td style="white-space:nowrap">${dBR(x.venc)}</td><td class="r">${brl2(x.v)}</td><td><span class="pill ${stt[0]}">${stt[1]}</span></td><td style="white-space:nowrap"><button class="btn ghost sm" data-pay="${esc(x.id)}" type="button">${x.pago?'Desfazer':'Pagar'}</button><button class="x" data-del="${esc(x.id)}" aria-label="Excluir conta">×</button></td></tr>`}).join('')+'</tbody>';
-  $('#ctVc').value=iso(addD(7));
-}
-$('#tContas').onclick=e=>{const c=user.c,s=st(c),b=e.target.closest('button');if(!b)return;
-  if(b.dataset.pay){const x=s.contas.find(x=>x.id===b.dataset.pay);x.pago=!x.pago}else if(b.dataset.del)s.contas=s.contas.filter(x=>x.id!==b.dataset.del);save(c);financeiro()};
-$('#fConta').onsubmit=e=>{e.preventDefault();const c=user.c,s=st(c),d=$('#ctD').value.trim(),v=num($('#ctV').value),vc=$('#ctVc').value;
-  if(!d){$('#ctErr').textContent='Descreva a conta.';return}if(!(v>0)){$('#ctErr').textContent='Informe um valor maior que zero.';return}if(!vc){$('#ctErr').textContent='Informe o vencimento.';return}
-  s.contas.push({id:'n'+Date.now(),desc:d,cat:$('#ctC').value,v,venc:vc,pago:false});save(c);$('#ctErr').textContent='';$('#ctD').value='';$('#ctV').value='';financeiro()};
+/* ===== Financeiro: gastos, DRE, comparações e metas ===== */
+// t: f = custo fixo, v = custo variável, x = fora do resultado, c = insumo (já entra no CMV pelo estoque)
+const FZG=[['Pessoal','f',['Salários','Pró-labore','Encargos (INSS, FGTS)','Vale-transporte','Alimentação da equipe','Férias e 13º','Rescisões']],
+ ['Pessoal extra','v',['Diaristas e freelancers','Horas extras','Motoboys próprios']],
+ ['Ocupação','f',['Aluguel','Condomínio','IPTU']],
+ ['Contas da casa','f',['Energia','Água','Gás','Internet e telefone']],
+ ['Taxas de venda','v',['Taxas do iFood e apps','Taxas de cartão e Pix','Cupons pagos pela loja','Entregas terceirizadas']],
+ ['Impostos','v',['Simples Nacional (DAS)','Outros impostos']],
+ ['Administrativo','f',['Contador','Sistemas','Banco e tarifas','Material de escritório']],
+ ['Manutenção','f',['Conserto de equipamentos','Manutenção predial','Dedetização']],
+ ['Marketing','v',['Tráfego pago','Agência ou social media','Brindes e ações']],
+ ['Limpeza e uniformes','v',['Material de limpeza','Uniformes']],
+ ['Fora do resultado','x',['Empréstimos (parcela)','Investimentos (equipamento, reforma)','Retirada dos sócios']],
+ ['Insumos (vão para o CMV)','c',['Fornecedores de insumos']]];
+const FZT={f:'Fixo',v:'Variável',x:'Fora do resultado',c:'Vai para o CMV'};
+const FZK=[[/energ|enel|cemig|coelba|neoenergia|cosern|celpe|equatorial|light s|copel|cpfl|eletropaulo|energisa/,'Energia'],[/cagepa|sabesp|cagece|compesa|embasa|caern|saneag|copasa|deso|agua|saneamento/,'Água'],[/ultragaz|liquigas|supergasbras|copergas|nacional gas|\bgas\b|botij/,'Gás'],
+ [/vivo|claro|\btim\b|\boi\b|internet|telefon|fibra|brisanet/,'Internet e telefone'],[/aluguel|imobili/,'Aluguel'],[/condomin/,'Condomínio'],[/iptu/,'IPTU'],[/contab|contador/,'Contador'],[/\bdas\b|simples nac|pgdas/,'Simples Nacional (DAS)'],[/darf|receita fed|icms|iss\b|sefaz|dae\b/,'Outros impostos'],
+ [/ifood|rappi|99food|aiqfome|keeta/,'Taxas do iFood e apps'],[/stone|cielo|\brede\b|getnet|pagseguro|pagbank|sumup|mercado ?pago|safrapay|ton\b|infinitepay/,'Taxas de cartão e Pix'],[/lalamove|loggi|uber flash|borzo|entregador terc/,'Entregas terceirizadas'],
+ [/tarifa|pacote serv|manut.*conta|\biof\b|juros|cesta serv/,'Banco e tarifas'],[/fgts|inss|\bgps\b|esocial|grf/,'Encargos (INSS, FGTS)'],[/pro.?labore/,'Pró-labore'],[/salari|folha|adiant.*sal/,'Salários'],[/vale.?transp|\bvt\b/,'Vale-transporte'],
+ [/diari|freela|extra\b/,'Diaristas e freelancers'],[/motoboy|motoqueiro/,'Motoboys próprios'],[/facebk|facebook|meta ads|instagram|google ads|google \*ads|tiktok ads/,'Tráfego pago'],[/agencia|social media/,'Agência ou social media'],
+ [/cardapio ?web|saipos|consumer|anota ?ai|goomer|\bpdv\b|software|sistema/,'Sistemas'],[/dedetiz|desinset/,'Dedetização'],[/emprest|financiam|parcela.*cred|pronampe/,'Empréstimos (parcela)'],[/limpeza|detergent|desinfet/,'Material de limpeza'],[/uniform/,'Uniformes']];
+const FZD={ // dicas por categoria
+ 'Energia':['Ligue chapa, fritadeira e forno só 20 minutos antes do pico, não na abertura.','Confira a borracha das portas da câmara fria e dos freezers: porta que não veda gasta o dobro.','Limpe a grade de trás das geladeiras a cada 15 dias.'],
+ 'Água':['Procure vazamento: feche tudo à noite e veja se o relógio continua girando.','Coloque redutor de vazão nas torneiras da pia de lavagem.'],
+ 'Gás':['Tampe as panelas e regule a chama: fogo saindo pelas laterais é dinheiro queimando.','Faça a manutenção dos queimadores; chama amarela gasta mais.'],
+ 'Diaristas e freelancers':['Monte a escala pelo movimento de cada dia da semana (veja o Início).','Compare o custo das diárias do mês com o de um funcionário fixo.'],
+ 'Horas extras':['Veja em que dias as horas extras se repetem e ajuste a escala desses dias.'],
+ 'Taxas do iFood e apps':['Leve o cliente fiel do app para o seu delivery próprio com um cupom no pacote.','Revise o plano do iFood: a entrega própria tem comissão menor.'],
+ 'Taxas de cartão e Pix':['Negocie a taxa da maquininha com o seu volume em mãos; peça proposta de outra empresa.','Incentive o Pix no balcão.'],
+ 'Cupons pagos pela loja':['Deixe só os cupons que trazem cliente novo; corte os que só dão desconto para quem já compraria.'],
+ 'Banco e tarifas':['Peça a troca do pacote de tarifas por um mais barato ou por uma conta digital PJ.'],
+ 'Tráfego pago':['Olhe quantos pedidos cada real investido trouxe; pause o anúncio que não vende.'],
+ 'Material de limpeza':['Compre concentrado e dilua na medida certa; deixe a diluição escrita perto da pia.'],
+ 'Conserto de equipamentos':['Manutenção preventiva a cada 3 meses sai mais barato que o conserto de emergência.'],
+ 'Internet e telefone':['Junte internet e telefone num pacote só e peça desconto na renovação.']};
+const FZDG={f:['Renegocie no vencimento do contrato e peça proposta de pelo menos 2 concorrentes.'],v:['Defina um teto por semana para esta categoria e acompanhe aqui.']};
+var fzV='res',fzO=0,fzM=null,fzX=null,fzQ={f:'',q:'',cat:''},fzOpenG={};
+function fzS(c){const s=st(c);if(!s.fz){s.fz={cats:[],gas:[],apr:{},meta:{},fat:{},alvo:35};
+  FZG.forEach(([g,t,L])=>L.forEach(n=>s.fz.cats.push({n,g,t})));
+  const MP={'Pessoal':'Salários','Ocupação':'Aluguel','Taxas (apps, cartão)':'Taxas de cartão e Pix','Administrativo e sistemas':'Sistemas','Marketing':'Tráfego pago','Impostos':'Simples Nacional (DAS)','Fornecedores (boleto)':'Fornecedores de insumos'};
+  (s.contas||[]).forEach(x=>s.fz.gas.push({id:'g'+x.id,d:x.venc,v:x.v,cat:MP[x.cat]||'Material de escritório',desc:x.desc,pg:!!x.pago,ok:true,o:'man',at:Date.now()}))}
+  return s.fz}
+const fzCat=(F,n)=>F.cats.find(x=>x.n===n)||{n,g:'Sem grupo',t:'v'};
+const fzKey=(o)=>{const T=new Date();return iso(new Date(T.getFullYear(),T.getMonth()+(o||0),1)).slice(0,7)};
+const fzMes=k=>{const [y,m]=k.split('-').map(Number),t=new Date(y,m-1,1).toLocaleDateString('pt-BR',{month:'long',year:'numeric'});return t[0].toUpperCase()+t.slice(1)};
+const fzMesC=k=>{const [y,m]=k.split('-').map(Number);return new Date(y,m-1,1).toLocaleDateString('pt-BR',{month:'short'}).replace('.','')};
+const fzAdd=(k,n)=>{const [y,m]=k.split('-').map(Number);return iso(new Date(y,m-1+n,1)).slice(0,7)};
+const fzNorm=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+const fzAk=t=>fzNorm(t).replace(/[0-9*#\/.\-_:]+/g,' ').replace(/\b(pix|ted|doc|pagamento|pagto|pgto|compra|debito|deb|cartao|boleto|transf|transferencia|enviad[oa]|para|de|da|do|em|qrcode|qr)\b/g,' ').replace(/\s+/g,' ').trim().split(' ').slice(0,3).join(' ');
+function fzSug(c,desc){const F=fzS(c),k=fzAk(desc);if(k&&F.apr[k])return F.apr[k];const t=fzNorm(desc);for(const [r,n] of FZK)if(r.test(t)&&F.cats.some(x=>x.n===n))return n;return ''}
+function fzFat(c,key){const F=fzS(c),[y,m]=key.split('-').map(Number),a=new Date(y,m-1,1).getTime(),e=new Date(y,m,1).getTime(),T=new Date(),cur=key===fzKey(0);let v=0,src='';
+  if(c.vr&&c.vr.D){for(const d in c.vr.D){const t=fromIso(d).getTime();if(t>=a&&t<e)v+=c.vr.D[d]}if(v)src='cw'}
+  else if(!c.novo){const k=(T.getFullYear()-y)*12+T.getMonth()-(m-1);if(k===0){v=mtdData(c).cur;src='cw'}else if(k>=1&&k<=12&&c.months[12-k]){v=c.months[12-k].fat;src='cw'}}
+  const man=num(F.fat[key]);if(!v&&isFinite(man)&&man>0){v=man;src='man'}
+  let pv=v;if(cur&&src==='cw'){const dN=T.getDate(),dim=new Date(y,m,0).getDate();pv=dN>=3?v/dN*dim:v}
+  return {v,pv,src,cur}}
+// CMV real do mês, pelo estoque: inicial + compras - final
+function fzCmv(c,key){const s=st(c),E=estS(c),L=E.it,[y,m]=key.split('-').map(Number),a=new Date(y,m-1,1).getTime(),e=new Date(y,m,1).getTime(),T=new Date();T.setHours(0,0,0,0);const cur=key===fzKey(0),b=cur?T.getTime():e-864e5;
+  const CA=(E.cont||[]).filter(k=>k.v!=null&&(!k.g||k.g==='inv'));s.cmvEI=s.cmvEI||{};s.cmvEF=s.cmvEF||{};
+  const pick=(o,auto)=>{if(o&&o.c==='m'){const v=num(o.v);return isFinite(v)&&v>0?v:null}if(o&&o.c){const k=CA.find(x=>String(x.at)===String(o.c));if(k)return k.v}return auto?auto.v:null};
+  const ei=pick(s.cmvEI[key],CA.filter(k=>k.at<a+864e5&&k.at>=a-3*864e5).pop()),ef=cur?L.reduce((t,x)=>t+eV(x),0):pick(s.cmvEF[key],CA.filter(k=>k.at>=b&&k.at<e+864e5/2).pop());
+  const cpA=(s.compras||[]).filter(x=>{const t=fromIso(x.d).getTime();return t>=a&&t<e}).reduce((t,x)=>t+x.v,0),IN=(E.mov||[]).filter(mv=>mv.t==='in'&&mv.at>=a&&mv.at<e),cpE=IN.reduce((t,mv)=>t+mvV(mv,L.find(z=>z.id===mv.id)),0),cp=cpA||cpE;
+  const by={};IN.forEach(mv=>{const x=L.find(z=>z.id===mv.id);if(!x)return;by[x.id]=by[x.id]||{n:x.n,v:0,q:0,u:x.u};by[x.id].v+=mvV(mv,x);by[x.id].q+=mv.q});
+  const top=Object.values(by).sort((p,q)=>q.v-p.v).slice(0,5);
+  const ok=ei!=null&&ef!=null;return {v:ok?ei+cp-ef:cp,ok,cp,ei,ef,top,tot:cpE}}
+function fzTot(c,key){const F=fzS(c),R={cat:{},g:{},t:{f:0,v:0,x:0,c:0},imp:0,tax:0,n:0,pend:0,open:0};
+  F.gas.forEach(x=>{if(String(x.d).slice(0,7)!==key)return;if(!x.ok){R.pend++;return}const C=fzCat(F,x.cat);R.cat[x.cat]=(R.cat[x.cat]||0)+x.v;R.g[C.g]=(R.g[C.g]||0)+x.v;R.t[C.t]=(R.t[C.t]||0)+x.v;R.n++;if(!x.pg)R.open+=x.v;
+    if(C.g==='Impostos')R.imp+=x.v;else if(C.g==='Taxas de venda')R.tax+=x.v});
+  R.op=R.t.f+R.t.v;return R}
+function fzRes(c,key){key=key||fzKey(0);const F=fzS(c),Fa=fzFat(c,key),T=fzTot(c,key),M=fzCmv(c,key),fat=Fa.v,base=Fa.cur?Fa.pv:fat;
+  const opP=base>0?T.op/base*100:null,cmvP=fat>0&&M.ok?M.v/fat*100:null,luc=fat-(M.ok?M.v:M.cp)-(Fa.cur&&base>0?T.op*fat/base:T.op),lucP=fat>0?luc/fat*100:null;
+  return {key,Fa,T,M,fat,base,opP,cmvP,luc,lucP,alvo:+F.alvo||35}}
+function fzContas(c){const F=fzS(c);return F.gas.filter(x=>x.ok&&!x.pg).map(x=>({id:x.id,desc:x.desc||x.cat,v:x.v,venc:x.d,pago:false}))}
+// comparação por categoria: % do faturamento neste mês x mês passado x média dos 3 anteriores
+function fzCmp(c,key){const F=fzS(c),R0=fzRes(c,key),k1=fzAdd(key,-1),R1=fzRes(c,k1),A=[fzAdd(key,-1),fzAdd(key,-2),fzAdd(key,-3)].map(k=>fzRes(c,k));
+  const cats=new Set([...Object.keys(R0.T.cat),...Object.keys(R1.T.cat)]),out=[];
+  cats.forEach(n=>{const C=fzCat(F,n);if(C.t==='x'||C.t==='c')return;const v0=R0.T.cat[n]||0,v1=R1.T.cat[n]||0,p0=R0.base>0?v0/R0.base*100:null,p1=R1.base>0?v1/R1.base*100:null;
+    const AA=A.filter(r=>r.base>0),pa=AA.length?AA.reduce((t,r)=>t+(r.T.cat[n]||0)/r.base*100,0)/AA.length:null,va=AA.length?AA.reduce((t,r)=>t+(r.T.cat[n]||0),0)/AA.length:null;
+    out.push({n,C,v0,v1,p0,p1,pa,va,r1:v1>0?(v0-v1)/v1*100:null,ra:va>0?(v0-va)/va*100:null,d1:p0!=null&&p1!=null?p0-p1:null,da:p0!=null&&pa!=null?p0-pa:null})});
+  return {R0,R1,L:out.sort((a,b)=>(b.d1??-99)-(a.d1??-99))}}
+function fzMetaSug(c,key){const k1=fzAdd(key,-1),{L,R1}=fzCmp(c,k1),F=fzS(c);if(!R1.T.n&&!Object.keys(fzTot(c,k1).cat).length)return [];
+  let P=L.filter(x=>x.v0>0&&(x.da??x.d1??0)>0).slice(0,3);if(P.length<3)P=P.concat(L.filter(x=>x.v0>0&&!P.includes(x)).sort((a,b)=>b.v0-a.v0).slice(0,3-P.length));
+  return P.map(x=>({cat:x.n,base:Math.round(x.v0),alvo:Math.round(x.v0*.95)}))}
+const fzBar=(p,alvo)=>{const w=Math.min(100,(p||0)/Math.max(alvo*1.4,1)*100),mk=alvo/Math.max(alvo*1.4,1)*100;return `<div class="fzbar"><i style="width:${w}%" class="${p>alvo?'bad':p>alvo-3?'warn':''}"></i><b style="left:${mk}%" title="Meta ${alvo}%"></b></div>`};
+const fzArrow=(d,inv)=>d==null||Math.abs(d)<.05?'<span class="fzeq">igual</span>':`<span class="${(d>0)!==!!inv?'fzup':'fzdn'}">${d>0?'▲':'▼'} ${Math.abs(d).toFixed(1).replace('.',',')} p.p.</span>`;
+function financeiro(){const c=user.c,F=fzS(c);if(!$('#fzB')){$('#v-financeiro').innerHTML='<div id="fzB"></div>'}
+  const key=fzKey(fzO),tabs=[['res','Resumo'],['lan','Lançamentos'],['dre','DRE'],['ext','Extrato do banco'],['cat','Categorias']],pend=F.gas.filter(x=>!x.ok).length;
+  const nav=`<div class="fzper"><button type="button" class="escpn" data-fzmo="-1" aria-label="Mês anterior"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button><b>${fzMes(key)}</b><button type="button" class="escpn" data-fzmo="1" aria-label="Próximo mês"${fzO>=0?' disabled':''}><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button></div>`;
+  const head=`<div class="head fzhd"><div><h1>Financeiro</h1><p>Tudo que você paga e não é insumo entra aqui. Meta: custo fixo + variável até ${F.alvo}% do faturamento.</p></div><div class="fzact"><button type="button" class="btn" data-fzadd>+ Lancei um gasto</button><button type="button" class="btn ghost" data-fzv="ext">Subir extrato</button></div></div>
+  <div class="fztabs" role="tablist" aria-label="Financeiro">${tabs.map(([k,t])=>`<button type="button" role="tab" data-fzv="${k}" aria-selected="${fzV===k}">${t}${k==='lan'&&pend?` <span class="fzn">${pend}</span>`:''}</button>`).join('')}${['res','lan','dre'].includes(fzV)?nav:''}</div>`;
+  const V={res:fzResH,lan:fzLanH,dre:fzDreH,ext:fzExtH,cat:fzCatH}[fzV]||fzResH;$('#fzB').innerHTML=head+V(c,key)}
+function fzResH(c,key){const F=fzS(c),R=fzRes(c,key),{L,R1}=fzCmp(c,key),pend=F.gas.filter(x=>!x.ok),T=new Date(),cur=key===fzKey(0);let h='';
+  const opP=R.opP,cls=opP==null?'':opP>R.alvo?'bad':opP>R.alvo-3?'warn':'ok';
+  h+=`<div class="fzhero gan" style="--d:0"><div class="fzh1"><span>Custo fixo + variável</span><b class="${cls}">${opP==null?'—':pct(opP)}</b><small>${opP==null?'Precisa do faturamento do mês para calcular.':`${brl(R.T.op)} de ${brl(R.base)}${R.Fa.cur&&R.Fa.src==='cw'?' (faturamento previsto para o mês, no ritmo de hoje)':''}. Meta: até ${R.alvo}%.`}</small>${opP==null?'':fzBar(opP,R.alvo)}</div>
+   <div class="fzh3"><div><span>Faturamento${cur&&R.Fa.src==='cw'?' até hoje':''}</span><b>${R.fat?brl(R.fat):'—'}</b><small>${R.Fa.src==='cw'?'Cardápio Web':R.Fa.src==='man'?'Digitado por você':'Sem vendas'}</small></div>
+   <div><span>CMV real</span><b>${R.cmvP==null?'—':pct(R.cmvP)}</b><small>${R.M.ok?brl(R.M.v):'Falta a contagem do começo do mês'}</small></div>
+   <div><span>${R.luc>=0?(cur?'Sobra até agora':'Sobra (lucro)'):'Prejuízo'}</span><b class="${R.luc>=0?'':'bad'}">${R.lucP==null?'—':pct(R.lucP)}</b><small>${R.fat?brl(R.luc)+(cur?' com o que já foi lançado':''):''}</small></div></div></div>`;
+  if(!R.fat||R.Fa.src==='man')h+=`<div class="panel fzfat gan" style="--d:1"><label for="fzFatI">${R.Fa.src==='man'?'Faturamento de '+fzMes(key)+' (digitado)':'Ainda não tenho as vendas de '+fzMes(key)+'. Quanto o restaurante faturou'+(cur?' (ou deve faturar) no mês':'')+'?'}</label><div class="essr"><input id="fzFatI" inputmode="decimal" placeholder="0,00" value="${esc(String(F.fat[key]||''))}"><button type="button" class="btn" data-fzfat>Salvar</button></div><small>Quando o Cardápio Web estiver ligado, isso vem sozinho.</small></div>`;
+  if(pend.length)h+=`<button type="button" class="fzpend gan" style="--d:1" data-fzv="lan" data-fzf="conf"><b>${pend.length} gasto${pend.length>1?'s':''} para conferir</b><span>Vieram do extrato sem categoria. Só entram no resultado depois que você confere.</span></button>`;
+  // contas a pagar
+  const ab=F.gas.filter(x=>x.ok&&!x.pg).sort((a,b)=>a.d.localeCompare(b.d)),vc=ab.filter(x=>daysTo(x.d)<0),pr=ab.filter(x=>daysTo(x.d)>=0&&daysTo(x.d)<=7);
+  // fixos do mês passado que ainda não apareceram
+  const k1=fzAdd(key,-1),T1=fzTot(c,k1),T0=fzTot(c,key),falta=cur?Object.keys(T1.cat).filter(n=>fzCat(F,n).t==='f'&&!T0.cat[n]&&!F.gas.some(x=>x.cat===n&&String(x.d).slice(0,7)===key)):[];
+  h+=`<div class="fzgrid">`;
+  h+=`<div class="panel gan" style="--d:2"><h2>Contas a pagar</h2>${!ab.length?'<p class="sub">Nenhuma conta em aberto. Ao lançar um gasto, marque "Ainda não paguei" para ele aparecer aqui no vencimento.</p>':`<p class="sub">${vc.length?`<b class="fzr">${vc.length} vencida${vc.length>1?'s':''}</b> · `:''}${pr.length} vencendo em 7 dias · ${brl2(ab.reduce((t,x)=>t+x.v,0))} em aberto</p><div class="fzls">${ab.slice(0,6).map(x=>fzRow(c,x,1)).join('')}</div>`}
+   ${falta.length?`<div class="fzrem"><b>Ainda não apareceu em ${fzMesC(key)}:</b>${falta.slice(0,5).map(n=>`<div><span>${esc(n)} <small>${brl2(T1.cat[n])} em ${fzMesC(k1)}</small></span><button type="button" class="gmore" data-fzrep="${esc(n)}">Lançar igual</button></div>`).join('')}</div>`:''}</div>`;
+  // meta do mês
+  const M=F.meta[key];let mh='';
+  if(M&&M.length){mh=M.map(m=>{const g=T0.cat[m.cat]||0,p=Math.min(100,g/Math.max(m.alvo,1)*100);return `<div class="fzmt"><div><b>${esc(m.cat)}</b><small>Gastou ${brl(g)} de ${brl(m.alvo)}${m.base?` · mês passado ${brl(m.base)}`:''}</small></div><div class="fzbar sm"><i style="width:${p}%" class="${g>m.alvo?'bad':p>85?'warn':''}"></i></div></div>`}).join('')+`<button type="button" class="gmore" data-fzmeta="edit">Mudar a meta</button>`}
+  else if(cur){const S=fzMetaSug(c,key);fzX=fzX&&fzX.key===key?fzX:{key,L:S};mh=fzX.L.length?`<p class="sub">Para ${fzMesC(key)}, proponho cortar 5% nestas 3 categorias, as que mais subiram em ${fzMesC(k1)}. Ajuste os valores se quiser.</p>${fzX.L.map((m,i)=>`<div class="fzmt"><div><b>${esc(m.cat)}</b><small>${fzMesC(k1)}: ${brl(m.base)}</small></div><label class="fzal">Meta (R$)<input inputmode="decimal" data-fzal="${i}" value="${m.alvo}"></label></div>`).join('')}<div class="fzbt"><button type="button" class="btn" data-fzmeta="ok">Aceitar a meta</button><button type="button" class="btn ghost" data-fzmeta="skip">Agora não</button></div>`:'<p class="sub">Assim que tiver um mês fechado com gastos lançados, eu proponho aqui o que cortar no mês seguinte.</p>'}
+  else mh='<p class="sub">Sem meta neste mês.</p>';
+  h+=`<div class="panel gan" style="--d:2"><h2>Meta do mês</h2>${mh}</div></div>`;
+  // onde subiu
+  const useR=x=>cur&&x.C.t==='f',up=L.filter(x=>x.v0>0&&(x.v1>0||x.va>0)&&(useR(x)?((x.r1??0)>3||(x.ra??0)>3):((x.d1??0)>.3||(x.da??0)>.3))).slice(0,4),rA=d=>d==null||Math.abs(d)<.5?'<span class="fzeq">igual</span>':`<span class="${d>0?'fzup':'fzdn'}">${d>0?'▲':'▼'} ${Math.abs(d).toFixed(0)}%</span>`;
+  h+=`<div class="panel gan" style="--d:3"><h2>Onde o custo subiu</h2><p class="sub">${cur?'Custo fixo eu comparo em reais; o variável, em % do faturamento, para não culpar a conta só porque o mês vendeu mais.':'Comparo em % do faturamento, para não culpar a conta só porque o mês vendeu mais.'}</p>${up.length?up.map(x=>{const D=FZD[x.n]||FZDG[x.C.t]||[];return `<div class="fzup1"><div class="fzuph"><b>${esc(x.n)}</b><span>${useR(x)?brl(x.v0)+' este mês':pct(x.p0)+' do faturamento'}</span></div><div class="fzupc">${useR(x)?`<span>x ${fzMesC(fzAdd(key,-1))}: ${brl(x.v1)} ${rA(x.r1)}</span><span>x média de 90 dias: ${x.va==null?'—':brl(x.va)} ${rA(x.ra)}</span>`:`<span>x ${fzMesC(fzAdd(key,-1))}: ${x.p1==null?'—':pct(x.p1)} ${fzArrow(x.d1)}</span><span>x média de 90 dias: ${x.pa==null?'—':pct(x.pa)} ${fzArrow(x.da)}</span>`}</div>${D.length?`<ul>${D.slice(0,2).map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`:''}</div>`}).join(''):`<p class="note">${R.T.n?'Nenhuma categoria subiu em relação ao mês passado e à média de 90 dias. Bom sinal.':'Lance os gastos do mês para eu comparar com o mês passado e os 90 dias anteriores.'}</p>`}</div>`;
+  // top insumos
+  h+=`<div class="panel gan" style="--d:3"><h2>Onde foi o dinheiro dos insumos</h2>${R.M.top.length?`<p class="sub">Os 5 itens que mais custaram em compras no mês: ${brl(R.M.top.reduce((t,x)=>t+x.v,0))} de ${brl(R.M.tot)} (${pct(R.M.top.reduce((t,x)=>t+x.v,0)/R.M.tot*100)}).</p><div class="fztop">${R.M.top.map((x,i)=>`<div><span class="fzi">${i+1}</span><b>${esc(x.n)}</b><span class="fzbar sm"><i style="width:${x.v/R.M.top[0].v*100}%"></i></span><span>${brl(x.v)}</span><small>${pct(x.v/R.M.tot*100)}</small></div>`).join('')}</div>`:'<p class="note">Aparece quando houver entradas de compra no estoque neste mês (pela nota, pela cotação ou à mão).</p>'}</div>`;
+  return h}
+function fzRow(c,x,mini){const F=fzS(c),C=fzCat(F,x.cat),dd=daysTo(x.d),stt=!x.ok?['warn','Para conferir']:x.pg?['','Pago']:dd<0?['bad','Vencida']:dd<=3?['warn','Vence logo']:['','A pagar'];
+  return `<button type="button" class="fzrow" data-fzed="${esc(x.id)}"><span class="fzrc t${C.t}">${FZT[C.t][0]}</span><span class="fzrn"><b>${esc(x.desc||x.cat)}</b><small>${esc(x.cat)} · ${dBR(x.d)}${x.ft?' · comprovante':''}</small></span><span class="fzrv"><b>${brl2(x.v)}</b>${stt[1]!=='Pago'||!mini?`<small class="${stt[0]}">${stt[1]}</small>`:''}</span></button>`}
+function fzLanH(c,key){const F=fzS(c),q=fzNorm(fzQ.q);let L=F.gas.filter(x=>fzQ.f==='conf'?!x.ok:String(x.d).slice(0,7)===key);
+  if(fzQ.f==='pagar')L=L.filter(x=>x.ok&&!x.pg);if(fzQ.cat)L=L.filter(x=>x.cat===fzQ.cat);if(q)L=L.filter(x=>fzNorm(x.desc+' '+x.cat).includes(q));
+  L.sort((a,b)=>b.d.localeCompare(a.d)||b.at-a.at);const tot=L.reduce((t,x)=>t+x.v,0),used=[...new Set(F.gas.map(x=>x.cat))].sort((a,b)=>a.localeCompare(b,'pt'));
+  return `<div class="fzflt"><div class="fzchips">${[['','Todos do mês'],['pagar','A pagar'],['conf','Para conferir']].map(([k,t])=>`<button type="button" data-fzf="${k}" aria-pressed="${fzQ.f===k}">${t}</button>`).join('')}</div>
+   <select id="fzCatF" aria-label="Filtrar por categoria"><option value="">Todas as categorias</option>${used.map(n=>`<option${fzQ.cat===n?' selected':''}>${esc(n)}</option>`).join('')}</select><input id="fzBus" type="search" placeholder="Buscar" value="${esc(fzQ.q)}" aria-label="Buscar gasto"><button type="button" class="btn ghost sm" data-fzexp>Exportar</button></div>
+   <p class="note">${L.length} lançamento${L.length!==1?'s':''} · ${brl2(tot)}</p>
+   <div class="fzls">${L.map(x=>fzRow(c,x)).join('')||`<div class="fzempty"><b>Nada por aqui.</b><span>Toque em "+ Lancei um gasto" ou suba o extrato do banco.</span></div>`}</div>`}
+function fzDreH(c,key){const F=fzS(c),R=fzRes(c,key),R1=fzRes(c,fzAdd(key,-1)),fat=R.fat,P=v=>fat>0?pct(v/fat*100):'—';
+  const grp=t=>{const G={};F.cats.filter(x=>x.t===t).forEach(x=>{if(x.g==='Impostos'||x.g==='Taxas de venda')return;(G[x.g]=G[x.g]||[]).push(x.n)});return Object.entries(G).map(([g,L])=>({g,v:R.T.g[g]||0,v1:R1.T.g[g]||0,L:L.filter(n=>R.T.cat[n]).map(n=>[n,R.T.cat[n]])})).filter(x=>x.v||x.v1)};
+  const ln=(lb,v,v1,cls,sub)=>`<div class="fzdl ${cls||''}"><span>${lb}</span><b>${v==null?'—':(v<0?'− ':'')+brl2(Math.abs(v))}</b><small>${v==null?'':P(Math.abs(v))}</small><em>${v1!=null&&v!=null&&v1!==0?((v-v1)/Math.abs(v1)*100>=0?'+':'')+((v-v1)/Math.abs(v1)*100).toFixed(0)+'%':''}</em></div>${sub||''}`;
+  const det=(id,lb,v,v1,L)=>{const o=fzOpenG[id];return `<div class="fzdl fzdg"><button type="button" data-fzdg="${esc(id)}" aria-expanded="${!!o}"><svg viewBox="0 0 24 24"><path d="${o?'M6 9l6 6 6-6':'M9 6l6 6-6 6'}"/></svg>${esc(lb)}</button><b>− ${brl2(v)}</b><small>${P(v)}</small><em>${v1?((v-v1)/v1*100>=0?'+':'')+((v-v1)/v1*100).toFixed(0)+'%':''}</em></div>${o?L.map(([n,v])=>`<div class="fzdl fzds"><span>${esc(n)}</span><b>${brl2(v)}</b><small>${P(v)}</small><em></em></div>`).join(''):''}`};
+  const liq=fat-R.T.imp-R.T.tax,cmv=R.M.ok?R.M.v:R.M.cp,mc=liq-cmv,vr=R.T.t.v-R.T.imp-R.T.tax,op=mc-vr-R.T.t.f,fora=R.T.t.x;
+  const liq1=R1.fat-R1.T.imp-R1.T.tax,cmv1=R1.M.ok?R1.M.v:R1.M.cp,mc1=liq1-cmv1,op1=mc1-(R1.T.t.v-R1.T.imp-R1.T.tax)-R1.T.t.f;
+  const catL=g=>F.cats.filter(x=>x.g===g&&R.T.cat[x.n]).map(x=>[x.n,R.T.cat[x.n]]);
+  let h=`<div class="panel fzdre gan" style="--d:0"><div class="fzdh"><h2>DRE de ${fzMes(key)}</h2><button type="button" class="btn ghost sm" data-fzdexp>Exportar</button></div>
+   <div class="fzdl fzdc"><span></span><b>Valor</b><small>% fat.</small><em>x ${fzMesC(fzAdd(key,-1))}</em></div>
+   ${ln('Faturamento'+(R.Fa.cur&&R.Fa.src==='cw'?' até hoje':''),fat,R1.fat,'fzdt')}
+   ${det('imp','(−) Impostos sobre a venda',R.T.imp,R1.T.imp,catL('Impostos'))}
+   ${det('tax','(−) Taxas de venda',R.T.tax,R1.T.tax,catL('Taxas de venda'))}
+   ${ln('= Receita líquida',liq,liq1,'fzdt')}
+   ${det('cmv','(−) CMV real'+(R.M.ok?'':' (só compras: falta a contagem)'),cmv,cmv1,R.M.top.map(x=>[x.n+' (compras)',x.v]))}
+   ${ln('= Margem de contribuição',mc,mc1,'fzdt')}`;
+  grp('v').forEach(G=>h+=det('v:'+G.g,'(−) '+G.g,G.v,G.v1,G.L));
+  grp('f').forEach(G=>h+=det('f:'+G.g,'(−) '+G.g,G.v,G.v1,G.L));
+  h+=ln('= Lucro operacional',op,op1,'fzdt fzdr '+(op>=0?'ok':'bad'));
+  if(fora||R1.T.t.x)h+=det('x','(−) Fora do resultado: empréstimos, investimentos e retiradas',fora,R1.T.t.x,catL('Fora do resultado'))+ln('= Sobra no caixa',op-fora,op1-R1.T.t.x,'fzdt');
+  h+=`</div><div class="fzkp gan" style="--d:1"><div><span>Custo fixo + variável</span><b class="${R.opP>R.alvo?'bad':''}">${R.opP==null?'—':pct(R.opP)}</b><small>Meta: até ${R.alvo}%</small></div><div><span>Custo fixo</span><b>${fat?pct(R.T.t.f/(R.base||fat)*100):'—'}</b><small>${brl(R.T.t.f)}</small></div><div><span>Custo variável</span><b>${fat?pct(R.T.t.v/(R.base||fat)*100):'—'}</b><small>${brl(R.T.t.v)}</small></div><div><span>Ponto de equilíbrio</span><b>${(()=>{const mcp=fat>0?(fat-cmv-R.T.t.v)/fat:0;return mcp>0?brl(R.T.t.f/mcp):'—'})()}</b><small>Faturamento que paga tudo</small></div></div>`;
+  if(R.T.pend)h+=`<p class="note">${R.T.pend} gasto(s) para conferir ainda não entram aqui.</p>`;
+  if(R.M.top.length)h+=`<p class="note">No CMV, os 5 insumos que mais custaram aparecem ao abrir a linha.</p>`;
+  return h}
+var fzImp=null;
+function fzExtH(c){if(fzImp)return fzImpH(c);return `<div class="panel gan" style="--d:0"><h2>Subir o extrato do banco</h2><p class="sub">No app ou no site do banco, procure "Extrato", escolha o período e exporte em <b>OFX</b> (ou CSV). Depois escolha o arquivo aqui. Eu separo só as saídas, sugiro a categoria e não deixo lançar duas vezes.</p>
+  <label class="fzdrop"><input type="file" id="fzFile" accept=".ofx,.csv,.txt,application/x-ofx,text/csv"><b>Escolher o arquivo do extrato</b><span>OFX ou CSV</span></label>
+  <details class="fzhow"><summary>Onde acho o OFX no meu banco?</summary><ul><li><b>Itaú, Bradesco, Santander, Banco do Brasil, Caixa:</b> internet banking no computador, Extrato, "Exportar" ou "Salvar como", formato OFX ou Money.</li><li><b>Inter, Nubank, C6, Cora, Stone:</b> no app, Extrato, botão de exportar ou compartilhar, OFX ou CSV.</li><li>Se não achar, peça o extrato em OFX ao gerente ou ao contador.</li></ul></details>
+  <p class="note">O arquivo é lido aqui mesmo, no seu aparelho. O banco não fica ligado ao portal.</p></div>`}
+function fzParse(txt){const out=[];const amt=s=>{s=String(s||'').trim().replace(/[R$\s]/g,'');if(!s)return NaN;const neg=/^\(.*\)$/.test(s)||/D$/i.test(s);s=s.replace(/[()DC]/gi,'');if(/,\d{1,2}$/.test(s))s=s.replace(/\./g,'').replace(',','.');else s=s.replace(/,/g,'');const v=parseFloat(s);return neg?-Math.abs(v):v};
+  if(/<OFX>|<STMTTRN>/i.test(txt)){const B=txt.split(/<STMTTRN>/i).slice(1);B.forEach(b=>{const g=t=>{const m=b.match(new RegExp('<'+t+'>([^<\\r\\n]*)','i'));return m?m[1].trim():''};const v=amt(g('TRNAMT').replace(',','.')),d=g('DTPOSTED');if(!isFinite(v)||d.length<8)return;
+      out.push({d:d.slice(0,4)+'-'+d.slice(4,6)+'-'+d.slice(6,8),v,desc:[g('NAME'),g('MEMO')].filter(Boolean).filter((x,i,a)=>a.indexOf(x)===i).join(' · '),fit:g('FITID')})});return out}
+  const lines=txt.replace(/\r/g,'').split('\n').filter(l=>l.trim());if(!lines.length)return out;const sep=(lines.slice(0,5).join('').match(/;/g)||[]).length>=(lines.slice(0,5).join('').match(/,/g)||[]).length/2?';':',';
+  const split=l=>{const r=[];let cur='',q=false;for(const ch of l){if(ch==='"'){q=!q;continue}if(ch===sep&&!q){r.push(cur);cur=''}else cur+=ch}r.push(cur);return r.map(x=>x.trim())};
+  let hi=lines.findIndex(l=>/data/i.test(l)&&/(valor|quantia|montante|d[eé]bito|sa[ií]da)/i.test(fzNorm(l)));if(hi<0)hi=0;const H=split(lines[hi]).map(fzNorm);
+  const ci=r=>H.findIndex(h=>r.test(h)),iD=ci(/data/),iV=ci(/^valor|quantia|montante|valor \(r/),iDe=ci(/descri|histor|lancamento|memo|estabelec|titulo|detalhe/),iDb=ci(/debito|saida/),iCr=ci(/credito|entrada/);
+  lines.slice(hi+1).forEach(l=>{const r=split(l);let ds=r[iD]||'';let m=ds.match(/(\d{2})\/(\d{2})\/(\d{2,4})/),d='';if(m)d=(m[3].length===2?'20'+m[3]:m[3])+'-'+m[2]+'-'+m[1];else if((m=ds.match(/(\d{4})-(\d{2})-(\d{2})/)))d=m[0];if(!d)return;
+    let v=iV>=0?amt(r[iV]):NaN;if(!isFinite(v)&&iDb>=0){const db=amt(r[iDb]);if(isFinite(db)&&db)v=-Math.abs(db);else if(iCr>=0)v=Math.abs(amt(r[iCr]))}if(!isFinite(v))return;
+    out.push({d,v,desc:iDe>=0?r[iDe]:r.filter((x,i)=>i!==iD&&i!==iV).join(' '),fit:''})});return out}
+function fzImpLoad(c,txt,name){const F=fzS(c),A=fzParse(txt);if(!A.length){miniOk('Não consegui ler esse arquivo. Tente o OFX.');return}
+  const out=A.filter(x=>x.v<0),ins=A.length-out.length;
+  const rows=out.map((x,i)=>{const v=Math.round(Math.abs(x.v)*100)/100,dup=F.gas.find(g=>(x.fit&&g.fit===x.fit)||(Math.abs(g.v-v)<.01&&Math.abs(fromIso(g.d)-fromIso(x.d))<=3*864e5));const cat=fzSug(c,x.desc);
+    return {i,d:x.d,v,desc:x.desc.slice(0,120),fit:x.fit||('h'+x.d+v+x.desc.slice(0,20)),cat,on:!dup,dup:dup?(dup.desc||dup.cat)+' em '+dBR(dup.d):''}});
+  fzImp={name,rows,ins};fzV='ext';financeiro()}
+function fzImpH(c){const F=fzS(c),I=fzImp,on=I.rows.filter(r=>r.on),sc=on.filter(r=>!r.cat).length;
+  const opts=sel=>`<option value="">Escolher categoria</option>${FZG.map(([g])=>g).concat([...new Set(F.cats.map(x=>x.g))].filter(g=>!FZG.some(z=>z[0]===g))).map(g=>`<optgroup label="${esc(g)}">${F.cats.filter(x=>x.g===g).map(x=>`<option${sel===x.n?' selected':''}>${esc(x.n)}</option>`).join('')}</optgroup>`).join('')}`;
+  return `<div class="panel gan" style="--d:0"><div class="fzdh"><h2>Conferir o extrato</h2><button type="button" class="gmore" data-fzimpx>Cancelar</button></div><p class="sub">${esc(I.name)}: ${I.rows.length} saídas${I.ins?` (${I.ins} entradas ignoradas: as vendas vêm do Cardápio Web)`:''}. Confira as categorias. O que ficar sem categoria entra como "Para conferir".</p>
+  <div class="fzimp">${I.rows.map(r=>`<div class="fzir${r.on?'':' off'}"><input type="checkbox" data-fzion="${r.i}"${r.on?' checked':''} aria-label="Lançar ${esc(r.desc)}"><div class="fzirn"><b>${esc(r.desc||'Sem descrição')}</b><small>${dBR(r.d)}${r.dup?` · <span class="fzr">Parece já lançado: ${esc(r.dup)}</span>`:''}</small></div><b class="fzirv">${brl2(r.v)}</b><select data-fzicat="${r.i}" aria-label="Categoria"${r.cat?'':' class="fzsc"'}>${opts(r.cat)}</select></div>`).join('')}</div>
+  <div class="fzbt"><button type="button" class="btn" data-fziok${on.length?'':' disabled'}>Lançar ${on.length} gasto${on.length!==1?'s':''} (${brl2(on.reduce((t,r)=>t+r.v,0))})</button>${sc?`<span class="note">${sc} sem categoria vão para "Para conferir".</span>`:''}</div></div>`}
+function fzCatH(c){const F=fzS(c),k=fzKey(fzO),T=fzTot(c,k),G=[...new Set(F.cats.map(x=>x.g))],n=n=>F.gas.filter(x=>x.cat===n).length;
+  return `<div class="panel gan" style="--d:0"><h2>Nova categoria</h2><p class="sub">Escolha se é custo fixo (paga todo mês, vendendo ou não) ou variável (sobe e desce com as vendas).</p>
+  <div class="fzcf"><input id="fzCn" placeholder="Ex.: Música ao vivo" aria-label="Nome da categoria"><select id="fzCg" aria-label="Grupo">${G.map(g=>`<option>${esc(g)}</option>`).join('')}<option value="__n">Novo grupo...</option></select><input id="fzCgn" placeholder="Nome do grupo" aria-label="Nome do novo grupo" hidden><select id="fzCt" aria-label="Tipo"><option value="f">Custo fixo</option><option value="v">Custo variável</option><option value="x">Fora do resultado</option></select><button type="button" class="btn" data-fzcadd>Criar</button></div></div>
+  ${G.map(g=>{const L=F.cats.filter(x=>x.g===g);return `<div class="panel fzcg gan" style="--d:1"><h3>${esc(g)}</h3>${L.map(x=>`<div class="fzcr"><div><b>${esc(x.n)}</b><small>${n(x.n)} lançamento${n(x.n)!==1?'s':''}${T.cat[x.n]?' · '+brl(T.cat[x.n])+' em '+fzMesC(k):''}</small></div><select data-fzct="${esc(x.n)}" aria-label="Tipo de ${esc(x.n)}">${Object.entries(FZT).map(([t,l])=>`<option value="${t}"${x.t===t?' selected':''}>${l}</option>`).join('')}</select>${n(x.n)?`<select data-fzcj="${esc(x.n)}" aria-label="Juntar ${esc(x.n)} com outra"><option value="">Juntar com...</option>${F.cats.filter(y=>y.n!==x.n).map(y=>`<option>${esc(y.n)}</option>`).join('')}</select>`:`<button type="button" class="gmore" data-fzcdel="${esc(x.n)}" aria-label="Excluir a categoria ${esc(x.n)}">Excluir</button>`}</div>`).join('')}</div>`}).join('')}`}
+// janela de lançar / editar gasto
+function fzOpen(c,id,pre){const F=fzS(c),x=id?F.gas.find(g=>g.id===id):null;fzM=x?{...x,edit:1}:{id:'g'+Date.now()+Math.random().toString(36).slice(2,5),d:iso(new Date()),v:'',cat:'',desc:'',pg:true,ok:true,o:'man',...(pre||{})};fzDraw(c)}
+function fzDraw(c){const F=fzS(c),G=fzM,cnt={};F.gas.forEach(x=>cnt[x.cat]=(cnt[x.cat]||0)+1);
+  const top=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]).filter(n=>F.cats.some(x=>x.n===n)).slice(0,6),fav=(top.length>=4?top:top.concat(['Energia','Água','Gás','Diaristas e freelancers','Aluguel','Taxas de cartão e Pix'].filter(n=>!top.includes(n)))).slice(0,6);
+  if(G.cat&&!fav.includes(G.cat))fav.unshift(G.cat);
+  document.querySelector('.fzmod')?.remove();
+  document.body.insertAdjacentHTML('beforeend',`<div class="cvmod fzmod" data-fzbg><div class="cvbox" role="dialog" aria-modal="true" aria-label="${G.edit?'Editar gasto':'Lancei um gasto'}"><button type="button" class="cvx" data-fzx aria-label="Fechar">✕</button>
+  <h4>${G.edit?(G.ok?'Editar gasto':'Conferir gasto'):'Lancei um gasto'}</h4>
+  <label class="fzvl">Valor<span><i>R$</i><input id="fzVi" inputmode="decimal" placeholder="0,00" value="${G.v===''?'':esc(String(G.v).replace('.',','))}"></span></label>
+  <span class="fzlb">Categoria</span><div class="fzcats">${fav.map(n=>`<button type="button" data-fzcc="${esc(n)}" aria-pressed="${G.cat===n}">${esc(n)}</button>`).join('')}</div>
+  <select id="fzCi" aria-label="Todas as categorias"><option value="">Outra categoria...</option>${[...new Set(F.cats.map(x=>x.g))].map(g=>`<optgroup label="${esc(g)}">${F.cats.filter(x=>x.g===g).map(x=>`<option${G.cat===x.n?' selected':''}>${esc(x.n)}</option>`).join('')}</optgroup>`).join('')}</select>
+  ${G.cat?`<p class="fztp">${esc(G.cat)} é <b>${FZT[fzCat(F,G.cat).t].toLowerCase()}</b>${fzCat(F,G.cat).t==='c'?': não conta de novo no resultado, porque o CMV já vem do estoque':''}.</p>`:''}
+  <label class="fzlb" for="fzDi">Descrição (opcional)</label><input id="fzDi" value="${esc(G.desc||'')}" placeholder="Ex.: Conta de luz de novembro">
+  <div class="fzpg"><button type="button" data-fzpg="1" aria-pressed="${!!G.pg}">Já paguei</button><button type="button" data-fzpg="0" aria-pressed="${!G.pg}">Ainda não paguei</button></div>
+  <label class="fzlb" for="fzDt">${G.pg?'Data do pagamento':'Vencimento'}</label><input id="fzDt" type="date" value="${esc(G.d)}">
+  <div class="fzft">${G.ft?`<div class="fzfti"><img alt="Comprovante" data-fzimg="${esc(G.ft)}"><button type="button" class="gmore" data-fzftx>Tirar a foto</button></div>`:`<label class="fzftb"><input type="file" id="fzFt" accept="image/*,application/pdf" capture="environment"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Foto do comprovante (opcional)</label>`}</div>
+  <div class="err" id="fzErr" role="alert"></div>
+  <div class="fzbt"><button type="button" class="btn" data-fzsv>${G.edit&&!G.ok?'Confirmar':'Salvar'}</button>${G.edit?`<button type="button" class="btn ghost" data-fzdel>Excluir gasto</button>`:''}</div></div></div>`);
+  fzImgFill();if(!G.edit)setTimeout(()=>$('#fzVi')?.focus(),60)}
+async function fzImgFill(){document.querySelectorAll('img[data-fzimg]').forEach(async im=>{const f=im.dataset.fzimg;if(f.startsWith('ls:')){im.src=localStorage.getItem('c79ft-'+f.slice(3))||''}else if(f.startsWith('sb:')&&SB){const {data}=await SB.storage.from('comprovantes').createSignedUrl(f.slice(3),600);if(data)im.src=data.signedUrl}})}
+function fzFoto(c,file){const F=fzM;if(!file)return;if(file.size>15e6){miniOk('Arquivo grande demais.');return}
+  const done=async(blob,dataUrl)=>{if(REAL&&SB){const path=c.cnpj+'/'+F.id+(file.type==='application/pdf'?'.pdf':'.jpg');const {error}=await SB.storage.from('comprovantes').upload(path,blob,{upsert:true,contentType:blob.type});if(error){miniOk('Não consegui guardar a foto. Tente de novo.');return}F.ft='sb:'+path}
+    else{try{localStorage.setItem('c79ft-'+F.id,dataUrl);F.ft='ls:'+F.id}catch(e){miniOk('Sem espaço para guardar a foto neste aparelho.');return}}
+    fzKeep();fzDraw(c);miniOk('Comprovante guardado')};
+  if(file.type==='application/pdf'){const r=new FileReader();r.onload=()=>done(file,r.result);r.readAsDataURL(file);return}
+  const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const S=Math.min(1,1100/Math.max(im.width,im.height)),cv=document.createElement('canvas');cv.width=im.width*S;cv.height=im.height*S;cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);const u=cv.toDataURL('image/jpeg',.62);cv.toBlob(b=>done(b,u),'image/jpeg',.62)};im.src=r.result};r.readAsDataURL(file)}
+function fzKeep(){if(!fzM)return;const v=num(($('#fzVi')||{}).value);fzM.v=isFinite(v)?v:'';fzM.desc=(($('#fzDi')||{}).value||'').trim();fzM.d=($('#fzDt')||{}).value||fzM.d}
+function fzSave(c,force){fzKeep();const F=fzS(c),G=fzM;if(!(G.v>0)){$('#fzErr').textContent='Digite o valor.';return}if(!G.cat){$('#fzErr').textContent='Escolha a categoria.';return}if(!G.d){$('#fzErr').textContent='Escolha a data.';return}
+  const dup=!G.edit&&F.gas.find(x=>x.cat===G.cat&&Math.abs(x.v-G.v)<.01&&Math.abs(fromIso(x.d)-fromIso(G.d))<=2*864e5);
+  if(dup&&!force){$('#fzErr').innerHTML=`Parece repetido: já tem ${esc(G.cat)} de ${brl2(G.v)} em ${dBR(dup.d)}. <button type="button" class="gmore" data-fzsvf>Lançar mesmo assim</button>`;return}
+  const wasConf=G.edit&&!G.ok;const o={id:G.id,d:G.d,v:Math.round(G.v*100)/100,cat:G.cat,desc:G.desc,pg:!!G.pg,ok:true,o:G.o||'man',ft:G.ft||'',fit:G.fit||'',at:G.at||Date.now(),quem:G.quem||(user.ger?user.ger.nome:'Dono')};
+  const i=F.gas.findIndex(x=>x.id===G.id);if(i>=0)F.gas[i]=o;else F.gas.push(o);
+  if(o.desc&&(o.o==='ext'||wasConf)){const k=fzAk(o.desc);if(k)F.apr[k]=o.cat}
+  save(c);fzM=null;document.querySelector('.fzmod')?.remove();financeiro();
+  const R=fzRes(c,String(o.d).slice(0,7));miniOk(`${G.edit?'Gasto salvo':'Lançado'}: ${o.cat}, ${brl2(o.v)}.${R.opP!=null?` Custo fixo + variável do mês: ${pct(R.opP)}.`:''}`)}
+function fzCsv(name,R){saveFile(name,'﻿'+R.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(';')).join('\r\n'),'Exportado. Abra no Excel.')}
+const fzN2=v=>String(+(+v).toFixed(2)).replace('.',',');
+document.addEventListener('click',e=>{if(!user||!user.c)return;const c=user.c,t=e.target;
+  if(t.closest('[data-fzbg]')&&!t.closest('.cvbox')||t.closest('[data-fzx]')){fzM=null;document.querySelector('.fzmod')?.remove();return}
+  if(t.closest('.fzmod')){const F=fzS(c);
+    const cc=t.closest('[data-fzcc]');if(cc){fzKeep();fzM.cat=cc.dataset.fzcc;fzDraw(c);return}
+    const pg=t.closest('[data-fzpg]');if(pg){fzKeep();fzM.pg=pg.dataset.fzpg==='1';fzDraw(c);return}
+    if(t.closest('[data-fzftx]')){fzKeep();if(fzM.ft&&fzM.ft.startsWith('ls:'))try{localStorage.removeItem('c79ft-'+fzM.ft.slice(3))}catch(e){}fzM.ft='';fzDraw(c);return}
+    if(t.closest('[data-fzsvf]')){fzSave(c,1);return}
+    if(t.closest('[data-fzsv]')){fzSave(c);return}
+    if(t.closest('[data-fzdel]')){const i=F.gas.findIndex(x=>x.id===fzM.id);if(i>=0)F.gas.splice(i,1);save(c);fzM=null;document.querySelector('.fzmod')?.remove();financeiro();return}
+    return}
+  const B=t.closest('#fzB');if(!B)return;const F=fzS(c);
+  if(t.closest('[data-fzadd]')){fzOpen(c);return}
+  const v=t.closest('[data-fzv]');if(v){fzV=v.dataset.fzv;if(v.dataset.fzf!=null)fzQ.f=v.dataset.fzf;financeiro();return}
+  const mo=t.closest('[data-fzmo]');if(mo){fzO=Math.min(0,fzO+(+mo.dataset.fzmo));financeiro();return}
+  const ed=t.closest('[data-fzed]');if(ed){fzOpen(c,ed.dataset.fzed);return}
+  const f=t.closest('[data-fzf]');if(f){fzQ.f=f.dataset.fzf;financeiro();return}
+  if(t.closest('[data-fzfat]')){const k=fzKey(fzO),v=num($('#fzFatI').value);if(!(v>0)){miniOk('Digite o faturamento.');return}F.fat[k]=$('#fzFatI').value.trim();save(c);financeiro();miniOk('Faturamento salvo');return}
+  const rp=t.closest('[data-fzrep]');if(rp){const k=fzKey(fzO),n=rp.dataset.fzrep,L=F.gas.filter(x=>x.cat===n&&String(x.d).slice(0,7)===fzAdd(k,-1)).sort((a,b)=>b.d.localeCompare(a.d))[0];const dd=L?Math.min(+L.d.slice(8),28):5,[y,m]=k.split('-').map(Number);fzOpen(c,null,{cat:n,v:L?L.v:'',desc:L?L.desc:'',d:iso(new Date(y,m-1,dd)),pg:false});return}
+  const mt=t.closest('[data-fzmeta]');if(mt){const k=fzKey(fzO);if(mt.dataset.fzmeta==='ok'){document.querySelectorAll('[data-fzal]').forEach(i=>{const v=num(i.value);if(isFinite(v)&&v>=0)fzX.L[+i.dataset.fzal].alvo=Math.round(v)});F.meta[k]=fzX.L.map(x=>({...x}));save(c);financeiro();miniOk('Meta do mês combinada. Acompanhe aqui e no Início.')}
+    else if(mt.dataset.fzmeta==='skip'){F.meta[k]=[];save(c);financeiro()}else{fzX={key:k,L:(F.meta[k]||[]).map(x=>({...x}))};if(!fzX.L.length)fzX.L=fzMetaSug(c,k);delete F.meta[k];save(c);financeiro()}return}
+  const dg=t.closest('[data-fzdg]');if(dg){fzOpenG[dg.dataset.fzdg]=!fzOpenG[dg.dataset.fzdg];financeiro();return}
+  if(t.closest('[data-fzexp]')){const R=[['Data','Categoria','Grupo','Tipo','Descrição','Valor','Pago','Conferido','Origem']];F.gas.slice().sort((a,b)=>a.d.localeCompare(b.d)).forEach(x=>{const C=fzCat(F,x.cat);R.push([x.d.split('-').reverse().join('/'),x.cat,C.g,FZT[C.t],x.desc,fzN2(x.v),x.pg?'Sim':'Não',x.ok?'Sim':'Não',{man:'Manual',ext:'Extrato',foto:'Foto'}[x.o]||x.o])});fzCsv('gastos-'+c.nome.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g,'-')+'.csv',R);return}
+  if(t.closest('[data-fzdexp]')){const k=fzKey(fzO),R0=fzRes(c,k),R=[['DRE de '+fzMes(k),'Valor','% do faturamento']],fat=R0.fat,P=v=>fat?fzN2(v/fat*100):'';R.push(['Faturamento',fzN2(fat),'100']);
+    F.cats.forEach(x=>{const v=R0.T.cat[x.n];if(v)R.push([x.g+' > '+x.n+' ('+FZT[x.t]+')',fzN2(-v),P(v)])});const cmv=R0.M.ok?R0.M.v:R0.M.cp;R.push(['CMV real',fzN2(-cmv),P(cmv)]);R0.M.top.forEach(x=>R.push(['   Insumo: '+x.n,fzN2(-x.v),P(x.v)]));
+    R.push(['Custo fixo + variável',fzN2(-R0.T.op),R0.opP==null?'':fzN2(R0.opP)]);R.push(['Lucro operacional',fzN2(fat-cmv-R0.T.op),P(fat-cmv-R0.T.op)]);fzCsv('dre-'+k+'.csv',R);return}
+  if(t.closest('[data-fzimpx]')){fzImp=null;financeiro();return}
+  if(t.closest('[data-fziok]')){const I=fzImp,L=I.rows.filter(r=>r.on);L.forEach(r=>{F.gas.push({id:'g'+Date.now()+r.i+Math.random().toString(36).slice(2,4),d:r.d,v:r.v,cat:r.cat||'',desc:r.desc,pg:true,ok:!!r.cat,o:'ext',fit:r.fit,at:Date.now(),quem:user.ger?user.ger.nome:'Dono'});if(r.cat){const k=fzAk(r.desc);if(k)F.apr[k]=r.cat}});
+    const p=L.filter(r=>!r.cat).length;fzImp=null;save(c);fzV=p?'lan':'res';fzQ.f=p?'conf':'';financeiro();miniOk(`${L.length} gasto${L.length!==1?'s':''} lançado${L.length!==1?'s':''}${p?`, ${p} para conferir`:''}.`);return}
+  if(t.closest('[data-fzcadd]')){const n=$('#fzCn').value.trim(),g=$('#fzCg').value==='__n'?$('#fzCgn').value.trim():$('#fzCg').value;if(!n||!g){miniOk('Digite o nome'+(g?'':' e o grupo')+'.');return}if(F.cats.some(x=>fzNorm(x.n)===fzNorm(n))){miniOk('Já existe uma categoria com esse nome.');return}F.cats.push({n,g,t:$('#fzCt').value,u:1});save(c);financeiro();miniOk('Categoria criada: '+n);return}
+  const cd=t.closest('[data-fzcdel]');if(cd){const i=F.cats.findIndex(x=>x.n===cd.dataset.fzcdel);if(i>=0&&!F.gas.some(x=>x.cat===cd.dataset.fzcdel)){F.cats.splice(i,1);save(c);financeiro()}return}
+});
+document.addEventListener('change',e=>{if(!user||!user.c)return;const c=user.c,t=e.target;
+  if(t.id==='fzCi'&&fzM){fzKeep();fzM.cat=t.value;fzDraw(c);return}
+  if(t.id==='fzFt'&&fzM){fzKeep();fzFoto(c,t.files[0]);return}
+  if(!t.closest('#fzB'))return;const F=fzS(c);
+  if(t.id==='fzFile'){const f=t.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{let txt=r.result;if(/�/.test(txt)){const r2=new FileReader();r2.onload=()=>fzImpLoad(c,r2.result,f.name);r2.readAsText(f,'iso-8859-1');return}fzImpLoad(c,txt,f.name)};r.readAsText(f,'utf-8');return}
+  if(t.id==='fzCatF'){fzQ.cat=t.value;financeiro();return}
+  if(t.id==='fzCg'){$('#fzCgn').hidden=t.value!=='__n';return}
+  if(t.dataset.fzion!=null){fzImp.rows[+t.dataset.fzion].on=t.checked;financeiro();return}
+  if(t.dataset.fzicat!=null){const r=fzImp.rows[+t.dataset.fzicat];r.cat=t.value;const k=fzAk(r.desc);fzImp.rows.forEach(o=>{if(o!==r&&!o.cat&&k&&fzAk(o.desc)===k)o.cat=t.value});financeiro();return}
+  if(t.dataset.fzct){const x=F.cats.find(y=>y.n===t.dataset.fzct);if(x){x.t=t.value;save(c);financeiro();miniOk(`${x.n} agora é ${FZT[x.t].toLowerCase()}.`)}return}
+  if(t.dataset.fzcj&&t.value){const from=t.dataset.fzcj,to=t.value;const snap=JSON.stringify(F);F.gas.forEach(x=>{if(x.cat===from)x.cat=to});F.cats=F.cats.filter(x=>x.n!==from);save(c);financeiro();
+    undoToast(`${from} juntada com ${to}.`,()=>{st(c).fz=JSON.parse(snap);save(c);financeiro()},()=>{});return}
+});
+document.addEventListener('input',e=>{if(e.target.id==='fzBus'){fzQ.q=e.target.value;const p=e.target.selectionStart;financeiro();const i=$('#fzBus');if(i){i.focus();i.setSelectionRange(p,p)}}});
+function dreCalc(c){const R=fzRes(c);return {L:[],res:R.luc,k:calc(c),R}}
+
+/* ===== Tito: ajuda em cada tela ===== */
+var TITO={
+ financeiro:{t:'Financeiro',q:[['Como lanço um gasto?','Toque em "+ Lancei um gasto", digite o valor, escolha a categoria e salve. Leva uns 20 segundos. Se ainda não pagou, marque "Ainda não paguei" e a conta aparece no Início perto do vencimento.'],
+   ['O que é custo fixo e variável?','Fixo é o que você paga todo mês, vendendo ou não: aluguel, salários, contador. Variável sobe e desce com as vendas: taxas do iFood e da maquininha, impostos, diaristas. Somando os dois, o ideal é ficar em até 35% do faturamento.'],
+   ['Como subo o extrato do banco?','No app ou no site do banco, exporte o extrato em OFX (ou CSV) e escolha o arquivo em "Extrato do banco". Eu separo as saídas, sugiro a categoria e aviso o que parece já lançado.'],
+   ['Onde posso cortar este mês?',c=>{const k=fzKey(0),{L}=fzCmp(c,fzAdd(k,-1)),U=L.filter(x=>x.v0>0).sort((a,b)=>(b.da??b.d1??0)-(a.da??a.d1??0)).slice(0,3);return U.length?'Olhando o mês passado, estas foram as que mais pesaram ou subiram:\n'+U.map(x=>`• ${x.n}: ${brl(x.v0)} (${x.p0==null?'—':pct(x.p0)} do faturamento). ${(FZD[x.n]||FZDG[x.C.t]||[''])[0]}`).join('\n'):'Ainda não tenho um mês fechado com gastos lançados. Lance os gastos deste mês e no dia 1 eu monto a meta de corte com você.'}]]},
+ fichas:{t:'Fichas técnicas',q:[['Como monto uma ficha?','Escolha o produto pronto, toque em "+ Insumo" e coloque cada ingrediente com a quantidade que vai no prato. O custo e o CMV aparecem na hora. Os insumos são os mesmos itens do estoque.'],
+   ['Qual produto está com o preço baixo?',c=>{const s=st(c),P=(s.pratos||[]).map(p=>({p,cm:custo(p)/p.p*100})).filter(x=>isFinite(x.cm)).sort((a,b)=>b.cm-a.cm);if(!P.length)return 'Ainda não há fichas de produtos prontos. Comece pelos 5 mais vendidos.';const x=P[0];return `"${x.p.n}" é o mais apertado: custa ${brl2(custo(x.p))} e vende a ${brl2(x.p.p)} (CMV ${pct(x.cm)}). Para a meta de ${s.meta}%, o preço seria ${brl2(custo(x.p)/(s.meta/100))}.`}],
+   ['Como mando a ficha para a equipe?','Abra a ficha e toque em "Imagem para a equipe". Sai uma imagem com ingredientes e modo de preparo, sem custos, pronta para o WhatsApp.']]},
+ estoque:{t:'Estoque',q:[['Por onde começo?','Faça o inventário (Contagem) uma vez por semana, no mesmo dia. Com ele, o CMV real e o "Onde está o furo" ficam certos.'],
+   ['O que preciso comprar?',c=>{const E=estS(c),B=eBuy(E.it);return B.length?`${B.length} ite${B.length>1?'ns estão':'m está'} abaixo do mínimo: ${B.slice(0,5).map(x=>x.n).join(', ')}${B.length>5?' e mais '+(B.length-5):''}. Veja em "Preciso comprar".`:'Nada abaixo do mínimo agora.'}],
+   ['Onde estou perdendo dinheiro?','Abra "Onde está o furo": ele compara o que deveria ter com o que foi contado e mostra as perdas por motivo. Registre as perdas em "Perdi algo" na hora em que acontecem.']]},
+ cotacao:{t:'Cotações',q:[['Como faço uma cotação?','Toque em "Nova cotação", escolha os itens e o prazo e mande o link para os fornecedores no WhatsApp. No fim, eu mostro de quem comprar cada item.']]}};
+function titoBtn(k){return TITO[k]?`<button type="button" class="titob" data-tito="${k}"><span aria-hidden="true">T</span>Peça ajuda ao Tito</button>`:''}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-tito]');if(b){titoOpen(b.dataset.tito);return}
+  if(e.target.closest('[data-titox]')||e.target.matches('.titom')){document.querySelector('.titom')?.remove();return}
+  const q=e.target.closest('[data-titoq]');if(q&&user&&user.c){const T=TITO[q.dataset.titok],x=T.q[+q.dataset.titoq],a=typeof x[1]==='function'?x[1](user.c):x[1];const box=$('#titoA');box.innerHTML+=`<div class="msg me">${esc(x[0])}</div><div class="msg ai">${esc(a)}</div>`;box.scrollTop=box.scrollHeight}});
+function titoOpen(k){const T=TITO[k];document.querySelector('.titom')?.remove();document.body.insertAdjacentHTML('beforeend',`<div class="titom"><div class="titop" role="dialog" aria-label="Tito"><div class="titoh"><span class="titoa" aria-hidden="true">T</span><div><b>Tito</b><small>Seu agente na tela de ${esc(T.t)}</small></div><button type="button" class="cvx" data-titox aria-label="Fechar">✕</button></div>
+  <div class="titoc" id="titoA"><div class="msg ai">Oi! Estou aqui para te ajudar em ${esc(T.t)}. Toque numa pergunta:</div></div>
+  <div class="titoq">${T.q.map((x,i)=>`<button type="button" data-titok="${k}" data-titoq="${i}">${esc(x[0])}</button>`).join('')}</div>
+  <p class="note">Em breve você vai poder escrever o que quiser para o Tito aqui.</p></div></div>`)}
 
 /* assistente */
 const QS=[['tipo','Que tipo de restaurante é e qual o carro-chefe?','Ex.: frutos do mar, moqueca e camarão'],['publico','Quem é o seu cliente principal?','Ex.: famílias no fim de semana, executivos no almoço'],['horario','Dias e horários de funcionamento','Ex.: ter a dom, 11h às 23h'],['equipe','Quantas pessoas na equipe e quem decide compras?','Ex.: 14 pessoas, eu e o chef'],['dor','Qual a maior dor hoje?','Ex.: CMV alto e desperdício de peixe'],['objetivo','Onde quer chegar em 6 meses?','Ex.: CMV em 31% e faturamento de R$ 250 mil']];
@@ -3742,7 +4045,7 @@ function assistente(){
   if(!s.form){
     $('#aMain').innerHTML=`<div class="panel"><h2>Questionário do restaurante</h2><p class="sub">Leva uns 5 minutos. Dá para editar depois.</p><form id="fIA" novalidate>${QS.map(q=>`<div class="field"><label for="q-${q[0]}">${q[1]}</label><textarea id="q-${q[0]}" placeholder="${esc(q[2])}"></textarea></div>`).join('')}<div class="err" id="qErr" role="alert"></div><button class="btn" type="submit">Criar meu assistente</button></form></div>`;
     $('#fIA').onsubmit=e=>{e.preventDefault();const f={};QS.forEach(q=>f[q[0]]=$('#q-'+q[0]).value.trim());if(Object.values(f).filter(Boolean).length<3){$('#qErr').textContent='Responda pelo menos 3 perguntas.';return}
-      s.form=f;s.chat=[['ai',`Olá! Sou o assistente do ${c.nome}. Já li suas respostas e os números do portal. Pergunte sobre CMV, produtos, contas ou o que fazer esta semana.`]];save(c);assistente()};
+      s.form=f;s.chat=[['ai',`Olá! Sou o Tito, o agente do ${c.nome}. Já li suas respostas e os números do portal. Pergunte sobre CMV, produtos, contas ou o que fazer esta semana.`]];save(c);assistente()};
     return;
   }
   $('#aMain').innerHTML=`<div class="chips" id="chips">${['Montar minha semana','Preciso fazer reunião com a equipe toda segunda','Por que meu CMV está alto?','Qual produto pronto preciso revisar o preço?'].map(q=>`<button type="button">${q}</button>`).join('')}</div>
@@ -3767,7 +4070,7 @@ function reply(c,q){
   if(/cmv|custo|compra/.test(t)){const byC=CATC.map(cat=>[cat,s.compras.filter(x=>x.cat===cat).reduce((a,x)=>a+x.v,0)]).sort((a,b)=>b[1]-a[1]);
     return `Seu CMV real está em ${pct(k.cmv)}, ${k.cmv>s.meta?(k.cmv-s.meta).toFixed(1).replace('.',',')+' pontos acima':'dentro'} da meta de ${s.meta}%.\n\nO maior peso é ${byC[0][0]} (${brl(byC[0][1])}), seguido de ${byC[1][0]}.${s.form?.dor?`\n\nVocê comentou: "${s.form.dor}". `:'\n\n'}Sugiro conferir a ficha de "${pr[0].p.n}" (CMV ${pct(pr[0].cm)}) e fazer o inventário de fechamento para o número ficar exato.`}
   if(/prato|pre[cç]o|ficha|card[aá]pio/.test(t)){const p=pr[0];return `"${p.p.n}" é o produto mais apertado: custa ${brl2(custo(p.p))} e vende a ${brl2(p.p.p)} (CMV ${pct(p.cm)}).\n\nPara chegar em ${s.meta}% o preço mínimo seria ${brl2(custo(p.p)/(s.meta/100))}. Antes de subir o preço, vale revisar porção e fornecedor do insumo mais caro: ${p.p.ing.slice().sort((a,b)=>b[2]*b[3]-a[2]*a[3])[0][0]}.`}
-  if(/conta|pagar|vence|boleto|caixa/.test(t)){const L=s.contas.filter(x=>!x.pago&&daysTo(x.venc)<=7);return L.length?`Nos próximos 7 dias:\n${L.map(x=>`• ${x.desc}: ${brl2(x.v)} em ${dBR(x.venc)}`).join('\n')}\n\nTotal ${brl2(L.reduce((a,x)=>a+x.v,0))}.`:'Nenhuma conta em aberto vence nos próximos 7 dias.'}
+  if(/conta|pagar|vence|boleto|caixa/.test(t)){const L=fzContas(c).filter(x=>daysTo(x.venc)<=7);return L.length?`Nos próximos 7 dias:\n${L.map(x=>`• ${x.desc}: ${brl2(x.v)} em ${dBR(x.venc)}`).join('\n')}\n\nTotal ${brl2(L.reduce((a,x)=>a+x.v,0))}.`:'Nenhuma conta em aberto vence nos próximos 7 dias.'}
   if(/semana|fazer|prioridade|foco/.test(t))return `Para esta semana, na etapa "${ETAPAS[c.et].t}":\n${c.tasks.map((x,i)=>`${s.tasks.includes(i)?'✓':'•'} ${x}`).join('\n')}\n\nMaterial recomendado: "${ETAPAS[c.et].m[0][1]}".`;
   if(/ticket|venda|fatur/.test(t))return `Nos últimos 30 dias foram ${c.ped30.toLocaleString('pt-BR')} pedidos e ${brl(c.fat30)} no Cardápio Web, ticket médio de ${brl2(c.fat30/c.ped30)}. O canal mais forte é ${c.canais.slice().sort((a,b)=>b.v-a.v)[0].n}.`;
   return 'Ainda não sei responder isso no protótipo. Tente perguntar sobre CMV, produtos, contas, vendas ou o que fazer esta semana.';
@@ -3789,7 +4092,7 @@ function consultor(){
   const al=CLIENTES.filter(c=>!c.novo&&calc(c).cmv>st(c).meta).length,pend=CLIENTES.filter(c=>!ativo(c)).length;
   $('#kSub').textContent=`${CLIENTES.length} restaurantes na mentoria · ${al} com CMV real acima da meta${pend?` · ${pend} aguardando primeiro acesso`:''}`;
   $('#tCli').innerHTML='<thead><tr><th>Restaurante</th><th>Etapa</th><th class="r">Fat. do mês</th><th class="r">CMV real</th><th class="r">Vencidas</th><th>Acesso ao portal</th><th>Cardápio Web</th><th></th></tr></thead><tbody>'+
-   CLIENTES.map((c,i)=>{const k=calc(c),s=st(c),v=s.contas.filter(x=>!x.pago&&daysTo(x.venc)<0).length;
+   CLIENTES.map((c,i)=>{const k=calc(c),s=st(c),v=fzContas(c).filter(x=>daysTo(x.venc)<0).length;
     return `<tr><td><b>${esc(c.nome)}</b><br><span class="note">${fmtCnpj(c.cnpj)} · ${esc(c.cid)}</span></td><td><span class="pill">${c.et+1}. ${ETAPAS[c.et].t}</span>${(()=>{const d=encDate(c),E=s.enc&&s.enc.d===iso(d)?s.enc:null,N=s.encNovo;return '<br><span class="note">Encontro '+encLbl(d,1)+': '+(!E?'aguardando confirmação':N?'<b style="color:#c98a1a">remarcado pelo dono</b> (era '+esc(N.de)+')':'<b style="color:var(--ok)">✓ confirmado</b>')+'</span>'})()}</td><td class="r">${c.novo?'—':brlK1(mtdData(c).cur)}</td><td class="r ${c.novo?'':k.cmv<=s.meta?'up':'down'}">${c.novo?'—':pct(k.cmv)}</td><td class="r ${v?'down':''}">${v}</td><td>${ativo(c)?'<span class="pill ok">Ativo</span> <button class="btn ghost sm" data-reset="'+c.cnpj+'" type="button" style="white-space:nowrap">Nova senha</button>':`<span class="code">${esc(ACC[c.cnpj].code)}</span> <button class="btn ghost sm" data-copy="${esc(ACC[c.cnpj].code)}" type="button">Copiar</button><br><span class="note">${ACC[c.cnpj].reset?'aguardando nova senha':'aguardando primeiro acesso'}</span>`}</td><td>${c.novo?'<span class="pill warn">Aguardando</span>':'<span class="pill ok">Conectado</span>'}</td><td><button class="btn ghost sm" data-i="${i}" type="button">Abrir</button></td></tr>`}).join('')+'</tbody>';
 }
 $('#tCli').onclick=e=>{const b=e.target.closest('button');if(!b)return;
@@ -3821,7 +4124,7 @@ const encBtns=c=>{const I=encInfo(c);if(I.modo==='presencial')return `<a class="
 const encModo=c=>{const I=encInfo(c);return I.modo==='presencial'?'Presencial · '+(I.onde||'no restaurante'):'Online'+(encLink(c)?' · Google Meet':I.onde?' · '+I.onde:'')};
 function alertas(c){const A=[],s=st(c);if(!ativo(c))A.push(['Ainda não entrou no portal','warn']);
   if(!c.novo&&calc(c).cmv>s.meta)A.push([`CMV ${pct(calc(c).cmv)}, meta ${s.meta}%`,'bad']);
-  const v=s.contas.filter(x=>!x.pago&&daysTo(x.venc)<0).length;if(v)A.push([`${v} conta${v>1?'s':''} vencida${v>1?'s':''}`,'bad']);
+  const v=fzContas(c).filter(x=>daysTo(x.venc)<0).length;if(v)A.push([`${v} conta${v>1?'s':''} vencida${v>1?'s':''}`,'bad']);
   if(!c.novo){const L=agLate(c).reduce((a,x)=>a+x[1],0);if(L)A.push([`${L} tarefa${L>1?'s':''} atrasada${L>1?'s':''}`,'warn'])}
   if(!c.novo&&cpfPend(c))A.push(['Check-in da semana sem resposta','warn']);
   const e=encSt(c);if(e[1]!=='ok'&&daysTo(iso(encDate(c)))<=7)A.push([e[0],e[1]]);return A}
@@ -3853,7 +4156,7 @@ $('#bDrw').addEventListener('click',e=>{if(e.target.closest('[data-bclose]'))bCl
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#bDrw').hidden)bClose()});
 $('#clNovoB').onclick=()=>{$('#bEdit').hidden=true;$('#bNovo').hidden=false;if(!$('#bNovo #fAdd'))$('#bNovo').appendChild($('#fAdd'));$('#aErr').textContent='';bOpen();setTimeout(()=>$('#aNome').focus(),80)};
 function abrirCli(i){curCli=i;$('#bNovo').hidden=true;$('#bEdit').hidden=false;cliDrw();bOpen()}
-function cliDrw(){const c=CLIENTES[curCli];if(!c)return;const s=st(c),k=c.novo?null:calc(c),A=alertas(c),d=encDate(c),e=encSt(c),v=s.contas.filter(x=>!x.pago&&daysTo(x.venc)<0).length,P=cpfS(c),sc=P.hist.length?P.hist[P.hist.length-1].score:null,a=ACC[c.cnpj]||{};
+function cliDrw(){const c=CLIENTES[curCli];if(!c)return;const s=st(c),k=c.novo?null:calc(c),A=alertas(c),d=encDate(c),e=encSt(c),v=fzContas(c).filter(x=>daysTo(x.venc)<0).length,P=cpfS(c),sc=P.hist.length?P.hist[P.hist.length-1].score:null,a=ACC[c.cnpj]||{};
   $('#bEdit').innerHTML=`<div class="fhd">${avHTML(null,c.nome).replace('class="av"','class="av big"')}<div><h2 style="margin:0 40px 2px 0">${esc(c.nome)}</h2><p class="note" style="margin:0">${c.dono?esc(c.dono)+' · ':''}${esc(c.cid)} · ${fmtCnpj(c.cnpj)}</p></div></div>
   <button type="button" class="btn" data-bact="abrir" style="width:100%;margin:4px 0 16px">Abrir o portal deste cliente</button>
   <div class="field"><label>Etapa da mentoria</label><div class="etp">${ETAPAS.map((x,j)=>`<button type="button" data-et="${j}" class="${j<c.et?'feita':j===c.et?'atual':''}" title="${j+1}. ${esc(x.t)}"><span>${j+1}</span></button>`).join('')}</div><p class="note" style="margin:6px 0 0"><b>${c.et+1}. ${esc(ETAPAS[c.et].t)}</b>. Toque em outra etapa para mudar.</p></div>
@@ -3900,7 +4203,7 @@ const AREAS=['Vendas','CMV','Contas vencidas','Portal','Tarefas','Pagamento'];
 function areas(c){const s=st(c),A=[],nv=c.novo;
   if(nv)A.push({n:'Vendas',lv:-1,v:'—',t:'Sem dados do Cardápio Web ainda'});else{const m=mtdData(c),pv=m.prevSame(),d=pv?(m.cur/pv-1)*100:0;A.push({n:'Vendas',lv:d>=-2?0:d>=-8?1:2,v:(d>=0?'+':'')+nf(+d.toFixed(1))+'%',t:`Faturamento ${d>=0?'subindo':'caindo'} ${pct(Math.abs(d))} contra o mesmo período do mês passado`,f:'Foque em vendas: ticket médio, canais e ações do mês.'})}
   if(nv)A.push({n:'CMV',lv:-1,v:'—',t:'Sem compras lançadas ainda'});else{const k=calc(c).cmv;A.push({n:'CMV',lv:k<=s.meta?0:k<=s.meta+3?1:2,v:pct(k),t:`CMV real ${pct(k)} para meta de ${s.meta}%`,f:'Foque em fichas técnicas e compras: preço, porção e fornecedor.'})}
-  {const v=s.contas.filter(x=>!x.pago&&daysTo(x.venc)<0).length;A.push({n:'Contas vencidas',lv:v===0?0:v<=2?1:2,v:String(v),t:v?`${v} conta${v>1?'s':''} vencida${v>1?'s':''} no portal`:'Nenhuma conta vencida',f:'Foque no fluxo de caixa e nas contas a pagar.'})}
+  {const v=fzContas(c).filter(x=>daysTo(x.venc)<0).length;A.push({n:'Contas vencidas',lv:v===0?0:v<=2?1:2,v:String(v),t:v?`${v} conta${v>1?'s':''} vencida${v>1?'s':''} no portal`:'Nenhuma conta vencida',f:'Foque no fluxo de caixa e nas contas a pagar.'})}
   {const d=lastSeen(c);A.push({n:'Portal',lv:d==null?2:d<=3?0:d<=7?1:2,v:d==null?'nunca':d===0?'hoje':d+'d',t:d==null?'Ainda não entrou no portal':d===0?'Entrou no portal hoje':`Última entrada há ${d} dia${d>1?'s':''}`,f:'Ligue e mostre o portal funcionando com os dados do restaurante.'})}
   if(nv)A.push({n:'Tarefas',lv:-1,v:'—',t:'Agenda ainda vazia'});else{const T=tarefasSem(c),L=agLate(c).reduce((a,x)=>a+x[1],0);A.push({n:'Tarefas',lv:L===0&&T.p>=60?0:L<=2?1:2,v:Math.round(T.p)+'%',t:`${T.ok} de ${T.tot} tarefas da semana feitas${L?`, ${L} atrasada${L>1?'s':''}`:''}`,f:'Reveja a agenda da semana com ele e corte o que não cabe.'})}
   {const T=addD(0),p=pgSt(c,T.getFullYear(),T.getMonth()),ab=pgAberto(c).length;A.push({n:'Pagamento',lv:ab?2:p.k==='bad'?(p.dd>5?2:1):0,v:ab?ab+1+' abertas':p.k==='ok'?'Pago':p.k==='bad'?'Atrasado':'Em dia',t:ab?`${ab} mensalidade${ab>1?'s':''} anterior${ab>1?'es':''} em aberto`:p.t,f:'Converse sobre a mensalidade em aberto.'})}
