@@ -1566,6 +1566,15 @@ button.gmore{background:none;border:0;padding:0;font-family:inherit;cursor:point
 .cpin{display:flex;flex-direction:column;margin:8px 0 4px}.cpin>div{display:grid;grid-template-columns:1fr 120px 130px;gap:10px;align-items:end;padding:10px 0;border-top:1px solid var(--line)}.cpin>div.off{opacity:.6}.cpin .nm{display:flex;flex-direction:column;font-size:14px;min-width:0}.cpin .nm small{font-size:12px;color:#5E6670}.cpin label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:#5E6670}.cpin label i{font-style:normal}.cpin input{font:inherit;font-size:15px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;width:100%;box-sizing:border-box;text-align:right}
 .cpdv{grid-column:1/-1;font-style:normal;font-size:12.5px;font-weight:600;padding:5px 10px;border-radius:8px;justify-self:start}.cpdv.up{background:#FBEDE9;color:#B4432F}.cpdv.dn{background:#EAF5EF;color:#2E7D5B}.esnfl .nfdv{display:block;margin-top:6px}.nfped{margin:10px 0 0}
 @media(max-width:600px){.cpin>div{grid-template-columns:1fr 1fr}.cpin .nm{grid-column:1/-1}}
+.cfvhb{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.cfvhb .btn svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;margin-right:6px;vertical-align:-3px}.cfvhb .btn b{margin-left:6px;font-size:12px;background:#E8EEF3;color:#2F4156;border-radius:999px;padding:1px 8px}
+.cfvsf{margin:14px 0 0}.cfvbk{margin:0 0 6px;font-size:13.5px}.cfvs{display:flex;align-items:center;gap:12px;margin:0 0 12px}.cfvs .esvq{flex:1;max-width:420px;margin:0}
+.cfvl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.cfvc{border:1px solid var(--line);border-radius:16px;padding:14px;background:#fff;display:flex;flex-direction:column;gap:10px}.cfvc[hidden]{display:none}
+.cfvt{display:flex;flex-wrap:wrap;gap:6px}.cfvt span{font-size:12.5px;color:#5E6670;background:#F4F7F9;border-radius:999px;padding:4px 10px}.cfvt b{color:#1F2D3D}
+.cfvb{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}.cfvb a.btn{text-decoration:none}
+.cfvi{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 12px;border-top:1px solid var(--line);padding-top:10px}.cfvi span{display:flex;flex-direction:column;font-size:13.5px;min-width:0}.cfvi small{font-size:12px;color:#5E6670}
+.cfvf .emg{grid-template-columns:1fr 1fr}.cfvf .esreca{margin-top:12px}
+@media(max-width:760px){.cfvl{grid-template-columns:1fr}.cfvs{flex-direction:column;align-items:stretch}.cfvs .esvq{max-width:none}}
+@media(max-width:600px){.cfvf .emg{grid-template-columns:1fr}.cfvhb{width:100%}.cfvhb .btn{flex:1}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -2838,10 +2847,10 @@ setInterval(()=>{let ended=false;document.querySelectorAll('[data-cdn]').forEach
 const unL=(u,b)=>u===b?b:u;
 /* ===== dono ===== */
 let coSel=null,coNew=null,coQ='',coTab='rec';
-function cotacao(){const c=user.c,L=cotS(c),O=$('#coB');if(coNew)return cotNewH(c);
+function cotacao(){const c=user.c,L=cotS(c),O=$('#coB');if(coNew)return cotNewH(c);if(coFv)return cfvH(c);
   if(!coSel||!L.find(q=>q.id===coSel))coSel=(L.find(q=>q.lim>Date.now())||L[0]||{}).id;const Q=L.find(q=>q.id===coSel);
   if(Q&&Q.lim<Date.now()&&!Q.vis&&!user.cons){Q.vis=1;save(c)}
-  O.innerHTML=`<div class="head"><div><h1>Cotações</h1><p>Mande um link para os fornecedores, eles colocam os preços, e no fim o portal mostra de quem comprar.</p></div><button type="button" class="btn" data-conew>+ Nova cotação</button></div>
+  O.innerHTML=`<div class="head"><div><h1>Cotações</h1><p>Mande um link para os fornecedores, eles colocam os preços, e no fim o portal mostra de quem comprar.</p></div><div class="cfvhb"><button type="button" class="btn ghost" data-cofv><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 19v-1a4 4 0 00-4-4H6a4 4 0 00-4 4v1M9 10a3 3 0 100-6 3 3 0 000 6zM22 19v-1a4 4 0 00-3-3.9M16 4.1a3 3 0 010 5.8"/></svg>Fornecedores <b>${cfvAll(c).length}</b></button><button type="button" class="btn" data-conew>+ Nova cotação</button></div></div>
   ${L.length?`<div class="cols gan" style="--d:0">${L.map(q=>{const op=q.lim>Date.now();return `<button type="button" class="colc${q.id===coSel?' on':''}" data-cosel="${q.id}"><span class="ctag ${op?'ok':''}">${op?'Aberta':'Encerrada'}</span><b>${esc(q.t)}</b><small>${q.it.length} ite${q.it.length!==1?'ns':'m'} · ${q.resp.length} fornecedor${q.resp.length!==1?'es':''}</small>${op?cdH(q.lim):`<small>Fechou ${dBR(iso(new Date(q.lim)))}</small>`}</button>`}).join('')}</div>`:''}
   ${Q?cotDet(c,Q):`<div class="panel"><p class="gempty">Nenhuma cotação ainda. Crie a primeira e mande o link para seus fornecedores.</p></div>`}`}
 function cotDet(c,Q){const op=Q.lim>Date.now(),C=cotCalc(Q),lk=cotLink(c,Q),eco=C.refCov-C.tot;
@@ -2892,6 +2901,47 @@ const dtl=d=>`${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}T${p2(d
 let coCat='',coFo='',coLow=false;
 const coMatch=i=>(nrm(i.n).includes(nrm(coQ))||nrm(i.cat||'').includes(nrm(coQ)))&&(!coCat||i.cat===coCat)&&(!coFo||(coFo==='-'?!i.f:i.f===coFo))&&(!coLow||(i.min!=null&&i.st<i.min));
 let coDel=null,coChg=null;
+
+/* ===== Fornecedores (lista dentro de Cotações) ===== */
+let coFv=false,cfvOpen=null,cfvEd=null,cfvQ='';
+function cfvAll(c){const E=estS(c),s=st(c),M={},k=n=>nrm(String(n||'').trim()),add=n=>{n=String(n||'').trim();if(!n)return null;const K=k(n);return M[K]=M[K]||{n,v:'',tel:'',cnpj:'',its:[],cots:0,lr:0,li:0,g90:0,ped:0}};
+  E.it.forEach(x=>{if(x.cat===EPROD)return;const F=add(x.f);if(F)F.its.push(x)});(E.forn||[]).forEach(add);(s.compras||[]).forEach(x=>add(x.f));
+  cotS(c).forEach(Q=>{(Q.resp||[]).forEach(r=>{if(!r.f||!r.f.n)return;const F=add(r.f.n);F.cots++;if((r.at||0)>=F.lr){F.lr=r.at||0;F.v=r.f.v||F.v;F.tel=r.f.tel||F.tel;F.cnpj=r.f.cnpj||F.cnpj}});Object.values(Q.ped||{}).forEach(pd=>{const F=M[k(pd.f)];if(F)F.ped++})});
+  (s.fornC||[]).forEach(o=>{const F=add(o.n);if(o.v)F.v=o.v;if(o.tel)F.tel=o.tel;if(o.cnpj)F.cnpj=o.cnpj});
+  const d90=Date.now()-90*864e5;(E.mov||[]).forEach(m=>{if(m.t!=='in'||!m.f)return;const F=M[k(m.f)];if(!F)return;F.li=Math.max(F.li,m.at||0);if(m.at>=d90)F.g90+=(m.q||0)*(m.p||0)});
+  return Object.values(M).sort((a,b)=>b.its.length-a.its.length||b.li-a.li||a.n.localeCompare(b.n,'pt'))}
+function cfvForm(F){const o=F||{n:'',v:'',tel:'',cnpj:''};return `<div class="cfvf"><div class="emg"><label>Nome do fornecedor<input id="cfvN" value="${esc(o.n)}" placeholder="Ex.: Atacadão"></label><label>Vendedor<input id="cfvV" value="${esc(o.v)}" placeholder="Nome de quem atende"></label><label>WhatsApp<input id="cfvT" inputmode="tel" value="${esc(o.tel?fmtTel(o.tel):'')}" placeholder="(85) 99999-9999"></label><label>CNPJ (se souber)<input id="cfvC" inputmode="numeric" value="${esc(o.cnpj?fmtCnpj(o.cnpj):'')}"></label></div>
+  <div class="esreca"><button type="button" class="btn" data-cfvok>${F?'Salvar':'Cadastrar fornecedor'}</button><button type="button" class="btn ghost" data-cfvx>Cancelar</button></div></div>`}
+function cfvH(c){const A=cfvAll(c),O=$('#coB'),op=cotS(c).find(q=>q.lim>Date.now());
+  O.innerHTML=`<div class="head"><div><button type="button" class="gmore cfvbk" data-cofvx>← Voltar às cotações</button><h1>Fornecedores</h1><p>Quem vende para você hoje: os do estoque e os que já responderam cotação.</p></div><div class="cfvhb"><button type="button" class="btn ghost" data-cfvexp><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Exportar</button><button type="button" class="btn" data-cfved="+">+ Cadastrar fornecedor</button></div></div>
+  ${cfvEd==='+'?`<div class="panel gan" style="--d:0"><h2 style="margin:0 0 12px">Novo fornecedor</h2>${cfvForm(null)}</div>`:''}
+  ${A.length?`<div class="cfvs"><div class="esvq in"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input type="search" id="cfvQ" value="${esc(cfvQ)}" placeholder="Buscar fornecedor ou item" aria-label="Buscar fornecedor" autocomplete="off"></div><span class="note" id="cfvCt">${A.length} fornecedor${A.length!==1?'es':''}</span></div>
+  <div class="cfvl">${A.map(F=>{const on=cfvOpen===F.n,ed=cfvEd===F.n,ini=F.n.split(/\s+/).map(w=>w[0]).slice(0,2).join('').toUpperCase(),ct=[F.v,F.tel?fmtTel(F.tel):'',F.cnpj?'CNPJ '+fmtCnpj(F.cnpj):''].filter(Boolean).join(' · ');
+    return `<div class="cfvc" data-cfvn="${esc(nrm(F.n+' '+F.its.map(x=>x.n).join(' ')))}"><div class="coph"><span class="av">${esc(ini)}</span><div><b>${esc(F.n)}</b><small>${ct?esc(ct):'Sem contato ainda'}</small></div></div>
+      <div class="cfvt"><span>${F.its.length?`<b>${F.its.length}</b> ite${F.its.length!==1?'ns':'m'} no estoque`:'Nenhum item do estoque ainda'}</span><span>${F.li?'Última entrada <b>'+dBR(iso(new Date(F.li)))+'</b>':'Sem entrada ainda'}</span>${F.g90?`<span><b>${brl2(F.g90)}</b> em 90 dias</span>`:''}${F.cots?`<span>Respondeu <b>${F.cots}</b> cotaç${F.cots!==1?'ões':'ão'}</span>`:''}</div>
+      ${ed?cfvForm(F):`<div class="cfvb">${F.tel?`<a class="btn sm" target="_blank" rel="noopener" href="https://wa.me/55${F.tel}">WhatsApp</a>`:''}${F.tel&&op?`<a class="btn ghost sm" target="_blank" rel="noopener" href="https://wa.me/55${F.tel}?text=${encodeURIComponent(`Olá${F.v?', '+F.v.split(' ')[0]:''}! Estamos fazendo uma cotação no ${c.nome}. Coloque seus preços até ${new Date(op.lim).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}: ${cotLink(c,op)}`)}">Mandar a cotação aberta</a>`:''}${F.its.length?`<button type="button" class="gmore" data-cfvo="${esc(F.n)}" aria-expanded="${on}">${on?'Esconder itens':'Ver itens'}</button>`:''}<button type="button" class="gmore" data-cfved="${esc(F.n)}">${F.tel?'Editar contato':'Colocar contato'}</button></div>
+      ${on?`<div class="cfvi">${F.its.slice().sort((a,b)=>a.n.localeCompare(b.n,'pt')).map(x=>`<span>${esc(x.n)}<small>${eP(x)?brl2(eP(x))+'/'+esc(x.u):'sem preço'}</small></span>`).join('')}</div>`:''}`}</div>`}).join('')}</div><p class="gempty" id="cfvNone" hidden>Nenhum fornecedor com esse nome.</p>${(()=>{const k=estS(c).it.filter(x=>x.cat!==EPROD&&!x.f).length;return k?`<p class="note cfvsf">${k} ite${k!==1?'ns':'m'} do estoque ainda ${k!==1?'estão':'está'} sem fornecedor. <a href="#estoque" data-cfvsf>Colocar no estoque</a></p>`:''})()}`
+  :`<div class="panel"><p class="gempty">Ainda não tem fornecedor. Cadastre aqui, coloque o fornecedor nos itens do estoque, ou mande uma cotação.</p></div>`}`;
+  cfvFilter()}
+function cfvFilter(){const q=nrm(cfvQ||'').trim();let n=0;document.querySelectorAll('.cfvc').forEach(e=>{const ok=!q||e.dataset.cfvn.includes(q);e.hidden=!ok;if(ok)n++});const z=$('#cfvNone');if(z)z.hidden=!!n||!q;const ct=$('#cfvCt'),T=document.querySelectorAll('.cfvc').length;if(ct)ct.textContent=q?`${n} de ${T}`:`${T} fornecedor${T!==1?'es':''}`}
+document.addEventListener('input',e=>{if(e.target.id==='cfvQ'){cfvQ=e.target.value;cfvFilter()}});
+document.addEventListener('click',e=>{if(!user||!user.c||user.ger||location.hash!=='#cotacao')return;const c=user.c,t=e.target;
+  if(t.closest('[data-cofv]')){coFv=true;coNew=null;cfvEd=null;cotacao();window.scrollTo(0,0);return}
+  if(!coFv)return;
+  if(t.closest('[data-cofvx]')){coFv=false;cfvEd=null;cotacao();window.scrollTo(0,0);return}
+  const y0=window.scrollY,kp=()=>{cotacao();window.scrollTo(0,y0)};
+  const o=t.closest('[data-cfvo]');if(o){cfvOpen=cfvOpen===o.dataset.cfvo?null:o.dataset.cfvo;kp();return}
+  const ed=t.closest('[data-cfved]');if(ed){cfvEd=ed.dataset.cfved;kp();setTimeout(()=>$('#cfvN')?.focus(),50);return}
+  if(t.closest('[data-cfvx]')){cfvEd=null;kp();return}
+  if(t.closest('[data-cfvsf]')){e.preventDefault();esFo='-';esV='itens';coFv=false;location.hash='estoque';return}
+  if(t.closest('[data-cfvexp]')){const A=cfvAll(c);saveFile('fornecedores.csv','﻿'+[['Fornecedor','Vendedor','WhatsApp','CNPJ','Itens no estoque','Última entrada','Comprado em 90 dias','Cotações respondidas','Itens']].concat(A.map(F=>[F.n,F.v,F.tel?fmtTel(F.tel):'',F.cnpj?fmtCnpj(F.cnpj):'',F.its.length,F.li?dBR(iso(new Date(F.li))):'',F.g90.toFixed(2).replace('.',','),F.cots,F.its.map(x=>x.n).join(', ')])).map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(';')).join('\n'),'Lista de fornecedores exportada.');return}
+  if(t.closest('[data-cfvok]')){const n=$('#cfvN').value.trim().replace(/\s+/g,' '),v=$('#cfvV').value.trim(),tel=digits($('#cfvT').value).replace(/^55(?=\d{10,11}$)/,''),cn=digits($('#cfvC').value);
+    if(!n){miniOk('Coloque o nome do fornecedor.');return}if(tel&&!(tel.length===10||tel.length===11)){miniOk('Confira o WhatsApp: DDD e número.');return}if(cn&&cn.length!==14){miniOk('O CNPJ tem 14 números.');return}
+    const s=st(c),E=estS(c),old=cfvEd!=='+'?cfvEd:null;if(!old&&cfvAll(c).some(F=>nrm(F.n)===nrm(n))){miniOk('Já existe um fornecedor com esse nome.');return}
+    s.fornC=(s.fornC||[]).filter(x=>nrm(x.n)!==nrm(old||n));s.fornC.push({n,v,tel,cnpj:cn});
+    if(old&&old!==n){E.it.forEach(x=>{if(x.f&&nrm(x.f)===nrm(old))x.f=n});E.forn=(E.forn||[]).map(f=>nrm(f)===nrm(old)?n:f);if(cfvOpen===old)cfvOpen=n}
+    E.forn=E.forn||[];if(!E.forn.some(f=>nrm(f)===nrm(n)))E.forn.push(n);cfvEd=null;save(c);kp();miniOk(old?'Fornecedor atualizado.':'Fornecedor cadastrado.');return}
+});
 const cnD=v=>String(v||'').replace(/\D/g,''),dtHM=at=>new Date(at).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}).replace(',',' às');
 /* pedido feito: guarda o que foi combinado com cada fornecedor (Q.ped[cnpj]) */
 function cotPedSnap(c,Q,cn){const P=cotCalc(Q).plan.find(p=>p.r.f.cnpj===cn);if(!P)return null;const E=estS(c),PL=pzL(P.r),pgE=(Q.pg||{})[cn];
