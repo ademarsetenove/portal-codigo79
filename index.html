@@ -1318,7 +1318,7 @@ body.fvon{overflow:hidden}.fornV{position:fixed;inset:0;z-index:110;overflow:aut
 .esnp{display:block;margin-top:6px}.esbg{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end}
 .abcp{display:inline-block;font-size:12px;font-weight:700;color:var(--ac);background:color-mix(in srgb,var(--ac) 12%,#fff);border-radius:999px;padding:3px 10px}
 .esabc{margin-bottom:16px}.esabc .eschh{align-items:center}
-.esabg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.esabg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.esabx{margin:10px 0 0;font-size:13px;line-height:1.45;color:#3D4A57;background:color-mix(in srgb,var(--ac) 7%,#fff);border-left:3px solid var(--ac);border-radius:0 8px 8px 0;padding:8px 10px}
 .esab3{border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:10px;background:linear-gradient(180deg,color-mix(in srgb,var(--ac) 6%,#fff),#fff 60%);border-top:3px solid var(--ac)}
 .esab3 .h{display:flex;gap:12px;align-items:center}.esab3 .h>div{flex:1;min-width:0}.esab3 .h .st{flex:none;align-self:flex-start}.esab3 .h b{display:block;font:700 18px Sora,sans-serif}.esab3 .h small{font-size:12.5px;color:var(--mut)}
 .esab3 .fr{display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-height:4.4em}.esab3 .f{margin:0;font-size:13.5px;font-weight:600;color:#1F2D3D}
@@ -2187,7 +2187,7 @@ function eInsSync(c){if(!eUni(c))return;const s=st(c),E=estS(c),I=insS(c);let ch
 
 /* ===== Curva ABC ===== */
 const ABCC={A:'#A2453B',B:'#C47A1C',C:'#567C8D'},ABCF={A:'Contar todo dia',B:'Contar 2 vezes por semana',C:'Contar no inventário da semana'};
-let ABCM={};
+const ABCX={A:'Os poucos itens que prendem a maior parte do dinheiro do estoque (até 80%). Qualquer erro aqui pesa no CMV, por isso a contagem é diária.',B:'Os itens que vêm logo depois, com os próximos 15% do dinheiro. Pesam menos que a A, mas ainda merecem atenção.',C:'O resto: muitos itens que, somados, valem pouco (os últimos 5%). Basta conferir no inventário.'};let ABCM={};
 function eAbc(E,force){const W=7*864e5;if(!force&&E.abc&&E.abc.m&&Date.now()-E.abc.at<W&&E.abc.n===E.it.length){ABCM=E.abc.m;return false}
   const L=E.it.map(x=>[x.id,eV(x)]).sort((a,b)=>b[1]-a[1]),tot=L.reduce((a,r)=>a+r[1],0)||1;let acc=0;const m={};
   L.forEach(([id,v])=>{const b=acc/tot;acc+=v;m[id]=v<=0?'C':b<.8?'A':b<.95?'B':'C'});
@@ -2202,8 +2202,9 @@ function estAbcH(E){const L=E.it,val=L.reduce((a,x)=>a+eV(x),0)||1,G=eGrp(E),A=E
   <div class="esabg">${['A','B','C'].map(k=>{const I=L.filter(x=>abcOf(x)===k),v=I.reduce((a,x)=>a+eV(x),0),g=G.find(x=>x.id==='abc'+k),d=g?gDue(g):null;return `<div class="esab3" style="--ac:${ABCC[k]}"><div class="h">${abcB(k,1)}<div><b>${I.length} itens</b><small>${pct(v/val*100)} do dinheiro</small></div></div>
     <div class="fr"><p class="f">${ABCF[k]}${g&&g.fr==='sem'?` (${(g.dias||[]).map(i=>WDN[i].toLowerCase()).join(' e ')})`:''}</p>${d?`<span class="st${d.due?' due':''}">${esc(d.t)}</span>`:''}</div>
     <div class="m"><i style="width:${Math.max(2,v/val*100)}%"></i></div>
+    <p class="esabx">${ABCX[k]}</p>
     <div class="a">${g&&I.length?`<button type="button" class="btn sm" data-escntg="${g.id}">Contar agora</button>`:''}<button type="button" class="btn ghost sm" data-esabcv="${k}">Ver itens</button></div></div>`}).join('')}</div>
-  <p class="note esabn">A curva A são os poucos itens que prendem a maior parte do dinheiro (até 80%), por isso merecem olho todo dia. A curva B vem em seguida (os próximos 15%), e a curva C é o resto, que pode ser contado no inventário da semana. Os dias e quem conta se ajustam em Contagem.</p></div>`}
+  <p class="note esabn">Os dias e quem conta se ajustam em Contagem.</p></div>`}
 function estoque(){try{eInsSync(user.c)}catch(e){console.error(e)}try{const E0=estS(user.c);if(eAbc(E0))save(user.c)}catch(e){console.error(e)}estoque0();esNavSync()}
 function estoque0(){const c=user.c,E=estS(c),L=E.it,O=$('#esB');if(esCnt)return esCntG==='inv'?estInvH(c,E):estCntH(c,E);if(esV==='comprar')return estBuyH(c,E);if(esV==='produzir')return estMakeH(c,E);
   if(esV==='itens')return estItensH(c,E);if(esV==='item'&&L.some(x=>x.id===esOpen))return estItemH(c,E);if(esV==='cats')return estCatsV(c,E);if(esV==='forn')return estFornV(c,E);if(esV==='mov')return estMovV(c,E);if(esV==='cmv')return estCmvV(c,E);if(esV==='vendas')return estVendasV(c,E);if(esV==='cnt')return estCntHub(c,E);if(esV==='prodx'&&L.some(x=>x.id===esOpen))return estProdX(c,E);
