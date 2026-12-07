@@ -77,6 +77,17 @@ Deno.serve(async (req) => {
       if (!tem || tem.length < 1000) break;
     }
     const falta = [...ids.entries()].filter(([id, st]) => have.get(id) !== st).map(([id]) => id).slice(0, 280);
+    // 3b) pedidos salvos antes de existirem as colunas de desconto: relê o detalhe aos poucos (iFood primeiro)
+    if (falta.length < 280) {
+      const ja = new Set(falta);
+      for (const ifd of [true, false]) {
+        if (falta.length >= 280) break;
+        let q = sb.from("vendas").select("pedido_id").eq("cnpj", CNPJ).is("desc_ifood", null).gte("criado_em", ini.toISOString());
+        q = ifd ? q.eq("canal", "ifood") : q.neq("canal", "ifood");
+        const { data: sem } = await q.order("criado_em", { ascending: false }).limit(280 - falta.length);
+        for (const r of sem || []) { const id = Number(r.pedido_id); if (!ja.has(id)) { ja.add(id); falta.push(id); } }
+      }
+    }
 
     const rows: Record<string, unknown>[] = [];
     for (let i = 0; i < falta.length; i += 5) {
@@ -86,6 +97,9 @@ Deno.serve(async (req) => {
         rows.push({
           cnpj: CNPJ, pedido_id: d.id, criado_em: d.created_at, status: d.status, tipo: d.order_type, canal: d.sales_channel,
           total: Number(d.total) || 0, taxa_entrega: Number(d.delivery_fee) || 0,
+          // descontos: sponsorship 'ifood' = o iFood paga (o restaurante recebe esse valor); 'merchant' = a loja paga
+          desc_ifood: (d.discounts || []).filter((x: { sponsorship?: string }) => x.sponsorship === "ifood").reduce((a: number, x: { total?: number }) => a + (Number(x.total) || 0), 0),
+          desc_loja: (d.discounts || []).filter((x: { sponsorship?: string }) => x.sponsorship !== "ifood").reduce((a: number, x: { total?: number }) => a + (Number(x.total) || 0), 0),
           itens: (d.items || []).map((x: { name: string; quantity: number; total_price: number }) => ({ n: x.name, q: x.quantity, v: x.total_price })),
           atualizado_em: new Date().toISOString(),
         });
@@ -95,9 +109,10 @@ Deno.serve(async (req) => {
       const { error } = await sb.from("vendas").upsert(rows.slice(i, i + 200), { onConflict: "cnpj,pedido_id" });
       if (error) throw new Error("erro ao salvar");
     }
-    const resto = Math.max(0, [...ids.entries()].filter(([id, st]) => have.get(id) !== st).length - falta.length);
+    const resto = Math.max(0, [...ids.entries()].filter(([id, st]) => have.get(id) !== st).length - 280);
     if (resto > 0) prox = p0; // termina estas páginas antes de seguir
-    const msg = `${rows.length} pedidos novos${resto ? `, faltam ${resto}` : ""}${prox > 1 ? `, histórico na página ${prox} de ${pages}` : ""}`;
+    const { count: semDesc } = await sb.from("vendas").select("pedido_id", { count: "exact", head: true }).eq("cnpj", CNPJ).is("desc_ifood", null);
+    const msg = `${rows.length} pedidos lidos${semDesc ? `, ${semDesc} ainda sem os cupons` : ""}${resto ? `, faltam ${resto}` : ""}${prox > 1 ? `, histórico na página ${prox} de ${pages}` : ""}`;
     await marca(true, msg, prox);
     return json({ ok: true, msg, achados: ids.size });
   } catch (e) {
