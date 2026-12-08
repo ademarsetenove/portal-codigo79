@@ -42,6 +42,15 @@ button{cursor:pointer}button:disabled{opacity:.35;cursor:default}
 .pill.late{background:var(--latebg);color:var(--late)}
 .ib{min-height:44px;min-width:44px;border-radius:11px;border:1px solid var(--line);background:#fff;font-weight:600;padding:0 12px}
 .clock{font-size:18px;color:var(--mut);font-weight:600}
+.tmb{min-height:44px;border-radius:999px;border:1px solid var(--line);background:#fff;padding:0 14px;font-weight:600;white-space:nowrap;display:flex;align-items:center;gap:6px}
+.tmb b{font-size:17px}
+.tmb.ok{background:var(--okbg);border-color:transparent;color:var(--ok)}.tmb.warn{background:var(--warnbg);border-color:transparent;color:var(--warn)}.tmb.late{background:var(--latebg);border-color:transparent;color:var(--late)}
+.tbox{min-width:300px;padding:14px 16px;position:fixed}
+.tbox h4{margin:0 0 2px;font-size:15px}.tbox p{margin:0 0 10px;color:var(--mut);font-size:13px}
+.trow2{display:flex;justify-content:space-between;align-items:baseline;padding:7px 0;border-top:1px solid var(--line);gap:12px}
+.trow2:first-of-type{border-top:0}
+.trow2 b{font-size:20px}.trow2 small{color:var(--mut);font-size:12px;display:block}
+.trow2 .ok{color:var(--ok)}.trow2 .warn{color:var(--warn)}.trow2 .late{color:var(--late)}
 .menu{position:absolute;right:max(2vw,14px);top:62px;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 32px rgba(0,0,0,.12);padding:8px;min-width:240px;z-index:9}
 .menu button,.menu label{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:46px;border:0;background:none;border-radius:9px;padding:0 12px;text-align:left;font-weight:500}
 .menu button:hover{background:var(--soft)}
@@ -61,6 +70,7 @@ button{cursor:pointer}button:disabled{opacity:.35;cursor:default}
     <div class="who"><div class="logo n">79</div><div><b id="quem">Cozinha</b><small id="turno"></small></div></div>
     <div class="tabs" id="tabs" role="group" aria-label="Telas"></div>
     <div class="right">
+      <button class="tmb" id="tempoBtn" aria-expanded="false" title="Tempo médio até o pedido ficar pronto">⏱ <b class="n" id="tempoVal">—</b></button>
       <span class="cnt" id="cnt"></span>
       <button class="ib" id="undo" disabled aria-label="Desfazer última ação">↶ Desfazer</button>
       <span class="clock n" id="clock">--:--</span>
@@ -68,6 +78,7 @@ button{cursor:pointer}button:disabled{opacity:.35;cursor:default}
     </div>
   </div>
   <div class="stores" id="stores" hidden></div>
+  <div class="menu tbox" id="tempoBox" hidden></div>
   <div class="menu" id="menu" hidden>
     <label>Horário <select id="hora"><option value="">Hora real</option><option value="12" selected>Simular 12h</option><option value="18">Simular 18h</option><option value="21">Simular 21h</option></select></label>
     <button id="add">Lançar pedido de teste</button>
@@ -184,7 +195,7 @@ body.out .top,body.out .board,body.out .cfg{display:none!important}
 .hrs input{width:84px!important}
 .code{display:inline-block;font-size:12px;font-weight:700;background:var(--soft);border-radius:5px;padding:1px 6px;color:var(--mut)}
 .note{color:var(--mut);font-size:13px;margin-top:24px}
-@media(max-width:600px){.th{grid-template-columns:minmax(0,1fr)}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 10px;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6em;margin-inline-start:-6.5em;color:var(--mut);font-size:13px}.cnt,.clock{display:none}.qty{font-size:44px}}
+@media(max-width:600px){.th{grid-template-columns:minmax(0,1fr)}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 10px;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6em;margin-inline-start:-6.5em;color:var(--mut);font-size:13px}.cnt,.clock{display:none}.tbox{right:8px;left:8px;min-width:0}.qty{font-size:44px}}
 </style>
 <style>
 .ctabs{display:flex;gap:4px;background:#fff;border-radius:12px;padding:4px;box-shadow:0 0 0 1px var(--line);overflow-x:auto;margin:14px 0 6px}
@@ -471,6 +482,32 @@ function render(){
  if(cfgOpen){cfgRender();return}
  const t=tela();$('board').innerHTML=t.tipo==='montagem'?montagem(t):t.tipo==='insumos'?insumos(t):exped(t);
 }
+let TEMPOS=null;
+const fmin=v=>v==null?'—':(String(v).replace('.',','))+' min';
+const nivel=(v,c)=>{if(v==null)return'';const p=SLA[c]||20;return v>p?'late':v>p*.7?'warn':'ok'};
+async function puxaTempos(){
+ if(typeof REAL==='undefined'||!REAL||!TOK)return;
+ try{TEMPOS=await api('tempos',{lojas:lojasPoll()})}catch(e){}
+ pintaTempo();
+}
+function pintaTempo(){
+ const b=$('tempoBtn');if(!b)return;
+ const t=TEMPOS,h=t&&t.hoje;
+ $('tempoVal').textContent=h&&h.media!=null?fmin(h.media):'—';
+ const niv=t?Object.keys(t.canais||{}).map(c=>nivel(t.canais[c].media,c)).filter(Boolean):[];
+ b.className='tmb '+(niv.includes('late')?'late':niv.includes('warn')?'warn':niv.length?'ok':'');
+ const box=$('tempoBox');if(box.hidden)return;
+ if(!t){box.innerHTML=`<h4>Tempo médio até ficar pronto</h4><p>${REAL?'Carregando…':'Aparece quando o KDS estiver ligado aos pedidos de verdade.'}</p>`;return}
+ const linha=(rot,v,n,c)=>`<div class="trow2"><span>${rot}<small>${n} pedido${n===1?'':'s'}${c?' · prazo '+(SLA[c]||20)+' min':''}</small></span><b class="n ${c?nivel(v,c):''}">${fmin(v)}</b></div>`;
+ box.innerHTML=`<h4>Tempo médio até ficar pronto</h4><p>Da entrada do pedido até todos os itens prontos. Atualiza a cada minuto.</p>`+
+  linha('Hoje',h.media,h.n)+linha('Última hora',t.ultimaHora.media,t.ultimaHora.n)+
+  ['salao','delivery','ifood'].map(c=>linha(CH[c],t.canais[c].media,t.canais[c].n,c)).join('');
+}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('#tempoBtn'),box=$('tempoBox');
+ if(b){box.hidden=!box.hidden;b.setAttribute('aria-expanded',!box.hidden);box.style.top=(b.getBoundingClientRect().bottom+8)+'px';pintaTempo();if(!box.hidden)puxaTempos();e.stopImmediatePropagation();return}
+ if(!e.target.closest('#tempoBox'))box.hidden=true;
+},true);
 function tick(){
  const d=new Date();$('clock').textContent=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
  document.querySelectorAll('.tm[data-t0]').forEach(e=>e.textContent=mmss(Date.now()-(+e.dataset.t0)));
@@ -661,7 +698,7 @@ function sairReal(){TOK=null;save('kds79r.tok',null);sess=null;save('kds79v7.ses
 async function carregaCozinhas(){try{const j=await api('cozinhas');COZ=j.cozinhas.map(c=>({...c,pin:''}));netOk=true}catch(e){netOk=false}render()}
 async function loginReal(){
  const coz=pinCoz,p=pin;pin='';
- try{const j=await api('login',{coz,pin:p});TOK=j.token;save('kds79r.tok',TOK);sess=j.coz;save('kds79v7.sess',sess);pinCoz=null;pinErr='';await carregaConfig();puxaPedidos()}
+ try{const j=await api('login',{coz,pin:p});TOK=j.token;save('kds79r.tok',TOK);sess=j.coz;save('kds79v7.sess',sess);pinCoz=null;pinErr='';await carregaConfig();puxaPedidos();puxaTempos()}
  catch(e){pinErr=e.message||'Não deu para entrar';setTimeout(()=>{const d=$('dots');if(d){d.classList.remove('shake');void d.offsetWidth;d.classList.add('shake')}},0)}
  render();
 }
@@ -703,7 +740,7 @@ async function puxaPedidos(){
 }
 async function sincroniza(){
  if(!REAL||!TOK)return;const ops=[];
- for(const o of ORD){if(!o.cw)continue;const e=estado(o);if(known[o.cw]!==e){known[o.cw]=e;pendCw.add(o.cw);ops.push({cw:o.cw,prog:Object.fromEntries(o.its.map((i,k)=>[k,i.r])),saiu:o.st==='saiu'})}}
+ for(const o of ORD){if(!o.cw)continue;const e=estado(o);if(known[o.cw]!==e){known[o.cw]=e;pendCw.add(o.cw);ops.push({cw:o.cw,prog:Object.fromEntries(o.its.map((i,k)=>[k,i.r])),saiu:o.st==='saiu',pronto:o.its.every(i=>i.r>=i.q)})}}
  if(!ops.length)return;
  try{await api('marcar',{ops});ops.forEach(x=>pendCw.delete(x.cw));netOk=true}catch(e){netOk=false;ops.forEach(x=>delete known[x.cw])}
 }
@@ -724,6 +761,8 @@ if(REAL){
  sim=false;simHora=null;ORD=[];
  if(!TOK){sess=null}
  setInterval(()=>{if(TOK)puxaPedidos()},8000);
+ setInterval(()=>{if(TOK)puxaTempos()},60000);
+ if(TOK)setTimeout(puxaTempos,1500);
  setInterval(()=>{if(TOK&&sess!=='adm')carregaConfig()},60000);
  carregaCozinhas();
  if(TOK)carregaConfig().then(puxaPedidos);

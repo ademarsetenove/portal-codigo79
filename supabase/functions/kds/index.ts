@@ -16,6 +16,14 @@ const BASE = "https://integracao.cardapioweb.com/api/partner/v1";
 const ABERTOS = new Set(["waiting_confirmation", "confirmed", "ready", "waiting_to_catch"]); // ainda na cozinha ou esperando sair
 const PRONTO = new Set(["ready", "waiting_to_catch"]); // o Cardápio Web já marcou como pronto
 const ITEM_PRONTO = new Set(["done", "ready"]); // item finalizado no KDS do Cardápio Web
+const SAIU = new Set(["released", "closed", "delivered", "dispatched"]); // pedido já saiu
+const cheio = (its: { q: number }[], prog: Record<string, number>) => its.length > 0 && its.every((i, k) => (Number(prog[k]) || 0) >= i.q);
+// marca a hora em que ficou pronto / saiu, só na primeira vez
+async function marcaHora(id: number, pronto: boolean, saiu: boolean) {
+  const agora = new Date().toISOString();
+  if (pronto || saiu) await sb.from("kds_pedido").update({ pronto_em: agora }).eq("cw_id", id).is("pronto_em", null);
+  if (saiu) await sb.from("kds_pedido").update({ saiu_em: agora }).eq("cw_id", id).is("saiu_em", null);
+}
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const fmt = (d: Date) => new Date(d.getTime() - 3 * 3600e3).toISOString().slice(0, 19) + "-03:00";
 const SERVICE = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -135,6 +143,7 @@ async function atualizaLoja(loja: string) {
     for (const o of arr) {
       if (st.has(Number(o.id)) && st.get(Number(o.id)) !== o.status) {
         await sb.from("kds_pedido").update({ status: o.status, atualizado_em: new Date().toISOString() }).eq("cw_id", o.id);
+        await marcaHora(Number(o.id), PRONTO.has(o.status), SAIU.has(o.status));
       }
     }
     // aberto e ainda não guardado: busca o detalhe
@@ -223,14 +232,34 @@ Deno.serve(async (req) => {
     }
     if (acao === "marcar") {
       // ops: [{cw, prog:{indice:qtdPronta}, saiu?:bool}]
-      const ops = (Array.isArray(b.ops) ? b.ops : []).slice(0, 100) as { cw: number; prog?: Record<string, number>; saiu?: boolean }[];
+      const ops = (Array.isArray(b.ops) ? b.ops : []).slice(0, 100) as { cw: number; prog?: Record<string, number>; saiu?: boolean; pronto?: boolean }[];
       for (const o of ops) {
         const upd: Record<string, unknown> = { atualizado_em: new Date().toISOString() };
         if (o.prog && typeof o.prog === "object") upd.prog = o.prog;
         if (typeof o.saiu === "boolean") upd.saiu = o.saiu;
         await sb.from("kds_pedido").update(upd).eq("cw_id", Number(o.cw));
+        await marcaHora(Number(o.cw), !!o.pronto, o.saiu === true);
       }
       return json({ ok: true });
+    }
+
+    if (acao === "tempos") {
+      // tempo médio do pedido, da entrada até ficar pronto, desde o começo do dia (horário de Fortaleza)
+      const lojas = (Array.isArray(b.lojas) ? b.lojas : []).map(String).slice(0, 20);
+      const loc = new Date(Date.now() - 3 * 3600e3);
+      const inicio = new Date(Date.UTC(loc.getUTCFullYear(), loc.getUTCMonth(), loc.getUTCDate(), 3, 0, 0)).toISOString();
+      const { data } = lojas.length
+        ? await sb.from("kds_pedido").select("criado_em,pronto_em,dados->>canal").in("loja", lojas).gte("criado_em", inicio).not("pronto_em", "is", null).limit(2000)
+        : { data: [] };
+      const umaHora = Date.now() - 3600e3;
+      const linhas = (data || []).map((r) => ({ canal: String((r as Record<string, unknown>).canal || ""), fim: new Date(r.pronto_em as string).getTime(),
+        min: (new Date(r.pronto_em as string).getTime() - new Date(r.criado_em as string).getTime()) / 60000 }))
+        .filter((r) => r.min >= 0 && r.min <= 180);
+      const media = (xs: number[]) => (xs.length ? Math.round((xs.reduce((a, x) => a + x, 0) / xs.length) * 10) / 10 : null);
+      const canais: Record<string, { media: number | null; n: number }> = {};
+      for (const c of ["salao", "delivery", "ifood"]) { const xs = linhas.filter((r) => r.canal === c).map((r) => r.min); canais[c] = { media: media(xs), n: xs.length }; }
+      const ult = linhas.filter((r) => r.fim >= umaHora).map((r) => r.min);
+      return json({ hoje: { media: media(linhas.map((r) => r.min)), n: linhas.length }, ultimaHora: { media: media(ult), n: ult.length }, canais });
     }
 
     if (acao === "ponte") {
@@ -273,6 +302,7 @@ Deno.serve(async (req) => {
           const prog = progDe(its, vivos, (antigo.prog as Record<string, number>) || {});
           if (JSON.stringify(prog) !== JSON.stringify(antigo.prog || {})) {
             await sb.from("kds_pedido").update({ prog, atualizado_em: agora }).eq("cw_id", Number(o.id));
+            if (cheio(its, prog)) await marcaHora(Number(o.id), true, false);
             espelhados++;
           }
         }
@@ -281,6 +311,7 @@ Deno.serve(async (req) => {
         const { error } = await sb.from("kds_pedido").upsert(rows, { onConflict: "cw_id" });
         if (error) return json({ erro: "não salvou as mesas" }, 500);
       }
+      for (const r of rows) if (cheio(r.dados.its, r.prog)) await marcaHora(r.cw_id, true, false);
       await sb.from("kds_cache").upsert({ loja: loja + ":ponte", atualizado_em: agora, ok: true, msg: `${mesas} mesas, ${espelhados} pedidos atualizados` });
       return json({ ok: true, recebidos: mesas, espelhados });
     }
