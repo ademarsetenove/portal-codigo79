@@ -88,6 +88,32 @@ function mapa(d: any, loja: string) {
   };
 }
 
+// ---- mesas e comandas abertas, enviadas pela extensão "Ponte" a partir do KDS do Cardápio Web ----
+// deno-lint-ignore no-explicit-any
+const subs = (i: any) => {
+  // deno-lint-ignore no-explicit-any
+  const op = (i.order_subitems || []).map((s: any) => ((Number(s.quantity) || 1) > 1 ? s.quantity + "x " : "") + (s.name || s.item_name || "")).filter((x: string) => x.trim());
+  if (i.observation && String(i.observation).trim()) op.push("Obs: " + String(i.observation).trim());
+  return op.join(", ");
+};
+// deno-lint-ignore no-explicit-any
+function mapaMesa(o: any, loja: string) {
+  // deno-lint-ignore no-explicit-any
+  const vivos = (o.order_items || []).filter((i: any) => !i.canceled_at && i.status !== "canceled");
+  // deno-lint-ignore no-explicit-any
+  const its = vivos.flatMap((i: any) => {
+    const q = Number(i.quantity) || 1;
+    // deno-lint-ignore no-explicit-any
+    if ((i.combo_items || []).length) return i.combo_items.map((c: any) => ({ nm: String(c.kitchen_print_name || c.name || ""), q: (Number(c.quantity) || 1) * q, ob: subs(c) }));
+    return [{ nm: String(i.kitchen_print_name || i.name || ""), q, ob: subs(i) }];
+  });
+  const modo = o.order_session_mode === "comanda" ? "Comanda " : "Mesa ";
+  return {
+    cw: o.id, loja, canal: "salao", ref: modo + (o.table_number || o.order_session_location || "?") + (o.order_number ? " · #" + o.order_number : ""),
+    tipo: "mesa", status: o.status, cli: String(vivos[0]?.user_name || "").split(" ")[0], obs: "", t0: o.created_at, agendado: null, its,
+  };
+}
+
 // Atualiza uma loja no máximo a cada 8 s, para vários tablets não estourarem o limite do Cardápio Web.
 async function atualizaLoja(loja: string) {
   const { data: c } = await sb.from("kds_cache").select("atualizado_em").eq("loja", loja).maybeSingle();
@@ -196,6 +222,23 @@ Deno.serve(async (req) => {
         await sb.from("kds_pedido").update(upd).eq("cw_id", Number(o.cw));
       }
       return json({ ok: true });
+    }
+
+    if (acao === "ponte") {
+      const loja = String(b.loja || "");
+      if (!/^l\d+$/.test(loja)) return json({ erro: "loja inválida" }, 400);
+      // deno-lint-ignore no-explicit-any
+      const lista = (Array.isArray(b.pedidos) ? b.pedidos : []).slice(0, 150) as any[];
+      const agora = new Date().toISOString();
+      const rows = lista.filter((o) => o && o.id && o.order_type === "temporary_order").map((o) => ({
+        cw_id: Number(o.id), loja, status: String(o.status || ""), criado_em: o.created_at, atualizado_em: agora, dados: mapaMesa(o, loja),
+      }));
+      if (rows.length) {
+        const { error } = await sb.from("kds_pedido").upsert(rows, { onConflict: "cw_id" });
+        if (error) return json({ erro: "não salvou as mesas" }, 500);
+      }
+      await sb.from("kds_cache").upsert({ loja: loja + ":ponte", atualizado_em: agora, ok: true, msg: `${rows.length} mesas recebidas` });
+      return json({ ok: true, recebidos: rows.length });
     }
 
     // ---- integrações (só gestor) ----
