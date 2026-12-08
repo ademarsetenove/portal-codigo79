@@ -14,19 +14,29 @@ async function sha256(t: string) {
   const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t));
   return [...new Uint8Array(d)].map((b) => b.toString(16).padStart(2, "0")).join("");
 }
+// Senha forte (pedido do Ademar, 08/12): 8 ou mais caracteres, com letra maiúscula, minúscula, número e símbolo.
+const senhaErro = (s: string) =>
+  s.length < 8 ? "A senha precisa ter pelo menos 8 caracteres."
+  : !/[A-Z]/.test(s) ? "A senha precisa ter uma letra maiúscula."
+  : !/[a-z]/.test(s) ? "A senha precisa ter uma letra minúscula."
+  : !/[0-9]/.test(s) ? "A senha precisa ter um número."
+  : !/[^A-Za-z0-9]/.test(s) ? "A senha precisa ter um símbolo, como ! @ # * ou $."
+  : s.length > 72 ? "A senha pode ter no máximo 72 caracteres." : "";
+const EMAIL_CONS = "consultor@clientes.codigo79.app";
 const emailDe = (cnpj: string, n: number) => n > 1 ? `${cnpj}-s${n}@clientes.codigo79.app` : `${cnpj}@clientes.codigo79.app`;
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   if (req.method !== "POST") return json({ erro: "Método não permitido." }, 405);
-  let body: { cnpj?: string; codigo?: string; senha?: string };
+  let body: { cnpj?: string; codigo?: string; senha?: string; consultor?: boolean };
   try { body = await req.json(); } catch { return json({ erro: "Pedido inválido." }, 400); }
+  if (body.consultor === true) return consultor(body);
   const cnpj = String(body.cnpj || "").replace(/\D/g, "");
   const codigo = String(body.codigo || "").trim().toUpperCase();
   const senha = String(body.senha || "");
   if (!/^\d{14}$/.test(cnpj)) return json({ erro: "CNPJ inválido." }, 400);
   if (!/^C79-[A-Z0-9]{4}$/.test(codigo)) return json({ erro: "Código de acesso incorreto. Confira o código que você recebeu." }, 400);
-  if (senha.length < 8) return json({ erro: "A senha precisa ter pelo menos 8 caracteres." }, 400);
+  { const e = senhaErro(senha); if (e) return json({ erro: e }, 400); }
 
   const url = Deno.env.get("SUPABASE_URL")!;
   const sb = createClient(url, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
@@ -66,3 +76,27 @@ Deno.serve(async (req) => {
   await sb.from("convites").update({ usado_em: new Date().toISOString() }).eq("id", conv.id);
   return json({ ok: true, email, socio: n, nome });
 });
+
+// Primeiro acesso do consultor: código C79 de uso único em convites_consultor, guardado em sha256("consultor:<código>").
+async function consultor(body: { codigo?: string; senha?: string }) {
+  const codigo = String(body.codigo || "").trim().toUpperCase();
+  const senha = String(body.senha || "");
+  if (!/^C79-[A-Z0-9]{8}$/.test(codigo)) return json({ erro: "Código incorreto. Confira o código que você recebeu." }, 400);
+  { const e = senhaErro(senha); if (e) return json({ erro: e }, 400); }
+  const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
+  const hash = await sha256(`consultor:${codigo}`);
+  const { data: conv } = await sb.from("convites_consultor").select("id").eq("codigo_hash", hash).is("usado_em", null).maybeSingle();
+  if (!conv) return json({ erro: "Código incorreto ou já usado." }, 400);
+  const { data: perfil } = await sb.from("perfis").select("user_id").eq("papel", "consultor").limit(1).maybeSingle();
+  if (perfil) {
+    const { error } = await sb.auth.admin.updateUserById(perfil.user_id, { password: senha });
+    if (error) return json({ erro: "Não foi possível trocar a senha. Tente de novo." }, 500);
+  } else {
+    const { data: u, error } = await sb.auth.admin.createUser({ email: EMAIL_CONS, password: senha, email_confirm: true });
+    if (error || !u.user) return json({ erro: "Não foi possível criar o acesso. Tente de novo." }, 500);
+    const { error: e2 } = await sb.from("perfis").insert({ user_id: u.user.id, cnpj: null, papel: "consultor", nome: "Código 79", socio: 1 });
+    if (e2) return json({ erro: "Não foi possível criar o acesso. Tente de novo." }, 500);
+  }
+  await sb.from("convites_consultor").update({ usado_em: new Date().toISOString() }).eq("id", conv.id);
+  return json({ ok: true, email: EMAIL_CONS });
+}

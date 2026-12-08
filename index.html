@@ -139,6 +139,21 @@ button{cursor:pointer}
 .att-wrap{display:grid;grid-template-columns:minmax(0,1fr) 170px;gap:18px;align-items:center;margin-bottom:28px}.att-wrap .att{margin:0}
 .att-wrap .side-il{color:var(--b2);opacity:.55}
 @media(max-width:700px){.att-wrap{grid-template-columns:minmax(0,1fr)}.att-wrap .side-il{display:none}}
+.pww{position:relative}.pww input{padding-right:84px!important}.pweye{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:none;font:inherit;font-size:13px;font-weight:700;color:var(--b2);cursor:pointer;padding:6px 8px}
+.pwr{list-style:none;margin:-4px 0 14px;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:4px 14px;font-size:13px}.pwr li{display:flex;align-items:center;gap:6px;color:var(--mut)}.pwr li::before{content:"";width:14px;height:14px;border-radius:50%;border:1.5px solid currentColor;flex:none}
+.pwr li.pwf::before{display:none}.pwr li.ok{color:#2E7D5B;font-weight:600}.pwr li.ok::before{background:#2E7D5B;border-color:#2E7D5B;box-shadow:inset 0 0 0 3px var(--card)}.pwr .pwf{grid-column:1/-1;height:6px;border-radius:9px;background:var(--line);overflow:hidden;margin-bottom:4px}.pwr .pwf i{display:block;height:100%;border-radius:9px;transition:width .25s,background .25s}
+html[data-theme=dark] .pwr li.ok{color:#7FD1A8}html[data-theme=dark] .pwr li.ok::before{background:#7FD1A8;border-color:#7FD1A8}html[data-theme=dark] .pweye{color:#C8D9E6}
+.cadlk{margin:14px 0 0;font-size:14px}.cadlk a{font-weight:700}
+.cadw{max-width:720px;margin:0 auto;padding:clamp(8px,3vw,28px) 0 40px}.cadw .ticket h1{font-size:clamp(24px,3vw,30px)}.cadw .lgc{display:block;height:44px;margin:0 auto 22px}
+.cadg{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}.cadg .full{grid-column:1/-1}.cadg .field{margin-bottom:14px}.cadg select{width:100%}
+.cadyn{display:flex;gap:6px;flex-wrap:wrap}.cadyn button{font:inherit;font-size:14px;font-weight:700;border:1px solid var(--line);background:transparent;color:inherit;border-radius:10px;padding:9px 14px;cursor:pointer}.cadyn button[aria-pressed=true]{background:var(--b2);border-color:var(--b2);color:#fff}
+.cadok{text-align:center;padding:12px 0}.cadok svg{width:64px;height:64px;stroke:#7FD1A8;fill:none;stroke-width:2;margin-bottom:10px}.cadck{display:flex;gap:10px;align-items:flex-start;font-size:14px;margin:6px 0 16px}.cadck input{width:20px;height:20px;margin-top:2px;flex:none}
+.pdc{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin-bottom:12px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 16px;align-items:start}.pdc h3{margin:0;font-size:17px}.pdc .note{margin:2px 0 0}
+.pdc dl{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:6px 16px;margin:0;font-size:14px}.pdc dt{font-size:12px;color:var(--mut);font-weight:600}.pdc dd{margin:0;overflow-wrap:anywhere}
+.pdb{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}.pdok{grid-column:1/-1;background:#EAF5EF;border:1px solid #B9DEC9;border-radius:12px;padding:12px 14px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}.pdok b.code{font-size:18px;letter-spacing:.06em}
+.pdh{font-size:13px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.06em;margin:22px 0 10px}.pdcl{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line);font-size:14px}
+.pdtag{font-size:12px;font-weight:700;border-radius:99px;padding:3px 10px;background:#EAF5EF;color:#2E7D5B}.pdtag.no{background:#FBF3E4;color:#9A6B1F}
+@media(max-width:640px){.cadg{grid-template-columns:1fr}.pdc{grid-template-columns:1fr}.pdb{justify-content:flex-start}.pwr{grid-template-columns:1fr}.pdcl{grid-template-columns:1fr auto}.pdcl .btn{grid-column:1/-1}}
 .app.out{grid-template-columns:minmax(0,1fr)}.app.out .side{display:none}
 .panel,.kpis,.mod,.fc,.chat,.ticket{background:var(--card)}
 .att{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card);margin-bottom:28px}
@@ -1750,11 +1765,26 @@ button.gmore{background:none;border:0;padding:0;font-family:inherit;cursor:point
       <form id="fPrim" novalidate>
         <div class="field"><label for="pCnpj">CNPJ do restaurante</label><input id="pCnpj" inputmode="numeric" placeholder="00.000.000/0000-00" maxlength="18"></div>
         <div class="field"><label for="pCod" id="pCodL">Código de acesso</label><input id="pCod" autocomplete="off" autocapitalize="characters" placeholder="Ex.: C79-AB12" maxlength="8" style="text-transform:uppercase;letter-spacing:.08em"></div>
-        <div class="row"><div class="field"><label for="pS1">Crie uma senha</label><input id="pS1" type="password" autocomplete="new-password" placeholder="Mínimo 8 caracteres"></div><div class="field"><label for="pS2">Repita a senha</label><input id="pS2" type="password" autocomplete="new-password"></div></div>
+        <div class="row"><div class="field"><label for="pS1">Crie uma senha</label><div class="pww"><input id="pS1" type="password" autocomplete="new-password" placeholder="Ex.: Burger@2026" data-pwr="pS1R"><button type="button" class="pweye" data-pweye="pS1" aria-label="Mostrar a senha">Mostrar</button></div></div><div class="field"><label for="pS2">Repita a senha</label><input id="pS2" type="password" autocomplete="new-password"></div></div>
+        <ul class="pwr" id="pS1R" aria-live="polite"></ul>
         <div class="err" id="pErr" role="alert"></div>
         <button class="btn" type="submit" style="width:100%">Ativar meu acesso</button>
       </form>
+      <p class="note cadlk" id="cadLk">Ainda não tem código? <a href="#cadastro">Faça seu cadastro</a> e a equipe Código 79 libera seu acesso.</p>
       <p class="note" style="margin-top:16px;font-size:14px" id="pDemo"></p>
+      </div>
+      <div id="paneC" hidden>
+      <h1>Área do consultor</h1>
+      <p class="note" style="margin:10px 0 20px;font-size:15px" id="cTxt">Entre com a sua senha de consultor.</p>
+      <form id="fCons" novalidate>
+        <div class="field" id="cCodF" hidden><label for="cCod">Código de consultor</label><input id="cCod" autocomplete="off" autocapitalize="characters" placeholder="Ex.: C79-AB12CD34" maxlength="12" style="text-transform:uppercase;letter-spacing:.08em"></div>
+        <div class="field"><label for="cS1" id="cS1L">Senha</label><div class="pww"><input id="cS1" type="password" autocomplete="current-password" data-pwr="cS1R"><button type="button" class="pweye" data-pweye="cS1" aria-label="Mostrar a senha">Mostrar</button></div></div>
+        <div class="field" id="cS2F" hidden><label for="cS2">Repita a senha</label><input id="cS2" type="password" autocomplete="new-password"></div>
+        <ul class="pwr" id="cS1R" hidden aria-live="polite"></ul>
+        <div class="err" id="cErr" role="alert"></div>
+        <button class="btn" type="submit" style="width:100%" id="cBt">Entrar</button>
+      </form>
+      <p class="note" style="margin-top:14px"><button type="button" class="esq" id="cPrim">Primeira vez? Tenho um código</button> · <button type="button" class="esq" id="cVolta">Voltar</button></p>
       </div>
       <a class="wa" id="wa" href="#" role="button"><svg viewBox="0 0 24 24" aria-hidden="true" style="width:18px;height:18px;fill:currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.6.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 11.9 11.9 0 0 0 4.6 4c1.7.7 2.4.8 3.2.7a2.8 2.8 0 0 0 1.8-1.3 2.3 2.3 0 0 0 .2-1.3c-.1-.1-.3-.2-.5-.3z"/></svg><span><b>Precisa de ajuda?</b> Fale com a equipe no WhatsApp</span></a>
       <p style="margin-top:18px"><button class="btn ghost" id="asCons" type="button" style="width:100%">Entrar como consultor</button></p>
@@ -1927,6 +1957,11 @@ button.gmore{background:none;border:0;padding:0;font-family:inherit;cursor:point
   </div>
 </section>
 
+<section class="view" id="v-cadastro"><div class="cadw" id="cadB"></div></section>
+<section class="view" id="v-pedidos">
+  <div class="head"><div><h1>Pedidos de acesso</h1><p id="pdS">Quem preencheu o cadastro e está esperando você liberar.</p></div><button type="button" class="btn ghost sm" id="pdLink">Copiar o link do cadastro</button></div>
+  <div id="pdB"></div>
+</section>
 <section class="view" id="v-painel">
   <div class="head"><div><h1 id="bsT"></h1><p id="bsS"></p></div></div>
   <div class="bsk" id="bsK"></div>
@@ -2118,8 +2153,8 @@ const save=c=>LS.set('c79-'+c.cnpj,c._s);
 let user=null,curFicha=0;
 const IC={whats:'<path d="M4 20l1.3-4A8 8 0 1 1 8 18.7z"/><path d="M9.5 9.5c.3 1.8 2.2 3.7 4 4l1-1.2 2 .9c-.2 1.2-1.1 1.8-2.2 1.8-3 0-6.3-3.3-6.3-6.3 0-1.1.6-2 1.8-2.2l.9 2z"/>',empresa:'<path d="M4 21V7l8-4 8 4v14"/><path d="M9 21v-5h6v5M8 10h2M14 10h2M8 13h2M14 13h2"/>',estoque:'<path d="M3 8l9-4 9 4v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/><path d="M7 20v-7h10v7M7 16h10"/>',cotacao:'<path d="M4 5h16v4H4zM6 9v10h12V9"/><path d="M9.5 13h5M9.5 16h3"/>',inicio:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',fichas:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/>',compras:'<path d="M3 4h2l2 12h11l2-8H6"/><circle cx="9" cy="20" r="1.5"/><circle cx="17" cy="20" r="1.5"/>',financeiro:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',assistente:'<path d="M4 5h16v11H9l-5 4z"/><path d="M9 10h.01M12 10h.01M15 10h.01"/>',mentoria:'<path d="M2 8l10-4 10 4-10 4z"/><path d="M6 10v5c3 2 9 2 12 0v-5"/>',consultor:'<circle cx="9" cy="8" r="3"/><path d="M3 20c0-3 3-5 6-5s6 2 6 5"/><circle cx="17" cy="9" r="2.5"/><path d="M16 15c3 0 5 2 5 5"/>',conta:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h4"/>',cpf:'<path d="M12 21s-7-4.5-9-9.5C1.6 7.8 4 5 7 5c2 0 3.4 1.1 5 3 1.6-1.9 3-3 5-3 3 0 5.4 2.8 4 6.5-2 5-9 9.5-9 9.5z"/>',aula:'<rect x="3" y="5" width="18" height="12" rx="2"/><path d="M10 9l5 2-5 2z"/><path d="M8 21h8"/>'};
 Object.assign(IC,{painel:'<rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="5" rx="2"/><rect x="13" y="10" width="8" height="11" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/>',clientes:IC.consultor,agendac:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',materiais:'<path d="M4 5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5M9 8h6"/>',mapa:'<path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/>',bsfin:'<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/>'});
-Object.assign(IC,{caixa:'<path d="M3 7h18v12H3z"/><path d="M3 11h18M7 15h3"/><path d="M16 4l2 3M8 4L6 7"/>',metas:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1"/>',aval:'<path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/>',escala:'<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4M7.5 14h3M13.5 14h3M7.5 17h3"/>',rotina:'<path d="M4 20V10l8-6 8 6v10"/><path d="M10 20v-5h4v5"/><path d="M16.5 3.5v3"/>',crm:'<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M16 4.5a3 3 0 0 1 0 6M18.5 14.3c1.5.8 2.5 2.6 2.5 4.7"/>',gag:'<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M8 14.5l2.2 2 4-4"/>',geq:'<circle cx="8" cy="8" r="3"/><circle cx="16" cy="8" r="3"/><path d="M2.5 19c0-3 2.5-5 5.5-5s5.5 2 5.5 5M10.5 19c0-3 2.5-5 5.5-5s5.5 2 5.5 5"/>',gfic:IC.fichas,gcomp:IC.compras,ghoje:IC.inicio,gdem:'<path d="M8 12.5l3 3 6-7"/><rect x="3" y="3" width="18" height="18" rx="4"/>',gfala:'<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9.5h8M8 12.5h5"/>',gia:IC.assistente,gcpf:IC.cpf,gideia:'<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>',gerente:'<circle cx="12" cy="7.5" r="3.5"/><path d="M4.5 21c0-4 3.4-6.5 7.5-6.5s7.5 2.5 7.5 6.5"/><path d="M12 14.5l-1.4 2.6L12 21l1.4-3.9z"/>'});
-const BSK=['painel','mapa','clientes','agendac','bsfin','materiais'],BSN={gerente:'Seu gerente',painel:'Painel',mapa:'Mapa dos clientes',clientes:'Clientes',agendac:'Agenda',bsfin:'Financeiro',materiais:'Materiais'};
+Object.assign(IC,{pedidos:'<path d="M15 19c0-2.8-2.7-5-6-5s-6 2.2-6 5"/><circle cx="9" cy="8" r="3.5"/><path d="M16 11l2 2 4-4"/>',caixa:'<path d="M3 7h18v12H3z"/><path d="M3 11h18M7 15h3"/><path d="M16 4l2 3M8 4L6 7"/>',metas:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1"/>',aval:'<path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/>',escala:'<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4M7.5 14h3M13.5 14h3M7.5 17h3"/>',rotina:'<path d="M4 20V10l8-6 8 6v10"/><path d="M10 20v-5h4v5"/><path d="M16.5 3.5v3"/>',crm:'<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M16 4.5a3 3 0 0 1 0 6M18.5 14.3c1.5.8 2.5 2.6 2.5 4.7"/>',gag:'<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M8 14.5l2.2 2 4-4"/>',geq:'<circle cx="8" cy="8" r="3"/><circle cx="16" cy="8" r="3"/><path d="M2.5 19c0-3 2.5-5 5.5-5s5.5 2 5.5 5M10.5 19c0-3 2.5-5 5.5-5s5.5 2 5.5 5"/>',gfic:IC.fichas,gcomp:IC.compras,ghoje:IC.inicio,gdem:'<path d="M8 12.5l3 3 6-7"/><rect x="3" y="3" width="18" height="18" rx="4"/>',gfala:'<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9.5h8M8 12.5h5"/>',gia:IC.assistente,gcpf:IC.cpf,gideia:'<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>',gerente:'<circle cx="12" cy="7.5" r="3.5"/><path d="M4.5 21c0-4 3.4-6.5 7.5-6.5s7.5 2.5 7.5 6.5"/><path d="M12 14.5l-1.4 2.6L12 21l1.4-3.9z"/>'});
+const BSK=['painel','pedidos','mapa','clientes','agendac','bsfin','materiais'],BSN={gerente:'Seu gerente',pedidos:'Pedidos de acesso',painel:'Painel',mapa:'Mapa dos clientes',clientes:'Clientes',agendac:'Agenda',bsfin:'Financeiro',materiais:'Materiais'};
 const ico=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg>`;
 const TABS=[['inicio','Início'],['fichas','Fichas técnicas'],['compras','Compras e CMV'],['estoque','Estoque'],['cotacao','Cotações'],['financeiro','Financeiro e DRE'],['assistente','Tito, seu agente'],['mentoria','Trilha e materiais'],['cpf','Seu CPF'],['empresa','Dados da empresa'],['whats','WhatsApp da equipe']];
 const GROUPS=[[null,['inicio']],['Você primeiro',['cpf']],['Mentoria',['assistente','mentoria']],['Cardápio e custo',['estoque','fichas','cotacao','compras']],['Vendas e financeiro',['financeiro','caixa','metas','aval','crm']],['Seu restaurante',['empresa','gerente','acessos','whats','escala','rotina']]];
@@ -2142,8 +2177,8 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.class
 document.addEventListener('click',e=>{const b=e.target.closest('#nav [data-soon]');if(!b)return;const x=SOON[b.dataset.soon];miniOk(`${x[0]}, em breve: ${x[1]}`)});
 window.addEventListener('hashchange',()=>navOp(false));
 function nav(){
-  let cur=location.hash.slice(1),T=Object.fromEntries(TABS),pend=user&&user.c&&!user.ger&&!user.cons&&cpfPend(user.c),a=h=>`<a href="#${h}"${cur===h?' aria-current="page"':''}>${ico(h==='acessos'?'consultor':h)}${BSN[h]||(h==='acessos'?'Acesso do gerente':T[h])}${h==='cpf'&&pend?'<span class="dot" aria-label="Check-in pendente"></span>':''}</a>`;const a0=a;a=h=>h==='estoque'&&user&&user.c&&!user.ger?`<div class="nvx${cur==='estoque'&&!navEsC?' open':''}">${a0(h).replace('<a href="#estoque"','<a href="#estoque" data-nvest aria-expanded="'+(cur==='estoque'&&!navEsC)+'"').replace('</a>','<svg class="chv" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></a>')}${cur==='estoque'&&!navEsC?`<div class="nvs">${ESNAV.map(([k,t])=>`<button type="button" data-esnav="${k}">${t}</button>`).join('')}</div>`:''}</div>`:a0(h);
-  let o='';if(user&&user.cons)o+=`<h4>Backstage</h4>`+BSK.map(a).join('')+(user.c?`<h4>Vendo: ${esc(user.c.nome)}</h4>`:'');
+  let cur=location.hash.slice(1),T=Object.fromEntries(TABS),pend=user&&user.c&&!user.ger&&!user.cons&&cpfPend(user.c),a=h=>`<a href="#${h}"${cur===h?' aria-current="page"':''}>${ico(h==='acessos'?'consultor':h)}${BSN[h]||(h==='acessos'?'Acesso do gerente':T[h])}${h==='cpf'&&pend?'<span class="dot" aria-label="Check-in pendente"></span>':''}${h==='pedidos'&&user&&user.cons&&pdList().some(x=>x.status==='pendente')?'<span class="dot" aria-label="Pedidos esperando"></span>':''}</a>`;const a0=a;a=h=>h==='estoque'&&user&&user.c&&!user.ger?`<div class="nvx${cur==='estoque'&&!navEsC?' open':''}">${a0(h).replace('<a href="#estoque"','<a href="#estoque" data-nvest aria-expanded="'+(cur==='estoque'&&!navEsC)+'"').replace('</a>','<svg class="chv" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></a>')}${cur==='estoque'&&!navEsC?`<div class="nvs">${ESNAV.map(([k,t])=>`<button type="button" data-esnav="${k}">${t}</button>`).join('')}</div>`:''}</div>`:a0(h);
+  let o='';if(user&&user.cons)o+=`<h4>Backstage</h4>`+BSK.filter(h=>!user.real||h==='pedidos').map(a).join('')+(user.c?`<h4>Vendo: ${esc(user.c.nome)}</h4>`:'');
   if(user&&user.c)o+=GROUPS.map(([g,L])=>{L=L.filter(h=>SOON[h]?!user.ger&&!user.cons:h==='acessos'?!user.ger&&!user.cons&&socVer(h):h==='cpf'?!user.ger&&(!user.cons||!!st(user.c).cpfShare):can(h));return L.length?(g?`<h4>${g}</h4>`:'')+L.map(a).join(''):''}).join('');
   if(user&&user.c&&window.C79APP&&!window.C79APP())o+=`<button type="button" class="navapp" data-instalar><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M12 8v6M9.5 11.5L12 14l2.5-2.5M10.5 18.5h3"/></svg>Instalar o app</button>`;
   Object.keys(SOON).forEach(k=>{o=o.replace(new RegExp(`<a href="#${k}"[^>]*>[\\s\\S]*?<\\/a>`),`<button type="button" class="navsoon" data-soon="${k}">${ico(k)}${SOON[k][0]}<em>Em breve</em></button>`)});$('#nav').innerHTML=o;$('#app').classList.toggle('out',!user);
@@ -2233,12 +2268,98 @@ async function waAceite(tk){let v=$('#waV');if(!v){v=document.createElement('div
     ${j.aceito?'<div class="wqok">Tudo certo. Você vai receber os avisos por aqui.</div><button type="button" class="btn ghost" data-wqa="nao">Não quero mais receber</button>':`${j.recusado?'<div class="wqok no">Você não está recebendo os avisos.</div>':''}<div class="esqa"><button type="button" class="btn" data-wqa="sim">Aceito receber</button>${j.recusado?'':'<button type="button" class="btn ghost" data-wqa="nao">Não quero</button>'}</div>`}<p class="note">Você pode parar quando quiser por este mesmo link.</p>`);
   draw();v.onclick=async e=>{const b=e.target.closest('[data-wqa]');if(!b)return;b.disabled=true;try{const r=await fetch(SB_URL+'/functions/v1/whatsapp',{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({t:tk,resp:b.dataset.wqa})});const k=await r.json();if(k.ok){j.aceito=k.aceito;j.recusado=!k.aceito}}catch(err){}draw()}}
 function waClose(){const v=$('#waV');if(v){v.remove();document.body.classList.remove('fvon')}}
+/* ===== Senha forte (pedido do Ademar, 08/12) ===== */
+const PWR=[['len','8 ou mais caracteres',s=>s.length>=8],['up','Uma letra maiúscula',s=>/[A-Z]/.test(s)],['low','Uma letra minúscula',s=>/[a-z]/.test(s)],['num','Um número',s=>/[0-9]/.test(s)],['sym','Um símbolo, como ! @ # * $',s=>/[^A-Za-z0-9]/.test(s)]];
+const senhaMsg=s=>{const f=PWR.find(r=>!r[2](s));return f?'Sua senha precisa ter: '+f[1].toLowerCase()+'.':s.length>72?'A senha pode ter no máximo 72 caracteres.':''};
+function pwRender(inp){const L=document.getElementById(inp.dataset.pwr);if(!L)return;const v=inp.value,n=PWR.filter(r=>r[2](v)).length,cl=['#C0392B','#C0392B','#C47A1C','#C47A1C','#567C8D','#2E7D5B'][n];
+  L.innerHTML=`<li class="pwf" aria-hidden="true"><i style="width:${n/PWR.length*100}%;background:${cl}"></i></li>`+PWR.map(r=>`<li class="${r[2](v)?'ok':''}">${r[1]}</li>`).join('')}
+document.addEventListener('input',e=>{if(e.target.dataset&&e.target.dataset.pwr){pwRender(e.target);const er=e.target.closest('form')?.querySelector('.err');if(er)er.textContent=''}});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-pweye]');if(!b)return;const i=document.getElementById(b.dataset.pweye);if(!i)return;const sh=i.type==='password';i.type=sh?'text':'password';b.textContent=sh?'Esconder':'Mostrar';b.setAttribute('aria-label',sh?'Esconder a senha':'Mostrar a senha')});
+setTimeout(()=>document.querySelectorAll('input[data-pwr]').forEach(pwRender),0);
+
+/* ===== Cadastro pelo link (pedido do Ademar, 08/12) ===== */
+let cadSt={sent:false,soc:'nao',cw:'',res:''};
+function pedS(){return LS.get('c79-pedidos',[])}
+function pedSave(L){LS.set('c79-pedidos',L)}
+const fmtTelIn=v=>{const d=digits(v).slice(0,11);return d.length<3?d:d.length<7?`(${d.slice(0,2)}) ${d.slice(2)}`:`(${d.slice(0,2)}) ${d.slice(2,d.length-4)}-${d.slice(-4)}`};
+function cadastroView(){const B=$('#cadB');const logo=document.querySelector('.hero img.lg-l');
+  if(cadSt.sent){B.innerHTML=`<div class="ticket cadok">${logo?`<img class="lgc" src="${logo.src}" alt="Código 79">`:''}<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M7.5 12.5l3 3 6-6.5"/></svg><h1>Pedido enviado</h1><p style="font-size:16px;max-width:30em;margin:10px auto 0">${cadSt.res==='ja_tem'?'Este CNPJ já tem acesso ao portal. Entre com o CNPJ e a sua senha. Se esqueceu a senha, fale com a equipe Código 79.':'Recebemos os seus dados. Assim que a equipe Código 79 liberar, você recebe no WhatsApp o código para criar a sua senha.'}</p><p style="margin-top:22px"><a class="btn" href="#entrar">Ir para a entrada do portal</a></p></div>`;return}
+  B.innerHTML=`<div class="ticket">${logo?`<img class="lgc" src="${logo.src}" alt="Código 79">`:''}<h1>Cadastro no Portal Código 79</h1><p class="note" style="margin:8px 0 20px;font-size:15px">Preencha os dados do seu restaurante. A equipe Código 79 confere e libera o seu acesso. Leva 2 minutos.</p>
+  <form id="fCad" novalidate><div class="cadg">
+    <div class="field"><label for="kCnpj">CNPJ do restaurante</label><input id="kCnpj" inputmode="numeric" placeholder="00.000.000/0000-00" maxlength="18" autocomplete="off"></div>
+    <div class="field"><label for="kNome">Nome do restaurante</label><input id="kNome" maxlength="80" placeholder="Como o cliente conhece" autocapitalize="words"></div>
+    <div class="field full"><label for="kRaz">Razão social <span class="note">(opcional)</span></label><input id="kRaz" maxlength="120"></div>
+    <div class="field"><label for="kCid">Cidade</label><input id="kCid" maxlength="60" autocapitalize="words"></div>
+    <div class="field"><label for="kUf">Estado</label><select id="kUf"><option value="">Escolha</option>${UFS.map(u=>`<option${u==='CE'?'':''}>${u}</option>`).join('')}</select></div>
+    <div class="field"><label for="kSeg">Tipo de negócio</label><select id="kSeg"><option value="">Escolha</option>${SEGS.map(x=>`<option>${x}</option>`).join('')}</select></div>
+    <div class="field"><label for="kIg">Instagram do restaurante <span class="note">(opcional)</span></label><input id="kIg" maxlength="60" placeholder="@seurestaurante"></div>
+    <div class="field"><label for="kDono">Seu nome</label><input id="kDono" maxlength="80" autocomplete="name" autocapitalize="words"></div>
+    <div class="field"><label for="kWa">Seu WhatsApp</label><input id="kWa" inputmode="tel" autocomplete="tel" placeholder="(85) 99999-9999" maxlength="16"></div>
+    <div class="field full"><label for="kMail">Seu e-mail <span class="note">(opcional)</span></label><input id="kMail" type="email" inputmode="email" autocomplete="email" maxlength="120"></div>
+    <div class="field"><span class="lb" style="display:block;margin-bottom:6px;font-weight:600">A empresa tem sócios?</span><div class="cadyn" role="group" aria-label="Tem sócios">${[['nao','Não'],['sim','Sim']].map(([k,t])=>`<button type="button" data-kso="${k}" aria-pressed="${cadSt.soc===k}">${t}</button>`).join('')}</div></div>
+    <div class="field" id="kSocF"${cadSt.soc==='sim'?'':' hidden'}><label for="kSoc">Quantos sócios, contando você?</label><select id="kSoc">${[2,3,4,5,6].map(n=>`<option>${n}</option>`).join('')}</select></div>
+    <div class="field full"><span class="lb" style="display:block;margin-bottom:6px;font-weight:600">Usa o Cardápio Web?</span><div class="cadyn" role="group" aria-label="Usa o Cardápio Web">${[['sim','Sim'],['nao','Não'],['ns','Não sei']].map(([k,t])=>`<button type="button" data-kcw="${k}" aria-pressed="${cadSt.cw===k}">${t}</button>`).join('')}</div></div>
+    <div class="field full"><label for="kObs">Quer contar alguma coisa? <span class="note">(opcional)</span></label><textarea id="kObs" rows="3" maxlength="300" placeholder="Ex.: tenho duas lojas, uma é dark kitchen"></textarea></div>
+  </div>
+  <label class="cadck"><input type="checkbox" id="kOk"><span>Autorizo a Código 79 a usar estes dados para liberar o meu acesso e falar comigo pelo WhatsApp.</span></label>
+  <div class="err" id="kErr" role="alert"></div>
+  <button class="btn" type="submit" style="width:100%" id="kBt">Pedir meu acesso</button></form>
+  <p class="note cadlk">Já tem o código? <a href="#entrar">Vá para a entrada</a> e use Primeiro acesso.</p></div>`;
+  $('#kCnpj').oninput=e=>e.target.value=fmtCnpj(e.target.value);$('#kWa').oninput=e=>e.target.value=fmtTelIn(e.target.value);
+  B.onclick=e=>{const so=e.target.closest('[data-kso]'),cw=e.target.closest('[data-kcw]');if(so){cadSt.soc=so.dataset.kso;B.querySelectorAll('[data-kso]').forEach(x=>x.setAttribute('aria-pressed',x===so));$('#kSocF').hidden=cadSt.soc!=='sim'}if(cw){cadSt.cw=cw.dataset.kcw;B.querySelectorAll('[data-kcw]').forEach(x=>x.setAttribute('aria-pressed',x===cw))}};
+  $('#fCad').onsubmit=async e=>{e.preventDefault();const er=$('#kErr'),v=id=>$('#'+id).value.trim(),cn=digits(v('kCnpj')),wa=digits(v('kWa')),bad=(id,m)=>{er.textContent=m;$('#'+id).focus()};
+    if(!validCnpj(cn))return bad('kCnpj','Este CNPJ não é válido. Confira os 14 dígitos.');
+    if(v('kNome').length<2)return bad('kNome','Coloque o nome do restaurante.');
+    if(v('kCid').length<2)return bad('kCid','Coloque a cidade.');
+    if(!v('kUf'))return bad('kUf','Escolha o estado.');
+    if(v('kDono').length<2)return bad('kDono','Coloque o seu nome.');
+    if(wa.length<10||wa.length>11)return bad('kWa','Coloque o WhatsApp com DDD. Ex.: (85) 99999-9999.');
+    if(v('kMail')&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v('kMail')))return bad('kMail','Este e-mail parece incompleto.');
+    if(!$('#kOk').checked){er.textContent='Marque a autorização para a gente poder liberar o seu acesso.';return}
+    const P={cnpj:cn,nome:v('kNome'),razao_social:v('kRaz'),cidade:v('kCid'),uf:v('kUf'),segmento:v('kSeg'),instagram:v('kIg'),dono:v('kDono'),whatsapp:'55'+wa,email:v('kMail'),socios:cadSt.soc==='sim'?$('#kSoc').value:'1',cardapio_web:cadSt.cw==='sim'?'true':cadSt.cw==='nao'?'false':null,obs:v('kObs')};
+    er.textContent='';const bt=$('#kBt');bt.disabled=true;bt.textContent='Enviando...';
+    try{if(typeof SB!=='undefined'&&SB){const {data,error}=await SB.rpc('pedir_acesso',{p:P});if(error)throw error;cadSt.res=data}
+      else{const L=pedS(),i=L.findIndex(x=>x.cnpj===cn&&x.status==='pendente'),ja=CLIENTES.some(c=>c.cnpj===cn&&ativo(c));if(ja)cadSt.res='ja_tem';else{const o={...P,id:Date.now(),status:'pendente',criado_em:new Date().toISOString()};if(i>=0)L[i]=o;else L.unshift(o);pedSave(L);cadSt.res='ok'}}
+      cadSt.sent=true;cadastroView();scrollTo(0,0)}
+    catch(x){er.textContent='Não conseguimos enviar agora. Confira a internet e tente de novo.'}finally{bt.disabled=false;bt.textContent='Pedir meu acesso'}};}
+
+/* ===== Pedidos de acesso no Backstage ===== */
+let pdLib={},pdReal=null,pdCli=null;
+const cadUrl=()=>location.origin+location.pathname.replace(/index\.html$/,'')+'#cadastro';
+const pdMsg=(nome,dono,cod,cn)=>`Olá, ${String(dono||'').split(' ')[0]||'parceiro'}! Seu acesso ao Portal Código 79 foi liberado.\n\n1. Entre em ${location.origin}\n2. Toque em Primeiro acesso\n3. CNPJ: ${fmtCnpj(cn)}\n4. Código: ${cod}\n\nDepois é só criar a sua senha. Seja bem-vindo, parceiro!`;
+async function pdLoad(){if(!(user&&user.real&&SB))return;const [a,b]=await Promise.all([SB.from('pedidos_acesso').select('*').order('criado_em',{ascending:false}).limit(200),SB.rpc('consultor_clientes')]);pdReal=a.data||[];pdCli=b.data||[];if(location.hash==='#pedidos')pedidos();nav()}
+function pdList(){return user&&user.real?(pdReal||[]):pedS()}
+function pedidos(){const B=$('#pdB'),L=pdList(),P=L.filter(x=>x.status==='pendente'),D=L.filter(x=>x.status!=='pendente').slice(0,12);if(user&&user.real&&pdReal===null){B.innerHTML='<p class="note">Carregando...</p>';pdLoad();return}
+  const card=x=>{const lb=pdLib[x.id];return `<div class="pdc"><div><h3>${esc(x.nome)}</h3><p class="note">${fmtCnpj(x.cnpj)} · ${esc(x.cidade||'')}${x.uf?'/'+esc(x.uf):''} · pediu ${new Date(x.criado_em).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}</p></div>
+    ${x.status==='pendente'?`<div class="pdb"><button type="button" class="btn sm" data-pdok="${x.id}">Liberar acesso</button><button type="button" class="btn ghost sm" data-pdno="${x.id}" aria-label="Recusar o pedido de ${esc(x.nome)}">Recusar</button></div>`:`<span class="pdtag${x.status==='recusado'?' no':''}">${x.status==='liberado'?'Liberado':'Recusado'}</span>`}
+    <dl><div><dt>Dono</dt><dd>${esc(x.dono)}</dd></div><div><dt>WhatsApp</dt><dd>${fmtTel(String(x.whatsapp).replace(/^55/,''))}</dd></div>${x.email?`<div><dt>E-mail</dt><dd>${esc(x.email)}</dd></div>`:''}${x.segmento?`<div><dt>Tipo</dt><dd>${esc(x.segmento)}</dd></div>`:''}${x.instagram?`<div><dt>Instagram</dt><dd>${esc(x.instagram)}</dd></div>`:''}<div><dt>Sócios</dt><dd>${+x.socios>1?esc(String(x.socios))+' sócios':'Só o dono'}</dd></div>${x.cardapio_web!=null&&x.cardapio_web!==''?`<div><dt>Cardápio Web</dt><dd>${String(x.cardapio_web)==='true'?'Usa':'Não usa'}</dd></div>`:''}${x.razao_social?`<div><dt>Razão social</dt><dd>${esc(x.razao_social)}</dd></div>`:''}${x.obs?`<div style="grid-column:1/-1"><dt>Recado</dt><dd>${esc(x.obs)}</dd></div>`:''}</dl>
+    ${lb?`<div class="pdok"><span>Código de primeiro acesso: <b class="code">${esc(lb.codigo)}</b></span><span class="pdb"><a class="btn sm" target="_blank" rel="noopener" href="https://wa.me/${digits(String(x.whatsapp))}?text=${encodeURIComponent(pdMsg(x.nome,x.dono,lb.codigo,x.cnpj))}">Mandar no WhatsApp</a><button type="button" class="btn ghost sm" data-copy="${esc(pdMsg(x.nome,x.dono,lb.codigo,x.cnpj))}">Copiar mensagem</button></span></div>`:''}</div>`};
+  const CL=user&&user.real?(pdCli||[]):[];
+  const LB=L.filter(x=>pdLib[x.id]&&x.status!=='pendente');
+  B.innerHTML=`${LB.map(card).join('')}${P.length?P.map(card).join(''):LB.length?'':`<div class="panel"><p style="margin:0">Nenhum pedido esperando. Mande o link do cadastro para o próximo cliente:</p><p class="note" style="margin:6px 0 0;overflow-wrap:anywhere"><b>${esc(cadUrl())}</b></p></div>`}
+    ${D.filter(x=>!pdLib[x.id]).length?`<p class="pdh">Já decididos</p>${D.filter(x=>!pdLib[x.id]).map(x=>`<div class="pdcl"><span><b>${esc(x.nome)}</b> · <span class="note">${fmtCnpj(x.cnpj)}</span></span><span class="pdtag${x.status==='recusado'?' no':''}">${x.status==='liberado'?'Liberado':'Recusado'}</span></div>`).join('')}`:''}
+    ${CL.length?`<p class="pdh">Clientes no portal</p>${CL.map(c=>`<div class="pdcl"><span><b>${esc(c.nome)}</b> · <span class="note">${fmtCnpj(c.cnpj)}${c.cidade?' · '+esc(c.cidade):''}</span></span><span class="pdtag${c.com_acesso?'':' no'}">${c.com_acesso?'Com acesso'+(c.socios>1?' · '+c.socios+' sócios':''):'Ainda não entrou'}</span><button type="button" class="btn ghost sm" data-pdcod="${c.cnpj}">Novo código</button></div>${pdLib['c'+c.cnpj]?`<div class="pdok" style="margin-bottom:8px"><span>Código novo: <b class="code">${esc(pdLib['c'+c.cnpj].codigo)}</b>. Com ele, o dono cria uma senha nova em Primeiro acesso.</span><span class="pdb">${c.telefone?`<a class="btn sm" target="_blank" rel="noopener" href="https://wa.me/${digits(c.telefone)}?text=${encodeURIComponent(pdMsg(c.nome,c.dono,pdLib['c'+c.cnpj].codigo,c.cnpj))}">Mandar no WhatsApp</a>`:''}<button type="button" class="btn ghost sm" data-copy="${esc(pdMsg(c.nome,c.dono,pdLib['c'+c.cnpj].codigo,c.cnpj))}">Copiar mensagem</button></span></div>`:''}`).join('')}`:''}`;
+  $('#pdS').textContent=P.length?`${P.length} ${P.length>1?'pedidos esperando':'pedido esperando'} você liberar.`:'Quem preencher o cadastro aparece aqui para você liberar.'}
+$('#pdLink').onclick=()=>{const u=cadUrl();navigator.clipboard?.writeText(u).then(()=>miniOk('Link copiado: '+u),()=>miniOk(u))};
+$('#pdB').addEventListener('click',async e=>{const cp=e.target.closest('[data-copy]');if(cp){navigator.clipboard?.writeText(cp.dataset.copy).then(()=>miniOk('Mensagem copiada.'),()=>{});return}
+  const ok=e.target.closest('[data-pdok]'),no=e.target.closest('[data-pdno]'),cd=e.target.closest('[data-pdcod]');
+  if(cd){cd.disabled=true;const {data,error}=await SB.rpc('codigo_dono',{p_cnpj:cd.dataset.pdcod});cd.disabled=false;if(error){miniOk('Não foi possível gerar o código agora.');return}pdLib['c'+cd.dataset.pdcod]={codigo:data};pedidos();return}
+  if(ok){const id=ok.dataset.pdok;ok.disabled=true;
+    if(user&&user.real){const {data,error}=await SB.rpc('liberar_acesso',{p_id:+id});if(error){ok.disabled=false;miniOk('Não foi possível liberar agora. Tente de novo.');return}pdLib[id]={codigo:data.codigo};const x=pdReal.find(y=>String(y.id)===id);if(x)x.status='liberado';pedidos();pdLoad();miniOk('Acesso liberado. Mande o código no WhatsApp.');return}
+    const L=pedS(),x=L.find(y=>String(y.id)===id);if(!x)return;let c=CLIENTES.find(y=>y.cnpj===x.cnpj);const cid=x.cidade+(x.uf?', '+x.uf:'');
+    if(!c){c=novoCliente(x.nome,cid,x.cnpj);c.dono=x.dono;NOVOS.push({n:x.nome,cid,cnpj:c.cnpj,code:ACC[c.cnpj].code});LS.set('c79-novos',NOVOS)}else{const a=ACC[c.cnpj]||(ACC[c.cnpj]={ger:[]});a.code=genCode();a.senha=null;a.reset=true}
+    saveAcc();x.status='liberado';x.decidido_em=new Date().toISOString();pedSave(L);pdLib[id]={codigo:ACC[c.cnpj].code};pedidos();nav();miniOk('Acesso liberado. Mande o código no WhatsApp.');return}
+  if(no){const id=no.dataset.pdno;if(user&&user.real){const x=pdReal.find(y=>String(y.id)===id);if(!x)return;x.status='recusado';pedidos();undoToast(`Pedido de ${x.nome} recusado.`,()=>{x.status='pendente';pedidos()},()=>SB.rpc('recusar_acesso',{p_id:+id}).then(()=>pdLoad()));return}
+    const L=pedS(),x=L.find(y=>String(y.id)===id);if(!x)return;x.status='recusado';pedSave(L);pedidos();nav()}});
+
 function route(){
   if(typeof fornView==='function'){if(location.hash.startsWith('#forn/')){fornView(decodeURIComponent(location.hash.slice(6)));return}else fornClose()}
   if(location.hash.startsWith('#wa/')){waAceite(location.hash.slice(4));return}else waClose();
+  if(location.hash==='#cadastro'){document.documentElement.dataset.theme='dark';document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-cadastro'));$('#app').classList.add('out');document.querySelector('.titob')?.remove();cadastroView();scrollTo(0,0);return}
   let h=location.hash.slice(1)||'entrar';const ok=['entrar','consultor','acessos','gerente',...GK,...BSK,...TABS.map(t=>t[0])];if(!ok.includes(h))h='entrar';
   if(!user)h='entrar';
-  else if(h==='entrar'||h==='consultor')h=user.cons?'painel':'inicio';
+  else if(h==='entrar'||h==='consultor')h=user.cons?(user.real?'pedidos':'painel'):'inicio';
+  else if(user.cons&&user.real&&h!=='pedidos')h='pedidos';
   else if(BSK.includes(h)&&!user.cons)h='inicio';
   else if(!BSK.includes(h)&&!user.c)h='painel';
   else if(!can(h)||(h==='acessos'&&(user.ger||user.cons||!socVer(h)))||(h==='cpf'&&(user.ger||(user.cons&&!st(user.c).cpfShare))))h='inicio';
@@ -2250,7 +2371,7 @@ function route(){
   document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+h));
   if(BSK.includes(h)&&user)user.c=null;
   if(user&&user.c&&!user.cons&&!user.ger){const S=LS.get('c79-seen',{});S[user.c.cnpj]=Date.now();LS.set('c79-seen',S)}
-  nav();({whats:()=>{waD=null;waNew=false;whats()},empresa,estoque,cotacao,gag,geq,gfic,gcomp,ghoje,gdem,gfala,gia,gcpf,gerente,inicio,compras,fichas,financeiro,assistente,mentoria,consultor,acessos,cpf,painel,clientes,agendac,materiais,mapa,bsfin})[h]?.();
+  nav();({whats:()=>{waD=null;waNew=false;whats()},empresa,estoque,cotacao,gag,geq,gfic,gcomp,ghoje,gdem,gfala,gia,gcpf,gerente,inicio,compras,fichas,financeiro,assistente,mentoria,consultor,acessos,cpf,painel,clientes,agendac,materiais,mapa,bsfin,pedidos})[h]?.();
   document.querySelector('.titob')?.remove();if(TITO[h]&&user&&user.c&&!user.cons)document.body.insertAdjacentHTML('beforeend',titoBtn(h));
   scrollTo(0,0);
 }
@@ -3412,7 +3533,7 @@ const MARE=CLIENTES.find(c=>c.nome==='Sr Comilão');
 if(!ACC[MARE.cnpj])ACC[MARE.cnpj]={code:null,senha:null};
 if(!ACC[MARE.cnpj].ger)ACC[MARE.cnpj].ger=[{nome:'Joana Lima',code:'G79-JOAN',senha:'gerente123',perms:['fichas','compras','mentoria']}];
 let role='P';
-const setRole=r=>{role=r;$('#rlP').setAttribute('aria-checked',r==='P');$('#rlG').setAttribute('aria-checked',r==='G');$('#gUserF').hidden=r!=='G';$('#pCodL').textContent=r==='G'?'Código do gerente':'Código de acesso';$('#pCod').placeholder=r==='G'?'Ex.: G79-AB12':'Ex.: C79-AB12';$('#pTxt').textContent=r==='G'?'Use o código que o dono do restaurante gerou para você no portal.':'O portal é exclusivo para clientes da mentoria e consultoria Código 79. Use o código de acesso que você recebeu quando fechamos juntos.';$('#pDemo').innerHTML=r==='G'?'Para testar: peça ao dono (entre como Proprietário do Sr Comilão, menu Acesso do gerente) para gerar um código.':pDemoP;
+const setRole=r=>{role=r;{const k=document.getElementById('cadLk');if(k)k.hidden=r==='G'}$('#rlP').setAttribute('aria-checked',r==='P');$('#rlG').setAttribute('aria-checked',r==='G');$('#gUserF').hidden=r!=='G';$('#pCodL').textContent=r==='G'?'Código do gerente':'Código de acesso';$('#pCod').placeholder=r==='G'?'Ex.: G79-AB12':'Ex.: C79-AB12';$('#pTxt').textContent=r==='G'?'Use o código que o dono do restaurante gerou para você no portal.':'O portal é exclusivo para clientes da mentoria e consultoria Código 79. Use o código de acesso que você recebeu quando fechamos juntos.';$('#pDemo').innerHTML=r==='G'?'Para testar: peça ao dono (entre como Proprietário do Sr Comilão, menu Acesso do gerente) para gerar um código.':pDemoP;
   $('#demoT').textContent=r==='G'?'Gerente de exemplo (clique para preencher)':'Restaurantes de exemplo (clique para preencher)';
   $('#demo').innerHTML=r==='G'?`<button type="button" data-g="1"><b>Joana Lima · Sr Comilão</b><span>G79-JOAN</span></button>`:CLIENTES.filter(c=>!c.novo&&!c.real).map(c=>`<button type="button" data-i="${CLIENTES.indexOf(c)}"><b>${esc(c.nome)}</b><span>${fmtCnpj(c.cnpj)}</span></button>`).join('');$('#lErr').textContent=''};
 const ativo=c=>{const a=ACC[c.cnpj];return !!(a&&a.senha)||(!c.novo&&!(a&&a.reset))};
@@ -3428,12 +3549,12 @@ $('#fPrim').onsubmit=e=>{e.preventDefault();const er=$('#pErr'),cn=digits($('#pC
   if(role==='G'){const g=(a.ger||[]).find(x=>x.code===cod);
     if(!g){er.textContent='Código de gerente incorreto. Confira com o dono do restaurante.';return}
     if(g.senha){er.textContent='Este código já foi ativado. Use a aba Entrar.';return}
-    if(s1.length<8){er.textContent='A senha precisa ter pelo menos 8 caracteres.';return}
+    {const m=senhaMsg(s1);if(m){er.textContent=m;return}}
     if(s1!==s2){er.textContent='As duas senhas não são iguais.';return}
     g.senha=s1;saveAcc();er.textContent='';e.target.reset();user={c,ger:g};location.hash='inicio';route();return}
   if(a.senha||(!a.reset&&!c.novo)){er.textContent='Este CNPJ já foi ativado. Use a aba Entrar.';return}
   if(cod!==a.code){er.textContent='Código de acesso incorreto. Confira o código que você recebeu.';return}
-  if(s1.length<8){er.textContent='A senha precisa ter pelo menos 8 caracteres.';return}
+  {const m=senhaMsg(s1);if(m){er.textContent=m;return}}
   if(s1!==s2){er.textContent='As duas senhas não são iguais.';return}
   a.senha=s1;a.reset=false;a.ativado=iso(now);saveAcc();er.textContent='';e.target.reset();user={c};location.hash='inicio';route()};
 $('#demo').innerHTML=CLIENTES.filter(c=>!c.novo&&!c.real).map((c,i)=>`<button type="button" data-i="${i}"><b>${esc(c.nome)}</b><span>${fmtCnpj(c.cnpj)}</span></button>`).join('');
@@ -5322,12 +5443,12 @@ if(REAL){
   const oldPrim=$('#fPrim').onsubmit;
   $('#fPrim').onsubmit=async e=>{if(role==='G')return oldPrim(e);e.preventDefault();const er=$('#pErr'),cn=digits($('#pCnpj').value),cod=$('#pCod').value.trim().toUpperCase(),s1=$('#pS1').value,s2=$('#pS2').value,bt=$('#fPrim button[type=submit]');
     if(!validCnpj(cn)){er.textContent='Este CNPJ não é válido. Confira os 14 dígitos.';return}if(!cod){er.textContent='Digite o código de acesso que você recebeu.';return}
-    if(s1.length<8){er.textContent='A senha precisa ter pelo menos 8 caracteres.';return}if(s1!==s2){er.textContent='As duas senhas não são iguais.';return}
+    {const m=senhaMsg(s1);if(m){er.textContent=m;return}}if(s1!==s2){er.textContent='As duas senhas não são iguais.';return}
     er.textContent='';bt.disabled=true;try{const {data,error}=await SB.functions.invoke('primeiro-acesso',{body:{cnpj:cn,codigo:cod,senha:s1}});
       if(error||!data||!data.ok){let m='Não foi possível criar o acesso. Tente de novo.';try{const j=await error.context.json();if(j&&j.erro)m=j.erro}catch(_){}if(data&&data.erro)m=data.erro;er.textContent=m;return}
       const r=await SB.auth.signInWithPassword({email:data.email||emailDe(cn),password:s1});if(r.error){er.textContent='Senha criada. Agora entre pela aba Entrar.';return}
       e.target.reset();await rtEntrar(cn,false);fogos('Bem-vindo ao portal, parceiro!')}finally{bt.disabled=false}};
-  document.addEventListener('click',async e=>{if(!e.target.closest('#sair')||!user||!user.real)return;const cn=user.c.cnpj;clearTimeout(rtTimer);if(rtTimer){rtTimer=null;await rtPush()}await SB.auth.signOut();localStorage.removeItem('c79-'+cn);const c=CLIENTES.find(x=>x.cnpj===cn);if(c)c._s=null},true);
+  document.addEventListener('click',async e=>{if(!e.target.closest('#sair')||!user||!user.real||!user.c)return;const cn=user.c.cnpj;clearTimeout(rtTimer);if(rtTimer){rtTimer=null;await rtPush()}await SB.auth.signOut();localStorage.removeItem('c79-'+cn);const c=CLIENTES.find(x=>x.cnpj===cn);if(c)c._s=null},true);
   addEventListener('hashchange',()=>{if(location.hash==='#cotacao'&&user&&user.real)rtMergeResp(user.c)});
   /* fornecedor pelo link público */
   const PUB={};const _find=cotFindL;
@@ -5343,8 +5464,25 @@ if(REAL){
     LS.set('c79-fvr-'+id,R);try{const r=await fetch(SB_URL+'/functions/v1/cotacao-publica',{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({l:id,r:R})});
       if(!r.ok){const j=await r.json().catch(()=>({}));rtStatus(j.erro||'Não foi possível enviar agora. Tente de novo.')}else rtStatus(R.sent?'Cotação enviada':'Salvo')}catch(e){rtStatus('Não foi possível enviar agora. Confira a internet.')}}
   /* entrada: sem exemplos na versão real */
-  ['#demo','#demoT','#asCons'].forEach(s=>{const el=$(s);if(el)(el.closest('p')&&s==='#asCons'?el.closest('p'):el).hidden=true});
-  SB.auth.getSession().then(async({data})=>{if(data&&data.session&&!user){const cn=(data.session.user.email||'').split('@')[0];await rtEntrar(cn,true)}});
+  ['#demo','#demoT'].forEach(s=>{const el=$(s);if(el)el.hidden=true});
+  /* consultor de verdade: senha própria, primeiro acesso com código C79 de 8 letras */
+  const EMC='consultor@clientes.codigo79.app';let cPrim=false;
+  const cMode=p=>{cPrim=p;$('#cCodF').hidden=!p;$('#cS2F').hidden=!p;$('#cS1R').hidden=!p;$('#cS1').autocomplete=p?'new-password':'current-password';$('#cS1L').textContent=p?'Crie uma senha':'Senha';$('#cTxt').textContent=p?'Use o código de consultor que você recebeu e crie a sua senha.':'Entre com a sua senha de consultor.';$('#cBt').textContent=p?'Ativar e entrar':'Entrar';$('#cPrim').textContent=p?'Já tenho senha':'Primeira vez? Tenho um código';$('#cErr').textContent='';if(p)pwRender($('#cS1'))};
+  const cShow=on=>{$('#paneC').hidden=!on;['#paneE','#paneP'].forEach(x=>$(x).hidden=on?true:x==='#paneP'?$('#tbP').getAttribute('aria-selected')!=='true':$('#tbE').getAttribute('aria-selected')!=='true');document.querySelector('.roles').hidden=on;document.querySelector('.seg2').hidden=on;$('#asCons').closest('p').hidden=on;if(on)setTimeout(()=>$('#cS1').focus(),50)};
+  $('#asCons').onclick=()=>{cMode(false);cShow(true)};$('#cVolta').onclick=()=>cShow(false);$('#cPrim').onclick=()=>cMode(!cPrim);
+  $('#cCod').oninput=e=>e.target.value=e.target.value.toUpperCase();
+  const consEntrar=async auto=>{const {data:ss}=await SB.auth.getSession();const uid=ss&&ss.session&&ss.session.user.id;const {data:pf}=uid?await SB.from('perfis').select('papel').eq('user_id',uid).maybeSingle():{data:null};
+    if(!pf||pf.papel!=='consultor'){await SB.auth.signOut();if(!auto)$('#cErr').textContent='Este acesso não é de consultor.';return false}
+    user={cons:true,real:true};pdReal=null;cShow(false);location.hash='pedidos';route();pdLoad();return true};
+  $('#fCons').onsubmit=async e=>{e.preventDefault();const er=$('#cErr'),s1=$('#cS1').value,bt=$('#cBt');er.textContent='';
+    if(!cPrim){if(!s1){er.textContent='Digite a sua senha.';return}bt.disabled=true;try{const {error}=await SB.auth.signInWithPassword({email:EMC,password:s1});if(error){er.textContent=/invalid/i.test(error.message)?'Senha incorreta.':'Não conseguimos entrar agora. Confira a internet.';return}e.target.reset();await consEntrar(false)}finally{bt.disabled=false}return}
+    const cod=$('#cCod').value.trim().toUpperCase();if(!/^C79-[A-Z0-9]{8}$/.test(cod)){er.textContent='Digite o código de consultor completo. Ex.: C79-AB12CD34.';return}
+    {const m=senhaMsg(s1);if(m){er.textContent=m;return}}if(s1!==$('#cS2').value){er.textContent='As duas senhas não são iguais.';return}
+    bt.disabled=true;try{const {data,error}=await SB.functions.invoke('primeiro-acesso',{body:{consultor:true,codigo:cod,senha:s1}});
+      if(error||!data||!data.ok){let m='Não foi possível ativar agora. Tente de novo.';try{const j=await error.context.json();if(j&&j.erro)m=j.erro}catch(_){}if(data&&data.erro)m=data.erro;er.textContent=m;return}
+      const r=await SB.auth.signInWithPassword({email:EMC,password:s1});if(r.error){er.textContent='Senha criada. Agora entre com ela.';cMode(false);return}e.target.reset();await consEntrar(false)}finally{bt.disabled=false}};
+  document.addEventListener('click',async e=>{if(!e.target.closest('#sair')||!user||!user.real||!user.cons)return;pdReal=null;pdCli=null;pdLib={};await SB.auth.signOut()},true);
+  SB.auth.getSession().then(async({data})=>{if(data&&data.session&&!user){const em=data.session.user.email||'';if(em===EMC){await consEntrar(true);return}const cn=em.split('@')[0];await rtEntrar(cn,true)}});
 }
 
 addEventListener('hashchange',route);
