@@ -119,6 +119,17 @@ button{cursor:pointer}button:disabled{opacity:.35;cursor:default}
 .ins .qty{font-size:50px;min-width:64px;text-align:right}
 .ins .nm{font-size:18px;font-weight:700}
 .ins small{display:block;color:var(--mut);font-size:13px;font-weight:500}
+.ritmo{grid-column:1/-1;display:flex;align-items:center;gap:22px;background:#fff;border-radius:18px;padding:16px 24px;box-shadow:0 0 0 1px var(--line);border-left:10px solid var(--line)}
+.ritmo .rv{display:flex;align-items:baseline;gap:6px;flex:none}
+.ritmo .rv .n{font-size:clamp(56px,9vw,96px);line-height:.9}
+.ritmo .rv .u{font-size:22px;font-weight:700;color:var(--mut)}
+.ritmo .rm b{display:block;font-size:clamp(20px,2.6vw,30px);line-height:1.15}
+.ritmo .rm small{display:block;color:var(--mut);font-size:14px;margin-top:4px}
+.ritmo.ok{background:var(--okbg);border-left-color:var(--ok)}.ritmo.ok .rv .n,.ritmo.ok b{color:var(--ok)}
+.ritmo.warn{background:var(--warnbg);border-left-color:var(--warn)}.ritmo.warn .rv .n,.ritmo.warn b{color:#b45309}
+.ritmo.late{background:var(--latebg);border-left-color:var(--late);animation:rpulse 2s ease-in-out infinite}.ritmo.late .rv .n,.ritmo.late b{color:var(--late)}
+@keyframes rpulse{50%{box-shadow:0 0 0 4px rgba(220,38,38,.25)}}
+@media(max-width:600px){.ritmo{gap:14px;padding:12px 14px}}
 .rawt{display:block;font-size:12px;font-weight:700;color:#92400e;background:var(--warnbg);border-radius:5px;padding:1px 6px;margin-top:4px;width:fit-content}
 .ins .bt{margin-left:auto;display:flex;gap:6px}
 .ins.zero .qty{color:#c4c6ca}
@@ -430,6 +441,16 @@ function header(){
  }
 }
 
+function ritmo(){
+ const t=TEMPOS;
+ if(!t||!t.hoje||t.hoje.media==null)return`<section class="ritmo"><div class="rv"><span class="n">—</span></div><div class="rm"><b>Ritmo da montagem</b><small>${REAL?'Aparece assim que os primeiros pedidos ficarem prontos.':'Na demonstração não há pedidos reais para medir.'}</small></div></section>`;
+ const per=t.ultimaHora&&t.ultimaHora.n?t.ultimaHora:t.hoje,quando=t.ultimaHora&&t.ultimaHora.n?'última hora':'hoje';
+ let soma=0,nn=0;for(const c in t.canais){const x=t.canais[c];if(x.n){soma+=(SLA[c]||20)*x.n;nn+=x.n}}
+ const meta=nn?Math.round(soma/nn):20,r=per.media/meta;
+ const k=r>1?'late':r>.7?'warn':'ok';
+ const msg={ok:'Você está indo rápido. Continue assim!',warn:'Um pouco lento. Busque melhorar o ritmo.',late:'Estamos atrasados. Precisamos de mais atenção!'}[k];
+ return`<section class="ritmo ${k}"><div class="rv"><span class="n">${String(Math.round(per.media))}</span><span class="u">min</span></div><div class="rm"><b>${msg}</b><small>Tempo médio por pedido · ${quando} · meta até ${meta} min · ${per.n} pedido${per.n===1?'':'s'}</small></div></section>`;
+}
 function montagem(t){
  const m=new Map();
  for(const o of pend(t))for(const it of o.its){if(it.r>=it.q||prod(it.code).mont===false)continue;if(!m.has(it.code))m.set(it.code,{code:it.code,tot:0,vars:new Map(),os:[]});const g=m.get(it.code);g.tot+=it.q-it.r;g.os.push(o);if(!g.vars.has(it.ob))g.vars.set(it.ob,{ob:it.ob,q:0});g.vars.get(it.ob).q+=it.q-it.r}
@@ -438,7 +459,7 @@ function montagem(t){
  return list.map(g=>{const p=prod(g.code),vs=[...g.vars.values()].sort((a,b)=>(a.ob?1:0)-(b.ob?1:0));
   const tm=`<span class="tm n" data-t0="${g.t0}">${mmss(Date.now()-g.t0)}</span>`;
   if(vs.length===1&&!vs[0].ob){const i=G.push({code:g.code,ob:'',q:g.tot})-1;
-   return`<article class="card ${worst(g.os)}"><div class="hd"><span class="qty n">${g.tot}</span><span class="nm">${esc(p.n)}${p.raw?`<small class="rawt">Sem apelido · ${esc(loja(p.raw).sig)}</small>`:''}</span>${tm}</div><div class="foot"><button class="b1" data-g="${i}" data-n="1">+1</button><button class="b2" data-g="${i}" data-n="${g.tot}">Pronto</button></div></article>`}
+   return`<article class="card ${worst(g.os)}"><div class="hd"><span class="qty n">${g.tot}</span><span class="nm">${esc(p.n)}</span>${tm}</div><div class="foot"><button class="b1" data-g="${i}" data-n="1">+1</button><button class="b2" data-g="${i}" data-n="${g.tot}">Pronto</button></div></article>`}
   return`<article class="card ${worst(g.os)}"><div class="hd"><span class="qty n">${g.tot}</span><span class="nm">${esc(p.n)}</span>${tm}</div>
    ${vs.map(v=>{const i=G.push({code:g.code,ob:v.ob,q:v.q})-1;return`<div class="vr"><span class="q n">${v.q}</span><span class="lb">${v.ob?`<span class="obs">${esc(v.ob)}</span>`:'Normal'}</span><button class="b1" data-g="${i}" data-n="1">+1</button><button class="b2" data-g="${i}" data-n="${v.q}">Pronto</button></div>`}).join('')}</article>`}).join('');
 }
@@ -458,7 +479,7 @@ function exped(t){
  return os.map(o=>{const l=loja(o.loja),full=isFull(o),tot=o.its.reduce((s,i)=>s+i.q,0),rd=o.its.reduce((s,i)=>s+i.r,0);
   return`<article class="card ex ${full?'full':lvlO(o)}" style="--c:${esc(l.cor)};--tx:${txt(l.cor)}">
   <div class="exh"><span class="sg n">${esc(l.sig)}</span><div class="nm">${esc(l.nome)}<small><span class="chn ${o.canal}">${CH[o.canal]}</span> · ${esc(o.ref)}</small></div><span class="tm n" data-t0="${o.t0}">${mmss(Date.now()-o.t0)}</span></div>
-  <ul class="its">${o.its.map((it,i)=>`<li class="${it.r>=it.q?'ok':''}" data-o="${o.id}" data-i="${i}"><span class="q n">${it.q}×</span><span class="tx">${esc(it.nm)}${it.ob?` <span class="obs">${esc(it.ob)}</span>`:''}</span>${it.r>0&&it.r<it.q?`<span class="pr">${it.r}/${it.q}</span>`:''}<span class="ck">✓</span></li>`).join('')}</ul>
+  <ul class="its">${o.its.map((it,i)=>`<li class="${it.r>=it.q?'ok':''}" data-o="${o.id}" data-i="${i}"><span class="q n">${it.q}×</span><span class="tx">${esc(prod(it.code).raw?it.nm:prod(it.code).n)}${it.ob?` <span class="obs">${esc(it.ob)}</span>`:''}</span>${it.r>0&&it.r<it.q?`<span class="pr">${it.r}/${it.q}</span>`:''}<span class="ck">✓</span></li>`).join('')}</ul>
   ${full?'':`<div class="prog"><i style="width:${Math.round(rd/tot*100)}%"></i></div>`}
   <div class="foot"><button class="b2 ${full?'go':'wait'}" data-out="${o.id}">${full?(o.canal==='salao'?'Levar para a mesa':'Embalar e despachar'):`Aguardando · ${rd} de ${tot}`}</button></div></article>`}).join('');
 }
@@ -480,7 +501,7 @@ function render(){
  header();
  $('board').hidden=cfgOpen;$('cfg').hidden=!cfgOpen;$('stores').hidden=cfgOpen||tela().tipo!=='exped';$('tabs').hidden=cfgOpen||minhas().length<2;
  if(cfgOpen){cfgRender();return}
- const t=tela();$('board').innerHTML=t.tipo==='montagem'?montagem(t):t.tipo==='insumos'?insumos(t):exped(t);
+ const t=tela();$('board').innerHTML=t.tipo==='montagem'?ritmo()+montagem(t):t.tipo==='insumos'?insumos(t):exped(t);
 }
 let TEMPOS=null;
 const fmin=v=>v==null?'—':(String(v).replace('.',','))+' min';
@@ -488,7 +509,7 @@ const nivel=(v,c)=>{if(v==null)return'';const p=SLA[c]||20;return v>p?'late':v>p
 async function puxaTempos(){
  if(typeof REAL==='undefined'||!REAL||!TOK)return;
  try{TEMPOS=await api('tempos',{lojas:lojasPoll()})}catch(e){}
- pintaTempo();
+ pintaTempo();if(!cfgOpen&&tela().tipo==='montagem')render();
 }
 function pintaTempo(){
  const b=$('tempoBtn');if(!b)return;
@@ -761,7 +782,7 @@ if(REAL){
  sim=false;simHora=null;ORD=[];
  if(!TOK){sess=null}
  setInterval(()=>{if(TOK)puxaPedidos()},8000);
- setInterval(()=>{if(TOK)puxaTempos()},60000);
+ setInterval(()=>{if(TOK)puxaTempos()},30000);
  if(TOK)setTimeout(puxaTempos,1500);
  setInterval(()=>{if(TOK&&sess!=='adm')carregaConfig()},60000);
  carregaCozinhas();
