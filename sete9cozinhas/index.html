@@ -284,7 +284,9 @@ body.out .top,body.out .board,body.out .cfg{display:none!important}
   <div data-sec="rec" hidden>
     <h2>Receitas</h2>
     <p>Para cada apelido, diga quantas carnes e porções a chapa, a fritura e o forno precisam tirar. Desmarque "Aparece no KDS" no que a cozinha não precisa ver.</p>
-    <div class="box2"><b>Não aparecem no KDS</b><p>Itens com estas palavras no nome (bebidas) ficam fora da montagem, da chapa e da expedição. Separe por vírgula.</p><textarea id="bebTx" rows="3"></textarea></div>
+    <div class="box2"><b>Bebidas: não aparecem no KDS</b><p>Itens e adicionais com estas palavras ficam fora de todas as telas. Separe por vírgula.</p><textarea id="bebTx" rows="3"></textarea></div>
+    <div class="box2"><b>Frituras: vão para a Fritadeira</b><p>Itens e adicionais com estas palavras saem da montagem e entram na fila da fritadeira.</p><textarea id="fritTx" rows="3"></textarea></div>
+    <div class="box2"><b>Fora da montagem</b><p>Sobremesas, milkshakes e serviços (ex.: entrega mais rápida). Não aparecem na montagem nem na fritadeira, só na expedição.</p><textarea id="foraTx" rows="3"></textarea></div>
     <div class="row2" style="margin:0 0 12px"><button class="btn" id="newAp">+ Novo apelido</button></div>
     <div id="apList"></div>
   </div>
@@ -333,7 +335,7 @@ const CH={salao:'Salão',delivery:'Delivery próprio',ifood:'iFood'};
 const ICON={salao:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M3 9h18M6 9v11M18 9v11M8 4h8"/></svg>',
  delivery:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="6" cy="17" r="3"/><circle cx="18" cy="17" r="3"/><path d="M9 17h6l-3-7h4M6 14l3-4h3"/></svg>',
  ifood:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 8h14l-1.5 12h-11z"/><path d="M9 8a3 3 0 0 1 6 0"/></svg>'};
-const TIPO={montagem:'Montagem',insumos:'Chapa e fritura',exped:'Expedição'};
+const TIPO={montagem:'Montagem',chapa:'Chapa',fritura:'Fritadeira',insumos:'Chapa e fritura',exped:'Expedição'};
 const COMP={c150:{n:'Carne 150 g',p:'Chapa'},c100:{n:'Carne 100 g',p:'Chapa'},smash:{n:'Smash 80 g',p:'Chapa'},bacon:{n:'Bacon (porção)',p:'Chapa'},grelhado:{n:'Frango grelhado',p:'Chapa'},
  frango:{n:'Frango empanado',p:'Fritura'},batata:{n:'Batata G',p:'Fritura'},onion:{n:'Onion rings',p:'Fritura'},fileF:{n:'Filé de frango empanado',p:'Fritura'},fileC:{n:'Filé de carne empanado',p:'Fritura'},salg:{n:'Salgados (unid.)',p:'Fritura'},
  pizza:{n:'Pizza individual',p:'Forno'}};
@@ -369,8 +371,8 @@ const DEF_CAT=()=>{const m=DEF_MAP(),c={};for(const l in m)c[l]=Object.values(m[
 const DEF_LINK=()=>{const m=DEF_MAP(),k={};for(const l in m)for(const code in m[l])k[l+'|'+m[l][code]]=code;return k};
 const L=a=>a.map(i=>'l'+i);
 const DEF_TELAS=()=>{const c1=[{ini:11,fim:15,lojas:L([1,4,7,8,10,11])},{ini:17,fim:22,lojas:L([1,4,8,11])}],c2=[{ini:11,fim:22,lojas:L([2,3,6,9])}],c3=[{ini:11,fim:20,lojas:L([5,12])}];
- return[{id:'t1',coz:'c1',nome:'Cozinha 1 · Montagem',tipo:'montagem',turnos:c1},{id:'t2',coz:'c1',nome:'Cozinha 1 · Chapa, fritura e forno',tipo:'insumos',turnos:JSON.parse(JSON.stringify(c1))},
- {id:'t3',coz:'c2',nome:'Cozinha 2 · Montagem',tipo:'montagem',turnos:c2},{id:'t4',coz:'c2',nome:'Cozinha 2 · Chapa e fritura',tipo:'insumos',turnos:JSON.parse(JSON.stringify(c2))},
+ return[{id:'t1',coz:'c1',nome:'Cozinha 1 · Montagem',tipo:'montagem',turnos:c1},{id:'t2',coz:'c1',nome:'Cozinha 1 · Chapa',tipo:'chapa',turnos:JSON.parse(JSON.stringify(c1))},{id:'t2f',coz:'c1',nome:'Cozinha 1 · Fritadeira',tipo:'fritura',turnos:JSON.parse(JSON.stringify(c1))},
+ {id:'t3',coz:'c2',nome:'Cozinha 2 · Montagem',tipo:'montagem',turnos:c2},{id:'t4',coz:'c2',nome:'Cozinha 2 · Chapa',tipo:'chapa',turnos:JSON.parse(JSON.stringify(c2))},{id:'t4f',coz:'c2',nome:'Cozinha 2 · Fritadeira',tipo:'fritura',turnos:JSON.parse(JSON.stringify(c2))},
  {id:'t5',coz:'c3',nome:'Cozinha 3 · Montagem',tipo:'montagem',turnos:c3},
  {id:'t8',coz:'c1',nome:'Cozinha 1 · Expedição',tipo:'exped',turnos:JSON.parse(JSON.stringify(c1))},
  {id:'t9',coz:'c2',nome:'Cozinha 2 · Expedição',tipo:'exped',turnos:JSON.parse(JSON.stringify(c2))},
@@ -388,7 +390,7 @@ const lojasDe=t=>[...new Set(t.turnos.flatMap(x=>x.lojas))];
 const lojasAbertas=()=>new Set(TELAS.filter(t=>t.tipo!=='exped').flatMap(t=>(turnoAtivo(t)||{lojas:[]}).lojas));
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=id=>document.getElementById(id);
-const ORDEM={montagem:0,insumos:1,exped:2};
+const ORDEM={montagem:0,chapa:1,fritura:2,insumos:3,exped:4};
 const minhas=()=>(sess==='adm'?[...TELAS]:TELAS.filter(t=>t.coz===sess)).sort((a,b)=>a.coz===b.coz?ORDEM[a.tipo]-ORDEM[b.tipo]:0);
 const tela=()=>minhas().find(t=>t.id===telaId)||minhas()[0]||{id:'',nome:'Sem telas',tipo:'montagem',turnos:[]};
 const cozN=id=>(COZ.find(c=>c.id===id)||{nome:'?'}).nome;
@@ -408,6 +410,17 @@ let BEB=load('kds79v8.beb',BEB0);
 const begex=()=>{const ws=String(BEB).split(',').map(w=>norm(w)).filter(Boolean).map(w=>w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'));return ws.length?new RegExp('(^|[^a-z0-9])('+ws.join('|')+')([^a-z0-9]|$)'):null};
 let BRX=null;
 function oculto(nm){BRX=BRX||begex();const code=LINK[(arguments[1]||'')+'|'+nm];const p=code&&PROD.find(x=>x.c===code);if(p&&p.mont===false)return true;return !!(BRX&&BRX.test(norm(nm)))}
+const FRIT0='batata, batatas, fritas, frita, fritura, onion, aneis, anel de cebola, nuggets, mandioca, aipim, macaxeira, polenta, coxinha, pastel, empanado, chips, bolinho, croquete, isca, iscas, calabresa acebolada';
+const FORA0='milkshake, milk shake, shake, sorvete, sobremesa, brownie, pudim, acai, petit gateau, entrega, talher, talheres, guardanapo, embalagem, sache, cupom, brinde, prioridade';
+let FRIT=load('kds79v8.frit',FRIT0),FORA=load('kds79v8.fora',FORA0),FRX=null,ORX=null;
+const mkRx=str=>{const ws=String(str).split(',').map(w=>norm(w)).filter(Boolean).map(w=>w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'));return ws.length?new RegExp('(^|[^a-z0-9])('+ws.join('|')+')([^a-z0-9]|$)'):null};
+function classe(nm){const t=norm(nm);BRX=BRX||begex();FRX=FRX||mkRx(FRIT);ORX=ORX||mkRx(FORA);if(BRX&&BRX.test(t))return'beb';if(ORX&&ORX.test(t))return'fora';if(FRX&&FRX.test(t))return'frit';return'mont'}
+function parseOb(ob){ob=String(ob||'');if(!ob)return{ops:[],obs:''};const i=ob.indexOf('Obs: ');const obs=i>=0?ob.slice(i+5).trim():'';const head=(i>=0?ob.slice(0,i):ob).replace(/[,\s·]+$/,'');
+ return{ops:head?head.split(', ').filter(Boolean).map(x=>{const m=x.match(/^(\d+)\s*x?\s+(.+)$/i);return m?{n:m[2],q:+m[1],raw:x}:{n:x,q:1,raw:x}}):[],obs}}
+function obM(it){const p=parseOb(it.ob);const ops=p.ops.filter(o=>classe(o.n)==='mont').map(o=>o.raw);if(p.obs)ops.push('Obs: '+p.obs);return ops.join(', ')}
+const ehMont=it=>classe(it.nm)==='mont'&&prod(it.code).mont!==false;
+const nomeIt=it=>{const p=prod(it.code);return p.raw?it.nm:p.n};
+const carnesDe=nm=>{const t=norm(nm);return /(^|[^a-z])(triplo|tripla|3 carnes)([^a-z]|$)/.test(t)?3:/(^|[^a-z])(dobro|duplo|dupla|double|2 carnes)([^a-z]|$)/.test(t)?2:1};
 function novo(age=0){
  const ab=lojasAbertas(),ok=LOJAS.filter(l=>l.on&&ab.has(l.id)&&l.canais.length&&(CAT[l.id]||[]).length);if(!ok.length)return;
  const l=pick(ok),c=pick(l.canais),items=CAT[l.id];
@@ -419,15 +432,15 @@ function novo(age=0){
 if(!REAL)for(let i=0;i<22;i++)novo(Math.max(0,19-i));
 
 function feitoOf(tid){return FEITO[tid]||(FEITO[tid]={})}
-function consume(lojaId,code,n){const p=prod(code);TELAS.filter(t=>t.tipo==='insumos'&&lojasDe(t).includes(lojaId)).forEach(t=>{const f=feitoOf(t.id);for(const k in p.comp)f[k]=Math.max(0,(f[k]||0)-p.comp[k]*n)})}
+function consume(lojaId,code,n){const p=prod(code);TELAS.filter(t=>['insumos','chapa','fritura'].includes(t.tipo)&&lojasDe(t).includes(lojaId)).forEach(t=>{const f=feitoOf(t.id);for(const k in p.comp)f[k]=Math.max(0,(f[k]||0)-p.comp[k]*n)})}
 function ready(code,ob,n,lojas){
  for(const o of ORD.filter(o=>o.st==='aberto'&&lojas.includes(o.loja)).sort((a,b)=>a.t0-b.t0)){
-  for(const it of o.its){if(n<=0)return;if(it.code!==code||it.ob!==ob||it.r>=it.q)continue;const t=Math.min(n,it.q-it.r);it.r+=t;n-=t;consume(o.loja,code,t)}}
+  for(const it of o.its){if(n<=0)return;if(it.code!==code||obM(it)!==ob||it.r>=it.q||!ehMont(it))continue;const t=Math.min(n,it.q-it.r);it.r+=t;n-=t;consume(o.loja,code,t)}}
 }
 const pend=t=>{const ls=lojasDe(t);return ORD.filter(o=>o.st==='aberto'&&ls.includes(o.loja))};
 const isFull=o=>o.its.every(i=>i.r>=i.q);
 const hh=h=>String(h).replace('.5',':30')+'h';
-const tabLabel=t=>sess==='adm'?t.nome:(t.tipo==='insumos'?t.nome.split('·').pop().trim():TIPO[t.tipo]);
+const tabLabel=t=>sess==='adm'?t.nome:TIPO[t.tipo]||t.nome;
 
 function header(){
  const t=tela(),ta=turnoAtivo(t),ab=lojasAbertas();
@@ -456,7 +469,7 @@ function ritmo(){
  let soma=0,nn=0;if(t)for(const c in t.canais){const x=t.canais[c];if(x.n){soma+=(SLA[c]||20)*x.n;nn+=x.n}}
  const meta=nn?Math.round(soma/nn):Math.round((SLA.salao+SLA.delivery+SLA.ifood)/3);
  // fila agora: o pedido mais antigo que ainda tem item para montar
- const fila=pend(tl).filter(o=>o.its.some(i=>i.r<i.q&&prod(i.code).mont!==false));
+ const fila=pend(tl).filter(o=>o.its.some(i=>i.r<i.q&&ehMont(i)));
  const velho=fila.length?(Date.now()-Math.min(...fila.map(o=>o.t0)))/60000:0;
  const rec=t&&t.recentes&&t.recentes.n?t.recentes:null;
  const nv=x=>x>1?2:x>.7?1:0;
@@ -468,7 +481,7 @@ function ritmo(){
 }
 function montagem(t){
  const m=new Map();
- for(const o of pend(t))for(const it of o.its){if(it.r>=it.q||prod(it.code).mont===false)continue;if(!m.has(it.code))m.set(it.code,{code:it.code,tot:0,vars:new Map(),os:[]});const g=m.get(it.code);g.tot+=it.q-it.r;g.os.push(o);if(!g.vars.has(it.ob))g.vars.set(it.ob,{ob:it.ob,q:0});g.vars.get(it.ob).q+=it.q-it.r}
+ for(const o of pend(t))for(const it of o.its){if(it.r>=it.q||!ehMont(it))continue;const ob=obM(it);if(!m.has(it.code))m.set(it.code,{code:it.code,tot:0,vars:new Map(),os:[]});const g=m.get(it.code);g.tot+=it.q-it.r;g.os.push(o);if(!g.vars.has(ob))g.vars.set(ob,{ob,q:0});g.vars.get(ob).q+=it.q-it.r}
  G=[];const list=[...m.values()].map(g=>({...g,t0:Math.min(...g.os.map(o=>o.t0))})).sort((a,b)=>a.t0-b.t0);
  if(!list.length)return'<div class="empty"><b>Tudo montado</b>Os próximos lanches aparecem aqui assim que chegarem.</div>';
  return list.map(g=>{const p=prod(g.code),vs=[...g.vars.values()].sort((a,b)=>(a.ob?1:0)-(b.ob?1:0));
@@ -479,6 +492,27 @@ function montagem(t){
    ${vs.map(v=>{const i=G.push({code:g.code,ob:v.ob,q:v.q})-1;return`<div class="vr"><span class="q n">${v.q}</span><span class="lb">${v.ob?`<span class="obs">${esc(v.ob)}</span>`:'Normal'}</span><button class="b1" data-g="${i}" data-n="1">+1</button><button class="b2" data-g="${i}" data-n="${v.q}">Pronto</button></div>`}).join('')}</article>`}).join('');
 }
 
+const ULT={};
+function estacao(t,secs){
+ const dem={},add=(k,label,sec,q)=>{if(!secs.includes(sec)||q<=0)return;(dem[k]=dem[k]||{label,sec,q:0}).q+=q};
+ for(const o of pend(t))for(const it of o.its){
+  const pq=it.q-it.r;if(pq<=0)continue;const c=classe(it.nm),p=prod(it.code);
+  if(c==='frit'){add('f:'+norm(nomeIt(it)),nomeIt(it),'Fritura',pq);continue}
+  if(c!=='mont'||p.mont===false)continue;
+  const cs=Object.keys(p.comp||{});
+  if(cs.length)cs.forEach(k=>add(COMP[k].p==='Fritura'?'f:'+norm(COMP[k].n):'c:'+k,COMP[k].n,COMP[k].p,p.comp[k]*pq));
+  else add('est','Carnes',  'Chapa',pq*carnesDe(nomeIt(it)));
+  parseOb(it.ob).ops.forEach(op=>{if(classe(op.n)==='frit')add('f:'+norm(op.n),op.n.charAt(0).toUpperCase()+op.n.slice(1),'Fritura',pq*op.q)});
+ }
+ const f=feitoOf(t.id),u=ULT[t.id]||(ULT[t.id]={});
+ for(const k of new Set([...Object.keys(u),...Object.keys(dem)])){const d=dem[k]?dem[k].q:0;if((u[k]||0)>d)f[k]=Math.max(0,(f[k]||0)-((u[k]||0)-d));u[k]=d}
+ const keys=Object.keys(dem);
+ const vazio=secs.includes('Fritura')&&!secs.includes('Chapa')?'Nada para fritar':secs.includes('Fritura')?'Nada para tirar':'Nenhuma carne para tirar';
+ if(!keys.length)return`<div class="empty"><b>${vazio}</b>Quando entrar pedido, as quantidades aparecem aqui.</div>`;
+ return secs.map(px=>{const ks=keys.filter(k=>dem[k].sec===px).sort((a,b)=>dem[b].q-dem[a].q);if(!ks.length)return'';
+  return(secs.length>1?`<div class="sec">${px}</div>`:'')+ks.map(k=>{const need=Math.max(0,dem[k].q-(f[k]||0));
+   return`<article class="card ins ${need?'':'zero'}"><span class="qty n">${need}</span><div><span class="nm">${esc(dem[k].label)}</span><small>${k==='est'?'pelo nome do lanche; ajuste em Receitas':need?'para tirar':'tudo tirado'}</small></div><div class="bt"><button class="b1" data-c="${esc(k)}" data-n="1" ${need?'':'disabled'}>+1</button><button class="b2" data-c="${esc(k)}" data-n="${need}" ${need?'':'disabled'}>Tirei</button></div></article>`}).join('')}).join('');
+}
 function insumos(t){
  const dem={};for(const o of pend(t))for(const it of o.its){const p=prod(it.code);for(const k in p.comp)dem[k]=(dem[k]||0)+p.comp[k]*(it.q-it.r)}
  const f=feitoOf(t.id),keys=Object.keys(COMP).filter(k=>dem[k]);
@@ -516,7 +550,7 @@ function render(){
  header();
  $('board').hidden=cfgOpen;$('cfg').hidden=!cfgOpen;$('stores').hidden=cfgOpen||tela().tipo!=='exped';$('tabs').hidden=cfgOpen||minhas().length<2;
  if(cfgOpen){cfgRender();return}
- const t=tela();$('board').innerHTML=t.tipo==='montagem'?ritmo()+montagem(t):t.tipo==='insumos'?insumos(t):exped(t);
+ const t=tela();$('board').innerHTML=t.tipo==='montagem'?ritmo()+montagem(t):t.tipo==='chapa'?estacao(t,['Chapa','Forno']):t.tipo==='fritura'?estacao(t,['Fritura']):t.tipo==='insumos'?estacao(t,['Chapa','Fritura','Forno']):exped(t);
 }
 let TEMPOS=null;
 const fmin=v=>v==null?'—':(String(v).replace('.',','))+' min';
@@ -571,7 +605,7 @@ function cfgRender(){
  const opts=sel=>`<option value="">Escolher apelido…</option>${PROD.map(p=>`<option value="${esc(p.c)}" ${sel===p.c?'selected':''}>${esc(p.n)}</option>`).join('')}<option value="__new">+ Criar apelido com este nome</option>`;
  if(cfgTab==='prod')apRender();
  if(cfgTab==='rec'){
-  const bt=$('bebTx');if(bt&&document.activeElement!==bt)bt.value=BEB;
+  [['bebTx',BEB],['fritTx',FRIT],['foraTx',FORA]].forEach(([id,v])=>{const x=$(id);if(x&&document.activeElement!==x)x.value=v});
   $('apList').innerHTML=PROD.map((p,i)=>{const links=Object.keys(LINK).filter(k=>LINK[k]===p.c).map(k=>{const j=k.indexOf('|');return{l:k.slice(0,j),nm:k.slice(j+1)}});
    return`<div class="ap"><div class="aph"><input type="text" data-pn="${i}" value="${esc(p.n)}" aria-label="Apelido"><label class="k"><input type="checkbox" data-pm="${i}" ${p.mont!==false?'checked':''}>Aparece no KDS</label><button class="btn sm" data-pdel="${i}" ${links.length?'disabled title="Desligue os produtos antes"':''}>Excluir</button></div>
    <div class="apn">Usado em ${links.length} produto${links.length===1?'':'s'}${links.length?': '+links.slice(0,4).map(x=>esc(loja(x.l).sig)+' '+esc(x.nm)).join(', ')+(links.length>4?'…':''):''}</div>
@@ -637,6 +671,7 @@ function apSalva(inp){
 document.addEventListener('change',e=>{if(e.target.classList&&e.target.classList.contains('apin')){e.stopImmediatePropagation();apSalva(e.target)}},true);
 document.addEventListener('keydown',e=>{const t=e.target;if(t.classList&&t.classList.contains('apin')&&e.key==='Enter'){e.preventDefault();const all=[...document.querySelectorAll('.apin')],i=all.indexOf(t);t.blur();const nx=all[i+1];if(nx){nx.focus();nx.select()}}});
 document.addEventListener('input',e=>{if(e.target.id==='apBusca'){apQ=e.target.value;apRender()}});
+document.addEventListener('change',e=>{const id=e.target.id;if(id==='fritTx'||id==='foraTx'){if(id==='fritTx'){FRIT=e.target.value;FRX=null;save('kds79v8.frit',FRIT)}else{FORA=e.target.value;ORX=null;save('kds79v8.fora',FORA)}e.stopImmediatePropagation();if(typeof agendaEnvio==='function')agendaEnvio()}},true);
 document.addEventListener('change',e=>{if(e.target.id==='bebTx'){BEB=e.target.value;BRX=null;save('kds79v8.beb',BEB);e.stopImmediatePropagation();if(typeof agendaEnvio==='function')agendaEnvio();ORD.forEach(o=>o.its=o.its.filter(it=>!oculto(it.nm,o.loja)));ORD=ORD.filter(o=>o.its.length)}},true);
 document.addEventListener('change',e=>{if(e.target.id==='apLoja'){apL=e.target.value;apRender()}});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-apf]');if(b){apF=b.dataset.apf;apRender()}});
@@ -742,7 +777,7 @@ async function loginReal(){
 }
 async function carregaConfig(){
  try{const j=await api('config');const d=j.dados||{};cfgEm=j.em;
-  if(d.lojas)LOJAS=d.lojas;if(d.telas)TELAS=d.telas;if(d.prod)PROD=d.prod;if(d.cat)CAT=d.cat;if(d.link)LINK=d.link;if(d.sla)SLA=d.sla;if(d.beb!=null){BEB=d.beb;BRX=null}if(d.integ)INTEG=d.integ;
+  if(d.lojas)LOJAS=d.lojas;if(d.telas)TELAS=d.telas;if(d.prod)PROD=d.prod;if(d.cat)CAT=d.cat;if(d.link)LINK=d.link;if(d.sla)SLA=d.sla;if(d.beb!=null){BEB=d.beb;BRX=null}if(d.frit!=null){FRIT=d.frit;FRX=null}if(d.fora!=null){FORA=d.fora;ORX=null}if(d.integ)INTEG=d.integ;
   if(j.acessos)COZ=j.acessos.map(a=>({pin:'',...a}));
   if(sess==='adm'&&!d.telas)enviaConfig(); // primeira vez: sobe o padrão para o servidor
  }catch(e){netOk=false}
@@ -750,7 +785,7 @@ async function carregaConfig(){
 function agendaEnvio(){if(!REAL||sess!=='adm')return;clearTimeout(pushT);pushT=setTimeout(enviaConfig,1200)}
 async function enviaConfig(){
  try{const ac=COZ.filter(c=>/^\d{4}$/.test(c.pin||''));
-  await api('salvar_config',{dados:{lojas:LOJAS,telas:TELAS,prod:PROD,cat:CAT,link:LINK,sla:SLA,integ:INTEG,beb:BEB},...(ac.length===COZ.length?{acessos:ac}:{})});netOk=true}
+  await api('salvar_config',{dados:{lojas:LOJAS,telas:TELAS,prod:PROD,cat:CAT,link:LINK,sla:SLA,integ:INTEG,beb:BEB,frit:FRIT,fora:FORA},...(ac.length===COZ.length?{acessos:ac}:{})});netOk=true}
  catch(e){netOk=false;msgCfg('Não salvou no servidor: '+e.message,true)}
  header();
 }
