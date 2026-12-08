@@ -24,13 +24,14 @@ const limpa = (o) => ({
 async function envia(texto) {
   let arr; try { arr = JSON.parse(texto); } catch (e) { return; }
   if (!Array.isArray(arr)) arr = arr && Array.isArray(arr.data) ? arr.data : [];
-  const mesas = arr.filter((o) => o && o.order_type === 'temporary_order').map(limpa);
+  // mesas (temporary_order) e o andamento dos itens dos outros pedidos que estão no KDS do Cardápio Web
+  const mesas = arr.filter((o) => o && o.id).map(limpa);
   const { token, loja } = await st(['token', 'loja']);
   if (!token) { await set({ estado: 'Entre com a senha da cozinha no ícone da extensão.' }); badge('!', '#d97706'); return; }
   if (!mesas.length) { await set({ ultimaLeitura: Date.now() }); return; }
   try {
     const j = await api('ponte', { loja: loja || 'l1', pedidos: mesas }, token);
-    await set({ estado: 'ok', ultimoEnvio: Date.now(), ultimaQtd: j.recebidos, ultimaLeitura: Date.now() });
+    await set({ estado: 'ok', ultimoEnvio: Date.now(), ultimaQtd: j.recebidos, ultimosEspelhados: j.espelhados, ultimaLeitura: Date.now() });
     badge('ON', '#16a34a');
   } catch (e) {
     await set({ estado: 'Erro: ' + e.message }); badge('ERR', '#dc2626');

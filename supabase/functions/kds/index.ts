@@ -13,7 +13,9 @@ const json = (b: unknown, s = 200) =>
   new Response(JSON.stringify(b), { status: s, headers: { ...cors, "Content-Type": "application/json" } });
 
 const BASE = "https://integracao.cardapioweb.com/api/partner/v1";
-const ABERTOS = new Set(["waiting_confirmation", "confirmed"]);
+const ABERTOS = new Set(["waiting_confirmation", "confirmed", "ready", "waiting_to_catch"]); // ainda na cozinha ou esperando sair
+const PRONTO = new Set(["ready", "waiting_to_catch"]); // o Cardápio Web já marcou como pronto
+const ITEM_PRONTO = new Set(["done", "ready"]); // item finalizado no KDS do Cardápio Web
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const fmt = (d: Date) => new Date(d.getTime() - 3 * 3600e3).toISOString().slice(0, 19) + "-03:00";
 const SERVICE = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -210,7 +212,14 @@ Deno.serve(async (req) => {
           .in("status", [...ABERTOS]).eq("saiu", false).gte("criado_em", desde).order("criado_em").limit(300)
         : { data: [] };
       const { data: est } = lojas.length ? await sb.from("kds_cache").select("loja,ok,msg,atualizado_em").in("loja", lojas) : { data: [] };
-      return json({ pedidos: (data || []).map((r) => ({ ...r.dados, prog: r.prog || {} })), lojas: est || [], agora: new Date().toISOString() });
+      return json({
+        pedidos: (data || []).map((r) => {
+          const its = ((r.dados as { its?: { q: number }[] }).its || []);
+          const prog = PRONTO.has(r.status) ? Object.fromEntries(its.map((i, k) => [k, i.q])) : (r.prog || {});
+          return { ...r.dados, status: r.status, prog };
+        }),
+        lojas: est || [], agora: new Date().toISOString(),
+      });
     }
     if (acao === "marcar") {
       // ops: [{cw, prog:{indice:qtdPronta}, saiu?:bool}]
@@ -230,15 +239,50 @@ Deno.serve(async (req) => {
       // deno-lint-ignore no-explicit-any
       const lista = (Array.isArray(b.pedidos) ? b.pedidos : []).slice(0, 150) as any[];
       const agora = new Date().toISOString();
-      const rows = lista.filter((o) => o && o.id && o.order_type === "temporary_order").map((o) => ({
-        cw_id: Number(o.id), loja, status: String(o.status || ""), criado_em: o.created_at, atualizado_em: agora, dados: mapaMesa(o, loja),
-      }));
+      const ids = lista.filter((o) => o && o.id).map((o) => Number(o.id));
+      const { data: tem } = ids.length ? await sb.from("kds_pedido").select("cw_id,dados,prog").in("cw_id", ids) : { data: [] };
+      const ja = new Map((tem || []).map((r) => [Number(r.cw_id), r]));
+      // item pronto no KDS do Cardápio Web: soma ao andamento que já existe (nunca desfaz o que foi marcado aqui)
+      // deno-lint-ignore no-explicit-any
+      const progDe = (its: { nm: string; q: number }[], cwItens: any[], antes: Record<string, number>) => {
+        const usados = new Set<number>();
+        const out: Record<string, number> = { ...antes };
+        its.forEach((it, k) => {
+          // deno-lint-ignore no-explicit-any
+          const ix = cwItens.findIndex((c: any, n: number) => !usados.has(n) && String(c.kitchen_print_name || c.name || "") === it.nm);
+          if (ix < 0) return;
+          usados.add(ix);
+          if (ITEM_PRONTO.has(String(cwItens[ix].status || ""))) out[k] = Math.max(Number(out[k]) || 0, it.q);
+        });
+        return out;
+      };
+      let mesas = 0, espelhados = 0;
+      const rows = [];
+      for (const o of lista) {
+        if (!o || !o.id) continue;
+        // deno-lint-ignore no-explicit-any
+        const vivos = (o.order_items || []).filter((i: any) => !i.canceled_at && i.status !== "canceled");
+        const antigo = ja.get(Number(o.id));
+        if (o.order_type === "temporary_order") {
+          const dados = mapaMesa(o, loja);
+          rows.push({ cw_id: Number(o.id), loja, status: String(o.status || ""), criado_em: o.created_at, atualizado_em: agora, dados,
+            prog: progDe(dados.its, vivos, (antigo?.prog as Record<string, number>) || {}) });
+          mesas++;
+        } else if (antigo) {
+          const its = ((antigo.dados as { its?: { nm: string; q: number }[] }).its || []);
+          const prog = progDe(its, vivos, (antigo.prog as Record<string, number>) || {});
+          if (JSON.stringify(prog) !== JSON.stringify(antigo.prog || {})) {
+            await sb.from("kds_pedido").update({ prog, atualizado_em: agora }).eq("cw_id", Number(o.id));
+            espelhados++;
+          }
+        }
+      }
       if (rows.length) {
         const { error } = await sb.from("kds_pedido").upsert(rows, { onConflict: "cw_id" });
         if (error) return json({ erro: "não salvou as mesas" }, 500);
       }
-      await sb.from("kds_cache").upsert({ loja: loja + ":ponte", atualizado_em: agora, ok: true, msg: `${rows.length} mesas recebidas` });
-      return json({ ok: true, recebidos: rows.length });
+      await sb.from("kds_cache").upsert({ loja: loja + ":ponte", atualizado_em: agora, ok: true, msg: `${mesas} mesas, ${espelhados} pedidos atualizados` });
+      return json({ ok: true, recebidos: mesas, espelhados });
     }
 
     // ---- integrações (só gestor) ----
