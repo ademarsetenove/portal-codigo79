@@ -345,12 +345,26 @@ Deno.serve(async (req) => {
       const key = await chaveDa(loja);
       if (!key) return json({ erro: "Essa loja ainda não tem a chave do Cardápio Web." }, 400);
       const cat = await cw(key, "/catalog");
-      const nomes: string[] = [];
+      const nomes: string[] = [], opcoes: string[] = [];
+      // complementos: tudo que tem nome dentro do produto e não tem lista própria (as opções dos grupos)
+      // deno-lint-ignore no-explicit-any
+      const folhas = (v: any) => {
+        if (Array.isArray(v)) { v.forEach(folhas); return; }
+        if (!v || typeof v !== "object") return;
+        const filhos = Object.keys(v).filter((k) => Array.isArray(v[k]) && v[k].some((x: unknown) => x && typeof x === "object"));
+        if (!filhos.length) { if (v.status !== "INACTIVE" && typeof v.name === "string" && v.name.trim()) opcoes.push(v.name.trim()); return; }
+        filhos.forEach((k) => folhas(v[k]));
+      };
       for (const c of cat.categories || []) {
         if (c.status === "INACTIVE") continue;
-        for (const it of c.items || []) if (it.status !== "INACTIVE" && it.name) nomes.push(String(it.name).trim());
+        for (const it of c.items || []) {
+          if (it.status === "INACTIVE" || !it.name) continue;
+          nomes.push(String(it.name).trim());
+          for (const k of Object.keys(it)) if (Array.isArray(it[k])) folhas(it[k]);
+        }
       }
-      return json({ nomes: [...new Set(nomes)] });
+      const setN = new Set(nomes);
+      return json({ nomes: [...setN], opcoes: [...new Set(opcoes)].filter((n) => !setN.has(n)).slice(0, 1500) });
     }
     return json({ erro: "ação desconhecida" }, 400);
   } catch (e) {
