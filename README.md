@@ -12,3 +12,9 @@ Portal de apoio à mentoria e consultoria Código 79 para donos de restaurante.
 O modo real (login no Supabase e dados online) liga sozinho quando o site roda no Vercel
 (`*.vercel.app` ou domínio com "codigo79"), ou com `?real=1` na URL.
 Fora disso o arquivo continua funcionando como protótipo, com dados no navegador.
+
+## KDS Sete9 Cozinhas (`sete9cozinhas/`)
+Tela de cozinha (KDS) da Sete9 Cozinhas, para o domínio sete9cozinhas.com.br.
+- `sete9cozinhas/index.html`: o KDS inteiro num arquivo só. Liga o modo real sozinho em `sete9cozinhas.com.br`, `*.vercel.app` ou com `?real=1`; fora disso roda com pedidos de demonstração.
+- `supabase/functions/kds`: login por cozinha, configuração compartilhada entre os tablets, pedidos abertos do Cardápio Web por loja e o andamento dos pedidos. Usa as tabelas `kds_*` (só a função lê e grava).
+- No Vercel: projeto próprio apontando para este repositório com Root Directory `sete9cozinhas`.
