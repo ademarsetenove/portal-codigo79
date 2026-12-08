@@ -259,7 +259,8 @@ Deno.serve(async (req) => {
       const canais: Record<string, { media: number | null; n: number }> = {};
       for (const c of ["salao", "delivery", "ifood"]) { const xs = linhas.filter((r) => r.canal === c).map((r) => r.min); canais[c] = { media: media(xs), n: xs.length }; }
       const ult = linhas.filter((r) => r.fim >= umaHora).map((r) => r.min);
-      return json({ hoje: { media: media(linhas.map((r) => r.min)), n: linhas.length }, ultimaHora: { media: media(ult), n: ult.length }, canais });
+      const rec = [...linhas].sort((x, y) => y.fim - x.fim).slice(0, 5).map((r) => r.min);
+      return json({ hoje: { media: media(linhas.map((r) => r.min)), n: linhas.length }, ultimaHora: { media: media(ult), n: ult.length }, recentes: { media: media(rec), n: rec.length }, canais });
     }
 
     if (acao === "ponte") {

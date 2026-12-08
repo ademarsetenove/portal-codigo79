@@ -442,14 +442,20 @@ function header(){
 }
 
 function ritmo(){
- const t=TEMPOS;
- if(!t||!t.hoje||t.hoje.media==null)return`<section class="ritmo"><div class="rv"><span class="n">—</span></div><div class="rm"><b>Ritmo da montagem</b><small>${REAL?'Aparece assim que os primeiros pedidos ficarem prontos.':'Na demonstração não há pedidos reais para medir.'}</small></div></section>`;
- const per=t.ultimaHora&&t.ultimaHora.n?t.ultimaHora:t.hoje,quando=t.ultimaHora&&t.ultimaHora.n?'última hora':'hoje';
- let soma=0,nn=0;for(const c in t.canais){const x=t.canais[c];if(x.n){soma+=(SLA[c]||20)*x.n;nn+=x.n}}
- const meta=nn?Math.round(soma/nn):20,r=per.media/meta;
- const k=r>1?'late':r>.7?'warn':'ok';
+ const t=TEMPOS,tl=tela();
+ // meta: prazos dos canais, pesados pelo que entrou hoje
+ let soma=0,nn=0;if(t)for(const c in t.canais){const x=t.canais[c];if(x.n){soma+=(SLA[c]||20)*x.n;nn+=x.n}}
+ const meta=nn?Math.round(soma/nn):Math.round((SLA.salao+SLA.delivery+SLA.ifood)/3);
+ // fila agora: o pedido mais antigo que ainda tem item para montar
+ const fila=pend(tl).filter(o=>o.its.some(i=>i.r<i.q&&prod(i.code).mont!==false));
+ const velho=fila.length?(Date.now()-Math.min(...fila.map(o=>o.t0)))/60000:0;
+ const rec=t&&t.recentes&&t.recentes.n?t.recentes:null;
+ const nv=x=>x>1?2:x>.7?1:0;
+ const k=['ok','warn','late'][Math.max(rec?nv(rec.media/meta):0,fila.length?nv(velho/meta):0)];
+ if(!rec&&!fila.length)return`<section class="ritmo"><div class="rv"><span class="n">—</span></div><div class="rm"><b>Ritmo da montagem</b><small>${REAL?'Aparece assim que os pedidos começarem a ficar prontos.':'Na demonstração não há pedidos reais para medir.'}</small></div></section>`;
  const msg={ok:'Você está indo rápido. Continue assim!',warn:'Um pouco lento. Busque melhorar o ritmo.',late:'Estamos atrasados. Precisamos de mais atenção!'}[k];
- return`<section class="ritmo ${k}"><div class="rv"><span class="n">${String(Math.round(per.media))}</span><span class="u">min</span></div><div class="rm"><b>${msg}</b><small>Tempo médio por pedido · ${quando} · meta até ${meta} min · ${per.n} pedido${per.n===1?'':'s'}</small></div></section>`;
+ const det=[rec?`média dos últimos ${rec.n} pedido${rec.n===1?'':'s'}`:'ainda sem pedidos prontos',fila.length?`mais antigo na fila: ${Math.floor(velho)} min`:'fila vazia',`meta até ${meta} min`].join(' · ');
+ return`<section class="ritmo ${k}"><div class="rv"><span class="n">${rec?String(Math.round(rec.media)):'—'}</span><span class="u">min</span></div><div class="rm"><b>${msg}</b><small>${det}</small></div></section>`;
 }
 function montagem(t){
  const m=new Map();
@@ -782,7 +788,7 @@ if(REAL){
  sim=false;simHora=null;ORD=[];
  if(!TOK){sess=null}
  setInterval(()=>{if(TOK)puxaPedidos()},8000);
- setInterval(()=>{if(TOK)puxaTempos()},30000);
+ setInterval(()=>{if(TOK)puxaTempos()},15000);
  if(TOK)setTimeout(puxaTempos,1500);
  setInterval(()=>{if(TOK&&sess!=='adm')carregaConfig()},60000);
  carregaCozinhas();
