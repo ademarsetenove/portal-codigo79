@@ -164,6 +164,10 @@ button{cursor:pointer}
 .cxl>div{display:grid;grid-template-columns:4.5em minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--line);font-size:14px}.cxl span:first-child{color:var(--mut);font-size:13px}
 .cxf{display:grid;gap:10px;margin:8px 0 12px}.cxf label{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;font-size:14px;font-weight:600}.cxf input{height:40px;font:inherit;font-size:15px;border:1px solid var(--line);border-radius:10px;padding:0 10px;background:var(--card);color:var(--ink)}.cxf .ddin input{width:8em}
 @media(max-width:760px){.cxch text{font-size:22px}.ddgrid{grid-template-columns:1fr}.ddhero{grid-template-columns:1fr;justify-items:center;text-align:center;padding:20px}.ddhero .ddrow,.ddhero .ddbt{justify-content:center}.ddring{width:130px;height:130px}}
+.refb{display:inline-flex;align-items:center;gap:6px;border:1px solid rgba(255,255,255,.22);background:transparent;color:inherit;font:inherit;font-size:13px;font-weight:600;border-radius:10px;padding:7px 10px;cursor:pointer;margin-right:6px}.refb svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}.refb.on svg{animation:refsp .8s linear infinite}@keyframes refsp{to{transform:rotate(360deg)}}
+.reft{position:fixed;top:14px;right:18px;z-index:80;display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 13px Manrope,sans-serif;border-radius:999px;padding:8px 14px;cursor:pointer;box-shadow:0 6px 18px -8px rgba(31,45,61,.35)}.reft svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}.reft.on svg{animation:refsp .8s linear infinite}
+@media(min-width:901px){.who .refb{display:none}}@media(max-width:900px){.reft{display:none}.who .refb span{display:none}.who .refb{padding:7px 8px}}
+html[data-theme=dark] .reft,.app.out ~ .reft{display:none}
 .pww{position:relative}.pww input{padding-right:84px!important}.pweye{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:none;font:inherit;font-size:13px;font-weight:700;color:var(--b2);cursor:pointer;padding:6px 8px}
 .pwr{list-style:none;margin:-4px 0 14px;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:4px 14px;font-size:13px}.pwr li{display:flex;align-items:center;gap:6px;color:var(--mut)}.pwr li::before{content:"";width:14px;height:14px;border-radius:50%;border:1.5px solid currentColor;flex:none}
 .pwr li.pwf::before{display:none}.pwr li.ok{color:#2E7D5B;font-weight:600}.pwr li.ok::before{background:#2E7D5B;border-color:#2E7D5B;box-shadow:inset 0 0 0 3px var(--card)}.pwr .pwf{grid-column:1/-1;height:6px;border-radius:9px;background:var(--line);overflow:hidden;margin-bottom:4px}.pwr .pwf i{display:block;height:100%;border-radius:9px;transition:width .25s,background .25s}
@@ -2210,7 +2214,7 @@ function nav(){
   Object.keys(SOON).forEach(k=>{o=o.replace(new RegExp(`<a href="#${k}"[^>]*>[\\s\\S]*?<\\/a>`),`<button type="button" class="navsoon" data-soon="${k}">${ico(k)}${SOON[k][0]}<em>Em breve</em></button>`)});$('#nav').innerHTML=o;$('#app').classList.toggle('out',!user);
   if(user&&user.c)empApply(user.c);$('#store').innerHTML=user&&user.c?(user.ger?`<b>${esc(user.c.nome)}</b><span>${esc(user.c.cid)}</span>`:`<a href="#empresa" title="Dados da empresa"><b>${esc(user.c.nome)}</b><span>${esc(user.c.cid)}</span></a>`):'';
   const nm=user?(user.cons?'Consultor':user.ger?user.ger.nome:user.c.nome):'';
-  $('#who').innerHTML=user?`<span class="av">${esc(nm.split(' ').map(w=>w[0]).slice(0,2).join(''))}</span><span class="nm">${esc(user.cons?(user.c?'Consultor (vendo cliente)':'Consultor'):user.ger?user.ger.nome+' · gerente':'Proprietário')}</span><button id="sair" type="button">Sair</button>`:'';
+  $('#who').innerHTML=user?`<span class="av">${esc(nm.split(' ').map(w=>w[0]).slice(0,2).join(''))}</span><span class="nm">${esc(user.cons?(user.c?'Consultor (vendo cliente)':'Consultor'):user.ger?user.ger.nome+' · gerente':'Proprietário')}</span><button type="button" class="refb" data-ref aria-label="Atualizar esta tela"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg><span>Atualizar</span></button><button id="sair" type="button">Sair</button>`:'';
   if(user)$('#sair').onclick=()=>{user=null;tab('E');$('#fLogin').reset();location.hash='entrar'};
 }
 /* WhatsApp da equipe */
@@ -2538,7 +2542,7 @@ function route(){
   if(user&&user.c&&!user.cons&&!user.ger){const S=LS.get('c79-seen',{});S[user.c.cnpj]=Date.now();LS.set('c79-seen',S)}
   nav();({whats:()=>{waD=null;waNew=false;whats()},empresa,estoque,cotacao,gag,geq,gfic,gcomp,ghoje,gdem,gfala,gia,gcpf,gerente,inicio,compras,fichas,financeiro,assistente,mentoria,consultor,acessos,cpf,painel,clientes,agendac,materiais,mapa,bsfin,pedidos,dia})[h]?.();
   document.querySelector('.titob')?.remove();if(TITO[h]&&user&&user.c&&!user.cons)document.body.insertAdjacentHTML('beforeend',titoBtn(h));
-  scrollTo(0,0);
+  scrollTo(0,0);if(typeof refShow==='function')refShow();
 }
 
 /* cálculos */
@@ -5651,7 +5655,26 @@ if(REAL){
 }
 
 addEventListener('hashchange',route);
-route();
+/* ===== Atualizar sem sair da tela (pedido do Ademar, 08/12) ===== */
+document.body.insertAdjacentHTML('beforeend','<button type="button" class="reft" data-ref hidden aria-label="Atualizar esta tela"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg><span>Atualizar</span></button>');
+function refShow(){const b=document.querySelector('.reft');if(b)b.hidden=!user||['#entrar','#cadastro',''].includes(location.hash)||location.hash.startsWith('#forn/')||location.hash.startsWith('#wa/')}
+addEventListener('hashchange',()=>setTimeout(refShow,0));
+async function rtRefresh(){if(typeof SB==='undefined'||!SB||!user||!user.real)return;
+  if(user.cons&&!user.c){pdReal=null;await pdLoad();return}
+  const c=user.c;if(!c)return;clearTimeout(rtTimer);if(rtTimer){rtTimer=null;await rtPush()}
+  const {data:est,error}=await SB.from('estado').select('dados').eq('cnpj',c.cnpj).maybeSingle();if(error||!est||!est.dados)return;
+  const cur=JSON.stringify(c._s||{});if(JSON.stringify(est.dados)!==cur){rtLoading=true;LS.set('c79-'+c.cnpj,est.dados);c._s=null;st(c);rtLoading=false}
+  try{await rtMergeResp(c)}catch(e){}try{await rtVendas(c)}catch(e){}}
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-ref]');if(!b||!user)return;if(document.querySelector('.drw:not([hidden]) input:focus'))return;
+  document.querySelectorAll('[data-ref]').forEach(x=>x.classList.add('on'));const y=scrollY;
+  try{await rtRefresh()}catch(err){}
+  const h=location.hash.slice(1);const F={whats,empresa,estoque,cotacao,gag,geq,gfic,gcomp,ghoje,gdem,gfala,gia,gcpf,gerente,inicio,compras,fichas,financeiro,assistente,mentoria,consultor,acessos,cpf,painel,clientes,agendac,materiais,mapa,bsfin,pedidos,dia}[h];
+  try{if(F)F();nav()}catch(err){route()}
+  requestAnimationFrame(()=>scrollTo(0,y));setTimeout(()=>{document.querySelectorAll('[data-ref]').forEach(x=>x.classList.remove('on'));miniOk('Tela atualizada.')},350)});
+/* F5 também volta para a mesma aba e sub-aba */
+addEventListener('pagehide',()=>{try{sessionStorage.setItem('c79-ui',JSON.stringify({h:location.hash,y:scrollY,esV,fzV,diaV,fTab}))}catch(e){}});
+(()=>{try{const U=JSON.parse(sessionStorage.getItem('c79-ui')||'null');if(!U)return;if(U.esV!=null)esV=U.esV;if(U.fzV)fzV=U.fzV;if(U.diaV)diaV=U.diaV;if(U.fTab)fTab=U.fTab;if(U.y&&U.h===location.hash)addEventListener('load',()=>setTimeout(()=>scrollTo(0,U.y),900))}catch(e){}})();
+route();refShow();
 
 /* ===== Desfazer em toda exclusão (pedido do Ademar, 06/12) ===== */
 let UNDO=null;
