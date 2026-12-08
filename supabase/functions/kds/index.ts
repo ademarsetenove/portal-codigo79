@@ -261,7 +261,10 @@ Deno.serve(async (req) => {
       for (const c of ["salao", "delivery", "ifood"]) { const xs = linhas.filter((r) => r.canal === c).map((r) => r.min); canais[c] = { media: media(xs), n: xs.length }; }
       const ult = linhas.filter((r) => r.fim >= umaHora).map((r) => r.min);
       const rec = [...linhas].sort((x, y) => y.fim - x.fim).slice(0, 5).map((r) => r.min);
-      return json({ hoje: { media: media(linhas.map((r) => r.min)), n: linhas.length }, ultimaHora: { media: media(ult), n: ult.length }, recentes: { media: media(rec), n: rec.length }, canais });
+      // ritmo ao vivo por plataforma: últimos 5 do salão e últimos 5 do delivery (próprio + iFood)
+      const ult5 = (f: (r: { canal: string }) => boolean) => { const xs = linhas.filter(f).sort((x, y) => y.fim - x.fim).slice(0, 5).map((r) => r.min); return { media: media(xs), n: xs.length }; };
+      const plataformas = { delivery: ult5((r) => r.canal !== "salao"), salao: ult5((r) => r.canal === "salao") };
+      return json({ hoje: { media: media(linhas.map((r) => r.min)), n: linhas.length }, ultimaHora: { media: media(ult), n: ult.length }, recentes: { media: media(rec), n: rec.length }, canais, plataformas });
     }
 
     if (acao === "ponte") {
