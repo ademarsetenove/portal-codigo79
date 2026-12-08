@@ -19,8 +19,10 @@ const ITEM_PRONTO = new Set(["done", "ready"]); // item finalizado no KDS do Car
 const SAIU = new Set(["released", "closed", "delivered", "dispatched"]); // pedido já saiu
 const cheio = (its: { q: number }[], prog: Record<string, number>) => its.length > 0 && its.every((i, k) => (Number(prog[k]) || 0) >= i.q);
 // marca a hora em que ficou pronto / saiu, só na primeira vez
-async function marcaHora(id: number, pronto: boolean, saiu: boolean) {
-  const agora = new Date().toISOString();
+async function marcaHora(id: number, pronto: boolean, saiu: boolean, quando?: string | null) {
+  // quando: a hora que o Cardápio Web informa para a mudança de status (se vier); senão, agora
+  const q = quando ? new Date(quando) : null;
+  const agora = q && !isNaN(q.getTime()) && q.getTime() <= Date.now() + 60e3 && Date.now() - q.getTime() < 6 * 3600e3 ? q.toISOString() : new Date().toISOString();
   // só conta como pronto quem passou por "pronto" de verdade; pedido que pula direto para entregue fica fora da média
   if (pronto) await sb.from("kds_pedido").update({ pronto_em: agora }).eq("cw_id", id).is("pronto_em", null);
   if (saiu) await sb.from("kds_pedido").update({ saiu_em: agora }).eq("cw_id", id).is("saiu_em", null);
@@ -134,7 +136,10 @@ async function atualizaLoja(loja: string) {
   if (!key) { await sb.from("kds_cache").upsert({ loja, ok: false, msg: "sem chave" }); return; }
   try {
     const lista = await cw(key, `/orders?updated_since=${encodeURIComponent(fmt(new Date(Date.now() - 12 * 3600e3)))}`);
-    const arr = (Array.isArray(lista) ? lista : []) as { id: number; status: string }[];
+    const arr = (Array.isArray(lista) ? lista : []) as { id: number; status: string; updated_at?: string; status_updated_at?: string }[];
+    // guarda os campos que o Cardápio Web manda na lista, para conferir quais horários existem
+    if (arr[0]) await sb.from("kds_cache").upsert({ loja: loja + ":campos", atualizado_em: new Date().toISOString(), ok: true,
+      msg: JSON.stringify(Object.fromEntries(Object.entries(arr[0]).filter(([k, v]) => typeof v !== "object" || v === null).map(([k, v]) => [k, /_at$|date|time/i.test(k) ? v : typeof v]))).slice(0, 1500) });
     const ids = arr.map((o) => Number(o.id));
     const { data: tem } = ids.length
       ? await sb.from("kds_pedido").select("cw_id,status").in("cw_id", ids)
@@ -144,7 +149,7 @@ async function atualizaLoja(loja: string) {
     for (const o of arr) {
       if (st.has(Number(o.id)) && st.get(Number(o.id)) !== o.status) {
         await sb.from("kds_pedido").update({ status: o.status, atualizado_em: new Date().toISOString() }).eq("cw_id", o.id);
-        await marcaHora(Number(o.id), PRONTO.has(o.status), SAIU.has(o.status));
+        await marcaHora(Number(o.id), PRONTO.has(o.status), SAIU.has(o.status), o.status_updated_at || o.updated_at || null);
       }
     }
     // aberto e ainda não guardado: busca o detalhe
@@ -189,6 +194,15 @@ Deno.serve(async (req) => {
       await sb.from("kds_login_falhas").delete().eq("coz", coz);
       const exp = String(Date.now() + 30 * 86400e3);
       return json({ token: `${coz}.${exp}.${await assina(coz + "." + exp)}`, coz, nome: a.nome });
+    }
+
+    // atualização automática (agendada no banco a cada 15 s): mantém os horários certos mesmo com os tablets fechados
+    if (acao === "tick") {
+      const { data: ch } = await sb.from("kds_chaves").select("loja");
+      const lojas = new Set((ch || []).map((r) => String(r.loja)));
+      if (Deno.env.get("CARDAPIOWEB_API_KEY")) lojas.add("l1");
+      await Promise.all([...lojas].map(atualizaLoja));
+      return json({ ok: true, lojas: lojas.size });
     }
 
     const coz = await sessao(req.headers.get("x-kds-token"));
