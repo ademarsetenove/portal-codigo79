@@ -3,10 +3,25 @@
 // Dono (login): POST {acao:'status'} e POST {acao:'enviar', ids, tipo, texto}.
 // Agendador (de hora em hora): POST {acao:'lembretes'} com o header x-c79-cron. Cada pessoa recebe no horário dela (hora, de Fortaleza); se uma rodada falhar, as 2 horas seguintes ainda mandam.
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { webhook } from "./gastos.ts";
+declare const EdgeRuntime: { waitUntil(p: Promise<unknown>): void };
+
+const APP_SECRET = Deno.env.get("WHATSAPP_APP_SECRET") || "";
+const VERIFY = Deno.env.get("WHATSAPP_VERIFY_TOKEN") || "";
+async function assinaturaOk(raw: string, sig: string) {
+  if (!APP_SECRET || !sig.startsWith("sha256=")) return false;
+  const k = await crypto.subtle.importKey("raw", new TextEncoder().encode(APP_SECRET), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const h = new Uint8Array(await crypto.subtle.sign("HMAC", k, new TextEncoder().encode(raw)));
+  const hex = [...h].map((b) => b.toString(16).padStart(2, "0")).join("");
+  const a = sig.slice(7);
+  if (a.length !== hex.length) return false;
+  let d = 0; for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ hex.charCodeAt(i);
+  return d === 0;
+}
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-c79-cron",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-c79-cron, x-hub-signature-256",
   "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
 };
 const json = (b: unknown, s = 200) =>
@@ -137,7 +152,13 @@ Deno.serve(async (req) => {
   const sb = createClient(url, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
 
   if (req.method === "GET") {
-    const t = new URL(req.url).searchParams.get("t") || "";
+    const qs = new URL(req.url).searchParams;
+    // Verificação do webhook pela Meta.
+    if (qs.get("hub.mode") === "subscribe") {
+      if (VERIFY && qs.get("hub.verify_token") === VERIFY) return new Response(qs.get("hub.challenge") || "", { status: 200 });
+      return new Response("forbidden", { status: 403 });
+    }
+    const t = qs.get("t") || "";
     if (!/^[a-f0-9]{24}$/.test(t)) return json({ erro: "Link inválido." }, 404);
     const { data: c } = await sb.from("wa_contatos").select("nome,funcao,cnpj,tipos,aceite_em,recusa_em").eq("token", t).maybeSingle();
     if (!c) return json({ erro: "Link inválido." }, 404);
@@ -145,8 +166,16 @@ Deno.serve(async (req) => {
     return json({ nome: c.nome, rest: cli?.nome || "", tipos: c.tipos, aceito: !!c.aceite_em && !c.recusa_em, recusado: !!c.recusa_em });
   }
   if (req.method !== "POST") return json({ erro: "Método não permitido." }, 405);
+  const raw = await req.text();
   let b: Record<string, unknown>;
-  try { b = await req.json(); } catch { return json({ erro: "Pedido inválido." }, 400); }
+  try { b = JSON.parse(raw); } catch { return json({ erro: "Pedido inválido." }, 400); }
+
+  // Mensagens que chegam no WhatsApp da Código 79 (webhook da Meta).
+  if (b.object === "whatsapp_business_account") {
+    if (!(await assinaturaOk(raw, req.headers.get("x-hub-signature-256") || ""))) return new Response("assinatura inválida", { status: 401 });
+    EdgeRuntime.waitUntil(webhook(sb, b));
+    return new Response("ok", { status: 200 });
+  }
 
   if (b.t && b.resp) {
     const t = String(b.t);

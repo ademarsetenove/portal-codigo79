@@ -2106,7 +2106,7 @@ function nav(){
   if(user)$('#sair').onclick=()=>{user=null;tab('E');$('#fLogin').reset();location.hash='entrar'};
 }
 /* WhatsApp da equipe */
-const WAT=[['contagem','Lembrete de contagem do estoque','No dia de cada contagem, no horário escolhido'],['zerados','Itens zerados e abaixo do mínimo','Um resumo por dia, no horário escolhido'],['recado','Recados do dono','Quando você mandar']];
+const WAT=[['contagem','Lembrete de contagem do estoque','No dia de cada contagem, no horário escolhido'],['zerados','Itens zerados e abaixo do mínimo','Um resumo por dia, no horário escolhido'],['recado','Recados do dono','Quando você mandar'],['gastos','Lançar gastos pelo WhatsApp','Manda a foto do comprovante e o gasto entra no DRE. Só para quem cuida das contas']];
 const WAF=['Gerente','Cozinha','Salão','Estoque','Compras','Dono','Outro'];
 let waD=null,waLoad=false,waNew=false;
 const waTel=v=>{let d=String(v||'').replace(/\D/g,'');if(d.length===10||d.length===11)d='55'+d;return d};
@@ -3299,6 +3299,7 @@ $('#asCons').onclick=()=>{user={cons:true};location.hash='painel';route()};
 
 /* início */
 function inicio(){
+  if(!user.ger&&!user.cons)fzWaSync(user.c);
   const c=user.c,s=st(c),k=calc(c),L=c.months[11],P=c.months[10];
   const pn=(user.ger?user.ger.nome:user.cons?'':(c.dono||'')).split(' ')[0];
   $('#iHi').innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" style="width:16px;height:16px;vertical-align:-3px;margin-right:6px;fill:none;stroke:currentColor;stroke-width:2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>'+new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long',year:'numeric'}).replace(/^./,x=>x.toUpperCase());
@@ -3761,6 +3762,7 @@ const FZG=[['Pessoal','f',['Salários','Pró-labore','Encargos (INSS, FGTS)','Va
  ['Impostos','v',['Simples Nacional (DAS)','Outros impostos']],
  ['Administrativo','f',['Contador','Sistemas','Banco e tarifas','Material de escritório']],
  ['Manutenção','f',['Conserto de equipamentos','Manutenção predial','Dedetização']],
+ ['Veículos e deslocamento','v',['Combustível','Manutenção do veículo','Estacionamento e pedágio']],
  ['Marketing','v',['Tráfego pago','Agência ou social media','Brindes e ações']],
  ['Limpeza e uniformes','v',['Material de limpeza','Uniformes']],
  ['Fora do resultado','x',['Empréstimos (parcela)','Investimentos (equipamento, reforma)','Retirada dos sócios']],
@@ -3791,8 +3793,15 @@ var fzV='res',fzO=0,fzM=null,fzX=null,fzQ={f:'',q:'',cat:''},fzOpenG={};
 function fzS(c){const s=st(c);if(!s.fz){s.fz={cats:[],gas:[],apr:{},meta:{},fat:{},alvo:35};
   FZG.forEach(([g,t,L])=>L.forEach(n=>s.fz.cats.push({n,g,t})));
   const MP={'Pessoal':'Salários','Ocupação':'Aluguel','Taxas (apps, cartão)':'Taxas de cartão e Pix','Administrativo e sistemas':'Sistemas','Marketing':'Tráfego pago','Impostos':'Simples Nacional (DAS)','Fornecedores (boleto)':'Fornecedores de insumos'};
-  (s.contas||[]).forEach(x=>s.fz.gas.push({id:'g'+x.id,d:x.venc,v:x.v,cat:MP[x.cat]||'Material de escritório',desc:x.desc,pg:!!x.pago,ok:true,o:'man',at:Date.now()}))}
+  s.fz.cv=2;(s.contas||[]).forEach(x=>s.fz.gas.push({id:'g'+x.id,d:x.venc,v:x.v,cat:MP[x.cat]||'Material de escritório',desc:x.desc,pg:!!x.pago,ok:true,o:'man',at:Date.now()}))}
+  if(!s.fz.cv){s.fz.cv=2;if(!s.fz.cats.some(x=>x.n==='Combustível'))FZG.filter(z=>z[0]==='Veículos e deslocamento').forEach(([g,t,L])=>L.forEach(n=>s.fz.cats.push({n,g,t})))}
   return s.fz}
+// gastos que chegaram pelo WhatsApp (foto do comprovante lida pelo Tito)
+let fzWaAt=0;async function fzWaSync(c){if(!(typeof SB!=='undefined'&&SB&&user&&user.real&&!user.ger)||Date.now()-fzWaAt<20000)return;fzWaAt=Date.now();
+  const {data,error}=await SB.from('wa_gastos').select('id,valor,data,estab,cat,media_path,quem').eq('cnpj',c.cnpj).eq('status','lancado').is('importado_em',null).limit(200);if(error||!data||!data.length)return;
+  const F=fzS(c),ok=[];data.forEach(r=>{const id='wa'+r.id;ok.push(r.id);if(F.gas.some(x=>x.id===id))return;if(r.cat&&!F.cats.some(x=>x.n===r.cat)){const z=FZG.find(g=>g[2].includes(r.cat));F.cats.push({n:r.cat,g:z?z[0]:'Outros',t:z?z[1]:'v'})}
+    F.gas.push({id,d:r.data,v:+r.valor,cat:r.cat||'',desc:r.estab||'',pg:true,ok:!!r.cat,o:'wa',ft:r.media_path?'sb:'+r.media_path:'',at:Date.now(),quem:(r.quem||'')+' (WhatsApp)'})});
+  save(c);await SB.from('wa_gastos').update({importado_em:new Date().toISOString()}).in('id',ok);if(location.hash==='#financeiro'&&!fzM)financeiro();miniOk(`${data.length} gasto${data.length>1?'s':''} chegou pelo WhatsApp.`.replace('gastos chegou','gastos chegaram'))}
 const fzCat=(F,n)=>F.cats.find(x=>x.n===n)||{n,g:'Sem grupo',t:'v'};
 const fzKey=(o)=>{const T=new Date();return iso(new Date(T.getFullYear(),T.getMonth()+(o||0),1)).slice(0,7)};
 const fzMes=k=>{const [y,m]=k.split('-').map(Number),t=new Date(y,m-1,1).toLocaleDateString('pt-BR',{month:'long',year:'numeric'});return t[0].toUpperCase()+t.slice(1)};
@@ -3836,7 +3845,7 @@ function fzMetaSug(c,key){const k1=fzAdd(key,-1),{L,R1}=fzCmp(c,k1),F=fzS(c);if(
   return P.map(x=>({cat:x.n,base:Math.round(x.v0),alvo:Math.round(x.v0*.95)}))}
 const fzBar=(p,alvo)=>{const w=Math.min(100,(p||0)/Math.max(alvo*1.4,1)*100),mk=alvo/Math.max(alvo*1.4,1)*100;return `<div class="fzbar"><i style="width:${w}%" class="${p>alvo?'bad':p>alvo-3?'warn':''}"></i><b style="left:${mk}%" title="Meta ${alvo}%"></b></div>`};
 const fzArrow=(d,inv)=>d==null||Math.abs(d)<.05?'<span class="fzeq">igual</span>':`<span class="${(d>0)!==!!inv?'fzup':'fzdn'}">${d>0?'▲':'▼'} ${Math.abs(d).toFixed(1).replace('.',',')} p.p.</span>`;
-function financeiro(){const c=user.c,F=fzS(c);if(!$('#fzB')){$('#v-financeiro').innerHTML='<div id="fzB"></div>'}
+function financeiro(){const c=user.c,F=fzS(c);fzWaSync(c);if(!$('#fzB')){$('#v-financeiro').innerHTML='<div id="fzB"></div>'}
   const key=fzKey(fzO),tabs=[['res','Resumo'],['lan','Lançamentos'],['dre','DRE'],['ext','Extrato do banco'],['cat','Categorias']],pend=F.gas.filter(x=>!x.ok).length;
   const nav=`<div class="fzper"><button type="button" class="escpn" data-fzmo="-1" aria-label="Mês anterior"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button><b>${fzMes(key)}</b><button type="button" class="escpn" data-fzmo="1" aria-label="Próximo mês"${fzO>=0?' disabled':''}><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button></div>`;
   const head=`<div class="head fzhd"><div><h1>Financeiro</h1><p>Tudo que você paga e não é insumo entra aqui. Meta: custo fixo + variável até ${F.alvo}% do faturamento.</p></div><div class="fzact"><button type="button" class="btn" data-fzadd>+ Lancei um gasto</button><button type="button" class="btn ghost" data-fzv="ext">Subir extrato</button></div></div>
@@ -3870,7 +3879,7 @@ function fzResH(c,key){const F=fzS(c),R=fzRes(c,key),{L,R1}=fzCmp(c,key),pend=F.
   h+=`<div class="panel gan" style="--d:3"><h2>Onde foi o dinheiro dos insumos</h2>${R.M.top.length?`<p class="sub">Os 5 itens que mais custaram em compras no mês: ${brl(R.M.top.reduce((t,x)=>t+x.v,0))} de ${brl(R.M.tot)} (${pct(R.M.top.reduce((t,x)=>t+x.v,0)/R.M.tot*100)}).</p><div class="fztop">${R.M.top.map((x,i)=>`<div><span class="fzi">${i+1}</span><b>${esc(x.n)}</b><span class="fzbar sm"><i style="width:${x.v/R.M.top[0].v*100}%"></i></span><span>${brl(x.v)}</span><small>${pct(x.v/R.M.tot*100)}</small></div>`).join('')}</div>`:'<p class="note">Aparece quando houver entradas de compra no estoque neste mês (pela nota, pela cotação ou à mão).</p>'}</div>`;
   return h}
 function fzRow(c,x,mini){const F=fzS(c),C=fzCat(F,x.cat),dd=daysTo(x.d),stt=!x.ok?['warn','Para conferir']:x.pg?['','Pago']:dd<0?['bad','Vencida']:dd<=3?['warn','Vence logo']:['','A pagar'];
-  return `<button type="button" class="fzrow" data-fzed="${esc(x.id)}"><span class="fzrc t${C.t}">${FZT[C.t][0]}</span><span class="fzrn"><b>${esc(x.desc||x.cat)}</b><small>${esc(x.cat)} · ${dBR(x.d)}${x.ft?' · comprovante':''}</small></span><span class="fzrv"><b>${brl2(x.v)}</b>${stt[1]!=='Pago'||!mini?`<small class="${stt[0]}">${stt[1]}</small>`:''}</span></button>`}
+  return `<button type="button" class="fzrow" data-fzed="${esc(x.id)}"><span class="fzrc t${C.t}">${FZT[C.t][0]}</span><span class="fzrn"><b>${esc(x.desc||x.cat)}</b><small>${esc(x.cat)} · ${dBR(x.d)}${x.o==='wa'?' · pelo WhatsApp':''}${x.ft?' · comprovante':''}</small></span><span class="fzrv"><b>${brl2(x.v)}</b>${stt[1]!=='Pago'||!mini?`<small class="${stt[0]}">${stt[1]}</small>`:''}</span></button>`}
 function fzLanH(c,key){const F=fzS(c),q=fzNorm(fzQ.q);let L=F.gas.filter(x=>fzQ.f==='conf'?!x.ok:String(x.d).slice(0,7)===key);
   if(fzQ.f==='pagar')L=L.filter(x=>x.ok&&!x.pg);if(fzQ.cat)L=L.filter(x=>x.cat===fzQ.cat);if(q)L=L.filter(x=>fzNorm(x.desc+' '+x.cat).includes(q));
   L.sort((a,b)=>b.d.localeCompare(a.d)||b.at-a.at);const tot=L.reduce((t,x)=>t+x.v,0),used=[...new Set(F.gas.map(x=>x.cat))].sort((a,b)=>a.localeCompare(b,'pt'));
@@ -3988,7 +3997,7 @@ document.addEventListener('click',e=>{if(!user||!user.c)return;const c=user.c,t=
   const mt=t.closest('[data-fzmeta]');if(mt){const k=fzKey(fzO);if(mt.dataset.fzmeta==='ok'){document.querySelectorAll('[data-fzal]').forEach(i=>{const v=num(i.value);if(isFinite(v)&&v>=0)fzX.L[+i.dataset.fzal].alvo=Math.round(v)});F.meta[k]=fzX.L.map(x=>({...x}));save(c);financeiro();miniOk('Meta do mês combinada. Acompanhe aqui e no Início.')}
     else if(mt.dataset.fzmeta==='skip'){F.meta[k]=[];save(c);financeiro()}else{fzX={key:k,L:(F.meta[k]||[]).map(x=>({...x}))};if(!fzX.L.length)fzX.L=fzMetaSug(c,k);delete F.meta[k];save(c);financeiro()}return}
   const dg=t.closest('[data-fzdg]');if(dg){fzOpenG[dg.dataset.fzdg]=!fzOpenG[dg.dataset.fzdg];financeiro();return}
-  if(t.closest('[data-fzexp]')){const R=[['Data','Categoria','Grupo','Tipo','Descrição','Valor','Pago','Conferido','Origem']];F.gas.slice().sort((a,b)=>a.d.localeCompare(b.d)).forEach(x=>{const C=fzCat(F,x.cat);R.push([x.d.split('-').reverse().join('/'),x.cat,C.g,FZT[C.t],x.desc,fzN2(x.v),x.pg?'Sim':'Não',x.ok?'Sim':'Não',{man:'Manual',ext:'Extrato',foto:'Foto'}[x.o]||x.o])});fzCsv('gastos-'+c.nome.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g,'-')+'.csv',R);return}
+  if(t.closest('[data-fzexp]')){const R=[['Data','Categoria','Grupo','Tipo','Descrição','Valor','Pago','Conferido','Origem']];F.gas.slice().sort((a,b)=>a.d.localeCompare(b.d)).forEach(x=>{const C=fzCat(F,x.cat);R.push([x.d.split('-').reverse().join('/'),x.cat,C.g,FZT[C.t],x.desc,fzN2(x.v),x.pg?'Sim':'Não',x.ok?'Sim':'Não',{man:'Manual',ext:'Extrato',foto:'Foto',wa:'WhatsApp'}[x.o]||x.o])});fzCsv('gastos-'+c.nome.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g,'-')+'.csv',R);return}
   if(t.closest('[data-fzdexp]')){const k=fzKey(fzO),R0=fzRes(c,k),R=[['DRE de '+fzMes(k),'Valor','% do faturamento']],fat=R0.fat,P=v=>fat?fzN2(v/fat*100):'';R.push(['Faturamento',fzN2(fat),'100']);
     F.cats.forEach(x=>{const v=R0.T.cat[x.n];if(v)R.push([x.g+' > '+x.n+' ('+FZT[x.t]+')',fzN2(-v),P(v)])});const cmv=R0.M.ok?R0.M.v:R0.M.cp;R.push(['CMV real',fzN2(-cmv),P(cmv)]);R0.M.top.forEach(x=>R.push(['   Insumo: '+x.n,fzN2(-x.v),P(x.v)]));
     R.push(['Custo fixo + variável',fzN2(-R0.T.op),R0.opP==null?'':fzN2(R0.opP)]);R.push(['Lucro operacional',fzN2(fat-cmv-R0.T.op),P(fat-cmv-R0.T.op)]);fzCsv('dre-'+k+'.csv',R);return}
