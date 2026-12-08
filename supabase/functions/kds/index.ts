@@ -21,7 +21,8 @@ const cheio = (its: { q: number }[], prog: Record<string, number>) => its.length
 // marca a hora em que ficou pronto / saiu, só na primeira vez
 async function marcaHora(id: number, pronto: boolean, saiu: boolean) {
   const agora = new Date().toISOString();
-  if (pronto || saiu) await sb.from("kds_pedido").update({ pronto_em: agora }).eq("cw_id", id).is("pronto_em", null);
+  // só conta como pronto quem passou por "pronto" de verdade; pedido que pula direto para entregue fica fora da média
+  if (pronto) await sb.from("kds_pedido").update({ pronto_em: agora }).eq("cw_id", id).is("pronto_em", null);
   if (saiu) await sb.from("kds_pedido").update({ saiu_em: agora }).eq("cw_id", id).is("saiu_em", null);
 }
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));

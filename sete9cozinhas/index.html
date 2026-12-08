@@ -237,6 +237,8 @@ body.out .top,body.out .board,body.out .cfg{display:none!important}
 .addp{display:flex;gap:6px}
 .addp input{min-height:40px!important;font-size:14px!important;flex:1;min-width:90px}.addp .btn{flex:none;padding:0 10px}
 .empty2{color:var(--mut);padding:8px 0}
+.box2{background:#fff;border-radius:14px;box-shadow:0 0 0 1px var(--line);padding:14px;margin:0 0 14px}.box2 b{font-size:15px}.box2 p{margin:4px 0 8px!important}
+.box2 textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px;font:15px/1.4 Inter,sans-serif;resize:vertical}
 .aptools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 12px}
 .aptools input[type=search]{flex:1 1 220px;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:0 12px;font-size:16px;background:#fff}
 .aptools select{width:auto!important;min-width:180px}
@@ -281,7 +283,8 @@ body.out .top,body.out .board,body.out .cfg{display:none!important}
 
   <div data-sec="rec" hidden>
     <h2>Receitas</h2>
-    <p>Para cada apelido, diga quantas carnes e porções a chapa, a fritura e o forno precisam tirar. Desmarque "Vai para a montagem" em itens como bebida.</p>
+    <p>Para cada apelido, diga quantas carnes e porções a chapa, a fritura e o forno precisam tirar. Desmarque "Aparece no KDS" no que a cozinha não precisa ver.</p>
+    <div class="box2"><b>Não aparecem no KDS</b><p>Itens com estas palavras no nome (bebidas) ficam fora da montagem, da chapa e da expedição. Separe por vírgula.</p><textarea id="bebTx" rows="3"></textarea></div>
     <div class="row2" style="margin:0 0 12px"><button class="btn" id="newAp">+ Novo apelido</button></div>
     <div id="apList"></div>
   </div>
@@ -400,12 +403,18 @@ const worst=os=>os.some(o=>lvlO(o)==='late')?'late':os.some(o=>lvlO(o)==='warn')
 const snap=()=>{undo.push(JSON.stringify({ORD,FEITO}));if(undo.length>25)undo.shift()};
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 
+const BEB0='refrigerante, refri, coca, coca-cola, guarana, pepsi, fanta, sprite, schweppes, h2oh, agua, suco, cerveja, chopp, energetico, red bull, cha gelado, lata, 350ml, 600ml, 1l, 1,5l, 2l, long neck, caipirinha, drink';
+let BEB=load('kds79v8.beb',BEB0);
+const begex=()=>{const ws=String(BEB).split(',').map(w=>norm(w)).filter(Boolean).map(w=>w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'));return ws.length?new RegExp('(^|[^a-z0-9])('+ws.join('|')+')([^a-z0-9]|$)'):null};
+let BRX=null;
+function oculto(nm){BRX=BRX||begex();const code=LINK[(arguments[1]||'')+'|'+nm];const p=code&&PROD.find(x=>x.c===code);if(p&&p.mont===false)return true;return !!(BRX&&BRX.test(norm(nm)))}
 function novo(age=0){
  const ab=lojasAbertas(),ok=LOJAS.filter(l=>l.on&&ab.has(l.id)&&l.canais.length&&(CAT[l.id]||[]).length);if(!ok.length)return;
  const l=pick(ok),c=pick(l.canais),items=CAT[l.id];
  const its=[];for(let i=0;i<1+Math.floor(Math.random()*3);i++){const nm=pick(items),code=LINK[l.id+'|'+nm]||raw(l.id,nm),ob=OBS[code]&&Math.random()<.22?pick(OBS[code]):'';const ex=its.find(x=>x.nm===nm&&x.ob===ob);ex?ex.q++:its.push({nm,code,q:1+(Math.random()<.3?1:0),ob,r:0})}
  const ref=c==='salao'?'Mesa '+(1+Math.floor(Math.random()*20)):c==='ifood'?'#'+(1000+Math.floor(Math.random()*9000)):'#CW'+(300+seq);
- ORD.push({id:seq++,loja:l.id,canal:c,ref,its,t0:Date.now()-age*60000,st:'aberto'});
+ const vis=its.filter(it=>!oculto(it.nm,l.id));if(!vis.length)return;
+ ORD.push({id:seq++,loja:l.id,canal:c,ref,its:vis,t0:Date.now()-age*60000,st:'aberto'});
 }
 if(!REAL)for(let i=0;i<22;i++)novo(Math.max(0,19-i));
 
@@ -562,8 +571,9 @@ function cfgRender(){
  const opts=sel=>`<option value="">Escolher apelido…</option>${PROD.map(p=>`<option value="${esc(p.c)}" ${sel===p.c?'selected':''}>${esc(p.n)}</option>`).join('')}<option value="__new">+ Criar apelido com este nome</option>`;
  if(cfgTab==='prod')apRender();
  if(cfgTab==='rec'){
+  const bt=$('bebTx');if(bt&&document.activeElement!==bt)bt.value=BEB;
   $('apList').innerHTML=PROD.map((p,i)=>{const links=Object.keys(LINK).filter(k=>LINK[k]===p.c).map(k=>{const j=k.indexOf('|');return{l:k.slice(0,j),nm:k.slice(j+1)}});
-   return`<div class="ap"><div class="aph"><input type="text" data-pn="${i}" value="${esc(p.n)}" aria-label="Apelido"><label class="k"><input type="checkbox" data-pm="${i}" ${p.mont!==false?'checked':''}>Vai para a montagem</label><button class="btn sm" data-pdel="${i}" ${links.length?'disabled title="Desligue os produtos antes"':''}>Excluir</button></div>
+   return`<div class="ap"><div class="aph"><input type="text" data-pn="${i}" value="${esc(p.n)}" aria-label="Apelido"><label class="k"><input type="checkbox" data-pm="${i}" ${p.mont!==false?'checked':''}>Aparece no KDS</label><button class="btn sm" data-pdel="${i}" ${links.length?'disabled title="Desligue os produtos antes"':''}>Excluir</button></div>
    <div class="apn">Usado em ${links.length} produto${links.length===1?'':'s'}${links.length?': '+links.slice(0,4).map(x=>esc(loja(x.l).sig)+' '+esc(x.nm)).join(', ')+(links.length>4?'…':''):''}</div>
    <div class="lbl">INSUMOS DA CHAPA, FRITURA E FORNO</div><div class="chips">${Object.keys(p.comp).map(k=>`<span class="chip pad"><input type="number" min="1" max="50" data-cq="${i}" data-ck="${k}" value="${p.comp[k]}" aria-label="Quantidade">${esc(COMP[k].n)}<button data-crm="${i}" data-ck="${k}" aria-label="Remover">✕</button></span>`).join('')}
     <select class="mini" data-cadd="${i}" aria-label="Adicionar insumo"><option value="">+ Insumo</option>${Object.keys(COMP).filter(k=>!(k in p.comp)).map(k=>`<option value="${k}">${esc(COMP[k].n)}</option>`).join('')}</select></div></div>`}).join('');
@@ -598,7 +608,7 @@ function cfgRender(){
 const newCode=()=>'P'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
 let apF=null,apL='',apQ='';
 const apNome=c=>(PROD.find(p=>p.c===c)||{}).n||'';
-const norm=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();
+function norm(t){return String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim()}
 function apItens(){const r=[];LOJAS.forEach((l,li)=>(CAT[l.id]||[]).forEach(nm=>r.push({l:l.id,li,nm,k:l.id+'|'+nm})));return r}
 function apRender(){
  const todos=apItens(),pend=todos.filter(x=>!LINK[x.k]).length;
@@ -627,6 +637,7 @@ function apSalva(inp){
 document.addEventListener('change',e=>{if(e.target.classList&&e.target.classList.contains('apin')){e.stopImmediatePropagation();apSalva(e.target)}},true);
 document.addEventListener('keydown',e=>{const t=e.target;if(t.classList&&t.classList.contains('apin')&&e.key==='Enter'){e.preventDefault();const all=[...document.querySelectorAll('.apin')],i=all.indexOf(t);t.blur();const nx=all[i+1];if(nx){nx.focus();nx.select()}}});
 document.addEventListener('input',e=>{if(e.target.id==='apBusca'){apQ=e.target.value;apRender()}});
+document.addEventListener('change',e=>{if(e.target.id==='bebTx'){BEB=e.target.value;BRX=null;save('kds79v8.beb',BEB);e.stopImmediatePropagation();if(typeof agendaEnvio==='function')agendaEnvio();ORD.forEach(o=>o.its=o.its.filter(it=>!oculto(it.nm,o.loja)));ORD=ORD.filter(o=>o.its.length)}},true);
 document.addEventListener('change',e=>{if(e.target.id==='apLoja'){apL=e.target.value;apRender()}});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-apf]');if(b){apF=b.dataset.apf;apRender()}});
 const SKIP=/^(optionGroups|options|complements|complementos|garnishItems|choices|opcoes|opções|modifiers|adicionais|extras|addons)$/i;
@@ -731,7 +742,7 @@ async function loginReal(){
 }
 async function carregaConfig(){
  try{const j=await api('config');const d=j.dados||{};cfgEm=j.em;
-  if(d.lojas)LOJAS=d.lojas;if(d.telas)TELAS=d.telas;if(d.prod)PROD=d.prod;if(d.cat)CAT=d.cat;if(d.link)LINK=d.link;if(d.sla)SLA=d.sla;if(d.integ)INTEG=d.integ;
+  if(d.lojas)LOJAS=d.lojas;if(d.telas)TELAS=d.telas;if(d.prod)PROD=d.prod;if(d.cat)CAT=d.cat;if(d.link)LINK=d.link;if(d.sla)SLA=d.sla;if(d.beb!=null){BEB=d.beb;BRX=null}if(d.integ)INTEG=d.integ;
   if(j.acessos)COZ=j.acessos.map(a=>({pin:'',...a}));
   if(sess==='adm'&&!d.telas)enviaConfig(); // primeira vez: sobe o padrão para o servidor
  }catch(e){netOk=false}
@@ -739,7 +750,7 @@ async function carregaConfig(){
 function agendaEnvio(){if(!REAL||sess!=='adm')return;clearTimeout(pushT);pushT=setTimeout(enviaConfig,1200)}
 async function enviaConfig(){
  try{const ac=COZ.filter(c=>/^\d{4}$/.test(c.pin||''));
-  await api('salvar_config',{dados:{lojas:LOJAS,telas:TELAS,prod:PROD,cat:CAT,link:LINK,sla:SLA,integ:INTEG},...(ac.length===COZ.length?{acessos:ac}:{})});netOk=true}
+  await api('salvar_config',{dados:{lojas:LOJAS,telas:TELAS,prod:PROD,cat:CAT,link:LINK,sla:SLA,integ:INTEG,beb:BEB},...(ac.length===COZ.length?{acessos:ac}:{})});netOk=true}
  catch(e){netOk=false;msgCfg('Não salvou no servidor: '+e.message,true)}
  header();
 }
@@ -753,7 +764,8 @@ async function puxaPedidos(){
   const j=await api('pedidos',{lojas:lojasPoll()});netOk=true;ultSync=Date.now();EST={};(j.lojas||[]).forEach(x=>EST[x.loja]=x);
   const atual=new Map(ORD.map(o=>[o.cw,o]));let novos=0;const lista=[];
   for(const p of j.pedidos||[]){
-   const its=(p.its||[]).map((x,i)=>({nm:x.nm,q:x.q,ob:x.ob||'',r:Math.min(x.q,Number((p.prog||{})[i])||0),code:''}));
+   const its=(p.its||[]).map((x,i)=>({nm:x.nm,q:x.q,ob:x.ob||'',k:i,r:Math.min(x.q,Number((p.prog||{})[i])||0),code:''})).filter(it=>!oculto(it.nm,p.loja));
+   if(!its.length)continue;
    const srv={id:'cw'+p.cw,cw:p.cw,loja:p.loja,canal:p.canal,ref:p.ref+(p.cli?' · '+p.cli:''),obs:p.obs,t0:Date.parse(p.t0)||Date.now(),its,st:'aberto'};
    const loc=atual.get(p.cw);
    if(loc&&pendCw.has(p.cw)){lista.push(loc);continue}
@@ -767,7 +779,7 @@ async function puxaPedidos(){
 }
 async function sincroniza(){
  if(!REAL||!TOK)return;const ops=[];
- for(const o of ORD){if(!o.cw)continue;const e=estado(o);if(known[o.cw]!==e){known[o.cw]=e;pendCw.add(o.cw);ops.push({cw:o.cw,prog:Object.fromEntries(o.its.map((i,k)=>[k,i.r])),saiu:o.st==='saiu',pronto:o.its.every(i=>i.r>=i.q)})}}
+ for(const o of ORD){if(!o.cw)continue;const e=estado(o);if(known[o.cw]!==e){known[o.cw]=e;pendCw.add(o.cw);ops.push({cw:o.cw,prog:Object.fromEntries(o.its.map((i,k)=>[i.k??k,i.r])),saiu:o.st==='saiu',pronto:o.its.every(i=>i.r>=i.q)})}}
  if(!ops.length)return;
  try{await api('marcar',{ops});ops.forEach(x=>pendCw.delete(x.cw));netOk=true}catch(e){netOk=false;ops.forEach(x=>delete known[x.cw])}
 }
