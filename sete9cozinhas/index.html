@@ -215,6 +215,23 @@ body.out .top,body.out .board,body.out .cfg{display:none!important}
 .addp{display:flex;gap:6px}
 .addp input{min-height:40px!important;font-size:14px!important;flex:1;min-width:90px}.addp .btn{flex:none;padding:0 10px}
 .empty2{color:var(--mut);padding:8px 0}
+.aptools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 12px}
+.aptools input[type=search]{flex:1 1 220px;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:0 12px;font-size:16px;background:#fff}
+.aptools select{width:auto!important;min-width:180px}
+.apseg{display:flex;gap:4px;background:#fff;border-radius:10px;padding:3px;box-shadow:0 0 0 1px var(--line)}
+.apseg button{min-height:38px;border:0;border-radius:8px;background:none;padding:0 12px;font-weight:600;color:var(--mut);white-space:nowrap}
+.apseg button[aria-pressed=true]{background:var(--ink);color:#fff}
+.apgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:10px}
+.px{background:#fff;border-radius:12px;box-shadow:0 0 0 1px var(--line);border-left:5px solid var(--warn);padding:10px 12px 12px;display:flex;flex-direction:column;gap:6px}
+.px.ok{border-left-color:var(--ok)}
+.pxh{display:flex;align-items:center;gap:8px;min-height:30px}
+.pxh .sdot{width:26px;height:26px;font-size:10px}
+.pxh b{font-size:15px;line-height:1.2;flex:1}
+.pxh .ck{color:var(--ok);font-weight:800;font-size:16px}
+.px input{width:100%;min-height:42px;border:1px solid var(--line);border-radius:9px;padding:0 10px;font-size:16px;background:var(--soft)}
+.px input:focus{background:#fff}
+.px.ok input{font-weight:700}
+.apn{font-size:12px;color:var(--mut)}
 .fbtn{display:inline-flex;align-items:center;cursor:pointer;white-space:nowrap}
 .btn.pri{background:var(--ink);color:#fff;border-color:var(--ink)}
 .dlg{position:fixed;inset:0;background:rgba(0,0,0,.35);display:grid;place-items:center;padding:16px;z-index:20}
@@ -229,9 +246,20 @@ body.out .top,body.out .board,body.out .cfg{display:none!important}
   <div class="ctabs" id="ctabs"></div>
 
   <div data-sec="prod">
-    <h2>Produtos e apelidos</h2>
-    <p>O apelido é o nome que o montador vê. Ligue a ele os produtos de cada loja, mesmo que no iFood cada loja use um nome diferente: na montagem tudo soma num número só.</p>
-    <div id="todoBox"></div>
+    <h2>Apelidos</h2>
+    <p>Cada caixinha é um produto de uma loja. Escreva o apelido, o nome que o montador vai ver, e aperte Enter para ir ao próximo. Produtos com o mesmo apelido somam juntos na montagem.</p>
+    <div class="aptools">
+      <input type="search" id="apBusca" placeholder="Buscar produto" aria-label="Buscar produto">
+      <select id="apLoja" aria-label="Loja"></select>
+      <div class="apseg" id="apSeg"></div>
+    </div>
+    <datalist id="apNomes"></datalist>
+    <div class="apgrid" id="apGrid"></div>
+  </div>
+
+  <div data-sec="rec" hidden>
+    <h2>Receitas</h2>
+    <p>Para cada apelido, diga quantas carnes e porções a chapa, a fritura e o forno precisam tirar. Desmarque "Vai para a montagem" em itens como bebida.</p>
     <div class="row2" style="margin:0 0 12px"><button class="btn" id="newAp">+ Novo apelido</button></div>
     <div id="apList"></div>
   </div>
@@ -459,7 +487,7 @@ document.addEventListener('click',e=>{
 
 let pinErr='';
 function tryPin(){if(REAL){loginReal();return}const c=COZ.find(x=>x.id===pinCoz);if(c&&pin===c.pin){sess=c.id;save('kds79v7.sess',sess);pin='';pinCoz=null;pinErr='';render()}else{pinErr='Senha incorreta';pin='';setTimeout(()=>{const d=$('dots');if(d){d.classList.remove('shake');void d.offsetWidth;d.classList.add('shake')}},0)}}
-const SECS={prod:'Produtos e apelidos',integ:'Integrações',lojas:'Lojas',coz:'Cozinhas e telas',prazo:'Prazos'};
+const SECS={prod:'Apelidos',rec:'Receitas',integ:'Integrações',lojas:'Lojas',coz:'Cozinhas e telas',prazo:'Prazos'};
 const semAp=()=>{const r=[];for(const l of LOJAS)for(const nm of (CAT[l.id]||[]))if(!LINK[l.id+'|'+nm])r.push({l:l.id,nm});return r};
 const sdot=id=>{const l=loja(id);return`<span class="sdot" style="--c:${esc(l.cor)};--tx:${txt(l.cor)}" title="${esc(l.nome)}">${esc(l.sig)}</span>`};
 const saveP=()=>{save('kds79v8.prod',PROD);save('kds79v8.link',LINK);save('kds79v8.cat',CAT);save('kds79v8.integ',INTEG)};
@@ -468,12 +496,11 @@ function cfgRender(){
  $('ctabs').innerHTML=Object.keys(SECS).map(k=>`<button data-sec-b="${k}" aria-pressed="${cfgTab===k}">${SECS[k]}${k==='prod'&&pend0?`<span class="badge">${pend0}</span>`:''}</button>`).join('');
  document.querySelectorAll('[data-sec]').forEach(e=>e.hidden=e.dataset.sec!==cfgTab);
  const opts=sel=>`<option value="">Escolher apelido…</option>${PROD.map(p=>`<option value="${esc(p.c)}" ${sel===p.c?'selected':''}>${esc(p.n)}</option>`).join('')}<option value="__new">+ Criar apelido com este nome</option>`;
- if(cfgTab==='prod'){
-  const sa=semAp();
-  $('todoBox').innerHTML=sa.length?`<div class="todo"><h3>${sa.length} produto${sa.length>1?'s':''} sem apelido</h3><p style="margin:0 0 6px;color:var(--mut);font-size:14px">Enquanto não tiver apelido, aparece na montagem com o nome da loja, separado dos outros.</p>${sa.map(x=>`<div class="trow">${sdot(x.l)}<span class="nm">${esc(x.nm)}</span><select data-lk="${esc(x.l)}" data-nm="${esc(x.nm)}" aria-label="Apelido">${opts('')}</select></div>`).join('')}</div>`:'';
+ if(cfgTab==='prod')apRender();
+ if(cfgTab==='rec'){
   $('apList').innerHTML=PROD.map((p,i)=>{const links=Object.keys(LINK).filter(k=>LINK[k]===p.c).map(k=>{const j=k.indexOf('|');return{l:k.slice(0,j),nm:k.slice(j+1)}});
    return`<div class="ap"><div class="aph"><input type="text" data-pn="${i}" value="${esc(p.n)}" aria-label="Apelido"><label class="k"><input type="checkbox" data-pm="${i}" ${p.mont!==false?'checked':''}>Vai para a montagem</label><button class="btn sm" data-pdel="${i}" ${links.length?'disabled title="Desligue os produtos antes"':''}>Excluir</button></div>
-   <div class="lbl">PRODUTOS DAS LOJAS (${links.length})</div><div class="chips">${links.length?links.map(x=>`<span class="chip">${sdot(x.l)}${esc(x.nm)}<button data-unl="${esc(x.l+'|'+x.nm)}" aria-label="Desligar">✕</button></span>`).join(''):'<span class="empty2">Nenhum produto ligado ainda.</span>'}</div>
+   <div class="apn">Usado em ${links.length} produto${links.length===1?'':'s'}${links.length?': '+links.slice(0,4).map(x=>esc(loja(x.l).sig)+' '+esc(x.nm)).join(', ')+(links.length>4?'…':''):''}</div>
    <div class="lbl">INSUMOS DA CHAPA, FRITURA E FORNO</div><div class="chips">${Object.keys(p.comp).map(k=>`<span class="chip pad"><input type="number" min="1" max="50" data-cq="${i}" data-ck="${k}" value="${p.comp[k]}" aria-label="Quantidade">${esc(COMP[k].n)}<button data-crm="${i}" data-ck="${k}" aria-label="Remover">✕</button></span>`).join('')}
     <select class="mini" data-cadd="${i}" aria-label="Adicionar insumo"><option value="">+ Insumo</option>${Object.keys(COMP).filter(k=>!(k in p.comp)).map(k=>`<option value="${k}">${esc(COMP[k].n)}</option>`).join('')}</select></div></div>`}).join('');
  }
@@ -504,7 +531,40 @@ function cfgRender(){
   $('sim').textContent='Simulação: '+(sim?'ligada':'desligada');
  }
 }
-const newCode=()=>'P'+Date.now().toString(36);
+const newCode=()=>'P'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+let apF=null,apL='',apQ='';
+const apNome=c=>(PROD.find(p=>p.c===c)||{}).n||'';
+const norm=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();
+function apItens(){const r=[];LOJAS.forEach((l,li)=>(CAT[l.id]||[]).forEach(nm=>r.push({l:l.id,li,nm,k:l.id+'|'+nm})));return r}
+function apRender(){
+ const todos=apItens(),pend=todos.filter(x=>!LINK[x.k]).length;
+ if(apF===null)apF=pend?'pend':'todos';
+ $('apLoja').innerHTML=`<option value="">Todas as lojas</option>`+LOJAS.filter(l=>(CAT[l.id]||[]).length).map(l=>`<option value="${esc(l.id)}" ${apL===l.id?'selected':''}>${esc(l.sig)} · ${esc(l.nome)}</option>`).join('');
+ $('apSeg').innerHTML=`<button data-apf="pend" aria-pressed="${apF==='pend'}">Sem apelido (${pend})</button><button data-apf="todos" aria-pressed="${apF==='todos'}">Todos (${todos.length})</button>`;
+ $('apNomes').innerHTML=PROD.map(p=>`<option value="${esc(p.n)}"></option>`).join('');
+ const q=norm(apQ);
+ const lista=todos.filter(x=>(!apL||x.l===apL)&&(apF==='todos'||!LINK[x.k])&&(!q||norm(x.nm).includes(q)||norm(apNome(LINK[x.k])).includes(q)))
+  .sort((a,b)=>(LINK[a.k]?1:0)-(LINK[b.k]?1:0)||a.li-b.li||a.nm.localeCompare(b.nm));
+ $('apGrid').innerHTML=lista.length?lista.map(x=>{const ap=apNome(LINK[x.k]);
+  return`<div class="px ${ap?'ok':''}"><div class="pxh">${sdot(x.l)}<b>${esc(x.nm)}</b><span class="ck">${ap?'✓':''}</span></div><input class="apin" list="apNomes" data-ak="${esc(x.k)}" value="${esc(ap)}" placeholder="Digite o apelido" aria-label="Apelido de ${esc(x.nm)}" autocomplete="off"></div>`}).join('')
+  :`<div class="empty2">${apF==='pend'&&!q&&!apL?'Todos os produtos já têm apelido.':'Nenhum produto encontrado.'}</div>`;
+}
+function apSalva(inp){
+ const k=inp.dataset.ak,v=inp.value.trim();
+ if(!v){delete LINK[k]}
+ else{let p=PROD.find(p=>norm(p.n)===norm(v));if(!p){p={c:newCode(),n:v,comp:{},mont:true};PROD.push(p)}LINK[k]=p.c;inp.value=p.n}
+ saveP();
+ const box=inp.closest('.px');box.classList.toggle('ok',!!v);box.querySelector('.ck').textContent=v?'✓':'';
+ $('apNomes').innerHTML=PROD.map(p=>`<option value="${esc(p.n)}"></option>`).join('');
+ const pend=apItens().filter(x=>!LINK[x.k]).length;
+ const sb=document.querySelector('[data-apf="pend"]');if(sb)sb.textContent=`Sem apelido (${pend})`;
+ const tb=document.querySelector('[data-sec-b="prod"] .badge');if(tb){if(pend)tb.textContent=pend;else tb.remove()}
+}
+document.addEventListener('change',e=>{if(e.target.classList&&e.target.classList.contains('apin')){e.stopImmediatePropagation();apSalva(e.target)}},true);
+document.addEventListener('keydown',e=>{const t=e.target;if(t.classList&&t.classList.contains('apin')&&e.key==='Enter'){e.preventDefault();const all=[...document.querySelectorAll('.apin')],i=all.indexOf(t);t.blur();const nx=all[i+1];if(nx){nx.focus();nx.select()}}});
+document.addEventListener('input',e=>{if(e.target.id==='apBusca'){apQ=e.target.value;apRender()}});
+document.addEventListener('change',e=>{if(e.target.id==='apLoja'){apL=e.target.value;apRender()}});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-apf]');if(b){apF=b.dataset.apf;apRender()}});
 const SKIP=/^(optionGroups|options|complements|complementos|garnishItems|choices|opcoes|opções|modifiers|adicionais|extras|addons)$/i;
 const NAMEK=['name','nome','title','titulo','título','productName','itemName','produto'];
 function nomesDe(txt){
@@ -522,7 +582,7 @@ function importar(lid,txt){
  const nomes=[...new Set(nomesDe(txt))],c=CAT[lid]=CAT[lid]||[];let novos=0,auto=0;
  for(const nm of nomes){if(!c.includes(nm)){c.push(nm);novos++}const ap=PROD.find(p=>p.n.trim().toLowerCase()===nm.toLowerCase());if(ap&&!LINK[lid+'|'+nm]){LINK[lid+'|'+nm]=ap.c;auto++}}
  saveP();const sa=c.filter(nm=>!LINK[lid+'|'+nm]).length;
- $('impMsg').innerHTML=nomes.length?`<div class="msg">${esc(loja(lid).nome)}: ${nomes.length} produto${nomes.length>1?'s':''} lido${nomes.length>1?'s':''}, ${novos} novo${novos===1?'':'s'}${auto?`, ${auto} ligado${auto>1?'s':''} sozinho${auto>1?'s':''}`:''}. ${sa?`Faltam ${sa} sem apelido em Produtos e apelidos.`:'Todos já têm apelido.'}</div>`:`<div class="msg bad">Não encontrei produtos nesse conteúdo. Me manda um exemplo do arquivo que eu ajusto a leitura.</div>`;
+ $('impMsg').innerHTML=nomes.length?`<div class="msg">${esc(loja(lid).nome)}: ${nomes.length} produto${nomes.length>1?'s':''} lido${nomes.length>1?'s':''}, ${novos} novo${novos===1?'':'s'}${auto?`, ${auto} ligado${auto>1?'s':''} sozinho${auto>1?'s':''}`:''}. ${sa?`Faltam ${sa} sem apelido na aba Apelidos.`:'Todos já têm apelido.'}</div>`:`<div class="msg bad">Não encontrei produtos nesse conteúdo. Me manda um exemplo do arquivo que eu ajusto a leitura.</div>`;
  cfgRender();
 }
 document.addEventListener('click',e=>{
