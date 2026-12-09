@@ -2255,7 +2255,7 @@ document.addEventListener('click',e=>{const t=e.target;if(t.closest('#mnb')){nav
   if(t.closest('#mnbg')){navOp(false);return}
   if(!document.body.classList.contains('navop'))return;const P=e.composedPath().filter(x=>x&&x.nodeType===1);
   if(!P.some(x=>x.id==='nav')||P.some(x=>x.classList.contains('chv')))return;
-  if(P.some(x=>x.matches('a,[data-esnav],[data-instalar]')))setTimeout(()=>navOp(false),60)});
+  if(P.some(x=>x.matches('a,[data-esnav],[data-dianav],[data-instalar]')))setTimeout(()=>navOp(false),60)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('navop'))navOp(false)});
 document.addEventListener('click',e=>{const b=e.target.closest('#nav [data-soon]');if(!b)return;const x=SOON[b.dataset.soon];miniOk(`${x[0]}, em breve: ${x[1]}`)});
 window.addEventListener('hashchange',()=>navOp(false));
