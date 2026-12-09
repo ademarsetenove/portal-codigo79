@@ -1684,6 +1684,13 @@ button.gmore{background:none;border:0;padding:0;font-family:inherit;cursor:point
 .eslsft{display:inline-flex;align-items:center;gap:8px;margin-top:12px;font-size:13.5px;font-weight:600;color:#2F4156;cursor:pointer}.eslsft svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2}.eslsft img{width:44px;height:44px;border-radius:10px;object-fit:cover}
 .eslsv{margin:10px 0 0;font-weight:700;color:#8E2F1E;min-height:1em}.eslsl2{display:flex;flex-direction:column;max-height:52vh;overflow:auto;margin-top:6px}.eslsl2 button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;font:inherit;padding:10px 6px;border:0;border-bottom:1px solid var(--line);background:none;cursor:pointer}.eslsl2 button[hidden]{display:none}.eslsl2 small{font-size:12px;color:#5E6670}
 .esfuk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 14px}.esfuk>div{border-radius:16px;padding:14px;background:#fff;border:1px solid var(--line);display:flex;flex-direction:column;gap:2px}.esfuk span{font-size:12.5px;color:#5E6670}.esfuk b{font:800 24px Sora,sans-serif;color:#1F2D3D}.esfuk small{font-size:12px;color:#5E6670}.esfuk .bad b{color:#B4432F}.esfuk .mid b{color:#8A5A12}.esfuk .good b{color:#2E7D5B}
+.fcp{padding:12px 16px;margin-bottom:12px}.fchero{display:grid;grid-template-columns:1fr 1.2fr;gap:16px;align-items:end;border-radius:18px;padding:18px;background:#1f2d3d;color:#fff;margin-bottom:12px}.fchero>div:first-child{display:flex;flex-direction:column;gap:4px}.fchero span{font-size:13px;color:#c8d9e6}.fchero b{font:700 30px Sora,sans-serif}.fchero small{font-size:13px;color:#dfe9f1}.fchero em{font-style:normal;font-weight:700}.fchero em.up{color:#7fd6b4}.fchero em.dn{color:#ffb4a8}
+.fcdays{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;height:110px;align-items:end}.fcdays>div{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:4px}.fcdays i{display:block;width:100%;max-width:30px;border-radius:5px 5px 2px 2px;background:#5d8fb0}.fcdays .b i{background:#7fd6b4}.fcdays span{font-size:11.5px;color:#c8d9e6}
+.fckp{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:12px}.fckp>div{background:#fff;border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:2px;box-shadow:0 1px 3px rgba(31,45,61,.06)}.fckp>div.w{grid-column:1/-1}.fckp span{font-size:12.5px;color:#5b6b7a}.fckp b{font:600 15px Sora,sans-serif;color:#1f2d3d}.fckp em{font-style:normal}.fckp .dn{color:#b3261e}
+.fcfoc h2{margin-bottom:10px}.fca{display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid #EFE8E3}.fca>div{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.fca b{color:#1f2d3d}.fca small{font-size:13px;color:#5b6b7a;line-height:1.4}.fca.p{background:#f6f2ee;border-radius:14px;padding:12px 14px;border:0;margin-bottom:4px}.fca .btn{flex:none}
+.fcnt{display:flex;flex-direction:column;gap:6px;margin:14px 0 10px}.fcnt b{font-size:14px;color:#1f2d3d}.fcnt textarea{font:inherit;font-size:14px;border:1.5px solid #e2dad3;border-radius:12px;padding:10px 12px;resize:vertical}
+.fccard{grid-column:1/-1;display:flex;gap:14px;align-items:center;text-decoration:none;color:inherit;border-left:4px solid #2a7f86}.fccard>div{flex:1;display:flex;flex-direction:column;gap:2px}.fccard b{font:700 16px Sora,sans-serif;color:#1f2d3d}.fccard small{font-size:13px;color:#5b6b7a}
+@media(max-width:639px){.fchero{grid-template-columns:1fr}.fchero b{font-size:26px}.fcdays{height:80px}.fca{flex-direction:column;align-items:stretch}.fca .btn{align-self:flex-start}.fccard{flex-direction:column;align-items:flex-start}}
 .engf{display:flex;flex-wrap:wrap;gap:4px 16px;margin:10px 0 4px}.engf .esby{margin:0 0 6px;flex-wrap:wrap}
 .engg{display:grid;grid-template-columns:22px 1fr 1fr;grid-template-rows:auto auto auto;gap:8px;margin:8px 0 14px}.engg .engq{grid-column:auto}.engg .engq:nth-of-type(1),.engg .engq:nth-of-type(3){grid-column:2}
 .engax{font-size:12px;color:#5b6b7a}.engay{grid-row:1/3;grid-column:1;writing-mode:vertical-rl;transform:rotate(180deg);text-align:center;align-self:center}.engaxx{grid-column:2/4;text-align:right}
@@ -2362,7 +2369,7 @@ async function waAceite(tk){let v=$('#waV');if(!v){v=document.createElement('div
   draw();v.onclick=async e=>{const b=e.target.closest('[data-wqa]');if(!b)return;b.disabled=true;try{const r=await fetch(SB_URL+'/functions/v1/whatsapp',{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({t:tk,resp:b.dataset.wqa})});const k=await r.json();if(k.ok){j.aceito=k.aceito;j.recusado=!k.aceito}}catch(err){}draw()}}
 function waClose(){const v=$('#waV');if(v){v.remove();document.body.classList.remove('fvon')}}
 /* ===== Dia a dia: Metas do dia, Abrir e fechar, Escala, Avaliações (pedido do Ademar, 08/12) ===== */
-const DIANAV=[['metas','Metas do dia'],['rotina','Abrir e fechar'],['aval','Avaliações']];
+const DIANAV=[['metas','Metas do dia'],['fech','Fechamento da semana'],['rotina','Abrir e fechar'],['aval','Avaliações']];
 let diaV='metas',diaWk=0,diaEd='',diaAvF={src:'g'};
 const CKA=['Ligar chapa, fritadeira e coifa','Conferir a temperatura da geladeira e do freezer','Conferir validade e etiquetas','Montar a praça (pré-preparo)','Conferir o troco do caixa','Limpar salão e banheiro','Conferir o gás','Abrir a loja nos aplicativos'];
 const CKF=['Desligar equipamentos e fechar o gás','Limpar chapa, fritadeira e bancadas','Guardar e etiquetar as sobras','Fechar o caixa e conferir','Tirar o lixo','Anotar o que acabou para comprar','Fechar a loja nos aplicativos','Conferir portas e alarme'];
@@ -2371,7 +2378,7 @@ const DSEG=['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'];
 function diaS(c){const s=st(c);if(!s.dia)s.dia={mt:{},mh:{},vd:{},ck:{ab:CKA.slice(),fe:CKF.slice()},ckd:{},eq:[],esc:{},av:[],com:[]};const D=s.dia;['mt','mh','vd','ckd','esc'].forEach(k=>D[k]=D[k]||{});['eq','av','com'].forEach(k=>D[k]=D[k]||[]);D.ck=D.ck||{ab:CKA.slice(),fe:CKF.slice()};return D}
 const diaT=()=>iso(addD(0));
 function diaHd(t,sub){return `<div class="head"><div><h1>${t}</h1><p>${sub}</p></div></div><div class="fztabs ddtabs" role="tablist" aria-label="Dia a dia">${DIANAV.map(([k,n])=>`<button type="button" role="tab" data-ddv="${k}" aria-selected="${diaV===k}">${n}</button>`).join('')}</div>`}
-function dia(){const c=user.c;diaS(c);if(diaV==='escala'){diaV='metas';psV='escala';location.hash='pessoas';return}const V={metas:ddMetas,rotina:ddRot,escala:ddEsc,aval:ddAval}[diaV]||ddMetas;$('#v-dia').innerHTML=V(c);cupRun&&cupRun($('#v-dia'));diaNavSync()}
+function dia(){const c=user.c;diaS(c);if(diaV==='escala'){diaV='metas';psV='escala';location.hash='pessoas';return}const V={metas:ddMetas,fech:ddFech,rotina:ddRot,escala:ddEsc,aval:ddAval}[diaV]||ddMetas;$('#v-dia').innerHTML=V(c);cupRun&&cupRun($('#v-dia'));diaNavSync()}
 function diaNavSync(){document.querySelectorAll('#nav [data-dianav]').forEach(b=>b.setAttribute('aria-current',location.hash==='#dia'&&b.dataset.dianav===diaV?'page':'false'))}
 
 /* --- Metas do dia --- */
@@ -2398,6 +2405,60 @@ function ddMetas(c){const D=diaS(c),V=ddVend(c),mt=+D.mt[V.mk]||0,mh=ddMetaHoje(
   ${diaEd==='mt'?`<div class="panel ddsetup"><h2>Meta do mês</h2><div class="ddrow"><label class="ddin">R$ <input id="ddMt" inputmode="decimal" value="${mt.toLocaleString('pt-BR')}"></label><button type="button" class="btn" data-ddmt>Salvar a meta</button></div></div>`:''}`;
   return h}
 
+/* --- Fechamento da semana --- */
+let fcO=0;
+function fcSem(o){const T=new Date();T.setHours(0,0,0,0);const a=new Date(T);a.setDate(a.getDate()-((a.getDay()+6)%7)-7+7*o);const b=new Date(a);b.setDate(b.getDate()+6);const ds=[];for(let i=0;i<7;i++){const d=new Date(a);d.setDate(d.getDate()+i);ds.push(iso(d))}return {a:a.getTime(),e:b.getTime()+864e5,ds,key:ds[0],cur:b>=T,lb:`${a.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})} a ${b.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})}`}}
+function fcVd(c){const D=diaS(c),R=c.vr&&c.vr.D;return d=>R?(+R[d]||0):(+D.vd[d]||0)}
+function fcCalc(c,o){const W=fcSem(o),P=fcSem(o-1),D=diaS(c),s=st(c),E=estS(c),v=fcVd(c),td=diaT();
+  const days=W.ds.filter(d=>d<=td),vals=days.map(d=>({d,v:v(d)})),tem=vals.filter(x=>x.v>0);
+  let V=vals.reduce((a,x)=>a+x.v,0),Vp=P.ds.reduce((a,d)=>a+v(d),0),est=0;
+  if(!tem.length&&c.fat30>0&&!c.vr){est=1;const b=c.fat30/30;vals.forEach(x=>x.v=b*WD[fromIso(x.d).getDay()]);V=vals.reduce((a,x)=>a+x.v,0);Vp=7*b}
+  const srt=vals.filter(x=>x.v>0).slice().sort((a,b)=>b.v-a.v),best=srt[0],worst=srt.length>1?srt[srt.length-1]:null;
+  const mt=days.filter(d=>+D.mh[d]>0),mtOk=mt.filter(d=>v(d)>=+D.mh[d]).length;
+  const L=E.it,cpE=E.mov.filter(m=>m.t==='in'&&m.at>=W.a&&m.at<W.e).reduce((a,m)=>a+mvV(m,L.find(y=>y.id===m.id)),0),cpA=(s.compras||[]).filter(x=>{const t=fromIso(x.d).getTime();return t>=W.a&&t<W.e}).reduce((a,x)=>a+x.v,0),cp=Math.max(cpE,cpA),cpp=V>0?cp/V*100:null;
+  const inv=E.cont.some(k=>k.v!=null&&k.at>=W.a&&k.at<W.e);
+  const rot=days.filter(d=>{const k=D.ckd[d]||{},f=x=>{const Q=D.ck[x];return Q.length&&Q.every((_,j)=>(k[x]||{})[j])};return f('ab')&&f('fe')}).length;
+  const TP={};(c.vp||[]).forEach(r=>{const t=fromIso(String(r.dia).slice(0,10)).getTime();if(t<W.a||t>=W.e)return;const o=TP[r.n]||(TP[r.n]={n:r.n,q:0,v:0});o.q+=+r.q||0;o.v+=+r.v||0});
+  const top=Object.values(TP).sort((a,b)=>b.q-a.q).slice(0,3),meta=+s.meta||30,F=(s.fech||{})[W.key]||null;
+  const dv=Vp>0&&V>0?(V/Vp-1)*100:null,A=[];
+  if(!inv)A.push(['inv','Faça o inventário desta semana','Sem contagem, o CMV real é chute. Conte grupo por grupo; leva menos tempo do que parece.','#estoque','Ir para o inventário']);
+  if(cpp!=null&&cpp>meta+5)A.push(['cmp',`As compras pesaram ${pct(cpp)} das vendas`,`A sua meta de CMV é ${pct(meta)}. Veja se foi compra adiantada ou se o furo está na operação.`,'#estoque','Ver onde está o furo']);
+  if(dv!=null&&dv<-8)A.push(['vd',`As vendas caíram ${pct(-dv)} em relação à semana anterior`,worst?`O dia mais fraco foi ${DSEG[(fromIso(worst.d).getDay()+6)%7].toLowerCase()}. Pense numa ação para esse dia: combo, cupom no app ou post no Instagram.`:'Pense numa ação para os dias fracos: combo, cupom no app ou post no Instagram.','#fichas','Ver a engenharia de cardápio']);
+  if(days.length>=5&&rot<Math.min(5,days.length))A.push(['rot',`Abrir e fechar completo em ${rot} de ${days.length} dias`,'Combine com o gerente quem marca e em que horário. O que não é cobrado não é feito.','#dia','Ver abrir e fechar']);
+  if(mt.length&&mtOk<mt.length/2)A.push(['mt',`A meta do dia foi batida em ${mtOk} de ${mt.length} dias`,'Mande a meta para a equipe todo dia antes de abrir. Placar visível muda o jogo.','#dia','Ver metas do dia']);
+  if(!A.length)A.push(['ok','Semana redonda. Mantenha o ritmo','Escolha um produto “quebra-cabeça” da engenharia de cardápio e coloque a equipe para oferecer.','#fichas','Ver a engenharia de cardápio']);
+  return {W,V,Vp,dv,est,days,vals,best,worst,mt:mt.length,mtOk,cp,cpp,meta,inv,rot,top,A,F,real:!!c.vr}}
+function fcWa(c,R){const s=st(c),l=[`*Fechamento da semana ${R.W.lb}*`,`Vendas: ${brl(R.V)}${R.dv!=null?` (${R.dv>=0?'+':''}${pct(R.dv)} contra a semana anterior)`:''}`];
+  if(R.best)l.push(`Melhor dia: ${DSEG[(fromIso(R.best.d).getDay()+6)%7]}, ${brl(R.best.v)}`);if(R.mt)l.push(`Meta do dia batida em ${R.mtOk} de ${R.mt} dias`);l.push(`Abrir e fechar completo em ${R.rot} de ${R.days.length} dias`);
+  l.push('',`*Foco da semana:* ${R.A[0][1]}`);if(R.F&&R.F.nt)l.push(`*Combinado:* ${R.F.nt}`);return l.join('\n')}
+function ddFech(c){const R=fcCalc(c,fcO),fd=d=>DSEG[(fromIso(d).getDay()+6)%7];let h=diaHd('Fechamento da semana','Toda segunda, 5 minutos: como foi a semana e qual é o foco da próxima.');
+  const mx=Math.max(1,...R.vals.map(x=>x.v));
+  h+=`<div class="panel fcp gan" style="--d:0"><div class="escper"><button type="button" class="escpn" data-fco="-1" aria-label="Semana anterior"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button><div><b>Semana de ${R.W.lb}</b><small>${R.W.cur?'Semana em andamento':R.F?'Semana fechada em '+new Date(R.F.at).toLocaleDateString('pt-BR'):'Ainda não fechada'}</small></div><button type="button" class="escpn" data-fco="1" aria-label="Próxima semana"${fcO>=1?' disabled':''}><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button></div></div>
+  <div class="fchero gan" style="--d:1"><div><span>Vendas da semana${R.est?' (estimativa)':''}</span><b data-cup="${R.V}" data-cupf="brl">${brl(R.V)}</b><small>${R.dv!=null?`<em class="${R.dv>=0?'up':'dn'}">${R.dv>=0?'▲':'▼'} ${pct(Math.abs(R.dv))}</em> contra a semana anterior (${brl(R.Vp)})`:R.V?'Sem a semana anterior para comparar':'Nenhuma venda registrada. Digite o “Vendi hoje” em Metas do dia, ou ligue o Cardápio Web.'}</small></div>
+    <div class="fcdays" aria-label="Vendas por dia">${R.W.ds.map(d=>{const x=R.vals.find(y=>y.d===d);return `<div class="${R.best&&x&&x.d===R.best.d?'b':''}"><i style="height:${x?Math.max(2,x.v/mx*100):0}%"></i><span>${fd(d)}</span></div>`}).join('')}</div></div>
+  ${R.est?'<p class="note">Sem as vendas de cada dia, usei a média do mês com o peso de cada dia da semana. Com o Cardápio Web ligado, ou digitando o “Vendi hoje”, o número fica exato.</p>':''}
+  <div class="fckp gan" style="--d:2">
+    <div><span>Melhor dia</span><b>${R.best?fd(R.best.d)+' · '+brl(R.best.v):'—'}</b></div>
+    <div><span>Compras da semana</span><b>${brl(R.cp)}${R.cpp!=null&&R.cp?` · <em class="${R.cpp>R.meta+5?'dn':''}">${pct(R.cpp)} das vendas</em>`:''}</b></div>
+    <div><span>Inventário</span><b class="${R.inv?'':'dn'}">${R.inv?'Feito':'Não feito'}</b></div>
+    <div><span>Abrir e fechar completo</span><b>${R.rot} de ${R.days.length} dias</b></div>
+    ${R.mt?`<div><span>Meta do dia batida</span><b>${R.mtOk} de ${R.mt} dias</b></div>`:''}
+    ${R.top.length?`<div class="w"><span>Mais vendidos</span><b>${R.top.map(x=>esc(x.n)+' ('+nf(x.q)+')').join(', ')}</b></div>`:''}
+  </div>
+  <div class="panel fcfoc gan" style="--d:3"><h2>Foco da próxima semana</h2>${R.A.slice(0,3).map((a,i)=>`<div class="fca${i?'':' p'}"><div><b>${a[1]}</b><small>${a[2]}</small></div><a href="${a[3]}" class="btn ${i?'ghost ':''}sm" data-fcgo="${a[0]}">${a[4]}</a></div>`).join('')}
+    <label class="fcnt"><b>O que você combina com você mesmo para esta semana?</b><textarea id="fcNt" rows="2" placeholder="Ex.: fazer o inventário no domingo e subir R$ 1 no Cheeseburger">${esc(R.F&&R.F.nt||'')}</textarea></label>
+    <div class="ddbt"><button type="button" class="btn sm" data-fcok>${R.F?'Salvar o combinado':'Fechar a semana'}</button><button type="button" class="btn ghost sm" data-fcwa>Mandar no WhatsApp</button><button type="button" class="btn ghost sm" data-fcexp>Exportar</button></div></div>`;
+  return h}
+function fcPend(c){const W=fcSem(0),F=(st(c).fech||{})[W.key],dw=(new Date().getDay()+6)%7;return !F&&dw<=2}
+function fcCardH(c){if(!fcPend(c))return '';const R=fcCalc(c,0);return `<a class="panel fccard gan" href="#dia" data-fcgo="home" style="--d:0"><div><b>Feche a semana passada</b><small>${R.V?`Vendas de ${brl(R.V)}${R.dv!=null?`, ${R.dv>=0?'+':''}${pct(R.dv)} contra a anterior`:''}. `:''}Cinco minutos para ver o que deu certo e escolher o foco.</small></div><span class="btn sm">Fechar agora</span></a>`}
+document.addEventListener('click',e=>{const t=e.target;if(!user||!user.c)return;const c=user.c,s=st(c);
+  const o=t.closest('[data-fco]');if(o){fcO=Math.min(1,fcO+ +o.dataset.fco);dia();return}
+  const g=t.closest('[data-fcgo]');if(g){const k=g.dataset.fcgo;if(k==='home'){diaV='fech';fcO=0;if(location.hash==='#dia'){e.preventDefault();dia()}return}if(k==='inv'){esV='';esCnt=null}else if(k==='cmp'){esV='furo'}else if(k==='vd'||k==='ok'){fTab='eng'}else if(k==='rot'){e.preventDefault();diaV='rotina';dia();scrollTo(0,0)}else if(k==='mt'){e.preventDefault();diaV='metas';dia();scrollTo(0,0)}return}
+  if(t.closest('[data-fcok]')){const W=fcSem(fcO);s.fech=s.fech||{};const F=s.fech[W.key]||{};F.at=F.at||Date.now();F.nt=($('#fcNt').value||'').trim().slice(0,400);s.fech[W.key]=F;save(c);dia();miniOk('Semana fechada. Bom trabalho!');return}
+  if(t.closest('[data-fcwa]')){const R=fcCalc(c,fcO);open('https://wa.me/?text='+encodeURIComponent(fcWa(c,R)),'_blank');return}
+  if(t.closest('[data-fcexp]')){const R=fcCalc(c,fcO),q=v=>'"'+String(v).replace(/"/g,'""')+'"',n=v=>String(+(+v).toFixed(2)).replace('.',',');
+    const rows=[['Dia','Vendas']].concat(R.vals.map(x=>[x.d.split('-').reverse().join('/'),n(x.v)]),[[],['Total da semana',n(R.V)],['Semana anterior',n(R.Vp)],['Compras',n(R.cp)],['Inventário',R.inv?'Feito':'Não feito'],['Abrir e fechar completo (dias)',R.rot],['Foco',R.A[0][1]],['Combinado',R.F&&R.F.nt||'']]);
+    const b=new Blob(['﻿'+rows.map(r=>r.map(q).join(';')).join('\n')],{type:'text/csv;charset=utf-8'}),u=URL.createObjectURL(b),A=document.createElement('a');A.href=u;A.download=`fechamento-semana-${R.W.key}.csv`;A.click();setTimeout(()=>URL.revokeObjectURL(u),1500);return}});
 /* --- Abrir e fechar --- */
 function ddRot(c){const D=diaS(c),td=diaT(),K=D.ckd[td]||{},hr=new Date().getHours();
   const box=(k,t,ic)=>{const L=D.ck[k],M=K[k]||{},n=L.filter((_,i)=>M[i]).length,all=L.length&&n===L.length,end=all?Math.max(...Object.values(M)):0;
@@ -4307,7 +4368,7 @@ function inicio(){
   if(att.length>3)att.length=3;
   $('#iAttN').textContent=att.length||'';$('#iAttN').hidden=!att.length;
   $('#iAtt').innerHTML=att.length?att.map((x,i)=>`<a href="#${x[2]}"${x[5]?` data-esup="${x[5]}"`:''} class="ac ${x[0]==='b'?'urg':'warn'}${x[2]==='cpf'?' cpfc':''}" style="animation-delay:${i*.07}s"><span class="ai">${ico(CTA[x[2]][1])}</span><span class="at"><b>${x[3]||TIT[x[2]]}</b><span>${x[4]||CTA[x[2]][0]}</span></span><span class="ab" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>`).join(''):'<div class="ac okc"><span class="ai">'+ico('inicio')+'</span><span class="at"><b>Tudo em dia</b><span>Nada pendente agora. Bom trabalho, parceiro.</span></span></div>';
-  $('#iEN').innerHTML=user.ger?'':ecoCardH(c)+nivCardH(c);cupRun($('#iEN'));
+  $('#iEN').innerHTML=user.ger?'':fcCardH(c)+ecoCardH(c)+nivCardH(c);cupRun($('#iEN'));
   $('#iActs').innerHTML=[['compras','compras','Registrar compra'],['fichas','fichas','Nova ficha'],['financeiro','conta','Lançar gasto'],['assistente','assistente','Perguntar ao Tito']].filter(x=>can(x[0])).map(x=>`<a href="#${x[0]}"><span>${ico(x[1])}</span>${x[2]}</a>`).join('');
   animBars=true;drawFat();animBars=false;countUp();
 }
