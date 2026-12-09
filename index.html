@@ -1884,6 +1884,7 @@ i.crit{font-style:normal;font-size:11px;font-weight:600;background:#fbe3df;color
  .fzdl{grid-template-columns:minmax(0,1fr) 7.5em 3.6em;font-size:13.5px}.fzdl em{display:none}.fzkp{grid-template-columns:1fr 1fr}
  .fzir{grid-template-columns:22px minmax(0,1fr) auto}.fzir select{grid-column:2/4}.fztop>div{grid-template-columns:24px minmax(0,1fr) auto 3em}.fztop .fzbar{display:none}
  .titob{right:12px;bottom:12px;padding:8px 14px 8px 8px}.titom{padding:8px}.fzact{width:100%}.fzact .btn{flex:1}}
+html:has(.drw:not([hidden])) .titob{display:none!important}main{padding-bottom:96px}.drw-p{padding-bottom:calc(40px + env(safe-area-inset-bottom))}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -6710,7 +6711,7 @@ document.addEventListener('click',async e=>{if(!e.target.closest('[data-instalar
   const ios=/iphone|ipad|ipod/i.test(navigator.userAgent),m=document.createElement('div');m.className='instm';m.innerHTML=`<div class="instc" role="dialog" aria-label="Instalar o app"><h3>Instalar o Código 79</h3>${ios?'<ol><li>No Safari, toque no botão <b>Compartilhar</b> (o quadrado com a seta para cima).</li><li>Toque em <b>Adicionar à Tela de Início</b>.</li><li>Toque em <b>Adicionar</b>.</li></ol>':'<ol><li>Abra o menu do navegador (os 3 pontinhos).</li><li>Toque em <b>Instalar app</b> ou <b>Adicionar à tela inicial</b>.</li><li>Confirme.</li></ol>'}<p>Depois é só abrir pelo ícone, como qualquer aplicativo.</p><button type="button" class="btn" data-instx>Entendi</button></div>`;document.body.appendChild(m);m.addEventListener('click',ev=>{if(ev.target===m||ev.target.closest('[data-instx]'))m.remove()})});
 if(REAL)window.C79APP=APPM;
 /* aviso de versão nova: compara com /version.json (sem cache) */
-const C79_BUILD='20261209155454';
+const C79_BUILD='20261209160002';
 async function verCheck(){if(!REAL)return;try{const r=await fetch('/version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();if(j&&j.b&&j.b!==C79_BUILD&&!document.querySelector('.verbar')){document.body.insertAdjacentHTML('beforeend','<div class="verbar" role="status"><span>Tem uma versão nova do portal</span><button type="button" data-verup>Atualizar agora</button></div>')}}catch(e){}}
 document.addEventListener('click',async e=>{if(!e.target.closest('[data-verup]'))return;try{if(navigator.serviceWorker){const R=await navigator.serviceWorker.getRegistrations();await Promise.all(R.map(x=>x.update().catch(()=>{})))}if(window.caches){const K=await caches.keys();await Promise.all(K.map(k=>caches.delete(k)))}}catch(er){}location.reload()});
 setTimeout(verCheck,4000);setInterval(verCheck,5*60*1000);addEventListener('focus',()=>verCheck());
