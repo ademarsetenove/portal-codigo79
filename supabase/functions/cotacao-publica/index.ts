@@ -11,7 +11,7 @@ const json = (b: unknown, s = 200) =>
 
 type Item = { k: string; n: string; b: string; q: number; cat?: string };
 type Ent = { d?: string; p?: string; h1?: string; h2?: string };
-type Cot = { id: string; t: string; at: number; lim: number; it: Item[]; ent?: Ent | null };
+type Cot = { id: string; t: string; at: number; lim: number; it: Item[]; ent?: Ent | null; sq?: boolean };
 
 async function achar(sb: ReturnType<typeof createClient>, l: string) {
   const m = /^(\d{14})-([A-Za-z0-9]{1,40})$/.exec(l);
@@ -37,9 +37,9 @@ Deno.serve(async (req) => {
     return json({
       cli: { nome: cli?.nome || "", cid: cli?.cidade || "" },
       q: {
-        id: cot.id, t: cot.t, at: cot.at, lim: cot.lim,
+        id: cot.id, t: cot.t, at: cot.at, lim: cot.lim, sq: !!cot.sq,
         ent: cot.ent ? { d: cot.ent.d, p: cot.ent.p, h1: cot.ent.h1, h2: cot.ent.h2 } : null,
-        it: cot.it.map((x) => ({ k: x.k, n: x.n, b: x.b, q: x.q, cat: x.cat || "" })),
+        it: cot.it.map((x) => ({ k: x.k, n: x.n, b: x.b, q: cot.sq ? 0 : x.q, cat: x.cat || "" })),
       },
     });
   }
