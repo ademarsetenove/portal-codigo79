@@ -2946,8 +2946,8 @@ const ECMAP={'Frio':'Estoque frio','Seco':'Estoque seco','Limpeza':'Material de 
 const ECOL={'Estoque frio':'#3E6E8E','Estoque seco':'#9A6B1F','Bebidas':'#A2453B','Hortifruti':'#3F7D4E','Produção própria':'#567C8D','Descartáveis':'#5E6670','Material de limpeza':'#6B5A94','Consumo interno':'#9C5B2E'};
 const ePill=k=>`<span class="ecat" style="--cc:${ECOL[k]||'#2F4156'}">${esc(k||'Sem categoria')}</span>`;
 const EPROD='Produção própria';
-const EUN=['un','kg','g','litro','ml','pacote','caixa','lata','bisnaga','pote','galão'];
-const UPL={pacote:'pacotes',caixa:'caixas',lata:'latas',bisnaga:'bisnagas',pote:'potes','galão':'galões',litro:'litros',garrafa:'garrafas','peça':'peças',fardo:'fardos',saco:'sacos',bandeja:'bandejas'};
+const EUN=['un','fatia','kg','g','litro','ml','pacote','caixa','lata','bisnaga','pote','galão'];
+const UPL={fatia:'fatias',pacote:'pacotes',caixa:'caixas',lata:'latas',bisnaga:'bisnagas',pote:'potes','galão':'galões',litro:'litros',garrafa:'garrafas','peça':'peças',fardo:'fardos',saco:'sacos',bandeja:'bandejas'};
 const uP=(q,u)=>u==='un'?(Math.abs(+q)>1?'unidades':'unidade'):Math.abs(+q)>1?(UPL[u]||u):u,uN=u=>u==='un'?'unidade':u;
 const EF79={'Batata rústica':'NG Distribuidora','Anel de cebola':'NG Distribuidora','Batata surecrisp 7mm':'NG Distribuidora','Bacon fatiado 1kg':'NG Distribuidora','Soda 1l':'Ambev','Salsicha congelada seara 5kg':'Praso'};
 function estS(c){const s=st(c);if(!s.est){let it=[];if(c.cnpj==='59139633000128')it=EST79.map(([id,n,cat,q,u,pr,pm,min])=>({id:String(id),n,cat,q,u,pr,pm,min,f:EF79[n]||''}));
@@ -2973,7 +2973,7 @@ const eAl=(x,a)=>!a||(a==='A'||a==='B'||a==='C'?abcOf(x)===a:a==='ok'?eSt(x)==='
 
 /* ===== Uma lista só: itens do estoque = insumos da ficha técnica ===== */
 const eUni=c=>!!(c&&(c.real||c.cnpj==='59139633000128'));
-const EUF=['kg','g','L','ml','un'];
+const EUF=['kg','g','L','ml','un','fatia'];
 function eUso(x){if(x.uf&&x.fu>0)return {uf:x.uf,fu:x.fu};if(x.u==='kg'||x.u==='g'||x.u==='ml')return {uf:x.u,fu:1};if(x.u==='litro')return {uf:'L',fu:1};
   if(!/descart|limpeza/i.test(x.cat||'')){const m=String(x.n).toLowerCase().match(/(\d+(?:[.,]\d+)?)\s*(kg|g|ml|l)(?![a-zà-ú])/);if(m){const v=parseFloat(m[1].replace(',','.'));if(v>0)return {uf:m[2]==='l'?'L':m[2],fu:v}}}
   return {uf:'un',fu:1}}
@@ -6952,7 +6952,7 @@ document.addEventListener('click',async e=>{if(!e.target.closest('[data-instalar
   const ios=/iphone|ipad|ipod/i.test(navigator.userAgent),m=document.createElement('div');m.className='instm';m.innerHTML=`<div class="instc" role="dialog" aria-label="Instalar o app"><h3>Instalar o Código 79</h3>${ios?'<ol><li>No Safari, toque no botão <b>Compartilhar</b> (o quadrado com a seta para cima).</li><li>Toque em <b>Adicionar à Tela de Início</b>.</li><li>Toque em <b>Adicionar</b>.</li></ol>':'<ol><li>Abra o menu do navegador (os 3 pontinhos).</li><li>Toque em <b>Instalar app</b> ou <b>Adicionar à tela inicial</b>.</li><li>Confirme.</li></ol>'}<p>Depois é só abrir pelo ícone, como qualquer aplicativo.</p><button type="button" class="btn" data-instx>Entendi</button></div>`;document.body.appendChild(m);m.addEventListener('click',ev=>{if(ev.target===m||ev.target.closest('[data-instx]'))m.remove()})});
 if(REAL)window.C79APP=APPM;
 /* aviso de versão nova: compara com /version.json (sem cache) */
-const C79_BUILD='20261212042722';
+const C79_BUILD='20261212042745';
 async function verCheck(){if(!REAL)return;try{const r=await fetch('/version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();if(j&&j.b&&j.b!==C79_BUILD&&!document.querySelector('.verbar')){document.body.insertAdjacentHTML('beforeend','<div class="verbar" role="status"><span>Tem uma versão nova do portal</span><button type="button" data-verup>Atualizar agora</button></div>')}}catch(e){}}
 document.addEventListener('click',async e=>{if(!e.target.closest('[data-verup]'))return;try{if(navigator.serviceWorker){const R=await navigator.serviceWorker.getRegistrations();await Promise.all(R.map(x=>x.update().catch(()=>{})))}if(window.caches){const K=await caches.keys();await Promise.all(K.map(k=>caches.delete(k)))}}catch(er){}location.reload()});
 setTimeout(verCheck,4000);setInterval(verCheck,5*60*1000);addEventListener('focus',()=>verCheck());
