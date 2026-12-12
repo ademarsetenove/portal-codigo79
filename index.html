@@ -1902,6 +1902,9 @@ html:has(.drw:not([hidden])) .titob{display:none!important}main{padding-bottom:9
 .irec ol{margin:0;padding:0;list-style:none;counter-reset:ir;display:grid;gap:4px}.irec li{counter-increment:ir;display:flex;gap:8px;align-items:baseline;font-size:13px}.irec li::before{content:counter(ir);font-weight:700;color:#567C8D;width:12px;flex:none}.irec li span{flex:1;min-width:0;overflow-wrap:anywhere}.irec li em{font-style:normal;font-weight:700;white-space:nowrap}
 @media(max-width:700px){.irecs{grid-template-columns:minmax(0,1fr)}.irek b{font-size:17px}.irek{gap:6px}.irek>div{padding:8px 9px}}
 .esmi2[data-esmibx]{cursor:pointer;transition:background .2s,border-color .2s}.esmi2[data-esmibx]:hover{background:#EEF4F8}.esmi2p{width:260px}.esmi2p .t{font-size:13px;color:var(--ink);overflow-wrap:anywhere}
+.pcdica{display:none;gap:10px;align-items:flex-start;margin:16px 0 0;padding:10px 12px;border-radius:12px;font-size:13px;line-height:1.4;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);color:inherit}.pcdica svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;margin-top:1px}.pcdica span{flex:1}
+.pcdica.ini{background:#F1F6F9;border-color:#C8D9E6;color:var(--ink);margin:0 0 14px;align-items:center}.pcdica.ini[hidden]{display:none!important}.pcdica.ini .gmore{flex:none}
+@media(max-width:900px){.pcdica{display:flex}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -1933,6 +1936,7 @@ html:has(.drw:not([hidden])) .titob{display:none!important}main{padding-bottom:9
         <div class="err" id="lErr" role="alert"></div>
         <button class="btn" type="submit" style="width:100%">Entrar</button>
       </form>
+      <p class="pcdica"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg><span>Para melhores resultados, use o portal no computador. No celular também funciona, mas a tela maior ajuda a ver tudo de uma vez.</span></p>
       <p style="margin:20px 0 4px;font-weight:600" id="demoT">Restaurantes de exemplo (clique para preencher)</p>
       <div class="demo" id="demo"></div>
       </div>
@@ -1999,6 +2003,7 @@ html:has(.drw:not([hidden])) .titob{display:none!important}main{padding-bottom:9
 
 <section class="view" id="v-inicio">
   <div class="hero"><div class="deco" aria-hidden="true"><svg viewBox="0 0 120 100" class="il" style="width:150px;right:36%;bottom:-6px;opacity:.12"><path d="M10 88h102M10 88V10"/><rect x="20" y="62" width="14" height="26" rx="2"/><rect x="42" y="50" width="14" height="38" rx="2"/><rect x="64" y="38" width="14" height="50" rx="2"/><rect x="86" y="22" width="14" height="66" rx="2"/><path d="M18 52l24-14 22 8 34-30"/><path d="M88 16h10v10"/></svg><svg viewBox="0 0 110 100" class="il" style="width:62px;right:28px;top:18px;opacity:.14"><ellipse cx="38" cy="80" rx="26" ry="8"/><path d="M12 80v-8c0 4 12 8 26 8s26-4 26-8v8"/><path d="M12 72v-8c0 4 12 8 26 8s26-4 26-8v8"/><path d="M12 64v-8c0 4 12 8 26 8s26-4 26-8v8"/><ellipse cx="38" cy="56" rx="26" ry="8"/><circle cx="80" cy="34" r="20"/><path d="M80 24v20M86 28c-2-3-12-3-12 2s12 3 12 8-10 5-12 2"/></svg></div><div><p id="iHi" style="margin:0 0 6px;font-weight:600"></p><h1 id="iTitle"></h1><p id="iSub" style="margin:8px 0 0"></p><span class="sync" id="iSync"></span><div class="hk" id="iHk"></div></div><div class="ring" id="iRing"></div></div>
+  <p class="pcdica ini" id="iPc" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg><span>Para melhores resultados, use o portal no computador. No celular também funciona, mas a tela maior ajuda a ver tudo de uma vez.</span><button type="button" class="gmore" data-pcx aria-label="Fechar aviso">Entendi</button></p>
   <div class="panel ires" id="iRes" hidden></div>
   <div class="enc" id="iEnc"></div>
   <div class="panel agenda" id="iAg"></div>
@@ -5007,7 +5012,7 @@ function inicio(){
   $('#iContas').closest('.panel').hidden=!can('financeiro');
   $('#iContasSub').textContent=prox.length?`${prox.length} conta(s), ${brl(prox.reduce((a,x)=>a+x.v,0))}`:'Nada vencendo esta semana';
   $('#iContas').innerHTML=prox.map(x=>`<li><span style="flex:1">${esc(x.desc)}<br><span class="note">${daysTo(x.venc)<0?'Venceu ':'Vence '}${dBR(x.venc)}</span></span><b style="white-space:nowrap">${brl2(x.v)}</b></li>`).join('');
-  encontro(c);agenda(c);liveFat(c);tickets(c);iniResumo(user.c);
+  encontro(c);agenda(c);liveFat(c);tickets(c);iniResumo(user.c);{const pc=$('#iPc');if(pc){const t=+localStorage.getItem('c79-pcx')||0;pc.hidden=!(innerWidth<=900&&Date.now()-t>7*864e5)}}
   $('#nextS').textContent=encDate(c).toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'})+' · etapa '+(c.et+1)+': '+ETAPAS[c.et].t;
   $('#tasks').innerHTML=c.tasks.map((t,i)=>`<li class="${s.tasks.includes(i)?'done-t':''}"><input type="checkbox" id="tk${i}" data-i="${i}"${s.tasks.includes(i)?' checked':''}><label for="tk${i}"><span>${esc(t)}</span></label></li>`).join('');
   const s2=s,pr=s2.pratos.filter(p=>custo(p)/p.p*100>s2.meta),vc=fzContas(c).filter(x=>daysTo(x.venc)<0),att=[];
@@ -6272,6 +6277,7 @@ function iniResumo(c){const el=$('#iRes');if(!el)return;const ok=c&&c.vrc&&c.vpc
   el._d={d,dia}}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-ires]');if(b){iresD=b.dataset.ires;sessionStorage.setItem('c79-ires',iresD);iniResumo(user.c);return}
   if(e.target.closest('[data-irescsv]')){const X=$('#iRes')._d;if(!X)return;const R=[['Dia','Canal','Pedidos','Faturamento','Posição','Produto','Quantidade']];X.d.ch.forEach(x=>{if(!x.top.length)R.push([X.dia,x.n,x.ped,x.v.toFixed(2).replace('.',','),'','','']);x.top.forEach((p,i)=>R.push([X.dia,x.n,x.ped,x.v.toFixed(2).replace('.',','),i+1,p.n,p.q]))});ljCsv(`resumo-${X.dia}.csv`,R)}});
+document.addEventListener('click',e=>{if(e.target.closest('[data-pcx]')){localStorage.setItem('c79-pcx',Date.now());const p=$('#iPc');if(p)p.hidden=true}});
 function tickets(c){const el=$('#iTix');
   if(c.novo){el.innerHTML='<h2>Ticket médio real</h2><p class="sub">Aparece quando o Cardápio Web estiver conectado.</p>';return}
   const IC2={'Mesa':'<path d="M4 10h16M6 10v9M18 10v9M8 6h8"/><path d="M12 6V3"/>','Delivery próprio':'<circle cx="6" cy="17" r="3"/><circle cx="18" cy="17" r="3"/><path d="M6 17h6l3-7h3M9 10h4"/><path d="M15 6h3l1 4"/>','Marketplace':'<path d="M4 9l1-5h14l1 5M4 9h16v11H4zM4 9c0 2 4 2 4 0 0 2 4 2 4 0 0 2 4 2 4 0 0 2 4 2 4 0"/>'};
@@ -6831,7 +6837,7 @@ document.addEventListener('click',async e=>{if(!e.target.closest('[data-instalar
   const ios=/iphone|ipad|ipod/i.test(navigator.userAgent),m=document.createElement('div');m.className='instm';m.innerHTML=`<div class="instc" role="dialog" aria-label="Instalar o app"><h3>Instalar o Código 79</h3>${ios?'<ol><li>No Safari, toque no botão <b>Compartilhar</b> (o quadrado com a seta para cima).</li><li>Toque em <b>Adicionar à Tela de Início</b>.</li><li>Toque em <b>Adicionar</b>.</li></ol>':'<ol><li>Abra o menu do navegador (os 3 pontinhos).</li><li>Toque em <b>Instalar app</b> ou <b>Adicionar à tela inicial</b>.</li><li>Confirme.</li></ol>'}<p>Depois é só abrir pelo ícone, como qualquer aplicativo.</p><button type="button" class="btn" data-instx>Entendi</button></div>`;document.body.appendChild(m);m.addEventListener('click',ev=>{if(ev.target===m||ev.target.closest('[data-instx]'))m.remove()})});
 if(REAL)window.C79APP=APPM;
 /* aviso de versão nova: compara com /version.json (sem cache) */
-const C79_BUILD='20261212033526';
+const C79_BUILD='20261212033642';
 async function verCheck(){if(!REAL)return;try{const r=await fetch('/version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();if(j&&j.b&&j.b!==C79_BUILD&&!document.querySelector('.verbar')){document.body.insertAdjacentHTML('beforeend','<div class="verbar" role="status"><span>Tem uma versão nova do portal</span><button type="button" data-verup>Atualizar agora</button></div>')}}catch(e){}}
 document.addEventListener('click',async e=>{if(!e.target.closest('[data-verup]'))return;try{if(navigator.serviceWorker){const R=await navigator.serviceWorker.getRegistrations();await Promise.all(R.map(x=>x.update().catch(()=>{})))}if(window.caches){const K=await caches.keys();await Promise.all(K.map(k=>caches.delete(k)))}}catch(er){}location.reload()});
 setTimeout(verCheck,4000);setInterval(verCheck,5*60*1000);addEventListener('focus',()=>verCheck());
