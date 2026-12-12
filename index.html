@@ -6763,7 +6763,7 @@ document.addEventListener('click',async e=>{if(!e.target.closest('[data-instalar
   const ios=/iphone|ipad|ipod/i.test(navigator.userAgent),m=document.createElement('div');m.className='instm';m.innerHTML=`<div class="instc" role="dialog" aria-label="Instalar o app"><h3>Instalar o Código 79</h3>${ios?'<ol><li>No Safari, toque no botão <b>Compartilhar</b> (o quadrado com a seta para cima).</li><li>Toque em <b>Adicionar à Tela de Início</b>.</li><li>Toque em <b>Adicionar</b>.</li></ol>':'<ol><li>Abra o menu do navegador (os 3 pontinhos).</li><li>Toque em <b>Instalar app</b> ou <b>Adicionar à tela inicial</b>.</li><li>Confirme.</li></ol>'}<p>Depois é só abrir pelo ícone, como qualquer aplicativo.</p><button type="button" class="btn" data-instx>Entendi</button></div>`;document.body.appendChild(m);m.addEventListener('click',ev=>{if(ev.target===m||ev.target.closest('[data-instx]'))m.remove()})});
 if(REAL)window.C79APP=APPM;
 /* aviso de versão nova: compara com /version.json (sem cache) */
-const C79_BUILD='20261212030847';
+const C79_BUILD='20261212031249';
 async function verCheck(){if(!REAL)return;try{const r=await fetch('/version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();if(j&&j.b&&j.b!==C79_BUILD&&!document.querySelector('.verbar')){document.body.insertAdjacentHTML('beforeend','<div class="verbar" role="status"><span>Tem uma versão nova do portal</span><button type="button" data-verup>Atualizar agora</button></div>')}}catch(e){}}
 document.addEventListener('click',async e=>{if(!e.target.closest('[data-verup]'))return;try{if(navigator.serviceWorker){const R=await navigator.serviceWorker.getRegistrations();await Promise.all(R.map(x=>x.update().catch(()=>{})))}if(window.caches){const K=await caches.keys();await Promise.all(K.map(k=>caches.delete(k)))}}catch(er){}location.reload()});
 setTimeout(verCheck,4000);setInterval(verCheck,5*60*1000);addEventListener('focus',()=>verCheck());
@@ -6772,7 +6772,7 @@ const SB=REAL?window.supabase.createClient(SB_URL,SB_KEY):null;
 const emailDe=(cn,n)=>cn+(n>1?'-s'+n:'')+'@clientes.codigo79.app';
 let rtTimer=null,rtBusy=false,rtAgain=false,pubTimer=null,rtLoading=false,pubSched=()=>{};
 const rtStatus=t=>{let e=document.getElementById('rtSt');if(!e){e=document.createElement('div');e.id='rtSt';e.className='rtst';document.body.appendChild(e)}e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),t.startsWith('Não')?6000:1600)};
-async function rtPush(){if(!SB||!user||!user.real||!user.c)return;if(user.ger)return cliPush(user.c.cnpj);if(rtBusy){rtAgain=true;return}rtBusy=true;const c=user.c;
+async function rtPush(){if(!SB||!user||!user.real||!user.c)return;if(user.ger||user.c._base!=null)return cliPush(user.c.cnpj);if(rtBusy){rtAgain=true;return}rtBusy=true;const c=user.c;
   try{const {error}=await SB.from('estado').upsert({cnpj:c.cnpj,dados:c._s||st(c),atualizado_em:new Date().toISOString()});if(error)throw error;rtStatus('Salvo')}
   catch(e){rtStatus('Não foi possível salvar agora. Confira a internet; vamos tentar de novo.');setTimeout(rtSched,8000)}
   rtBusy=false;if(rtAgain){rtAgain=false;rtSched()}}
@@ -6789,7 +6789,10 @@ function cliSched(cn){clearTimeout(cliT[cn]);cliT[cn]=setTimeout(()=>cliPush(cn)
 async function cliPush(cn){const c=CLIENTES.find(x=>x.cnpj===cn);if(!c||!c.real)return;const cur=c._s||st(c),base=c._base?JSON.parse(c._base):{};
   const own=user&&user.c===c,WL=['encC','enc','encPed','tasks','agenda','chat'],ks=[...new Set([...Object.keys(cur),...Object.keys(base)])].filter(k=>(own||WL.includes(k))&&JSON.stringify(cur[k])!==JSON.stringify(base[k]));if(!ks.length)return;
   try{const {data:e,error:e1}=await SB.from('estado').select('dados').eq('cnpj',cn).maybeSingle();if(e1)throw e1;const D=(e&&e.dados)||{};ks.forEach(k=>{if(cur[k]===undefined)delete D[k];else D[k]=cur[k]});
-    const {error}=await SB.from('estado').upsert({cnpj:cn,dados:D,atualizado_em:new Date().toISOString()});if(error)throw error;c._base=JSON.stringify(D);rtLoading=true;LS.set('c79-'+cn,D);c._s=null;st(c);rtLoading=false;rtStatus('Salvo')}
+    const P=JSON.stringify(D);const {error}=await SB.from('estado').upsert({cnpj:cn,dados:D,atualizado_em:new Date().toISOString()});if(error)throw error;c._base=P;
+    /* traz o que outra pessoa mudou sem trocar o objeto em uso (não perde o que se digitou enquanto salvava) */
+    const N=JSON.parse(P),loc=c._s||st(c);Object.keys(N).forEach(k=>{if(!ks.includes(k)&&JSON.stringify(loc[k])!==JSON.stringify(N[k]))loc[k]=N[k]});Object.keys(loc).forEach(k=>{if(!(k in N)&&!ks.includes(k)&&base[k]!==undefined)delete loc[k]});
+    rtLoading=true;LS.set('c79-'+cn,loc);rtLoading=false;rtStatus('Salvo')}
   catch(x){rtLoading=false;rtStatus('Não foi possível salvar agora. Confira a internet; vamos tentar de novo.');setTimeout(()=>cliSched(cn),8000)}}
 async function consLoadReal(){if(!SB)return;const [a,b,d]=await Promise.all([SB.rpc('consultor_clientes'),SB.rpc('consultor_planos'),SB.from('consultor_dados').select('k,dados')]);if(a.error)throw a.error;
   const PM={};(b.data||[]).forEach(r=>PM[r.cnpj]=r.plano);const CD={};(d.data||[]).forEach(r=>CD[r.k]=r.dados);
@@ -6824,7 +6827,7 @@ async function rtEntrar(cn,auto){const {data:ss}=await SB.auth.getSession();cons
   const {data:cli}=await SB.from('clientes').select('cnpj,nome,dono,cidade,uf,segmento,plano').eq('cnpj',pf.cnpj).maybeSingle();if(!cli){await SB.auth.signOut();return false}
   const c=rtCliente(cli);const {data:est,error}=await SB.from('estado').select('dados').eq('cnpj',c.cnpj).maybeSingle();
   if(error){if(!auto)$('#lErr').textContent='Não conseguimos carregar seus dados. Confira a internet e tente de novo.';return false}
-  let zr=false;if(est&&est.dados&&Object.keys(est.dados).length&&!est.dados.zr){const D=est.dados;est.dados={zr:1};if(D.est)est.dados.est=D.est;if(D.cot)est.dados.cot=D.cot;zr=true}
+  c._base=JSON.stringify((est&&est.dados)||{});let zr=false;if(est&&est.dados&&Object.keys(est.dados).length&&!est.dados.zr){const D=est.dados;est.dados={zr:1};if(D.est)est.dados.est=D.est;if(D.cot)est.dados.cot=D.cot;zr=true}
   rtLoading=true;if(est&&est.dados&&Object.keys(est.dados).length){const D=est.dados;if(!D.compras){D.compras=[];D.contas=[];D.pratos=[];D.meta=c.meta;D.esI='';D.esF='';D.form=null;D.chat=[];D.tasks=[]}LS.set('c79-'+c.cnpj,D);c._s=null;st(c)}else{localStorage.removeItem('c79-'+c.cnpj);c._s=null;st(c).zr=1}rtLoading=false;
   if(pf.papel==='gerente'){const s=st(c),G=s.gers||[],n=+pf.socio||1;let g=G.find(x=>+x.n===n);if(!g)g={n,nome:pf.nome||'Gerente',code:'',senha:true,perms:[],pv:1};g.senha=true;ACC[c.cnpj]=Object.assign(ACC[c.cnpj]||{},{ger:G});c._base=JSON.stringify(s);user={c,real:true,ger:g};rtVendas(c,false);location.hash='inicio';route();return true}
   user={c,real:true,socio:{n:+pf.socio||1,nome:pf.nome||''}};gersReal(c);SB.rpc('materiais_cliente').then(({data})=>{if(Array.isArray(data)){EXTRA_MATS.length=0;EXTRA_MATS.push(...data)}},()=>{});if(zr||!est||!est.dados||!Object.keys(est.dados).length)rtPush();
