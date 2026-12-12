@@ -5240,7 +5240,7 @@ const ingAll=p=>p.ei&&p.ei.length?p.ing.concat(p.ei):p.ing;
 const embCt=p=>!p.embOn?0:(p.ei&&p.ei.length?p.ei.reduce((a,g)=>a+g[2]*g[3],0):(+p.emb||0));
 const custo=p=>p.ing.reduce((a,i)=>a+i[2]*i[3],0)+embCt(p);
 let fIns='',fFil='todos',fTab='insumos',drwMode='ficha',drwIns='';
-const UF={kg:['kg',1],g:['kg',.001],L:['L',1],ml:['L',.001],un:['un',1]},fam=u=>(UF[u]||['un'])[0],nf=v=>String(+(+v).toFixed(3)).replace('.',',');
+const UF={kg:['kg',1],g:['kg',.001],L:['L',1],ml:['L',.001],un:['un',1],fatia:['fatia',1]},fam=u=>(UF[u]||['un'])[0],nf=v=>String(+(+v).toFixed(3)).replace('.',',');
 function insS(c){const s=st(c);if(!s.insumos){const I={};s.pratos.forEach(p=>p.ing.forEach(g=>{const k=g[0].toLowerCase();if(!I[k])I[k]={n:g[0],cq:1,cu:g[1]==='L'?'L':g[1]==='un'?'un':'kg',pr:g[3],rd:100}}));
   const X=(n,o)=>{const k=n.toLowerCase();if(I[k]||o.add)I[k]={n,...o}};X('Pescada amarela',{cq:1,cu:'kg',pr:37.2,rd:60});X('Camarão médio limpo',{cq:2,cu:'kg',pr:110.4,rd:60});
   if(!I['bacon'])I['bacon']={n:'Bacon',cq:1,cu:'kg',pr:42,rd:45};if(!I['farinha de trigo'])I['farinha de trigo']={n:'Farinha de trigo',cq:5,cu:'kg',pr:24.9,rd:100};s.insumos=I}if(!s.bebOk){const I=s.insumos;[['Refrigerante lata',12,37.2],['Água mineral 500 ml',12,18],['Suco de lata',6,27]].forEach(([n,q,p])=>{const k=n.toLowerCase();if(!I[k])I[k]={n,cq:q,cu:'un',pr:p,rd:100,cat:'Bebidas'}});s.bebOk=1}return s.insumos}
@@ -5336,7 +5336,7 @@ function catGuess(n){const t=n.toLowerCase();if(/refri|suco|[áa]gua|cerveja|beb
   if(/carne|peixe|pescada|camar|fil[eé]|til[aá]pia|frango|bacon|calabresa|blend|leite|queijo|mu[cç]arela|cheddar|manteiga|creme|sorvete|polpa|massa fresca|lingui|presunto|ovo|iogurte/.test(t))return 'Frio';return 'Seco'}
 function insCat(c,i){if(!i.cat)i.cat=catGuess(i.n);return i.cat}
 let fCat='',curProd=0;
-const dUn=g=>{if(g[4]&&UF[g[4]]&&fam(g[4])===fam(g[1]))return g[4];return g[1]==='kg'?(g[2]<1?'g':'kg'):g[1]==='L'?(g[2]<1?'ml':'L'):'un'};
+const dUn=g=>{if(g[4]&&UF[g[4]]&&fam(g[4])===fam(g[1]))return g[4];return g[1]==='kg'?(g[2]<1?'g':'kg'):g[1]==='L'?(g[2]<1?'ml':'L'):g[1]==='fatia'?'fatia':'un'};
 function prodS(c){const s=st(c);if(!s.prod&&eUni(c))s.prod=[];if(!s.prod){const I=insS(c),add=(n,cq,cu,pr,cat)=>{if(!I[n.toLowerCase()])I[n.toLowerCase()]={n,cq,cu,pr,rd:100,cat}};
   add('Ovo',30,'un',24,'Frio');add('Óleo de soja',0.9,'L',8.1,'Seco');add('Limão',1,'kg',10,'Frio');add('Alho',1,'kg',28,'Seco');add('Sal',1,'kg',3,'Seco');
   s.prod=[{n:'Maionese da casa',rq:0.5,ru:'kg',ing:[['Ovo','un',3,0.8],['Óleo de soja','L',0.4,9],['Limão','kg',0.05,10],['Alho','kg',0.01,28],['Sal','kg',0.005,3]]}]}return s.prod}
@@ -7078,7 +7078,7 @@ document.addEventListener('click',async e=>{if(!e.target.closest('[data-instalar
   const ios=/iphone|ipad|ipod/i.test(navigator.userAgent),m=document.createElement('div');m.className='instm';m.innerHTML=`<div class="instc" role="dialog" aria-label="Instalar o app"><h3>Instalar o Código 79</h3>${ios?'<ol><li>No Safari, toque no botão <b>Compartilhar</b> (o quadrado com a seta para cima).</li><li>Toque em <b>Adicionar à Tela de Início</b>.</li><li>Toque em <b>Adicionar</b>.</li></ol>':'<ol><li>Abra o menu do navegador (os 3 pontinhos).</li><li>Toque em <b>Instalar app</b> ou <b>Adicionar à tela inicial</b>.</li><li>Confirme.</li></ol>'}<p>Depois é só abrir pelo ícone, como qualquer aplicativo.</p><button type="button" class="btn" data-instx>Entendi</button></div>`;document.body.appendChild(m);m.addEventListener('click',ev=>{if(ev.target===m||ev.target.closest('[data-instx]'))m.remove()})});
 if(REAL)window.C79APP=APPM;
 /* aviso de versão nova: compara com /version.json (sem cache) */
-const C79_BUILD='20261212053807';
+const C79_BUILD='20261212054238';
 async function verCheck(){if(!REAL)return;try{const r=await fetch('/version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();if(j&&j.b&&j.b!==C79_BUILD&&!document.querySelector('.verbar')){document.body.insertAdjacentHTML('beforeend','<div class="verbar" role="status"><span>Tem uma versão nova do portal</span><button type="button" data-verup>Atualizar agora</button></div>')}}catch(e){}}
 document.addEventListener('click',async e=>{if(!e.target.closest('[data-verup]'))return;try{if(navigator.serviceWorker){const R=await navigator.serviceWorker.getRegistrations();await Promise.all(R.map(x=>x.update().catch(()=>{})))}if(window.caches){const K=await caches.keys();await Promise.all(K.map(k=>caches.delete(k)))}}catch(er){}location.reload()});
 setTimeout(verCheck,4000);setInterval(verCheck,5*60*1000);addEventListener('focus',()=>verCheck());
