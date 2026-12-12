@@ -5544,10 +5544,11 @@ async function fichaImg(c,p,prod){try{await Promise.all(['800 60px Sora','700 30
   const sec=(t,yy)=>{x.fillStyle=TL;x.font='700 22px Manrope';x.fillText(t,PAD,yy);x.fillStyle='#D9D2CB';x.fillRect(PAD+x.measureText(t).width+16,yy-8,W-PAD*2-x.measureText(t).width-16,2)};
   sec('INGREDIENTES',y+30);y+=56;
   x.fillStyle='#fff';x.beginPath();x.roundRect(PAD,y,W-PAD*2,ing.length*64+8,20);x.fill();
+  x.font='600 24px Manrope';const UW=Math.max(30,...ing.map(g=>x.measureText(g.u).width)),UX=W-PAD-28-UW;
   ing.forEach((g,i)=>{const yy=y+4+i*64;if(i){x.fillStyle='#EFE9E3';x.fillRect(PAD+24,yy,W-PAD*2-48,2)}
     x.strokeStyle='#B9C6D1';x.lineWidth=2.5;x.beginPath();x.roundRect(PAD+24,yy+20,24,24,6);x.stroke();
-    x.fillStyle=DK;x.font='600 28px Manrope';const nm=cvWrap(x,g.n,W-PAD*2-330)[0];x.fillText(nm+(nm.length<g.n.length?'…':''),PAD+68,yy+42);
-    x.textAlign='right';x.font='700 30px Sora';x.fillStyle=NAV;const qt=g.q;x.fillText(qt,W-PAD-90,yy+43);x.font='600 24px Manrope';x.fillStyle=MUT;x.textAlign='left';x.fillText(g.u==='un'?'un':g.u,W-PAD-80,yy+42);x.textAlign='left'});
+    x.fillStyle=DK;x.font='600 28px Manrope';const nm=cvWrap(x,g.n,UX-PAD-68-150)[0];x.fillText(nm+(nm.length<g.n.length?'…':''),PAD+68,yy+42);
+    x.textAlign='right';x.font='700 30px Sora';x.fillStyle=NAV;const qt=g.q;x.fillText(qt,UX-12,yy+43);x.font='600 24px Manrope';x.fillStyle=MUT;x.textAlign='left';x.fillText(g.u,UX,yy+42);x.textAlign='left'});
   y+=ing.length*64+8+28;
   // preparo
   if(steps.length){sec('MODO DE PREPARO',y+30);y+=62;SL.forEach((L,i)=>{x.fillStyle=TL;x.beginPath();x.arc(PAD+20,y+8,20,0,7);x.fill();x.fillStyle='#fff';x.font='700 20px Sora';x.textAlign='center';x.fillText(String(i+1),PAD+20,y+15);x.textAlign='left';
@@ -7071,7 +7072,7 @@ document.addEventListener('click',async e=>{if(!e.target.closest('[data-instalar
   const ios=/iphone|ipad|ipod/i.test(navigator.userAgent),m=document.createElement('div');m.className='instm';m.innerHTML=`<div class="instc" role="dialog" aria-label="Instalar o app"><h3>Instalar o Código 79</h3>${ios?'<ol><li>No Safari, toque no botão <b>Compartilhar</b> (o quadrado com a seta para cima).</li><li>Toque em <b>Adicionar à Tela de Início</b>.</li><li>Toque em <b>Adicionar</b>.</li></ol>':'<ol><li>Abra o menu do navegador (os 3 pontinhos).</li><li>Toque em <b>Instalar app</b> ou <b>Adicionar à tela inicial</b>.</li><li>Confirme.</li></ol>'}<p>Depois é só abrir pelo ícone, como qualquer aplicativo.</p><button type="button" class="btn" data-instx>Entendi</button></div>`;document.body.appendChild(m);m.addEventListener('click',ev=>{if(ev.target===m||ev.target.closest('[data-instx]'))m.remove()})});
 if(REAL)window.C79APP=APPM;
 /* aviso de versão nova: compara com /version.json (sem cache) */
-const C79_BUILD='20261212052238';
+const C79_BUILD='20261212052530';
 async function verCheck(){if(!REAL)return;try{const r=await fetch('/version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();if(j&&j.b&&j.b!==C79_BUILD&&!document.querySelector('.verbar')){document.body.insertAdjacentHTML('beforeend','<div class="verbar" role="status"><span>Tem uma versão nova do portal</span><button type="button" data-verup>Atualizar agora</button></div>')}}catch(e){}}
 document.addEventListener('click',async e=>{if(!e.target.closest('[data-verup]'))return;try{if(navigator.serviceWorker){const R=await navigator.serviceWorker.getRegistrations();await Promise.all(R.map(x=>x.update().catch(()=>{})))}if(window.caches){const K=await caches.keys();await Promise.all(K.map(k=>caches.delete(k)))}}catch(er){}location.reload()});
 setTimeout(verCheck,4000);setInterval(verCheck,5*60*1000);addEventListener('focus',()=>verCheck());
