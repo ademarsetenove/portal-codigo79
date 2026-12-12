@@ -57,6 +57,13 @@ Deno.serve(async (req) => {
   const img = String(body.img || "");
   const mt = ["image/jpeg", "image/png", "image/webp"].includes(String(body.mt)) ? String(body.mt) : "image/jpeg";
   if (!img || img.length > 7_000_000) return json({ erro: "imagem" }, 400);
+  // cota do mês (plano) e pacote extra, decisão do Ademar em 12/12
+  const { data: tipo } = await sb.rpc("nota_foto_reservar");
+  if (!tipo) return json({ erro: "login" }, 401);
+  if (tipo === "fim") {
+    const { data: sd } = await sb.rpc("nota_foto_saldo");
+    return json({ erro: "limite", saldo: sd }, 402);
+  }
   try {
     const client = new Anthropic({ apiKey: key });
     const r = await client.messages.create({
@@ -74,8 +81,11 @@ Deno.serve(async (req) => {
     // deno-lint-ignore no-explicit-any
     const t = (r as any).content?.find((b: { type: string }) => b.type === "text")?.text || "";
     const o = JSON.parse(t);
-    return json(o);
+    if (!o.ok) await sb.rpc("nota_foto_estornar", { t: tipo });
+    const { data: sd } = await sb.rpc("nota_foto_saldo");
+    return json({ ...o, saldo: sd });
   } catch (e) {
+    await sb.rpc("nota_foto_estornar", { t: tipo });
     return json({ erro: "falha", msg: String((e as Error)?.message || e).slice(0, 200) }, 502);
   }
 });
