@@ -725,6 +725,7 @@ html[data-theme=dark] .lg-l{display:none!important}html:not([data-theme=dark]) .
 #fEdit .ing .r{overflow:visible}#fEdit .ing .r::before{border-radius:12px}#fEdit .ing .r:focus-within{z-index:40}
 .nmw{position:relative;display:block}.nmw input.nm{padding-right:30px!important}.nmw .pkb{position:absolute;right:3px;top:50%;transform:translateY(-50%);border:0;background:none;color:var(--b2);font-size:13px;cursor:pointer;padding:4px 7px;line-height:1}
 .fmeta[hidden]{display:none}
+.metacn{display:flex;flex-wrap:wrap;align-items:center;gap:6px;width:100%;justify-content:flex-end}.metacn[hidden]{display:none}.metacn .lb{font-size:12px;color:var(--mut)}.metacn button{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:4px 10px;font-size:13px;cursor:pointer;color:inherit}.metacn button[aria-pressed=true]{border-color:var(--b2);background:color-mix(in srgb,var(--b2) 12%,var(--card))}.metacn .mch{font-size:12px;color:var(--mut);width:100%;text-align:right}
 @media(min-width:640px){.insrows{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:20px}.insrows .insr:nth-child(2){border-top:0}.insr:hover+.insr{border-top-color:var(--line)}}
 @media(max-width:639px){.insrows{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding-top:4px}.insr,.insr:first-child{grid-template-columns:minmax(0,1fr);gap:4px;padding:10px;border:1px solid var(--line);border-radius:12px;align-content:start}.insr:hover+.insr{border-top-color:var(--line)}.insr .av,.insr .ch{display:none}.insr .vl{text-align:left}.insr .vl small{display:inline;margin-left:4px}.insr .nm b{font-size:14px}}
 #fEdit .ing .nmw>.pick{position:absolute;left:0;top:calc(100% + 4px);width:max(100%,300px);z-index:50}
@@ -2088,7 +2089,7 @@ html:has(.drw:not([hidden])) .titob{display:none!important}main{padding-bottom:9
 <section class="view" id="v-fichas">
   <div class="head"><div><h1 id="fTitle"></h1><p>Toque num produto pronto para ver a ficha e o que fazer para ele bater a meta.</p></div><button type="button" class="btn ghost sm exp" id="fExp"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg> Exportar fichas</button></div>
   <div id="fTabs"></div><div class="fbar"><div class="fchips" id="fChips" role="tablist" aria-label="Filtrar produtos prontos"></div>
-    <label class="fmeta"><span>Meta de CMV <b id="metaV"></b></span><input type="range" id="meta" min="22" max="40" step="1" aria-label="Meta de CMV em porcentagem"></label></div>
+    <label class="fmeta"><span>Meta de CMV <b id="metaV"></b></span><input type="range" id="meta" min="22" max="40" step="1" aria-label="Meta de CMV em porcentagem"></label><div class="metacn" id="metaCn" role="group" aria-label="Meta por canal"></div></div>
   <div class="fichas" id="fichas"></div>
   <div class="drw" id="fDrw" hidden><div class="drw-bg" data-close></div><aside class="drw-p" role="dialog" aria-modal="true" aria-label="Ficha técnica"><button type="button" class="drw-x" data-close aria-label="Fechar">✕</button><div id="fEdit"></div></aside></div>
 </section>
@@ -3519,7 +3520,10 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-ljfcsv]');
 /* fichas: em quais lojas */
 function ljFichaH(c,p){if(!ljOn(c))return '';const V=ljVen(c),S=p.lj||[];
   return `<div class="fcnw"><span class="lb">Em quais lojas é vendido</span><div class="yn fcn ljfc" role="group" aria-label="Em quais lojas"><button type="button" data-fljp="" aria-pressed="${!S.length}">Em todas</button>${V.map(x=>`<button type="button" data-fljp="${x.id}" aria-pressed="${S.includes(x.id)}">${esc(ljNm(x))}</button>`).join('')}</div><p class="note">${S.length?'Só aparece na lista dessas lojas.':'Toque nas lojas para escolher. Sem escolha, vale para todas.'}</p></div>`}
-const metaOf=(c,p)=>{const s=st(c),M=s.metaL||{};if(!ljOn(c))return s.meta;if(fLj&&M[fLj])return M[fLj];const L=p&&p.lj&&p.lj.length===1?p.lj[0]:'';return L&&M[L]?M[L]:s.meta};const metaCur=c=>{const s=st(c);return ljOn(c)&&fLj?((s.metaL||{})[fLj]||s.meta):s.meta};
+const mCnK=()=>['salao','delivery','mkt'].includes(fFil)?fFil:'';const mLjK=(c,p)=>{if(!ljOn(c))return '*';if(fLj)return fLj;const L=p&&p.lj&&p.lj.length===1?p.lj[0]:'';return L||'*'};
+const metaBase=(c,p)=>{const s=st(c),M=s.metaL||{};if(!ljOn(c))return s.meta;if(fLj&&M[fLj])return M[fLj];const L=p&&p.lj&&p.lj.length===1?p.lj[0]:'';return L&&M[L]?M[L]:s.meta};
+const metaOf=(c,p)=>{const s=st(c),C=s.metaC||{},cn=(p&&p.cn)||mCnK();if(cn){const L=mLjK(c,p),v=(C[L]||{})[cn]??(C['*']||{})[cn];if(v)return v}return metaBase(c,p)};
+const metaCur=c=>{const s=st(c),cn=mCnK();if(cn){const C=s.metaC||{},L=ljOn(c)&&fLj?fLj:'*',v=(C[L]||{})[cn]??(C['*']||{})[cn];if(v)return v}return ljOn(c)&&fLj?((s.metaL||{})[fLj]||s.meta):s.meta};
 const ljPOk=(c,p)=>!fLj||!ljOn(c)||!(p.lj&&p.lj.length)||p.lj.includes(fLj);
 /* estoque: transferências */
 function ljTrfV(c,E){const J=ljS(c),O=J.L.filter(x=>x.id!=='p'),T=ljTf;if(!T.lj||!O.some(x=>x.id===T.lj))T.lj=(O.find(x=>x.tp==='unidade'||x.tp==='cd')||O[0]||{}).id||'';
@@ -5374,8 +5378,9 @@ function lstHTML(btn,ph,rows,foot){return `<div class="inslist"><div class="insh
 function rowHTML(at,n,tag,tc,vl,sm,vc,ft){return `<button type="button" class="insr" ${at}>${avHTML(ft,n)}<span class="nm"><b>${esc(n)}</b><em class="ctag ${tc||''}">${tag}</em></span><span class="vl ${vc||''}">${vl}<small>${sm}</small></span><span class="ch" aria-hidden="true">›</span></button>`}
 const lstBind=()=>{const qi=$('#lstQ');if(qi)qi.oninput=()=>{fQ=qi.value;const pos=qi.selectionStart;fichas();const n=$('#lstQ');n.focus();n.setSelectionRange(pos,pos)}};
 function fichas(){
-  try{eInsSync(user.c)}catch(e){console.error(e)}const c=user.c,s=st(c);$('#meta').value=metaCur(c);$('#metaV').textContent=metaCur(c)+'%'+(ljOn(c)?(fLj?' · '+esc((ljS(c).L.find(y=>y.id===fLj)?ljNm(ljS(c).L.find(y=>y.id===fLj)):'')):' · todas as lojas'):'');$('#meta').closest('.fmeta').hidden=!(fTab==='pratos'||fTab==='combos');
+  try{eInsSync(user.c)}catch(e){console.error(e)}const c=user.c,s=st(c);$('#meta').value=metaCur(c);$('#metaV').textContent=metaCur(c)+'%'+(mCnK()?' · '+(mCnK()==='mkt'?'iFood':FCN[mCnK()]):'')+(ljOn(c)?(fLj?' · '+esc((ljS(c).L.find(y=>y.id===fLj)?ljNm(ljS(c).L.find(y=>y.id===fLj)):'')):' · todas as lojas'):'');$('#meta').closest('.fmeta').hidden=!(fTab==='pratos'||fTab==='combos');
   const P=s.pratos.map((p,i)=>({p,i,cm:custo(p)/p.p*100,mt:metaOf(c,p)})),ac=P.filter(x=>x.cm>x.mt);
+  {const mc=$('#metaCn');if(mc){const C=s.metaC||{},L=ljOn(c)&&fLj?fLj:'*',sh=fTab==='pratos';mc.hidden=!sh;mc.innerHTML=sh?'<span class="lb">Meta por canal</span>'+FCNS.map(k=>{const v=(C[L]||{})[k]??(C['*']||{})[k];return `<button type="button" data-mcn="${k}" aria-pressed="${fFil===k}">${k==='mkt'?'iFood':FCN[k]} <b>${v||metaBase(c,null)}%</b></button>`}).join('')+(mCnK()?'<span class="mch">Mexa na barra para mudar a meta só deste canal.</span>':''):''}}
   $('#fTitle').textContent=!P.length?'Seus produtos prontos':ac.length?`${ac.length} de ${P.length} produtos prontos acima da meta de CMV`:`Todos os ${P.length} produtos prontos dentro da meta`;
   prodSync(c);const IN=Object.values(insS(c));
   if(fTab!=='pratos'){$('#fTitle').textContent=fTab==='prod'?'Sua produção própria':fTab==='insumos'?`Seus insumos`:fTab==='combos'?'Seus combos':'Suas promoções';$('#fTitle').nextElementSibling.textContent=fTab==='prod'?'O que você mesmo prepara, como maionese, molhos e massas. Vira insumo para usar nos produtos.':fTab==='insumos'?'Cadastre do jeito que você compra. O portal converte para a receita.':fTab==='combos'?'Junte produtos prontos e veja o CMV e quanto sobra do combo.':'Escolha a força da promoção e veja se ela vale a pena.'}else $('#fTitle').nextElementSibling.textContent='Toque num produto pronto para ver a ficha, o CMV e quanto sobra de cada venda.';
@@ -5515,14 +5520,14 @@ const FCN={salao:'Salão',delivery:'Delivery próprio',mkt:'Marketplace'},FCNS=[
 /* ===== Imagem da ficha para a equipe (sem custos) ===== */
 let fMpT=null;document.addEventListener('input',e=>{if(e.target.id!=='fMp'||!user||!user.c)return;const p0=curRec(user.c);if(!p0)return;p0.mp=e.target.value;clearTimeout(fMpT);fMpT=setTimeout(()=>save(user.c),600)});
 document.addEventListener('click',e=>{if(e.target.closest('#fImg')&&user&&user.c){const p0=curRec(user.c);if(p0){const m=$('#fMp');if(m)p0.mp=m.value;fichaImg(user.c,p0,drwMode==='prod')}}});
-const ldImg=src=>new Promise(r=>{if(!src)return r(null);const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src});
+const ldImg=async src=>{if(!src)return null;if(src.startsWith('sb:'))src=await mdUrl(src).catch(()=>'');if(!src)return null;return new Promise(r=>{const i=new Image();if(/^https?:/.test(src)&&!src.startsWith(location.origin))i.crossOrigin='anonymous';i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src})};
 function cvWrap(x,t,w){const W=String(t).split(/\s+/),L=[];let l='';W.forEach(p=>{const tt=l?l+' '+p:p;if(x.measureText(tt).width>w&&l){L.push(l);l=p}else l=tt});if(l)L.push(l);return L}
 async function fichaImg(c,p,prod){try{await Promise.all(['800 60px Sora','700 30px Sora','500 28px Manrope','700 28px Manrope'].map(f=>document.fonts.load(f)))}catch(e){}
   const NAV='#2F4156',DK='#1F2D3D',BG='#F5EFEB',TL='#567C8D',MUT='#5E6670',W=1080,PAD=64;
-  const ing=p.ing.concat(p.embOn&&p.ei?p.ei:[]).filter(g=>g[0]&&g[2]>0).map(g=>{const du=dUn(g);return {n:g[0],q:nf(g[2]/UF[du][1]),u:du}});
+  const ing=p.ing.concat(p.embOn&&p.ei?p.ei:[]).filter(g=>g[0]&&g[2]>0).map(g=>{const du=dUn(g);return {n:g[0],q:nf(g[2]/UF[du][1]),u:uN(du)}});
   const steps=String(p.mp||'').split(/\n+/).map(t=>t.trim().replace(/^\d+[\.\)\-]\s*/,'')).filter(Boolean);
-  const m=document.createElement('canvas').getContext('2d');m.font='800 60px Sora';const tl=cvWrap(m,p.n,W-PAD*2-(p.foto?230:0));m.font='500 28px Manrope';const SL=steps.map(t=>cvWrap(m,t,W-PAD*2-70));
-  const hHead=150,hTit=Math.max(tl.length*70+112,p.foto?270:0),hIng=70+ing.length*64+20,hMp=steps.length?90+SL.reduce((a,l)=>a+l.length*38+22,0):0,hFt=120,H=hHead+hTit+hIng+hMp+hFt+40;
+  const m=document.createElement('canvas').getContext('2d');m.font='800 60px Sora';const tl=cvWrap(m,p.n,W-PAD*2-(p.foto?300:0));m.font='500 28px Manrope';const SL=steps.map(t=>cvWrap(m,t,W-PAD*2-70));
+  const hHead=150,hTit=Math.max(tl.length*70+112,p.foto?330:0),hIng=70+ing.length*64+20,hMp=steps.length?90+SL.reduce((a,l)=>a+l.length*38+22,0):0,hFt=120,H=hHead+hTit+hIng+hMp+hFt+40;
   const cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');
   x.fillStyle=BG;x.fillRect(0,0,W,H);
   // cabeçalho
@@ -5533,7 +5538,7 @@ async function fichaImg(c,p,prod){try{await Promise.all(['800 60px Sora','700 30
   let y=hHead+70;x.fillStyle=DK;x.font='800 60px Sora';tl.forEach(l=>{x.fillText(l,PAD,y);y+=70});
   const tags=[prod?`Rende ${nf(p.rq)} ${p.ru}`:(p.cn?FCN[p.cn]:p.cn===''?'':''),`${ing.length} ingrediente${ing.length!==1?'s':''}`].filter(Boolean);
   x.font='700 24px Manrope';let tx=PAD;y-=22;tags.forEach(t=>{const tw=x.measureText(t).width+36;x.fillStyle='#fff';x.beginPath();x.roundRect(tx,y,tw,44,22);x.fill();x.strokeStyle='#D9D2CB';x.lineWidth=2;x.stroke();x.fillStyle=TL;x.fillText(t,tx+18,y+30);tx+=tw+12});
-  if(p.foto){const im=await ldImg(p.foto);if(im){const S=210,cx=W-PAD-S,cy=hHead+36;x.save();x.beginPath();x.roundRect(cx,cy,S,S,28);x.clip();x.drawImage(im,cx,cy,S,S);x.restore();x.strokeStyle='#fff';x.lineWidth=6;x.beginPath();x.roundRect(cx,cy,S,S,28);x.stroke()}}
+  if(p.foto){const im=await ldImg(p.foto);if(im){const S=270,cx=W-PAD-S,cy=hHead+36;x.save();x.beginPath();x.roundRect(cx,cy,S,S,28);x.clip();{const iw=im.naturalWidth||S,ih=im.naturalHeight||S,k=Math.min(iw,ih);x.drawImage(im,(iw-k)/2,(ih-k)/2,k,k,cx,cy,S,S)}x.restore();x.strokeStyle='#fff';x.lineWidth=6;x.beginPath();x.roundRect(cx,cy,S,S,28);x.stroke()}}
   y=hHead+hTit;
   // ingredientes
   const sec=(t,yy)=>{x.fillStyle=TL;x.font='700 22px Manrope';x.fillText(t,PAD,yy);x.fillStyle='#D9D2CB';x.fillRect(PAD+x.measureText(t).width+16,yy-8,W-PAD*2-x.measureText(t).width-16,2)};
@@ -5614,6 +5619,7 @@ function ficha(){
     <div class="fmpw"><label for="fMp">Modo de preparo <span class="note">(vai na imagem para a equipe; um passo por linha)</span></label><textarea id="fMp" rows="4" placeholder="Ex.:\nSelar o blend 2 min de cada lado\nQueijo por cima e abafar 30 s\nMontar: pão, molho, blend, salada">${esc(p0.mp||'')}</textarea></div>
     <div class="fxsv"><button class="btn" id="saveF" type="button">Salvar</button><button class="btn ghost sm fimgb" id="fImg" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 16l5-5 4 4 3-3 6 6M15 9h.01"/></svg>Imagem para a equipe</button><button class="btn ghost sm" id="delF" type="button">Excluir produção</button></div>`}
 }
+document.addEventListener('click',e=>{const b=e.target.closest('[data-mcn]');if(!b)return;const k=b.dataset.mcn;fFil=fFil===k?'todos':k;fichas()});
 $('#fTabs').onclick=$('#fChips').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.t){if(fTab!==b.dataset.t){fQ='';const F=$('#fichas');F.classList.add('anim');clearTimeout(F._a);F._a=setTimeout(()=>F.classList.remove('anim'),900)}fTab=b.dataset.t}else if(b.dataset.flj!=null)fLj=b.dataset.flj;else if(b.dataset.f)fFil=b.dataset.f;fichas()};
 $('#fichas').onclick=e=>{const b=e.target.closest('button');if(!b)return;const c=user.c,s=st(c);if(b.dataset.cat!=null){fCat=b.dataset.cat;fichas();return}if(b.dataset.prod){abrirProd(+b.dataset.prod);return}if(b.id==='novoProd'){prodS(c).push({n:'Nova produção',rq:1,ru:'kg',ing:[['','kg',0,0]]});save(c);fichas();abrirProd(prodS(c).length-1);return}
   if(b.dataset.pr){abrirPr(+b.dataset.pr);return}if(b.id==='novoPr'){const P=s.pratos[0];prS(c).push({alvo:P?P.n:'',pp:P?+r90(P.p*.85).toFixed(2):10,ate:iso(addD(7)),nv:1});save(c);fichas();abrirPr(prS(c).length-1);return}
@@ -5677,7 +5683,7 @@ $('#fEdit').onclick=e=>{const c=user.c,s=st(c),p=curRec(c);
   else if(e.target.id==='saveF'){const nm=($('#fN')||{}).value;save(c);fecharFicha();fichas();miniOk((drwMode==='prod'?'Receita':'Ficha')+' salva'+(nm?': '+nm.trim():''));return}
   else if(e.target.id==='delF'){if(drwMode==='prod'){prodS(c).splice(curProd,1);curProd=0}else{s.pratos.splice(curFicha,1);curFicha=0}save(c);fecharFicha();fichas()}
   else{const b=e.target.closest('.x');if(b){p.ing.splice(+b.dataset.j,1);save(c);fichas()}}};
-$('#meta').oninput=e=>{const c=user.c,s=st(c);if(ljOn(c)&&fLj){s.metaL=s.metaL||{};s.metaL[fLj]=+e.target.value}else s.meta=+e.target.value;save(c);fichas()};
+$('#meta').oninput=e=>{const c=user.c,s=st(c);const cn=mCnK();if(cn){s.metaC=s.metaC||{};const L=ljOn(c)&&fLj?fLj:'*';(s.metaC[L]=s.metaC[L]||{})[cn]=+e.target.value}else if(ljOn(c)&&fLj){s.metaL=s.metaL||{};s.metaL[fLj]=+e.target.value}else s.meta=+e.target.value;save(c);fichas()};
 $('#fExp').onclick=()=>{if(fTab==='eng'){engExp(user.c);return}if(fTab==='ifood'){ifdExp(ifdModel(user.c));return}const c=user.c,s=st(c),q=v=>'"'+String(v).replace(/"/g,'""')+'"',n=v=>String(+(+v).toFixed(2)).replace('.',',');
   const R=[['Produto pronto','Preço de venda','Insumo','Unidade','Quantidade','Custo unitário','Total do insumo','Custo do produto pronto','CMV %','Meta %']];
   s.pratos.forEach(p=>{const ct=custo(p);(p.embOn?ingAll(p):p.ing).forEach(g=>R.push([p.n,n(p.p),g[0],g[1],n(g[2]),n(g[3]),n(g[2]*g[3]),n(ct),n(ct/p.p*100),s.meta]))});
@@ -7065,7 +7071,7 @@ document.addEventListener('click',async e=>{if(!e.target.closest('[data-instalar
   const ios=/iphone|ipad|ipod/i.test(navigator.userAgent),m=document.createElement('div');m.className='instm';m.innerHTML=`<div class="instc" role="dialog" aria-label="Instalar o app"><h3>Instalar o Código 79</h3>${ios?'<ol><li>No Safari, toque no botão <b>Compartilhar</b> (o quadrado com a seta para cima).</li><li>Toque em <b>Adicionar à Tela de Início</b>.</li><li>Toque em <b>Adicionar</b>.</li></ol>':'<ol><li>Abra o menu do navegador (os 3 pontinhos).</li><li>Toque em <b>Instalar app</b> ou <b>Adicionar à tela inicial</b>.</li><li>Confirme.</li></ol>'}<p>Depois é só abrir pelo ícone, como qualquer aplicativo.</p><button type="button" class="btn" data-instx>Entendi</button></div>`;document.body.appendChild(m);m.addEventListener('click',ev=>{if(ev.target===m||ev.target.closest('[data-instx]'))m.remove()})});
 if(REAL)window.C79APP=APPM;
 /* aviso de versão nova: compara com /version.json (sem cache) */
-const C79_BUILD='20261212050742';
+const C79_BUILD='20261212052238';
 async function verCheck(){if(!REAL)return;try{const r=await fetch('/version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();if(j&&j.b&&j.b!==C79_BUILD&&!document.querySelector('.verbar')){document.body.insertAdjacentHTML('beforeend','<div class="verbar" role="status"><span>Tem uma versão nova do portal</span><button type="button" data-verup>Atualizar agora</button></div>')}}catch(e){}}
 document.addEventListener('click',async e=>{if(!e.target.closest('[data-verup]'))return;try{if(navigator.serviceWorker){const R=await navigator.serviceWorker.getRegistrations();await Promise.all(R.map(x=>x.update().catch(()=>{})))}if(window.caches){const K=await caches.keys();await Promise.all(K.map(k=>caches.delete(k)))}}catch(er){}location.reload()});
 setTimeout(verCheck,4000);setInterval(verCheck,5*60*1000);addEventListener('focus',()=>verCheck());
