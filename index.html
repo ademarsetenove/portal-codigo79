@@ -2235,7 +2235,7 @@ html:has(.drw:not([hidden])) .titob{display:none!important}main{padding-bottom:9
       <h2>Cadastrar cliente</h2><p class="sub">Ao fechar com um cliente, cadastre aqui. O portal gera um código de acesso para você enviar a ele.</p>
       <form id="fAdd" novalidate>
         <div class="field"><label for="aNome">Nome do restaurante</label><input id="aNome"></div>
-        <div class="row"><div class="field"><label for="aCnpj">CNPJ</label><input id="aCnpj" inputmode="numeric" maxlength="18" placeholder="00.000.000/0000-00"></div><div class="field"><label for="aCid">Cidade</label><input id="aCid" placeholder="Fortaleza, CE"></div></div>
+        <div class="row"><div class="field"><label for="aCnpj">CNPJ</label><input id="aCnpj" inputmode="numeric" maxlength="18" placeholder="00.000.000/0000-00"></div><div class="field"><label for="aCid">Cidade</label><input id="aCid" placeholder="Campina Grande, PB"></div></div>
         <div class="row"><div class="field"><label for="aDono">Nome do dono</label><input id="aDono" placeholder="Ex.: Bruna"></div><div class="field"><label for="aWpp">WhatsApp do dono</label><input id="aWpp" inputmode="tel" placeholder="(85) 99999-9999"></div></div>
         <div class="field"><label>Tipo de acompanhamento</label><div class="seg2" id="aTipo"><button type="button" aria-pressed="true" data-v="Mentoria">Mentoria</button><button type="button" aria-pressed="false" data-v="Consultoria">Consultoria</button></div></div>
         <div class="row"><div class="field"><label for="aVal">Valor mensal (R$)</label><input id="aVal" inputmode="decimal" placeholder="1.500,00"></div><div class="field"><label for="aDia">Dia do pagamento</label><input id="aDia" inputmode="numeric" maxlength="2" placeholder="10"></div></div>
@@ -6171,9 +6171,32 @@ $('#fAdd').onsubmit=e=>{e.preventDefault();const n=$('#aNome').value.trim(),cn=$
   if(!n){er.textContent='Informe o nome do restaurante.';return}
   if(!validCnpj(cn)){er.textContent='CNPJ inválido. Confira os dígitos.';return}
   if(CLIENTES.some(c=>c.cnpj===digits(cn))){er.textContent='Este CNPJ já está cadastrado.';return}
+  if(user&&user.real&&SB){aReal(e.target,n,digits(cn),er);return}
   const cid=$('#aCid').value.trim(),c=novoCliente(n,cid,digits(cn));if($('#aDono').value.trim())c.dono=$('#aDono').value.trim();{const C=consS();C.ctr=C.ctr||{};C.ctr[c.cnpj]={tipo:$('#aTipo [aria-pressed=true]').dataset.v,valor:num($('#aVal').value)||0,dia:Math.min(28,Math.max(1,+$('#aDia').value||10)),forma:$('#aForma').value,wpp:digits($('#aWpp').value),ini:iso(now),meses:+$('#aMes').value||12,pg:{}};consSave()}NOVOS.push({n,cid,cnpj:c.cnpj,code:ACC[c.cnpj].code});LS.set('c79-novos',NOVOS);saveAcc();
   e.target.reset();consultor();if(typeof clientes==='function'&&$('#v-clientes').classList.contains('on'))clientes();er.innerHTML=`<span class="up">${esc(n)} cadastrado. Envie ao dono o código <b class="code">${esc(ACC[c.cnpj].code)}</b>. Ele entra em Primeiro acesso, informa o CNPJ e esse código, e cria a senha.</span>`};
 
+
+/* cadastro direto pelo consultor (modo real): pedido + liberação + código */
+async function aReal(f,n,cn,er){const dono=$('#aDono').value.trim(),wa=digits($('#aWpp').value),raw=$('#aCid').value.trim();
+  const m=raw.match(/^(.*?)[\s,\/-]+([A-Za-z]{2})$/),cid=(m?m[1]:raw).trim(),uf=m?m[2].toUpperCase():'';
+  if(cid.length<2){er.textContent='Informe a cidade (ex.: Campina Grande, PB).';return}
+  if(dono.length<2){er.textContent='Informe o nome do dono.';return}
+  if(wa.length<10||wa.length>13){er.textContent='Confira o WhatsApp do dono, com DDD.';return}
+  const tipo=$('#aTipo [aria-pressed=true]').dataset.v,bt=f.querySelector('[type=submit]');bt.disabled=true;er.innerHTML='<span class="note">Cadastrando...</span>';
+  const fim=t=>{bt.disabled=false;er.textContent=t};
+  try{const r1=await SB.rpc('pedir_acesso',{p:{cnpj:cn,nome:n,cidade:cid,uf,dono,whatsapp:wa,obs:'Cadastrado pelo consultor ('+tipo+')'}});
+    if(r1.error)return fim('Não consegui cadastrar agora. Confira os dados e tente de novo, por favor.');
+    if(r1.data==='ja_tem')return fim('Este CNPJ já tem acesso ao portal.');
+    const r2=await SB.from('pedidos_acesso').select('id').eq('cnpj',cn).eq('status','pendente').order('criado_em',{ascending:false}).limit(1);
+    const id=r2.data&&r2.data[0]&&r2.data[0].id;if(!id)return fim('O cadastro foi feito, mas não achei o pedido. Libere em Pedidos de acesso, por favor.');
+    const r3=await SB.rpc('liberar_acesso',{p_id:+id,p_plano:'consultoria'});if(r3.error)return fim('O cadastro foi feito, mas não consegui liberar. Libere em Pedidos de acesso, por favor.');
+    const cod=r3.data.codigo;
+    if(tipo==='Mentoria')await SB.rpc('consultor_lib_set',{p_cnpj:cn,p_lib:LIBP.mentoria});
+    const K={tipo,valor:num($('#aVal').value)||0,dia:Math.min(28,Math.max(1,+$('#aDia').value||10)),forma:$('#aForma').value,wpp:wa,ini:iso(now),meses:+$('#aMes').value||12,pg:{}};
+    f.reset();bt.disabled=false;try{await consLoadReal()}catch(x){}{const C=consS();C.ctr=C.ctr||{};C.ctr[cn]=K;consSave()}pdLoad();consultor();if(typeof clientes==='function'&&$('#v-clientes').classList.contains('on'))clientes();
+    const msg=pdMsg(n,dono,cod,cn),tel=(wa.length<=11?'55':'')+wa;
+    er.innerHTML=`<span class="up">${esc(n)} cadastrado${tipo==='Mentoria'?', já com o que a Mentoria usa liberado':''}. Código de primeiro acesso: <b class="code">${esc(cod)}</b></span><span class="pdb" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><a class="btn sm" target="_blank" rel="noopener" href="https://wa.me/${tel}?text=${encodeURIComponent(msg)}">Mandar no WhatsApp</a><button type="button" class="btn ghost sm" data-copy="${esc(msg)}">Copiar mensagem</button></span>`;
+  }catch(x){fim('Não consegui cadastrar agora. Tente de novo, por favor.')}}
 
 /* ===== backstage do consultor ===== */
 function consS(){if(!consS.o){consS.o=LS.get('c79-cons',null)||{disp:{1:[9,10,11,14,15,16],2:[9,10,11,14,15,16],3:[9,10,11,14,15,16],4:[9,10,11,14,15,16],5:[9,10,11,14,15],6:[9,10]},notas:{}}}return consS.o}
