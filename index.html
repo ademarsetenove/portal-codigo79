@@ -193,7 +193,7 @@ button{cursor:pointer}
 .reft{position:fixed;top:14px;right:18px;z-index:80;display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 13px Manrope,sans-serif;border-radius:999px;padding:8px 14px;cursor:pointer;box-shadow:0 6px 18px -8px rgba(31,45,61,.35)}.reft svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}.reft.on svg{animation:refsp .8s linear infinite}
 @media(min-width:901px){.who .refb{display:none}}@media(max-width:900px){.reft{display:none}.who .refb span{display:none}.who .refb{padding:7px 8px}}
 html[data-theme=dark] .reft,.app.out ~ .reft{display:none}
-.pww{position:relative}.pww input{padding-right:84px!important}.pweye{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:none;font:inherit;font-size:13px;font-weight:700;color:var(--b2);cursor:pointer;padding:6px 8px}
+.pww{position:relative}.pww input{padding-right:136px!important}.pweye{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:none;font:inherit;font-size:13px;font-weight:700;color:var(--b2);cursor:pointer;padding:6px 8px}
 .pwr{list-style:none;margin:-4px 0 14px;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:4px 14px;font-size:13px}.pwr li{display:flex;align-items:center;gap:6px;color:var(--mut)}.pwr li::before{content:"";width:14px;height:14px;border-radius:50%;border:1.5px solid currentColor;flex:none}
 .pwr li.pwf::before{display:none}.pwr li.ok{color:#2E7D5B;font-weight:600}.pwr li.ok::before{background:#2E7D5B;border-color:#2E7D5B;box-shadow:inset 0 0 0 3px var(--card)}.pwr .pwf{grid-column:1/-1;height:6px;border-radius:9px;background:var(--line);overflow:hidden;margin-bottom:4px}.pwr .pwf i{display:block;height:100%;border-radius:9px;transition:width .25s,background .25s}
 html[data-theme=dark] .pwr li.ok{color:#7FD1A8}html[data-theme=dark] .pwr li.ok::before{background:#7FD1A8;border-color:#7FD1A8}html[data-theme=dark] .pweye{color:#C8D9E6}
@@ -2039,7 +2039,7 @@ html:has(.drw:not([hidden])) .titob{display:none!important}main{padding-bottom:9
       <form id="fLogin" novalidate>
         <div class="field"><label for="cnpj">CNPJ</label><input id="cnpj" inputmode="numeric" autocomplete="username" placeholder="00.000.000/0000-00" maxlength="18"></div>
         <div class="field" id="gUserF" hidden><label for="gUser">Seu código de gerente</label><input id="gUser" autocomplete="username" autocapitalize="characters" maxlength="8" placeholder="Ex.: G79-AB12" style="text-transform:uppercase;letter-spacing:.08em"></div>
-        <div class="field"><label for="senha">Senha</label><input id="senha" type="password" autocomplete="current-password" placeholder="Sua senha"><button type="button" class="esq" id="esq">Esqueci minha senha</button></div>
+        <div class="field"><label for="senha">Senha</label><div class="pww"><input id="senha" type="password" autocomplete="current-password" placeholder="Sua senha"><button type="button" class="pweye" data-pweye="senha" aria-label="Mostrar a senha">Mostrar senha</button></div><button type="button" class="esq" id="esq">Esqueci minha senha</button></div>
         <div class="err" id="lErr" role="alert"></div>
         <button class="btn" type="submit" style="width:100%">Entrar</button>
       </form>
@@ -2053,7 +2053,7 @@ html:has(.drw:not([hidden])) .titob{display:none!important}main{padding-bottom:9
       <form id="fPrim" novalidate>
         <div class="field"><label for="pCnpj">CNPJ do restaurante</label><input id="pCnpj" inputmode="numeric" placeholder="00.000.000/0000-00" maxlength="18"></div>
         <div class="field"><label for="pCod" id="pCodL">Código de acesso</label><input id="pCod" autocomplete="off" autocapitalize="characters" placeholder="Ex.: C79-AB12" maxlength="8" style="text-transform:uppercase;letter-spacing:.08em"></div>
-        <div class="row"><div class="field"><label for="pS1">Crie uma senha</label><div class="pww"><input id="pS1" type="password" autocomplete="new-password" placeholder="Ex.: Burger@2026" data-pwr="pS1R"><button type="button" class="pweye" data-pweye="pS1" aria-label="Mostrar a senha">Mostrar</button></div></div><div class="field"><label for="pS2">Repita a senha</label><input id="pS2" type="password" autocomplete="new-password"></div></div>
+        <div class="row"><div class="field"><label for="pS1">Crie uma senha</label><div class="pww"><input id="pS1" type="password" autocomplete="new-password" placeholder="Ex.: Burger@2026" data-pwr="pS1R"><button type="button" class="pweye" data-pweye="pS1" aria-label="Mostrar a senha">Mostrar senha</button></div></div><div class="field"><label for="pS2">Repita a senha</label><input id="pS2" type="password" autocomplete="new-password"></div></div>
         <ul class="pwr" id="pS1R" aria-live="polite"></ul>
         <div class="err" id="pErr" role="alert"></div>
         <button class="btn" type="submit" style="width:100%">Ativar meu acesso</button>
@@ -2066,7 +2066,7 @@ html:has(.drw:not([hidden])) .titob{display:none!important}main{padding-bottom:9
       <p class="note" style="margin:10px 0 20px;font-size:15px" id="cTxt">Entre com a sua senha de consultor.</p>
       <form id="fCons" novalidate>
         <div class="field" id="cCodF" hidden><label for="cCod">Código de consultor</label><input id="cCod" autocomplete="off" autocapitalize="characters" placeholder="Ex.: C79-AB12CD34" maxlength="12" style="text-transform:uppercase;letter-spacing:.08em"></div>
-        <div class="field"><label for="cS1" id="cS1L">Senha</label><div class="pww"><input id="cS1" type="password" autocomplete="current-password" data-pwr="cS1R"><button type="button" class="pweye" data-pweye="cS1" aria-label="Mostrar a senha">Mostrar</button></div></div>
+        <div class="field"><label for="cS1" id="cS1L">Senha</label><div class="pww"><input id="cS1" type="password" autocomplete="current-password" data-pwr="cS1R"><button type="button" class="pweye" data-pweye="cS1" aria-label="Mostrar a senha">Mostrar senha</button></div></div>
         <div class="field" id="cS2F" hidden><label for="cS2">Repita a senha</label><input id="cS2" type="password" autocomplete="new-password"></div>
         <ul class="pwr" id="cS1R" hidden aria-live="polite"></ul>
         <div class="err" id="cErr" role="alert"></div>
@@ -2918,7 +2918,7 @@ const senhaMsg=s=>{const f=PWR.find(r=>!r[2](s));return f?'Sua senha precisa ter
 function pwRender(inp){const L=document.getElementById(inp.dataset.pwr);if(!L)return;const v=inp.value,n=PWR.filter(r=>r[2](v)).length,cl=['#C0392B','#C0392B','#C47A1C','#C47A1C','#567C8D','#2E7D5B'][n];
   L.innerHTML=`<li class="pwf" aria-hidden="true"><i style="width:${n/PWR.length*100}%;background:${cl}"></i></li>`+PWR.map(r=>`<li class="${r[2](v)?'ok':''}">${r[1]}</li>`).join('')}
 document.addEventListener('input',e=>{if(e.target.dataset&&e.target.dataset.pwr){pwRender(e.target);const er=e.target.closest('form')?.querySelector('.err');if(er)er.textContent=''}});
-document.addEventListener('click',e=>{const b=e.target.closest('[data-pweye]');if(!b)return;const i=document.getElementById(b.dataset.pweye);if(!i)return;const sh=i.type==='password';i.type=sh?'text':'password';b.textContent=sh?'Esconder':'Mostrar';b.setAttribute('aria-label',sh?'Esconder a senha':'Mostrar a senha')});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-pweye]');if(!b)return;const i=document.getElementById(b.dataset.pweye);if(!i)return;const sh=i.type==='password';i.type=sh?'text':'password';b.textContent=sh?'Esconder senha':'Mostrar senha';b.setAttribute('aria-label',sh?'Esconder a senha':'Mostrar a senha')});
 setTimeout(()=>document.querySelectorAll('input[data-pwr]').forEach(pwRender),0);
 
 /* ===== Cadastro pelo link (pedido do Ademar, 08/12) ===== */
@@ -7324,7 +7324,7 @@ document.addEventListener('click',async e=>{if(!e.target.closest('[data-instalar
   const ios=/iphone|ipad|ipod/i.test(navigator.userAgent),m=document.createElement('div');m.className='instm';m.innerHTML=`<div class="instc" role="dialog" aria-label="Instalar o app"><h3>Instalar o Código 79</h3>${ios?'<ol><li>No Safari, toque no botão <b>Compartilhar</b> (o quadrado com a seta para cima).</li><li>Toque em <b>Adicionar à Tela de Início</b>.</li><li>Toque em <b>Adicionar</b>.</li></ol>':'<ol><li>Abra o menu do navegador (os 3 pontinhos).</li><li>Toque em <b>Instalar app</b> ou <b>Adicionar à tela inicial</b>.</li><li>Confirme.</li></ol>'}<p>Depois é só abrir pelo ícone, como qualquer aplicativo.</p><button type="button" class="btn" data-instx>Entendi</button></div>`;document.body.appendChild(m);m.addEventListener('click',ev=>{if(ev.target===m||ev.target.closest('[data-instx]'))m.remove()})});
 if(REAL)window.C79APP=APPM;
 /* aviso de versão nova: compara com /version.json (sem cache) */
-const C79_BUILD='20261213032540';
+const C79_BUILD='20261213032923';
 async function verCheck(){if(!REAL)return;try{const r=await fetch('/version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();if(j&&j.b&&j.b!==C79_BUILD&&!document.querySelector('.verbar')){document.body.insertAdjacentHTML('beforeend','<div class="verbar" role="status"><span>Tem uma versão nova do portal</span><button type="button" data-verup>Atualizar agora</button></div>')}}catch(e){}}
 document.addEventListener('click',async e=>{if(!e.target.closest('[data-verup]'))return;try{if(navigator.serviceWorker){const R=await navigator.serviceWorker.getRegistrations();await Promise.all(R.map(x=>x.update().catch(()=>{})))}if(window.caches){const K=await caches.keys();await Promise.all(K.map(k=>caches.delete(k)))}}catch(er){}location.reload()});
 setTimeout(verCheck,4000);setInterval(verCheck,5*60*1000);addEventListener('focus',()=>verCheck());
