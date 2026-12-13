@@ -544,9 +544,9 @@ main .view.on .head{position:relative}main .view.on .head::after{content:"";posi
 .esprev.on{transform:scale(1);opacity:1}.esprev img{width:100%;height:100%;object-fit:cover;display:block}
 #v-estoque .panel:has(.esr2)>.glw{display:none}
 #v-estoque .esr2:hover,#v-estoque .panel:has(.esr2):hover{transform:none!important}
-#v-estoque .esr2.ln{background:linear-gradient(135deg,#E6F0F7 0%,#D5E5F0 100%)!important;border-color:#B7CEDF!important;box-shadow:0 2px 10px -4px rgba(47,65,86,.18)}
-#v-estoque .esr2.ln.on{background:linear-gradient(135deg,#D5E5F0,#C3D9E8)!important}
-#v-estoque .esr2.ln .esftb.vz{background:#fff}
+#v-estoque .panel:has(>.esl2 .esr2){background:linear-gradient(160deg,#D3E3EF 0%,#BCD3E3 100%)!important;border-color:#A9C4D8!important}
+#v-estoque .esl2:has(.esr2){background:transparent!important}
+#v-estoque .esr2.ln{background:#fff!important;box-shadow:0 3px 12px -6px rgba(31,45,61,.3)}
 /* quadriculado em degradê */
 body{background-image:none!important;--grid:rgba(47,65,86,.045)}
 html[data-theme=dark] body{background-image:none!important;--grid:rgba(245,239,235,.04)}
@@ -7400,7 +7400,7 @@ document.addEventListener('click',async e=>{if(!e.target.closest('[data-instalar
   const ios=/iphone|ipad|ipod/i.test(navigator.userAgent),m=document.createElement('div');m.className='instm';m.innerHTML=`<div class="instc" role="dialog" aria-label="Instalar o app"><h3>Instalar o Código 79</h3>${ios?'<ol><li>No Safari, toque no botão <b>Compartilhar</b> (o quadrado com a seta para cima).</li><li>Toque em <b>Adicionar à Tela de Início</b>.</li><li>Toque em <b>Adicionar</b>.</li></ol>':'<ol><li>Abra o menu do navegador (os 3 pontinhos).</li><li>Toque em <b>Instalar app</b> ou <b>Adicionar à tela inicial</b>.</li><li>Confirme.</li></ol>'}<p>Depois é só abrir pelo ícone, como qualquer aplicativo.</p><button type="button" class="btn" data-instx>Entendi</button></div>`;document.body.appendChild(m);m.addEventListener('click',ev=>{if(ev.target===m||ev.target.closest('[data-instx]'))m.remove()})});
 if(REAL)window.C79APP=APPM;
 /* aviso de versão nova: compara com /version.json (sem cache) */
-const C79_BUILD='20261213034911';
+const C79_BUILD='20261213035044';
 async function verCheck(){if(!REAL)return;try{const r=await fetch('/version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();if(j&&j.b&&j.b!==C79_BUILD&&!document.querySelector('.verbar')){document.body.insertAdjacentHTML('beforeend','<div class="verbar" role="status"><span>Tem uma versão nova do portal</span><button type="button" data-verup>Atualizar agora</button></div>')}}catch(e){}}
 document.addEventListener('click',async e=>{if(!e.target.closest('[data-verup]'))return;try{if(navigator.serviceWorker){const R=await navigator.serviceWorker.getRegistrations();await Promise.all(R.map(x=>x.update().catch(()=>{})))}if(window.caches){const K=await caches.keys();await Promise.all(K.map(k=>caches.delete(k)))}}catch(er){}location.reload()});
 setTimeout(verCheck,4000);setInterval(verCheck,5*60*1000);addEventListener('focus',()=>verCheck());
