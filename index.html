@@ -461,6 +461,12 @@ html:not([data-theme=dark]) .liveband .live-grid>.panel{background:#fff;border-c
 .liveband .live-grid{margin-bottom:18px}
 @media(max-width:600px){.liveband{margin-left:-6px;margin-right:-6px;border-radius:18px;padding-top:18px}}
 @media(prefers-reduced-motion:reduce){.lbd i{animation:none}}
+.lvh{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px;padding-top:14px;border-top:1px dashed var(--line)}
+.lvhc{border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:2px}.lvhc span{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.04em}.lvhc b{font-family:Sora,sans-serif;font-size:20px}.lvhc small{font-size:12.5px;color:var(--mut)}
+.lvhc.pk{background:#FDF3E4;border:1px solid #EFD3A6}.lvhc.pk span,.lvhc.pk b{color:#A8620F}.lvhc.fr{background:#EEF4F8;border:1px solid #CFE0EB}.lvhc.fr span,.lvhc.fr b{color:#3D6576}
+.lvhb{grid-column:1/-1;display:flex;align-items:flex-end;gap:3px;height:46px}.lvhb i{flex:1;background:#d9e4ec;border-radius:3px 3px 0 0}.lvhb i.pk{background:#C47A1C}.lvhb i.fr{background:#567C8D}
+.lvhn{grid-column:1/-1;margin:0;font-size:12px;color:var(--mut)}
+@media(max-width:520px){.lvh{grid-template-columns:1fr}}
 /* quadriculado em degradê */
 body{background-image:none!important;--grid:rgba(47,65,86,.045)}
 html[data-theme=dark] body{background-image:none!important;--grid:rgba(245,239,235,.04)}
@@ -6707,11 +6713,18 @@ function liveFat(c){const el=$('#iLive');
       <polyline points="${pc}" fill="none" stroke="var(--b2)" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
       <circle cx="${px(cc.length-1)}" cy="${py(cur)}" r="6" fill="var(--b2)"><animate attributeName="r" values="5;9;5" dur="1.6s" repeatCount="indefinite"/></circle>
       <text x="${W-12}" y="${py(cP[dimP-1])-6}" text-anchor="end">${MN((M+11)%12)}: ${brlK1(cP[dimP-1])}</text>${ticks}</svg></div>
-    <div class="lv-leg"><span><i style="background:var(--b2)"></i>${MN(M)} (este mês)</span><span><i style="background:var(--mut);opacity:.6"></i>${MN((M+11)%12)} (mês anterior)</span></div>`;
+    <div class="lv-leg"><span><i style="background:var(--b2)"></i>${MN(M)} (este mês)</span><span><i style="background:var(--mut);opacity:.6"></i>${MN((M+11)%12)} (mês anterior)</span></div>${lvHorasH(c)}`;
     if(up&&!celebrated){celebrated=true;sessionStorage.setItem('c79-fw-'+c.cnpj+'-'+iso(T),'1');fogos(`Você passou o faturamento de <b>${MN((M+11)%12)}</b> no mesmo período. É o trabalho de vocês aparecendo nos números.`)}
     if(cP[dimP-1]>0&&cur>=cP[dimP-1]&&!sessionStorage.getItem('c79-fwm-'+c.cnpj+'-'+M)){sessionStorage.setItem('c79-fwm-'+c.cnpj+'-'+M,'1');fogos(`Recorde: você já faturou mais que <b>todo o mês de ${MN((M+11)%12)}</b>!`)}}
   draw();if(c.vr)return;
   TIMERS.push(setInterval(()=>{if(document.hidden)return;const amt=tk*(.6+Math.random()*.9)*(1+Math.floor(Math.random()*2));today+=amt;draw(true);updTix(c,amt)},3500))}
+/* horário de pico e mais fraco (13/12, pedido do Ademar): últimos 30 dias, por hora do dia */
+function lvHoras(c){const R=c.vrows;if(!R||!R.length)return null;const LK=iniLjs(c),lj=LK.includes(iniLj)?iniLj:'',t0=Date.now()-30*864e5;const H=Array.from({length:24},()=>({p:0,v:0})),D=new Set();
+  R.forEach(r=>{if(r.status==='canceled'||r.status==='canceling')return;if(lj&&(r.loja||'p')!==lj)return;const d=new Date(r.criado_em);if(d.getTime()<t0)return;const x=H[d.getHours()];x.p++;x.v+=+r.total||0;D.add(d.toDateString())});
+  const nd=D.size;if(nd<3)return null;const A=H.map((x,h)=>({h,p:x.p/nd,v:x.v/nd})).filter(x=>x.p>=.5);if(A.length<2)return null;const pk=A.reduce((a,b)=>b.p>a.p?b:a),fr=A.reduce((a,b)=>b.p<a.p?b:a);return {pk,fr,nd,A}}
+function lvHorasH(c){const X=lvHoras(c);if(!X)return '';const hh=h=>`${h}h às ${(h+1)%24}h`,pd=v=>v>=10?Math.round(v):(+v.toFixed(1)).toString().replace('.',','),mx=Math.max(...X.A.map(x=>x.p));
+  const bars=X.A.map(x=>`<i title="${x.h}h: ${pd(x.p)} pedidos por dia" class="${x.h===X.pk.h?'pk':x.h===X.fr.h?'fr':''}" style="height:${Math.max(8,Math.round(x.p/mx*100))}%"></i>`).join('');
+  return `<div class="lvh"><div class="lvhc pk"><span>Horário de pico</span><b>${hh(X.pk.h)}</b><small>${pd(X.pk.p)} pedidos por dia. Deixe a equipe e a produção prontas.</small></div><div class="lvhc fr"><span>Horário mais fraco</span><b>${hh(X.fr.h)}</b><small>${pd(X.fr.p)} pedido${X.fr.p>=1.5?'s':''} por dia. Bom horário para criar uma promoção.</small></div><div class="lvhb" aria-hidden="true">${bars}</div><p class="lvhn">Média dos últimos ${X.nd} dias com venda.</p></div>`}
 /* Resumo rápido (12/12, pedido do Ademar): ao entrar, o dono já vê ontem (ou hoje até agora): pedidos, faturamento e os 3 mais vendidos de cada canal */
 let iresD=sessionStorage.getItem('c79-ires')||'ontem';
 const IRESC=[['sal','Mesa e balcão'],['del','Delivery próprio (site)'],['mkt','iFood']];
@@ -7297,7 +7310,7 @@ document.addEventListener('click',async e=>{if(!e.target.closest('[data-instalar
   const ios=/iphone|ipad|ipod/i.test(navigator.userAgent),m=document.createElement('div');m.className='instm';m.innerHTML=`<div class="instc" role="dialog" aria-label="Instalar o app"><h3>Instalar o Código 79</h3>${ios?'<ol><li>No Safari, toque no botão <b>Compartilhar</b> (o quadrado com a seta para cima).</li><li>Toque em <b>Adicionar à Tela de Início</b>.</li><li>Toque em <b>Adicionar</b>.</li></ol>':'<ol><li>Abra o menu do navegador (os 3 pontinhos).</li><li>Toque em <b>Instalar app</b> ou <b>Adicionar à tela inicial</b>.</li><li>Confirme.</li></ol>'}<p>Depois é só abrir pelo ícone, como qualquer aplicativo.</p><button type="button" class="btn" data-instx>Entendi</button></div>`;document.body.appendChild(m);m.addEventListener('click',ev=>{if(ev.target===m||ev.target.closest('[data-instx]'))m.remove()})});
 if(REAL)window.C79APP=APPM;
 /* aviso de versão nova: compara com /version.json (sem cache) */
-const C79_BUILD='20261213032225';
+const C79_BUILD='20261213032345';
 async function verCheck(){if(!REAL)return;try{const r=await fetch('/version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();if(j&&j.b&&j.b!==C79_BUILD&&!document.querySelector('.verbar')){document.body.insertAdjacentHTML('beforeend','<div class="verbar" role="status"><span>Tem uma versão nova do portal</span><button type="button" data-verup>Atualizar agora</button></div>')}}catch(e){}}
 document.addEventListener('click',async e=>{if(!e.target.closest('[data-verup]'))return;try{if(navigator.serviceWorker){const R=await navigator.serviceWorker.getRegistrations();await Promise.all(R.map(x=>x.update().catch(()=>{})))}if(window.caches){const K=await caches.keys();await Promise.all(K.map(k=>caches.delete(k)))}}catch(er){}location.reload()});
 setTimeout(verCheck,4000);setInterval(verCheck,5*60*1000);addEventListener('focus',()=>verCheck());
