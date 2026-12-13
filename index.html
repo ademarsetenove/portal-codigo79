@@ -467,6 +467,20 @@ html:not([data-theme=dark]) .liveband .live-grid>.panel{background:#fff;border-c
 .lvhb{grid-column:1/-1;display:flex;align-items:flex-end;gap:3px;height:46px}.lvhb i{flex:1;background:#d9e4ec;border-radius:3px 3px 0 0}.lvhb i.pk{background:#C47A1C}.lvhb i.fr{background:#567C8D}
 .lvhn{grid-column:1/-1;margin:0;font-size:12px;color:var(--mut)}
 @media(max-width:520px){.lvh{grid-template-columns:1fr}}
+/* 13/12: tela de entrada com mais brilho, cor e efeitos (pedido do Ademar) */
+body:has(#v-entrar.on)::after{content:"";position:fixed;inset:-25%;z-index:-2;pointer-events:none;background:radial-gradient(34% 34% at 15% 20%,rgba(86,124,141,.85),transparent 70%),radial-gradient(30% 30% at 85% 12%,rgba(200,217,230,.35),transparent 70%),radial-gradient(28% 28% at 78% 88%,rgba(214,198,162,.35),transparent 70%),radial-gradient(32% 32% at 22% 92%,rgba(86,124,141,.6),transparent 70%);animation:bgdrift 26s ease-in-out infinite alternate}
+#v-entrar .login{position:relative}
+#loginCard{position:relative;background:linear-gradient(160deg,rgba(52,73,93,.92),rgba(31,45,61,.92))!important;backdrop-filter:blur(10px);box-shadow:0 40px 80px -40px rgba(0,0,0,.8),inset 0 1px 0 rgba(255,255,255,.08)}
+#loginCard h1{background:linear-gradient(100deg,#f5efeb 0%,#f5efeb 35%,#c8d9e6 48%,#ffffff 52%,#f5efeb 65%,#f5efeb 100%);background-size:260% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shtx 6s ease-in-out infinite}
+#loginCard .btn[type=submit]{background:linear-gradient(120deg,#f5efeb 0%,#ffffff 45%,#D6C6A2 100%);color:#1f2d3d;font-weight:700;box-shadow:0 10px 24px -10px rgba(214,198,162,.8);transition:transform .2s ease,box-shadow .2s ease}
+#loginCard .btn[type=submit]:hover{transform:translateY(-1px);box-shadow:0 16px 30px -12px rgba(214,198,162,.95)}
+#loginCard .btn[type=submit]::after{background:linear-gradient(100deg,transparent,rgba(86,124,141,.25),transparent);animation:btnsw 4s ease-in-out infinite}@keyframes btnsw{0%,60%{left:-60%}100%{left:130%}}
+#loginCard input:focus{box-shadow:0 0 0 3px rgba(143,211,232,.35);border-color:#8fd3e8}
+#loginCard .roles [aria-checked=true]{box-shadow:0 0 0 1px #c8d9e6,0 0 24px -6px rgba(143,211,232,.7)}
+#v-entrar .login>.hero{position:relative;box-shadow:0 40px 80px -40px rgba(0,0,0,.7)}
+#loginCard>.glw{z-index:3}
+#v-entrar .login>.hero>.glw{background:conic-gradient(from var(--ga),transparent 0deg,transparent 250deg,#D6C6A2 295deg,#ffffff 318deg,#C47A1C 340deg,transparent 360deg)}
+@media(prefers-reduced-motion:reduce){body:has(#v-entrar.on)::after,#loginCard h1,#loginCard .btn[type=submit]::after{animation:none}}
 /* quadriculado em degradê */
 body{background-image:none!important;--grid:rgba(47,65,86,.045)}
 html[data-theme=dark] body{background-image:none!important;--grid:rgba(245,239,235,.04)}
@@ -7310,7 +7324,7 @@ document.addEventListener('click',async e=>{if(!e.target.closest('[data-instalar
   const ios=/iphone|ipad|ipod/i.test(navigator.userAgent),m=document.createElement('div');m.className='instm';m.innerHTML=`<div class="instc" role="dialog" aria-label="Instalar o app"><h3>Instalar o Código 79</h3>${ios?'<ol><li>No Safari, toque no botão <b>Compartilhar</b> (o quadrado com a seta para cima).</li><li>Toque em <b>Adicionar à Tela de Início</b>.</li><li>Toque em <b>Adicionar</b>.</li></ol>':'<ol><li>Abra o menu do navegador (os 3 pontinhos).</li><li>Toque em <b>Instalar app</b> ou <b>Adicionar à tela inicial</b>.</li><li>Confirme.</li></ol>'}<p>Depois é só abrir pelo ícone, como qualquer aplicativo.</p><button type="button" class="btn" data-instx>Entendi</button></div>`;document.body.appendChild(m);m.addEventListener('click',ev=>{if(ev.target===m||ev.target.closest('[data-instx]'))m.remove()})});
 if(REAL)window.C79APP=APPM;
 /* aviso de versão nova: compara com /version.json (sem cache) */
-const C79_BUILD='20261213032427';
+const C79_BUILD='20261213032540';
 async function verCheck(){if(!REAL)return;try{const r=await fetch('/version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();if(j&&j.b&&j.b!==C79_BUILD&&!document.querySelector('.verbar')){document.body.insertAdjacentHTML('beforeend','<div class="verbar" role="status"><span>Tem uma versão nova do portal</span><button type="button" data-verup>Atualizar agora</button></div>')}}catch(e){}}
 document.addEventListener('click',async e=>{if(!e.target.closest('[data-verup]'))return;try{if(navigator.serviceWorker){const R=await navigator.serviceWorker.getRegistrations();await Promise.all(R.map(x=>x.update().catch(()=>{})))}if(window.caches){const K=await caches.keys();await Promise.all(K.map(k=>caches.delete(k)))}}catch(er){}location.reload()});
 setTimeout(verCheck,4000);setInterval(verCheck,5*60*1000);addEventListener('focus',()=>verCheck());
@@ -7474,7 +7488,7 @@ route();refShow();
 let UNDO=null;
 function undoCommit(){const u=UNDO;UNDO=null;if(u&&u.commit)try{u.commit()}catch(e){console.error(e)}}
 /* luz em volta das caixas importantes (13/12) */
-(()=>{const SEL='#iEnc.enc:not([hidden]),.eco-niv>.ecoc,.eco-niv>.nivc,.radini,.liveband .live-grid>.panel';const put=()=>document.querySelectorAll(SEL).forEach(el=>{if(el.querySelector(':scope>.glw'))return;if(getComputedStyle(el).position==='static')el.classList.add('hasglw');const g=document.createElement('i');g.className='glw';g.setAttribute('aria-hidden','true');el.appendChild(g)});
+(()=>{const SEL='#iEnc.enc:not([hidden]),.eco-niv>.ecoc,.eco-niv>.nivc,.radini,.liveband .live-grid>.panel,#loginCard,#v-entrar .login>.hero';const put=()=>document.querySelectorAll(SEL).forEach(el=>{if(el.querySelector(':scope>.glw'))return;if(getComputedStyle(el).position==='static')el.classList.add('hasglw');const g=document.createElement('i');g.className='glw';g.setAttribute('aria-hidden','true');el.appendChild(g)});
   new MutationObserver(()=>{clearTimeout(put.t);put.t=setTimeout(put,80)}).observe(document.body,{childList:true,subtree:true});setTimeout(put,300)})();
 /* revelar ao rolar (13/12) */
 (()=>{if(!('IntersectionObserver' in window)||matchMedia('(prefers-reduced-motion: reduce)').matches)return;const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('rvin');io.unobserve(e.target)}}),{rootMargin:'0px 0px -6% 0px'});
