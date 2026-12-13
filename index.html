@@ -529,8 +529,7 @@ main .view.on .head{position:relative}main .view.on .head::after{content:"";posi
 #v-estoque .estl .ti{background:color-mix(in srgb,var(--tc) 15%,#fff)!important;color:var(--tc)!important}
 #v-estoque .estl{background:linear-gradient(135deg,#fff 60%,color-mix(in srgb,var(--tc) 9%,#fff))}
 @media (hover:hover) and (prefers-reduced-motion:no-preference){
-#v-estoque .esr2,#v-estoque .estl,#v-estoque .esab3,#v-estoque .esak,#v-estoque .estp>button,#v-estoque .esk,#v-estoque .esp2{transition:transform .22s cubic-bezier(.2,.8,.3,1.2),box-shadow .22s,border-color .22s}
-#v-estoque .esr2:hover{transform:translateY(-4px) scale(1.012);box-shadow:0 16px 34px rgba(31,45,61,.16),0 0 0 2px rgba(86,124,141,.35);z-index:3}
+#v-estoque .estl,#v-estoque .esab3,#v-estoque .esak,#v-estoque .estp>button,#v-estoque .esk,#v-estoque .esp2{transition:transform .22s cubic-bezier(.2,.8,.3,1.2),box-shadow .22s,border-color .22s}
 #v-estoque .estl:hover,#v-estoque .esab3:hover{transform:translateY(-4px) scale(1.02);box-shadow:0 14px 30px rgba(31,45,61,.14)}
 #v-estoque .esak:hover{transform:translateY(-3px) scale(1.01);box-shadow:0 18px 40px rgba(31,45,61,.22)}
 #v-estoque .esp2:hover{transform:translateY(-3px);box-shadow:0 14px 30px rgba(31,45,61,.12)}
@@ -543,6 +542,8 @@ main .view.on .head{position:relative}main .view.on .head::after{content:"";posi
 @media (prefers-reduced-motion:reduce){#v-estoque .esh2,#v-estoque .esh2 .big,#v-estoque .essh::before{animation:none}}
 .esprev{position:fixed;z-index:400;pointer-events:none;width:240px;height:240px;border-radius:18px;overflow:hidden;background:#fff;border:3px solid #fff;box-shadow:0 22px 50px rgba(20,30,45,.35),0 0 0 1px rgba(47,65,86,.15);transform:scale(.6);opacity:0;transition:transform .22s cubic-bezier(.2,.8,.3,1.25),opacity .18s;transform-origin:var(--ox,0) var(--oy,50%)}
 .esprev.on{transform:scale(1);opacity:1}.esprev img{width:100%;height:100%;object-fit:cover;display:block}
+#v-estoque .panel:has(.esr2)>.glw{display:none}
+#v-estoque .esr2:hover,#v-estoque .panel:has(.esr2):hover{transform:none!important}
 /* quadriculado em degradê */
 body{background-image:none!important;--grid:rgba(47,65,86,.045)}
 html[data-theme=dark] body{background-image:none!important;--grid:rgba(245,239,235,.04)}
@@ -7396,7 +7397,7 @@ document.addEventListener('click',async e=>{if(!e.target.closest('[data-instalar
   const ios=/iphone|ipad|ipod/i.test(navigator.userAgent),m=document.createElement('div');m.className='instm';m.innerHTML=`<div class="instc" role="dialog" aria-label="Instalar o app"><h3>Instalar o Código 79</h3>${ios?'<ol><li>No Safari, toque no botão <b>Compartilhar</b> (o quadrado com a seta para cima).</li><li>Toque em <b>Adicionar à Tela de Início</b>.</li><li>Toque em <b>Adicionar</b>.</li></ol>':'<ol><li>Abra o menu do navegador (os 3 pontinhos).</li><li>Toque em <b>Instalar app</b> ou <b>Adicionar à tela inicial</b>.</li><li>Confirme.</li></ol>'}<p>Depois é só abrir pelo ícone, como qualquer aplicativo.</p><button type="button" class="btn" data-instx>Entendi</button></div>`;document.body.appendChild(m);m.addEventListener('click',ev=>{if(ev.target===m||ev.target.closest('[data-instx]'))m.remove()})});
 if(REAL)window.C79APP=APPM;
 /* aviso de versão nova: compara com /version.json (sem cache) */
-const C79_BUILD='20261213034547';
+const C79_BUILD='20261213034731';
 async function verCheck(){if(!REAL)return;try{const r=await fetch('/version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();if(j&&j.b&&j.b!==C79_BUILD&&!document.querySelector('.verbar')){document.body.insertAdjacentHTML('beforeend','<div class="verbar" role="status"><span>Tem uma versão nova do portal</span><button type="button" data-verup>Atualizar agora</button></div>')}}catch(e){}}
 document.addEventListener('click',async e=>{if(!e.target.closest('[data-verup]'))return;try{if(navigator.serviceWorker){const R=await navigator.serviceWorker.getRegistrations();await Promise.all(R.map(x=>x.update().catch(()=>{})))}if(window.caches){const K=await caches.keys();await Promise.all(K.map(k=>caches.delete(k)))}}catch(er){}location.reload()});
 setTimeout(verCheck,4000);setInterval(verCheck,5*60*1000);addEventListener('focus',()=>verCheck());
