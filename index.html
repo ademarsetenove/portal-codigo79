@@ -868,6 +868,7 @@ button:active,.btn:active,a:active,.insr:active{transform:scale(.97);transition-
 #bEdit textarea{width:100%;font:inherit;font-size:15px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--card);color:var(--ink);resize:vertical}
 .disp{display:grid;gap:8px;margin-top:8px}.dr{display:grid;grid-template-columns:3em minmax(0,1fr);gap:8px;align-items:center}.dr b{font-size:13.5px}.dh{display:flex;flex-wrap:wrap;gap:5px}.dh button{font:inherit;font-size:12.5px;font-weight:700;min-width:3.2em;padding:6px 0;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--mut);cursor:pointer}.dh button[aria-pressed=true]{background:var(--b2);border-color:var(--b2);color:#fff}
 .mtp .bsh h2{font-size:16px}.mtp .cbn{width:26px;height:26px;font-size:13px}.mtr{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--line);font-size:14px}.mtr .ctag{font-style:normal;font-size:11px;font-weight:700;color:var(--b2);background:rgba(200,217,230,.45);border-radius:6px;padding:2px 6px}.mtr small{color:var(--mut);font-size:12px;white-space:nowrap}
+.mtr:has([data-mtdel]){grid-template-columns:auto minmax(0,1fr) auto auto}@media(max-width:600px){.mtr:has([data-mtdel]) small{grid-column:2/4}}
 @media(max-width:900px){.bs2{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:639px){.bsk{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.bskc{padding:12px}.bskc b{font-size:24px}.bskc small{display:none}.bskc span{font-size:12px}#clL .insr .tg{display:flex}}
 .dh{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px}.dh button{min-width:0;padding:7px 0;font-size:12px}
@@ -2226,7 +2227,8 @@ html:has(.drw:not([hidden])) .titob{display:none!important}main{padding-bottom:9
         <div class="field"><label for="mT">Título</label><input id="mT" placeholder="Ex.: Como montar o inventário semanal"></div>
         <div class="row"><div class="field"><label for="mTy">Tipo</label><select id="mTy"><option>PDF</option><option>VÍDEO</option><option>AULA</option><option>XLS</option></select></div><div class="field"><label for="mE">Etapa</label><select id="mE"></select></div></div>
         <div class="field"><label for="mCli">Para quem</label><select id="mCli"></select></div>
-        <div class="field"><label for="mF">Arquivo ou link</label><input id="mF" type="file"></div>
+        <div class="field"><label for="mF">Arquivo (PDF, vídeo, planilha)</label><input id="mF" type="file"></div>
+        <div class="field"><label for="mL">Ou cole um link</label><input id="mL" inputmode="url" placeholder="YouTube, Google Drive, aula gravada..."></div>
         <div class="err" id="mErr" role="alert"></div>
         <button class="btn" type="submit" style="width:100%">Publicar material</button>
       </form>
@@ -6144,10 +6146,11 @@ function reply(c,q){
 /* mentoria */
 function mentoria(){
   const c=user.c;$('#tSub').textContent=`Etapa ${c.et+1} de ${ETAPAS.length}: ${ETAPAS[c.et].t}. Materiais das próximas etapas são liberados quando chegarmos lá.`;
-  $('#track').innerHTML=ETAPAS.map((e,i)=>{const s=i<c.et?'done':i===c.et?'now':'next',ms=e.m.concat(EXTRA_MATS.filter(x=>x.e===i&&(!x.cli||x.cli===c.cnpj)).map(x=>[x.ty,x.t,'novo']));
+  $('#track').innerHTML=ETAPAS.map((e,i)=>{const s=i<c.et?'done':i===c.et?'now':'next',ms=e.m.concat(EXTRA_MATS.filter(x=>x.e===i&&(!x.cli||x.cli===c.cnpj)).map(x=>[x.ty,x.t,'novo',x]));
     return `<article class="mod ${s}"><span class="pill ${s==='done'?'ok':s==='now'?'warn':''}" style="justify-self:start">${s==='done'?'Concluída':s==='now'?'Em andamento':'Bloqueada'}</span><h2>${i+1}. ${e.t}</h2><p class="note" style="margin:0;font-size:15px">${e.d}</p><ul class="mats">${ms.map((m,j)=>`<li><button type="button" data-e="${i}" data-m="${j}"${s==='next'?' disabled':''}><span class="ty ${m[0]}">${m[0]}</span><span>${esc(m[1])}</span><em>${esc(m[2])}</em></button></li>`).join('')}</ul></article>`}).join('');
 }
-$('#track').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const i=+b.dataset.e,ms=ETAPAS[i].m.concat(EXTRA_MATS.filter(x=>x.e===i&&(!x.cli||x.cli===user.c.cnpj)).map(x=>[x.ty,x.t,'novo'])),m=ms[+b.dataset.m];
+$('#track').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const i=+b.dataset.e,ms=ETAPAS[i].m.concat(EXTRA_MATS.filter(x=>x.e===i&&(!x.cli||x.cli===user.c.cnpj)).map(x=>[x.ty,x.t,'novo',x])),m=ms[+b.dataset.m];
+  const X=m[3];if(X&&(X.f||X.url)){if(X.url&&!X.f){window.open(X.url,'_blank','noopener');return}const w=window.open('','_blank');(X.f.startsWith('mt:')?SB.storage.from('materiais').createSignedUrl(X.f.slice(3),3600).then(r=>r.data&&r.data.signedUrl):mdUrl(X.f)).then(u=>{if(u){if(w)w.location=u;else location.href=u}else{if(w)w.close();miniOk('Não consegui abrir agora. Tente de novo, por favor.')}});return}
   $('#dT').textContent=m[1];$('#dB').textContent=`${{VÍDEO:'Vídeo',AULA:'Aula',XLS:'Planilha',PDF:'PDF'}[m[0]]} · ${m[2]}. No portal real o material abre aqui, com player de vídeo e progresso por aluno.`;$('#dlg').showModal()};
 $('#dX').onclick=()=>$('#dlg').close();
 
@@ -6164,8 +6167,14 @@ $('#tCli').onclick=e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.copy){navigator.clipboard?.writeText(b.dataset.copy).then(()=>{b.textContent='Copiado'},()=>{b.textContent='Copie manualmente'});return}
   if(b.dataset.reset){const a=ACC[b.dataset.reset]||(ACC[b.dataset.reset]={ger:[]});a.code=genCode();a.senha=null;a.reset=true;saveAcc();consultor();return}
   user.c=CLIENTES[b.dataset.i];location.hash='inicio'};
-$('#fMat').onsubmit=e=>{e.preventDefault();const t=$('#mT').value.trim();if(!t){$('#mErr').textContent='Dê um título ao material.';return}
-  const e2=+$('#mE').value,cl=$('#mCli')?$('#mCli').value:'';EXTRA_MATS.push({t,ty:$('#mTy').value,e:e2,cli:cl||null});LS.set('c79-mats',EXTRA_MATS);e.target.reset();
+$('#fMat').onsubmit=async e=>{e.preventDefault();const t=$('#mT').value.trim();if(!t){$('#mErr').textContent='Dê um título ao material.';return}
+  const e2=+$('#mE').value,cl=$('#mCli')?$('#mCli').value:'',fl=$('#mF').files&&$('#mF').files[0];let url=$('#mL').value.trim(),f=null;
+  if(url&&!/^https?:\/\//i.test(url))url='https://'+url;
+  if(fl){if(fl.size>50*1048576){$('#mErr').textContent='Arquivo grande demais (máximo 50 MB). Para vídeo longo, cole o link do YouTube ou do Drive.';return}
+    const bt=e.target.querySelector('[type=submit]');bt.disabled=true;$('#mErr').innerHTML='<span class="note">Enviando o arquivo...</span>';
+    try{if(user&&user.real&&SB){const ext=(fl.name.split('.').pop()||'bin').toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,5)||'bin',path=`${cl||'todos'}/${crypto.randomUUID()}.${ext}`;const {error}=await SB.storage.from('materiais').upload(path,fl,{contentType:fl.type||'application/octet-stream'});if(error)throw error;f='mt:'+path}else f=await mdPutLocal(fl)}
+    catch(x){bt.disabled=false;$('#mErr').textContent='Não consegui enviar o arquivo agora. Tente de novo, por favor.';return}bt.disabled=false}
+  const M={t,ty:$('#mTy').value,e:e2,cli:cl||null};if(f){M.f=f;M.fn=fl.name}if(url)M.url=url;EXTRA_MATS.push(M);LS.set('c79-mats',EXTRA_MATS);e.target.reset();if($('#v-materiais')&&$('#v-materiais').classList.contains('on'))materiais();
   const cc=cl&&CLIENTES.find(x=>x.cnpj===cl);$('#mErr').innerHTML=`<span class="up">"${esc(t)}" publicado ${cc?'só para '+esc(cc.nome):`na etapa ${e2+1}. ${CLIENTES.filter(c=>c.et>=e2).length} cliente(s) já têm acesso`}.</span>`};
 $('#fAdd').onsubmit=e=>{e.preventDefault();const n=$('#aNome').value.trim(),cn=$('#aCnpj').value,er=$('#aErr');
   if(!n){er.textContent='Informe o nome do restaurante.';return}
@@ -6351,7 +6360,9 @@ function agendac(){const E=csM((c,i)=>({c,i,d:encDate(c)})).filter(x=>!x.c.real|
 $('#v-agendac').addEventListener('click',e=>{const b=e.target.closest('[data-dw]');if(b){const D=consS().disp,w=+b.dataset.dw,h=+b.dataset.dh;D[w]=D[w]||[];D[w]=D[w].includes(h)?D[w].filter(x=>x!==h):[...D[w],h].sort((a,b)=>a-b);consSave();agendac();return}
   const c=e.target.closest('[data-cli]');if(c){location.hash='clientes';setTimeout(()=>abrirCli(+c.dataset.cli),80)}});
 function materiais(){if(!$('#mtForm #fMat')){$('#mtForm').innerHTML='<h2>Subir material</h2><p class="sub">PDF, vídeo ou aula. Fica liberado para quem estiver na etapa escolhida.</p>';$('#mtForm').appendChild($('#fMat'))}
-  $('#mtL').innerHTML=`<div class="bs2">${ETAPAS.map((x,j)=>{const M=x.m.map(m=>[m[0],m[1],m[2]]).concat(EXTRA_MATS.filter(m=>m.e===j).map(m=>[m.ty,m.t,'novo'])),n=CLIENTES.filter(c=>c.et>=j).length;return `<div class="panel mtp"><div class="bsh"><h2><span class="cbn">${j+1}</span>${esc(x.t)}</h2><span class="note">${n} cliente${n!==1?'s':''} com acesso</span></div>${M.map(m=>`<div class="mtr"><em class="ctag">${esc(m[0])}</em><b>${esc(m[1])}</b><small>${esc(m[2])}</small></div>`).join('')}</div>`}).join('')}</div>`}
+  $('#mtL').innerHTML=`<div class="bs2">${ETAPAS.map((x,j)=>{const M=x.m.map(m=>[m[0],m[1],m[2]]).concat(EXTRA_MATS.map((m,k)=>[m,k]).filter(([m])=>m.e===j).map(([m,k])=>{const cc=m.cli&&CLIENTES.find(c=>c.cnpj===m.cli);return [m.ty,m.t,(cc?'Só '+cc.nome:'Todos da etapa')+(m.f?' · arquivo':m.url?' · link':''),k]})),n=CLIENTES.filter(c=>c.et>=j).length;return `<div class="panel mtp"><div class="bsh"><h2><span class="cbn">${j+1}</span>${esc(x.t)}</h2><span class="note">${n} cliente${n!==1?'s':''} com acesso</span></div>${M.map(m=>`<div class="mtr"><em class="ctag">${esc(m[0])}</em><b>${esc(m[1])}</b><small>${esc(m[2])}</small>${m[3]!=null?`<button type="button" class="btn ghost sm" data-mtdel="${m[3]}">Tirar</button>`:''}</div>`).join('')}</div>`}).join('')}</div>`}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-mtdel]');if(!b)return;const k=+b.dataset.mtdel,x=EXTRA_MATS[k];if(!x)return;EXTRA_MATS.splice(k,1);LS.set('c79-mats',EXTRA_MATS);materiais();
+  undoToast(`"${x.t}" saiu dos materiais.`,()=>{EXTRA_MATS.splice(k,0,x);LS.set('c79-mats',EXTRA_MATS);materiais()})});
 $('#mtNovo').onclick=()=>{const F=$('#mtForm');F.hidden=!F.hidden;if(!F.hidden)$('#mT').focus()};
 $('#fMat').addEventListener('submit',()=>setTimeout(()=>{if($('#v-materiais').classList.contains('on'))materiais()},0));
 
@@ -7218,7 +7229,7 @@ document.addEventListener('click',async e=>{if(!e.target.closest('[data-instalar
   const ios=/iphone|ipad|ipod/i.test(navigator.userAgent),m=document.createElement('div');m.className='instm';m.innerHTML=`<div class="instc" role="dialog" aria-label="Instalar o app"><h3>Instalar o Código 79</h3>${ios?'<ol><li>No Safari, toque no botão <b>Compartilhar</b> (o quadrado com a seta para cima).</li><li>Toque em <b>Adicionar à Tela de Início</b>.</li><li>Toque em <b>Adicionar</b>.</li></ol>':'<ol><li>Abra o menu do navegador (os 3 pontinhos).</li><li>Toque em <b>Instalar app</b> ou <b>Adicionar à tela inicial</b>.</li><li>Confirme.</li></ol>'}<p>Depois é só abrir pelo ícone, como qualquer aplicativo.</p><button type="button" class="btn" data-instx>Entendi</button></div>`;document.body.appendChild(m);m.addEventListener('click',ev=>{if(ev.target===m||ev.target.closest('[data-instx]'))m.remove()})});
 if(REAL)window.C79APP=APPM;
 /* aviso de versão nova: compara com /version.json (sem cache) */
-const C79_BUILD='20261212060004';
+const C79_BUILD='20261213025218';
 async function verCheck(){if(!REAL)return;try{const r=await fetch('/version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();if(j&&j.b&&j.b!==C79_BUILD&&!document.querySelector('.verbar')){document.body.insertAdjacentHTML('beforeend','<div class="verbar" role="status"><span>Tem uma versão nova do portal</span><button type="button" data-verup>Atualizar agora</button></div>')}}catch(e){}}
 document.addEventListener('click',async e=>{if(!e.target.closest('[data-verup]'))return;try{if(navigator.serviceWorker){const R=await navigator.serviceWorker.getRegistrations();await Promise.all(R.map(x=>x.update().catch(()=>{})))}if(window.caches){const K=await caches.keys();await Promise.all(K.map(k=>caches.delete(k)))}}catch(er){}location.reload()});
 setTimeout(verCheck,4000);setInterval(verCheck,5*60*1000);addEventListener('focus',()=>verCheck());
