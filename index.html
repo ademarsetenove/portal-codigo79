@@ -551,6 +551,9 @@ main .view.on .head{position:relative}main .view.on .head::after{content:"";posi
 #v-estoque .panel:has(>.esl2 .esr2) [data-esclr]{color:#BFE0EC!important}
 #v-estoque .esl2:has(.esr2){background:transparent!important}
 #v-estoque .esr2.ln{background:#fff!important;box-shadow:0 3px 12px -6px rgba(31,45,61,.3)}
+.gan:focus-within,.gan:has(input:focus,select:focus){animation:none!important;opacity:1!important;transform:none!important;transition:none!important}
+html.calm .view.on :is(.panel,.kpi,.acts a,.att,.hero,.mod,.fc,.gan,.insr,.esr2,.estl,.esak,.esh2){animation:none!important}
+html.calm .view.on .rv{opacity:1!important;transform:none!important;transition:none!important}
 /* quadriculado em degradê */
 body{background-image:none!important;--grid:rgba(47,65,86,.045)}
 html[data-theme=dark] body{background-image:none!important;--grid:rgba(245,239,235,.04)}
@@ -7412,7 +7415,7 @@ document.addEventListener('click',async e=>{if(!e.target.closest('[data-instalar
   const ios=/iphone|ipad|ipod/i.test(navigator.userAgent),m=document.createElement('div');m.className='instm';m.innerHTML=`<div class="instc" role="dialog" aria-label="Instalar o app"><h3>Instalar o Código 79</h3>${ios?'<ol><li>No Safari, toque no botão <b>Compartilhar</b> (o quadrado com a seta para cima).</li><li>Toque em <b>Adicionar à Tela de Início</b>.</li><li>Toque em <b>Adicionar</b>.</li></ol>':'<ol><li>Abra o menu do navegador (os 3 pontinhos).</li><li>Toque em <b>Instalar app</b> ou <b>Adicionar à tela inicial</b>.</li><li>Confirme.</li></ol>'}<p>Depois é só abrir pelo ícone, como qualquer aplicativo.</p><button type="button" class="btn" data-instx>Entendi</button></div>`;document.body.appendChild(m);m.addEventListener('click',ev=>{if(ev.target===m||ev.target.closest('[data-instx]'))m.remove()})});
 if(REAL)window.C79APP=APPM;
 /* aviso de versão nova: compara com /version.json (sem cache) */
-const C79_BUILD='20261213040256';
+const C79_BUILD='20261213040651';
 async function verCheck(){if(!REAL)return;try{const r=await fetch('/version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();if(j&&j.b&&j.b!==C79_BUILD&&!document.querySelector('.verbar')){document.body.insertAdjacentHTML('beforeend','<div class="verbar" role="status"><span>Tem uma versão nova do portal</span><button type="button" data-verup>Atualizar agora</button></div>')}}catch(e){}}
 document.addEventListener('click',async e=>{if(!e.target.closest('[data-verup]'))return;try{if(navigator.serviceWorker){const R=await navigator.serviceWorker.getRegistrations();await Promise.all(R.map(x=>x.update().catch(()=>{})))}if(window.caches){const K=await caches.keys();await Promise.all(K.map(k=>caches.delete(k)))}}catch(er){}location.reload()});
 setTimeout(verCheck,4000);setInterval(verCheck,5*60*1000);addEventListener('focus',()=>verCheck());
@@ -7611,5 +7614,7 @@ document.addEventListener('click',e=>{if(!user||!user.c||user.cons&&!user.c)retu
 const hide=()=>{cur=null;if(d){d.classList.remove('on')}};
 document.addEventListener('mouseover',e=>{const im=e.target.closest&&e.target.closest(SEL);if(!im){if(cur)hide();return}if(im===cur)return;cur=im;if(!d){d=document.createElement('div');d.className='esprev';d.innerHTML='<img alt="">';document.body.appendChild(d)}d.firstChild.src=im.currentSrc||im.src;const R=im.getBoundingClientRect(),S=240;let x=R.right+12,ox='0';if(x+S>innerWidth-8){x=R.left-S-12;ox='100%'}let y=R.top+R.height/2-S/2;y=Math.max(8,Math.min(innerHeight-S-8,y));d.style.left=x+'px';d.style.top=y+'px';d.style.setProperty('--ox',ox);d.classList.remove('on');void d.offsetWidth;d.classList.add('on')});
 addEventListener('scroll',hide,true);addEventListener('hashchange',hide)})();</script>
+<script>/* animação de entrada só ao trocar de aba; cliques que redesenham a tela não fazem tudo "pular" de novo */
+(()=>{const H=document.documentElement;let t;const go=()=>{H.classList.remove('calm');clearTimeout(t);t=setTimeout(()=>H.classList.add('calm'),1100)};addEventListener('hashchange',go);go()})();</script>
 </body>
 </html>
