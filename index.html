@@ -450,6 +450,17 @@ html:not([data-theme=dark]) .nivc.panel{background:linear-gradient(160deg,#fff 5
 @keyframes nudge{0%,70%,100%{transform:none}80%{transform:translateX(4px)}90%{transform:translateX(0)}}
 .enc .btn,.radini .btn{animation:breath 3.2s ease-in-out infinite}@keyframes breath{0%,100%{box-shadow:0 0 0 0 rgba(143,211,232,.0)}50%{box-shadow:0 0 0 6px rgba(143,211,232,.25)}}
 @media(prefers-reduced-motion:reduce){.glw,.ecoc h2 b[data-cup],.nivf a,.enc .btn,.radini .btn{animation:none}.glw{display:none}}
+/* 13/12: faixa de destaque das vendas ao vivo (o diferencial, pedido do Ademar) */
+.liveband{position:relative;margin:8px calc(-1*clamp(0px,1.6vw,18px)) 26px;padding:22px clamp(14px,2vw,24px) 6px;border-radius:24px;background:radial-gradient(60% 80% at 100% 0%,rgba(86,124,141,.55),transparent 70%),radial-gradient(50% 70% at 0% 100%,rgba(200,217,230,.18),transparent 70%),linear-gradient(135deg,#16222f 0%,#1f2d3d 50%,#2b4155 100%);box-shadow:0 30px 60px -34px rgba(16,26,38,.75);overflow:hidden;isolation:isolate}
+.liveband::before{content:"";position:absolute;inset:0;z-index:-1;background-image:linear-gradient(rgba(255,255,255,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.04) 1px,transparent 1px);background-size:32px 32px;-webkit-mask-image:linear-gradient(180deg,#000,transparent 85%);mask-image:linear-gradient(180deg,#000,transparent 85%)}
+.lbh{display:flex;align-items:center;gap:14px;color:#f5efeb;margin:0 0 16px}.lbh b{display:block;font-family:Sora,sans-serif;font-size:clamp(19px,2.2vw,24px);letter-spacing:-.01em}.lbh small{display:block;color:#c8d9e6;font-size:13.5px;margin-top:2px}
+.lbd{position:relative;width:16px;height:16px;flex:none;border-radius:50%;background:#ef5b4c;box-shadow:0 0 0 4px rgba(239,91,76,.25)}.lbd i{position:absolute;inset:0;border-radius:50%;background:#ef5b4c;animation:lbping 1.8s cubic-bezier(0,0,.2,1) infinite}
+@keyframes lbping{75%,100%{transform:scale(2.6);opacity:0}}
+.liveband .inilj button,.liveband .inilj a{background:rgba(255,255,255,.08);color:#f5efeb;border-color:rgba(255,255,255,.18)}.liveband .inilj [aria-pressed=true],.liveband .inilj .on{background:#f5efeb;color:#1f2d3d}
+html:not([data-theme=dark]) .liveband .live-grid>.panel{background:#fff;border-color:transparent;box-shadow:0 18px 40px -26px rgba(0,0,0,.6)}
+.liveband .live-grid{margin-bottom:18px}
+@media(max-width:600px){.liveband{margin-left:-6px;margin-right:-6px;border-radius:18px;padding-top:18px}}
+@media(prefers-reduced-motion:reduce){.lbd i{animation:none}}
 /* quadriculado em degradê */
 body{background-image:none!important;--grid:rgba(47,65,86,.045)}
 html[data-theme=dark] body{background-image:none!important;--grid:rgba(245,239,235,.04)}
@@ -2089,7 +2100,8 @@ html:has(.drw:not([hidden])) .titob{display:none!important}main{padding-bottom:9
   <h2 class="sec att-h"><span class="att-t">Precisa de atenção</span> <span class="att-n" id="iAttN"></span></h2>
   <div class="att2" id="iAtt"></div>
   <div class="quick" id="iActs" hidden style="display:none"></div>
-  <div class="live-grid"><div class="panel live" id="iLive"></div><div class="panel" id="iTix"></div></div>
+  <section class="liveband" aria-label="Suas vendas ao vivo"><div class="lbh"><span class="lbd" aria-hidden="true"><i></i></span><div><b>Suas vendas ao vivo</b><small>Direto do seu caixa, minuto a minuto. Faturamento, canais e ticket real, com o cupom do iFood à parte.</small></div></div>
+  <div class="live-grid"><div class="panel live" id="iLive"></div><div class="panel" id="iTix"></div></div></section>
   <div class="kpis" id="iKpis" hidden></div>
   <div class="grid2" hidden>
     <div class="col">
@@ -7285,7 +7297,7 @@ document.addEventListener('click',async e=>{if(!e.target.closest('[data-instalar
   const ios=/iphone|ipad|ipod/i.test(navigator.userAgent),m=document.createElement('div');m.className='instm';m.innerHTML=`<div class="instc" role="dialog" aria-label="Instalar o app"><h3>Instalar o Código 79</h3>${ios?'<ol><li>No Safari, toque no botão <b>Compartilhar</b> (o quadrado com a seta para cima).</li><li>Toque em <b>Adicionar à Tela de Início</b>.</li><li>Toque em <b>Adicionar</b>.</li></ol>':'<ol><li>Abra o menu do navegador (os 3 pontinhos).</li><li>Toque em <b>Instalar app</b> ou <b>Adicionar à tela inicial</b>.</li><li>Confirme.</li></ol>'}<p>Depois é só abrir pelo ícone, como qualquer aplicativo.</p><button type="button" class="btn" data-instx>Entendi</button></div>`;document.body.appendChild(m);m.addEventListener('click',ev=>{if(ev.target===m||ev.target.closest('[data-instx]'))m.remove()})});
 if(REAL)window.C79APP=APPM;
 /* aviso de versão nova: compara com /version.json (sem cache) */
-const C79_BUILD='20261213031958';
+const C79_BUILD='20261213032225';
 async function verCheck(){if(!REAL)return;try{const r=await fetch('/version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();if(j&&j.b&&j.b!==C79_BUILD&&!document.querySelector('.verbar')){document.body.insertAdjacentHTML('beforeend','<div class="verbar" role="status"><span>Tem uma versão nova do portal</span><button type="button" data-verup>Atualizar agora</button></div>')}}catch(e){}}
 document.addEventListener('click',async e=>{if(!e.target.closest('[data-verup]'))return;try{if(navigator.serviceWorker){const R=await navigator.serviceWorker.getRegistrations();await Promise.all(R.map(x=>x.update().catch(()=>{})))}if(window.caches){const K=await caches.keys();await Promise.all(K.map(k=>caches.delete(k)))}}catch(er){}location.reload()});
 setTimeout(verCheck,4000);setInterval(verCheck,5*60*1000);addEventListener('focus',()=>verCheck());
@@ -7449,7 +7461,7 @@ route();refShow();
 let UNDO=null;
 function undoCommit(){const u=UNDO;UNDO=null;if(u&&u.commit)try{u.commit()}catch(e){console.error(e)}}
 /* luz em volta das caixas importantes (13/12) */
-(()=>{const SEL='#iEnc.enc:not([hidden]),.eco-niv>.ecoc,.eco-niv>.nivc,.radini';const put=()=>document.querySelectorAll(SEL).forEach(el=>{if(el.querySelector(':scope>.glw'))return;if(getComputedStyle(el).position==='static')el.classList.add('hasglw');const g=document.createElement('i');g.className='glw';g.setAttribute('aria-hidden','true');el.appendChild(g)});
+(()=>{const SEL='#iEnc.enc:not([hidden]),.eco-niv>.ecoc,.eco-niv>.nivc,.radini,.liveband .live-grid>.panel';const put=()=>document.querySelectorAll(SEL).forEach(el=>{if(el.querySelector(':scope>.glw'))return;if(getComputedStyle(el).position==='static')el.classList.add('hasglw');const g=document.createElement('i');g.className='glw';g.setAttribute('aria-hidden','true');el.appendChild(g)});
   new MutationObserver(()=>{clearTimeout(put.t);put.t=setTimeout(put,80)}).observe(document.body,{childList:true,subtree:true});setTimeout(put,300)})();
 /* revelar ao rolar (13/12) */
 (()=>{if(!('IntersectionObserver' in window)||matchMedia('(prefers-reduced-motion: reduce)').matches)return;const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('rvin');io.unobserve(e.target)}}),{rootMargin:'0px 0px -6% 0px'});
