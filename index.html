@@ -424,6 +424,19 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 .esq{justify-self:end;background:none;border:0;padding:6px 0;min-height:32px;color:var(--b2);font:600 13.5px Manrope,sans-serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 html[data-theme=dark] .esq{color:#c8d9e6}
 
+/* 13/12, pedido do Ademar: fundo com vida e efeitos, na identidade (bege, navy, teal, azul-céu) */
+html:not([data-theme=dark]) body::after{content:"";position:fixed;inset:-20%;z-index:-2;pointer-events:none;background:radial-gradient(38% 32% at 88% 8%,rgba(200,217,230,.95),transparent 70%),radial-gradient(34% 30% at 6% 52%,rgba(86,124,141,.22),transparent 70%),radial-gradient(30% 26% at 92% 88%,rgba(196,122,28,.10),transparent 70%),radial-gradient(40% 30% at 40% 110%,rgba(200,217,230,.55),transparent 70%);animation:bgdrift 38s ease-in-out infinite alternate}
+@keyframes bgdrift{0%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(-3%,2%,0) scale(1.05)}100%{transform:translate3d(2%,-2%,0) scale(1.02)}}
+html:not([data-theme=dark]) #iAg.panel{background:linear-gradient(160deg,#EEF4F8 0%,#fff 70%);border-color:#d4e2ec}
+html:not([data-theme=dark]) #iRes.panel{background:linear-gradient(160deg,#fff 40%,#F7F2EC 100%)}
+html:not([data-theme=dark]) .live-grid>.panel{background:linear-gradient(180deg,#fff 55%,#F3F7FA 100%)}
+html:not([data-theme=dark]) .nivc.panel{background:linear-gradient(160deg,#fff 50%,#FBF6EF 100%)}
+.sec{position:relative}.sec::after{content:"";display:block;width:44px;height:4px;border-radius:4px;margin-top:6px;background:linear-gradient(90deg,var(--b2),#c8d9e6)}
+.rv{opacity:0;transform:translateY(18px);transition:opacity .7s cubic-bezier(.2,.8,.2,1),transform .7s cubic-bezier(.2,.8,.2,1)}.rv.rvin{opacity:1;transform:none}
+@media(hover:hover){main .panel{transition:transform .25s ease,box-shadow .25s ease}main .panel:hover{transform:translateY(-2px);box-shadow:0 18px 34px -22px rgba(31,45,61,.45)}main .panel:has(input:focus,select:focus,textarea:focus):hover{transform:none}}
+.btn:not(.ghost){position:relative;overflow:hidden;isolation:isolate}.btn:not(.ghost)::after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:40%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.28),transparent);transform:skewX(-18deg);transition:left .6s ease;pointer-events:none}
+@media(hover:hover){.btn:not(.ghost):hover::after{left:120%}}
+@media(prefers-reduced-motion:reduce){html body::after{animation:none}.rv{opacity:1;transform:none;transition:none}}
 /* quadriculado em degradê */
 body{background-image:none!important;--grid:rgba(47,65,86,.045)}
 html[data-theme=dark] body{background-image:none!important;--grid:rgba(245,239,235,.04)}
@@ -2403,7 +2416,7 @@ const BSK=['painel','pedidos','mapa','clientes','agendac','bsfin','materiais'],B
 const ico=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg>`;
 const TABS=[['inicio','Início'],['fichas','Fichas técnicas'],['compras','Compras e CMV'],['estoque','Estoque'],['cotacao','Cotações'],['faturamento','Faturamento'],['financeiro','Financeiro e DRE'],['assistente','Tito, seu agente'],['mentoria','Trilha e materiais'],['cpf','Seu CPF'],['empresa','Dados da empresa'],['whats','WhatsApp da equipe'],['dia','Dia a dia'],['pessoas','Gestão de pessoas']];
 const GROUPS=[[null,['inicio']],['Você primeiro',['cpf']],['Mentoria',['assistente','mentoria']],['Cardápio e custo',['estoque','fichas','cotacao','compras']],['Vendas e financeiro',['faturamento','financeiro','crm']],['Seu restaurante',['dia','pessoas','empresa','gerente','acessos','whats']]];
-const SOON={crm:['Seu CRM','Seus clientes num lugar só: quem compra, quanto e quando voltou.']};
+const SOON={mentoria:['Trilha e materiais','As aulas e os materiais da mentoria, liberados etapa por etapa.'],crm:['Seu CRM','Seus clientes num lugar só: quem compra, quanto e quando voltou.']};
 const GK=['ghoje','gdem','gfala','gia','gcpf','gfic','gcomp','geq','gag'],GN={gag:'Sua agenda',geq:'Sua equipe',gfic:'Como fazer cada produto',gcomp:'O que chegou',ghoje:'Hoje',gdem:'Pedidos do dono',gfala:'Fale com o dono',gia:'Fale com o Tino',gcpf:'Como você está'};
 const PERMS=[['assistente','Tito, seu agente'],['mentoria','Trilha e materiais'],['estoque','Estoque e contagem'],['fichas','Fichas técnicas'],['cotacao','Cotações'],['compras','Compras e CMV'],['faturamento','Faturamento'],['financeiro','Financeiro e DRE'],['dia','Dia a dia e checklists'],['pessoas','Gestão de pessoas (escala, ponto, vagas)'],['empresa','Dados da empresa'],['whats','WhatsApp da equipe']];
 const gPm=g=>g.pv?g.perms:[...new Set(g.perms.concat('dia','pessoas'))];
@@ -2947,6 +2960,7 @@ function route(){
   if(location.hash.startsWith('#inv/')){invView(decodeURIComponent(location.hash.slice(5)));return}else invClose();
   if(location.hash==='#cadastro'){document.documentElement.dataset.theme='dark';document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-cadastro'));$('#app').classList.add('out');document.querySelector('.titob')?.remove();cadastroView();scrollTo(0,0);return}
   let h=location.hash.slice(1)||'entrar';const ok=['entrar','consultor','acessos','gerente',...GK,...BSK,...TABS.map(t=>t[0])];if(!ok.includes(h))h='entrar';
+  if(SOON[h]&&user&&user.c&&!user.cons)h='inicio';
   if(!user)h='entrar';
   else if(h==='entrar'||h==='consultor')h=user.cons?'painel':'inicio';
   else if(BSK.includes(h)&&!user.cons)h='inicio';
@@ -7257,7 +7271,7 @@ document.addEventListener('click',async e=>{if(!e.target.closest('[data-instalar
   const ios=/iphone|ipad|ipod/i.test(navigator.userAgent),m=document.createElement('div');m.className='instm';m.innerHTML=`<div class="instc" role="dialog" aria-label="Instalar o app"><h3>Instalar o Código 79</h3>${ios?'<ol><li>No Safari, toque no botão <b>Compartilhar</b> (o quadrado com a seta para cima).</li><li>Toque em <b>Adicionar à Tela de Início</b>.</li><li>Toque em <b>Adicionar</b>.</li></ol>':'<ol><li>Abra o menu do navegador (os 3 pontinhos).</li><li>Toque em <b>Instalar app</b> ou <b>Adicionar à tela inicial</b>.</li><li>Confirme.</li></ol>'}<p>Depois é só abrir pelo ícone, como qualquer aplicativo.</p><button type="button" class="btn" data-instx>Entendi</button></div>`;document.body.appendChild(m);m.addEventListener('click',ev=>{if(ev.target===m||ev.target.closest('[data-instx]'))m.remove()})});
 if(REAL)window.C79APP=APPM;
 /* aviso de versão nova: compara com /version.json (sem cache) */
-const C79_BUILD='20261213030314';
+const C79_BUILD='20261213030617';
 async function verCheck(){if(!REAL)return;try{const r=await fetch('/version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();if(j&&j.b&&j.b!==C79_BUILD&&!document.querySelector('.verbar')){document.body.insertAdjacentHTML('beforeend','<div class="verbar" role="status"><span>Tem uma versão nova do portal</span><button type="button" data-verup>Atualizar agora</button></div>')}}catch(e){}}
 document.addEventListener('click',async e=>{if(!e.target.closest('[data-verup]'))return;try{if(navigator.serviceWorker){const R=await navigator.serviceWorker.getRegistrations();await Promise.all(R.map(x=>x.update().catch(()=>{})))}if(window.caches){const K=await caches.keys();await Promise.all(K.map(k=>caches.delete(k)))}}catch(er){}location.reload()});
 setTimeout(verCheck,4000);setInterval(verCheck,5*60*1000);addEventListener('focus',()=>verCheck());
@@ -7420,6 +7434,10 @@ route();refShow();
 /* ===== Desfazer em toda exclusão (pedido do Ademar, 06/12) ===== */
 let UNDO=null;
 function undoCommit(){const u=UNDO;UNDO=null;if(u&&u.commit)try{u.commit()}catch(e){console.error(e)}}
+/* revelar ao rolar (13/12) */
+(()=>{if(!('IntersectionObserver' in window)||matchMedia('(prefers-reduced-motion: reduce)').matches)return;const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('rvin');io.unobserve(e.target)}}),{rootMargin:'0px 0px -6% 0px'});
+  const scan=()=>{document.querySelectorAll('main .view.on .panel:not(.rv),main .view.on .quick>*:not(.rv),main .view.on .att2>*:not(.rv)').forEach(el=>{const r=el.getBoundingClientRect();if(r.top<innerHeight)return;el.classList.add('rv');io.observe(el)})};
+  new MutationObserver(()=>{clearTimeout(scan.t);scan.t=setTimeout(scan,60)}).observe(document.body,{childList:true,subtree:true});addEventListener('hashchange',()=>setTimeout(scan,120));setTimeout(scan,300)})();
 function undoToast(msg,undo,commit){undoCommit();document.querySelectorAll('.mini,.undot').forEach(x=>x.remove());const m=document.createElement('div');m.className='undot';m.setAttribute('role','status');
   m.innerHTML=`<span>${esc(msg)}</span><button type="button">Desfazer</button>`;document.body.appendChild(m);
   const u={undo,commit,el:m,tm:setTimeout(()=>{if(UNDO===u){m.classList.add('out');setTimeout(()=>m.remove(),300);undoCommit()}},10000)};UNDO=u;
