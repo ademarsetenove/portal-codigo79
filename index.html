@@ -486,6 +486,63 @@ html:not([data-theme=dark]) .reft{top:16px;right:22px;background:linear-gradient
 html:not([data-theme=dark]) .reft:hover{transform:translateY(-1px);box-shadow:0 0 0 4px rgba(86,124,141,.4),0 16px 30px -10px rgba(31,45,61,.8)}
 .reft svg{width:18px;height:18px}
 @media(max-width:900px){.who .refb span{display:inline!important}.who .refb{padding:7px 12px!important;background:#567C8D!important;color:#fff!important;border-color:#567C8D!important;font-weight:700}}
+/* 13/12: efeitos em todas as abas (pedido do Ademar) */
+html:not([data-theme=dark]) main .view.on .panel{--acc:#567C8D;box-shadow:inset 0 3px 0 var(--acc),0 10px 26px -22px rgba(31,45,61,.35)}
+html:not([data-theme=dark]) main .view.on .panel:nth-child(3n+2){--acc:#9DBFD3}html:not([data-theme=dark]) main .view.on .panel:nth-child(3n){--acc:#D6B77A}
+@media(hover:hover){html:not([data-theme=dark]) main .view.on .panel:hover{box-shadow:inset 0 3px 0 var(--acc),0 18px 34px -22px rgba(31,45,61,.45)}}
+html:not([data-theme=dark]) main .view.on .head h1{background:linear-gradient(100deg,#1f2d3d 0%,#1f2d3d 40%,#567C8D 50%,#1f2d3d 60%,#1f2d3d 100%);background-size:260% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shtx 7s ease-in-out infinite}
+main .view.on .head{position:relative}main .view.on .head::after{content:"";position:absolute;left:0;bottom:-8px;width:56px;height:4px;border-radius:4px;background:linear-gradient(90deg,#567C8D,#C8D9E6,#D6B77A);background-size:200% 100%;animation:accmv 5s ease-in-out infinite alternate}
+@keyframes accmv{from{background-position:0 0}to{background-position:100% 0}}
+.rv.rvin{animation:none}
+@media(prefers-reduced-motion:reduce){main .view.on .head h1,main .view.on .head::after{animation:none}}
+/* 13/12: rodapé do portal (pedido do Ademar, inspirado no print dele) */
+.c79f{margin:40px 0 0;border-radius:24px;padding:clamp(22px,3vw,36px);color:#c8d9e6;background:radial-gradient(60% 80% at 100% 0%,rgba(86,124,141,.45),transparent 70%),linear-gradient(135deg,#16222f,#1f2d3d 60%,#26394c);position:relative;overflow:hidden}
+.c79fg{display:grid;grid-template-columns:minmax(0,1.5fr) repeat(2,minmax(0,1fr)) minmax(0,1.3fr);gap:28px}
+.c79fl{height:46px;width:auto;margin-bottom:12px}.c79fb p{margin:0 0 10px;font-size:14px;line-height:1.55}.c79fq{color:#D6C6A2;font-weight:600;font-style:italic}
+.c79fi{display:inline-flex;align-items:center;gap:8px;color:#f5efeb;text-decoration:none;font-weight:600;font-size:14px;border:1px solid rgba(255,255,255,.18);border-radius:999px;padding:7px 14px 7px 8px;transition:background .2s}.c79fi:hover{background:rgba(255,255,255,.08)}.c79fi svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8}
+.c79fn{display:flex;flex-direction:column;gap:10px}.c79fn b,.c79fc b{color:#8fb3c4;font-size:12px;letter-spacing:.14em;text-transform:uppercase;margin-bottom:4px}.c79fn a{color:#f5efeb;text-decoration:none;font-size:15px;width:fit-content;background:linear-gradient(currentColor,currentColor) 0 100%/0 1px no-repeat;transition:background-size .25s}.c79fn a:hover{background-size:100% 1px}
+.c79fc{display:flex;flex-direction:column;gap:8px}.c79fc p{margin:0 0 6px;font-size:14px}
+.c79fw{display:inline-flex;align-items:center;gap:10px;width:fit-content;background:linear-gradient(120deg,#C47A1C,#D99A3D);color:#fff;font-weight:700;text-decoration:none;border-radius:12px;padding:12px 18px;box-shadow:0 12px 26px -12px rgba(196,122,28,.8);transition:transform .2s}.c79fw:hover{transform:translateY(-1px)}.c79fw svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.c79fp{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:26px;padding-top:20px;border-top:1px solid rgba(255,255,255,.1)}.c79fp .lb{color:#8fb3c4;font-size:12px;letter-spacing:.14em;text-transform:uppercase;margin-right:8px}
+.c79fpi{display:inline-flex;align-items:center;gap:6px;background:#f5efeb;color:#1f2d3d;font-weight:700;font-size:13px;border-radius:10px;padding:8px 12px}.c79fpi svg{width:16px;height:16px;fill:none;stroke:#2E8B6E;stroke-width:3}
+.c79fc2{margin-top:16px;padding-top:14px;border-top:1px solid rgba(255,255,255,.08);font-size:13px;color:#8fa2b3}
+@media(max-width:900px){.c79fg{grid-template-columns:1fr 1fr}.c79fb,.c79fc{grid-column:1/-1}}
+@media(max-width:520px){.c79f{border-radius:18px;margin-top:28px}}
+/* UP do estoque: cores, brilho e zoom ao passar o mouse */
+#v-estoque .esh2{background:linear-gradient(125deg,#1f3346 0%,#2F4156 45%,#3d6576 100%)!important;background-size:200% 200%!important;animation:esbg 14s ease-in-out infinite}
+@keyframes esbg{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+#v-estoque .esh2 .big{background:linear-gradient(90deg,#fff 0%,#fff 40%,#9DBFD3 50%,#fff 60%,#fff 100%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:esshm 5s linear infinite}
+@keyframes esshm{from{background-position:100% 0}to{background-position:-150% 0}}
+#v-estoque .esh2 .esk,#v-estoque .esh2 .essplit>span{transition:transform .25s,background .25s,border-color .25s}
+#v-estoque .eschg2>.panel:first-child{background:linear-gradient(160deg,#fff 55%,#EAF3F8 100%)}
+#v-estoque .eschg2>.panel:last-child{background:linear-gradient(160deg,#fff 55%,#FBF1E2 100%)}
+#v-estoque .esabc{background:linear-gradient(170deg,#fff 0%,#F3F7FA 60%,#F7F1EA 100%)}
+#v-estoque .esab3:nth-child(1){background:linear-gradient(180deg,#FDF1EE,#fff 55%)}
+#v-estoque .esab3:nth-child(2){background:linear-gradient(180deg,#FBF4E6,#fff 55%)}
+#v-estoque .esab3:nth-child(3){background:linear-gradient(180deg,#EDF4F8,#fff 55%)}
+#v-estoque .essh{display:inline-flex;align-items:center;gap:10px}
+#v-estoque .essh::before{content:'';width:10px;height:10px;border-radius:50%;background:#567C8D;box-shadow:0 0 0 0 rgba(86,124,141,.5);animation:esdot 2.4s infinite}
+@keyframes esdot{70%{box-shadow:0 0 0 10px rgba(86,124,141,0)}100%{box-shadow:0 0 0 0 rgba(86,124,141,0)}}
+#v-estoque .estl{--tc:#567C8D}
+#v-estoque .estl:nth-child(3n+2){--tc:#C08A2E}
+#v-estoque .estl:nth-child(3n){--tc:#2E8B6E}
+#v-estoque .estl .ti{background:color-mix(in srgb,var(--tc) 15%,#fff)!important;color:var(--tc)!important}
+#v-estoque .estl{background:linear-gradient(135deg,#fff 60%,color-mix(in srgb,var(--tc) 9%,#fff))}
+@media (hover:hover) and (prefers-reduced-motion:no-preference){
+#v-estoque .esr2,#v-estoque .estl,#v-estoque .esab3,#v-estoque .esak,#v-estoque .estp>button,#v-estoque .esk,#v-estoque .esp2{transition:transform .22s cubic-bezier(.2,.8,.3,1.2),box-shadow .22s,border-color .22s}
+#v-estoque .esr2:hover{transform:translateY(-4px) scale(1.012);box-shadow:0 16px 34px rgba(31,45,61,.16),0 0 0 2px rgba(86,124,141,.35);z-index:3}
+#v-estoque .estl:hover,#v-estoque .esab3:hover{transform:translateY(-4px) scale(1.02);box-shadow:0 14px 30px rgba(31,45,61,.14)}
+#v-estoque .esak:hover{transform:translateY(-3px) scale(1.01);box-shadow:0 18px 40px rgba(31,45,61,.22)}
+#v-estoque .esp2:hover{transform:translateY(-3px);box-shadow:0 14px 30px rgba(31,45,61,.12)}
+#v-estoque .estp>button:hover{transform:translateX(4px) scale(1.015)}
+#v-estoque .esh2 .esk:hover,#v-estoque .esh2 .essplit>span:hover{transform:translateY(-3px);background:rgba(255,255,255,.12)}
+#v-estoque .esth,#v-estoque .esitl img,#v-estoque .escr-ic img{transition:transform .2s;cursor:zoom-in}
+#v-estoque .esth:hover,#v-estoque .esitl img:hover,#v-estoque .escr-ic img:hover{transform:scale(1.08)}
+.drgon #v-estoque .esr2,#v-estoque .esr2.drgon,#v-estoque .esr2:focus-within{transform:none!important}
+}
+@media (prefers-reduced-motion:reduce){#v-estoque .esh2,#v-estoque .esh2 .big,#v-estoque .essh::before{animation:none}}
+.esprev{position:fixed;z-index:400;pointer-events:none;width:240px;height:240px;border-radius:18px;overflow:hidden;background:#fff;border:3px solid #fff;box-shadow:0 22px 50px rgba(20,30,45,.35),0 0 0 1px rgba(47,65,86,.15);transform:scale(.6);opacity:0;transition:transform .22s cubic-bezier(.2,.8,.3,1.25),opacity .18s;transform-origin:var(--ox,0) var(--oy,50%)}
+.esprev.on{transform:scale(1);opacity:1}.esprev img{width:100%;height:100%;object-fit:cover;display:block}
 /* quadriculado em degradê */
 body{background-image:none!important;--grid:rgba(47,65,86,.045)}
 html[data-theme=dark] body{background-image:none!important;--grid:rgba(245,239,235,.04)}
@@ -2343,6 +2400,16 @@ html:has(.drw:not([hidden])) .titob{display:none!important}main{padding-bottom:9
   </ul>
 </details>
 
+<footer class="c79f" id="c79f" hidden>
+  <div class="c79fg">
+    <div class="c79fb"><img class="c79fl" alt="Código 79, do caos ao controle"><p>Consultoria e mentoria para quem toca restaurante. A gente constrói junto, do caos ao controle.</p><p class="c79fq">"Não existe CNPJ forte com CPF fraco."</p><a class="c79fi" href="https://instagram.com/ademarsetenove" target="_blank" rel="noopener" aria-label="Instagram @ademarsetenove"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1"/></svg><span>@ademarsetenove</span></a></div>
+    <nav class="c79fn" aria-label="Atalhos"><b>Navegação</b><a href="#inicio">Início</a><a href="#estoque">Estoque</a><a href="#fichas">Fichas técnicas</a><a href="#financeiro">Financeiro e DRE</a></nav>
+    <nav class="c79fn" aria-label="Explorar"><b>Explorar</b><a href="#cpf">Seu CPF</a><a href="#assistente">Tito, seu agente</a><a href="#cotacao">Radar de fornecedores</a><a href="#faturamento">Faturamento</a></nav>
+    <div class="c79fc"><b>Precisa de ajuda?</b><p>Fala com a gente. Estamos aqui para caminhar junto com você.</p><a class="c79fw" id="c79fw" target="_blank" rel="noopener">Falar com o Código 79<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
+  </div>
+  <div class="c79fp"><span class="lb">Integrações</span><span class="c79fpi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>Cardápio Web</span><span class="c79fpi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>iFood, pelo Cardápio Web</span></div>
+  <div class="c79fc2">© 2026 Código 79. Do caos ao controle.</div>
+</footer>
 </div></main>
 </div></div>
 
@@ -7329,7 +7396,7 @@ document.addEventListener('click',async e=>{if(!e.target.closest('[data-instalar
   const ios=/iphone|ipad|ipod/i.test(navigator.userAgent),m=document.createElement('div');m.className='instm';m.innerHTML=`<div class="instc" role="dialog" aria-label="Instalar o app"><h3>Instalar o Código 79</h3>${ios?'<ol><li>No Safari, toque no botão <b>Compartilhar</b> (o quadrado com a seta para cima).</li><li>Toque em <b>Adicionar à Tela de Início</b>.</li><li>Toque em <b>Adicionar</b>.</li></ol>':'<ol><li>Abra o menu do navegador (os 3 pontinhos).</li><li>Toque em <b>Instalar app</b> ou <b>Adicionar à tela inicial</b>.</li><li>Confirme.</li></ol>'}<p>Depois é só abrir pelo ícone, como qualquer aplicativo.</p><button type="button" class="btn" data-instx>Entendi</button></div>`;document.body.appendChild(m);m.addEventListener('click',ev=>{if(ev.target===m||ev.target.closest('[data-instx]'))m.remove()})});
 if(REAL)window.C79APP=APPM;
 /* aviso de versão nova: compara com /version.json (sem cache) */
-const C79_BUILD='20261213033032';
+const C79_BUILD='20261213034047';
 async function verCheck(){if(!REAL)return;try{const r=await fetch('/version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();if(j&&j.b&&j.b!==C79_BUILD&&!document.querySelector('.verbar')){document.body.insertAdjacentHTML('beforeend','<div class="verbar" role="status"><span>Tem uma versão nova do portal</span><button type="button" data-verup>Atualizar agora</button></div>')}}catch(e){}}
 document.addEventListener('click',async e=>{if(!e.target.closest('[data-verup]'))return;try{if(navigator.serviceWorker){const R=await navigator.serviceWorker.getRegistrations();await Promise.all(R.map(x=>x.update().catch(()=>{})))}if(window.caches){const K=await caches.keys();await Promise.all(K.map(k=>caches.delete(k)))}}catch(er){}location.reload()});
 setTimeout(verCheck,4000);setInterval(verCheck,5*60*1000);addEventListener('focus',()=>verCheck());
@@ -7492,8 +7559,12 @@ route();refShow();
 /* ===== Desfazer em toda exclusão (pedido do Ademar, 06/12) ===== */
 let UNDO=null;
 function undoCommit(){const u=UNDO;UNDO=null;if(u&&u.commit)try{u.commit()}catch(e){console.error(e)}}
+/* rodapé: só para dono e gerente logados, fora da entrada (13/12) */
+const C79WA='5583900000000';/* WhatsApp do Código 79: número provisório, trocar quando o Ademar mandar */
+function c79fUp(){const f=document.getElementById('c79f');if(!f)return;const h=location.hash.slice(1);f.hidden=!user||!!user.cons||['entrar','cadastro',''].includes(h)||/^(ponto|inv|vagas|wa|gi|forn)\//.test(h);if(f.hidden)return;const L=f.querySelector('.c79fl');if(L&&!L.src){const b=document.querySelector('.brand img.lg-l');if(b)L.src=b.src}const w=document.getElementById('c79fw');if(w){const nm=user&&user.c?user.c.nome:'';w.href=`https://wa.me/${C79WA}?text=${encodeURIComponent(`Oi, Código 79! Aqui é ${nm?'do '+nm:'um parceiro'}. Preciso de uma ajuda com o portal, por favor.`)}`}}
+addEventListener('hashchange',()=>setTimeout(c79fUp,50));setInterval(c79fUp,2000);
 /* luz em volta das caixas importantes (13/12) */
-(()=>{const SEL='#iEnc.enc:not([hidden]),.eco-niv>.ecoc,.eco-niv>.nivc,.radini,.liveband .live-grid>.panel,#loginCard,#v-entrar .login>.hero';const put=()=>document.querySelectorAll(SEL).forEach(el=>{if(el.querySelector(':scope>.glw'))return;if(getComputedStyle(el).position==='static')el.classList.add('hasglw');const g=document.createElement('i');g.className='glw';g.setAttribute('aria-hidden','true');el.appendChild(g)});
+(()=>{const SEL='#v-estoque .esh2,#v-estoque .esak,#iEnc.enc:not([hidden]),.eco-niv>.ecoc,.eco-niv>.nivc,.radini,.liveband .live-grid>.panel,#loginCard,#v-entrar .login>.hero';const put=()=>{document.querySelectorAll('main .view.on:not(#v-inicio)').forEach(v=>{const f=[...v.querySelectorAll('.panel')].find(x=>x.offsetParent&&!x.closest('.drw,dialog,.esminp')&&x.offsetHeight>60);if(f)f.classList.add('glwf')});document.querySelectorAll(SEL+',main .view.on .glwf,main .view.on:not(#v-inicio) .hero').forEach(el=>{if(el.querySelector(':scope>.glw'))return;if(getComputedStyle(el).position==='static')el.classList.add('hasglw');const g=document.createElement('i');g.className='glw';g.setAttribute('aria-hidden','true');el.appendChild(g)});};
   new MutationObserver(()=>{clearTimeout(put.t);put.t=setTimeout(put,80)}).observe(document.body,{childList:true,subtree:true});setTimeout(put,300)})();
 /* revelar ao rolar (13/12) */
 (()=>{if(!('IntersectionObserver' in window)||matchMedia('(prefers-reduced-motion: reduce)').matches)return;const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('rvin');io.unobserve(e.target)}}),{rootMargin:'0px 0px -6% 0px'});
@@ -7517,5 +7588,12 @@ document.addEventListener('click',e=>{if(!user||!user.c||user.cons&&!user.c)retu
 </script>
 
 
+<script>/* conta o valor do estoque subindo, uma vez por valor */
+(()=>{let last='';const run=()=>{const b=document.querySelector('#v-estoque.on .esh2 .big');if(!b||b.dataset.ecu)return;const t=b.textContent;b.dataset.ecu=1;if(t===last||matchMedia('(prefers-reduced-motion:reduce)').matches){last=t;return}last=t;const n=+t.replace(/[^\d,]/g,'').replace(',','.');if(!n)return;const t0=performance.now(),D=900;const f=x=>{const k=Math.min(1,(x-t0)/D),e=1-Math.pow(1-k,3);b.textContent=k<1?'R$ '+Math.round(n*e).toLocaleString('pt-BR'):t;if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)};new MutationObserver(run).observe(document.body,{childList:true,subtree:true});setTimeout(run,400)})();</script>
+<script>/* foto do estoque aumenta ao passar o mouse */
+(()=>{if(!matchMedia('(hover:hover)').matches)return;let d=null,cur=null;const SEL='#v-estoque .esth,#v-estoque .esitl img,#v-estoque .escr-ic img';
+const hide=()=>{cur=null;if(d){d.classList.remove('on')}};
+document.addEventListener('mouseover',e=>{const im=e.target.closest&&e.target.closest(SEL);if(!im){if(cur)hide();return}if(im===cur)return;cur=im;if(!d){d=document.createElement('div');d.className='esprev';d.innerHTML='<img alt="">';document.body.appendChild(d)}d.firstChild.src=im.currentSrc||im.src;const R=im.getBoundingClientRect(),S=240;let x=R.right+12,ox='0';if(x+S>innerWidth-8){x=R.left-S-12;ox='100%'}let y=R.top+R.height/2-S/2;y=Math.max(8,Math.min(innerHeight-S-8,y));d.style.left=x+'px';d.style.top=y+'px';d.style.setProperty('--ox',ox);d.classList.remove('on');void d.offsetWidth;d.classList.add('on')});
+addEventListener('scroll',hide,true);addEventListener('hashchange',hide)})();</script>
 </body>
 </html>
