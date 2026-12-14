@@ -1485,7 +1485,7 @@ body.fvon{overflow:hidden}.fornV{position:fixed;inset:0;z-index:110;overflow:aut
 .esgr>span:not(.nm){text-align:right}.esgr.hd{font-size:11.5px;font-weight:700;color:var(--mut,#5b6b7a);text-transform:uppercase;letter-spacing:.04em;border-top:0;padding-top:0}
 .esgr .nm{display:flex;align-items:center;gap:8px;min-width:0;flex-wrap:wrap}.esgr .nm b{font-weight:600}.esgr .nm small{font-size:12px;color:var(--mut,#5b6b7a);width:100%;padding-left:16px}
 .esgr .by{font-weight:700;color:#1F2D3D}
-.esgr.mk{grid-template-columns:minmax(0,1fr) 70px 70px 100px 190px}.esgr.mk.ok{opacity:.62}
+.esgr.mk{grid-template-columns:minmax(0,1fr) 70px 70px 100px 190px}.esgr.bcr{grid-template-columns:minmax(0,1fr) 70px 70px 110px 100px}.esgr .bcvl{font-weight:600;color:#2E5E7E}.esgr.mk.ok{opacity:.62}
 .mka{display:flex;gap:6px;justify-content:flex-end;align-items:center}.mka .coqt input{width:64px}
 @media(max-width:760px){
   .eskp{grid-template-columns:1fr 1fr;gap:8px}.eskp b{font-size:20px}
@@ -1497,7 +1497,7 @@ body.fvon{overflow:hidden}.fornV{position:fixed;inset:0;z-index:110;overflow:aut
   .esl .esrb .ev{display:flex;flex-direction:column;align-items:flex-start;text-align:left;font-size:12.5px;white-space:normal}.ev i{display:block;font-style:normal;font-size:10.5px;color:var(--mut,#5b6b7a)}
   .esgh{padding:12px 14px;flex-wrap:wrap}.esgh .tx{flex-basis:100%;order:3}.esgb{padding:0 14px 14px}
   .esgr{grid-template-columns:minmax(0,1fr) 54px 54px 78px;font-size:13px;gap:6px}
-  .esgr.mk{grid-template-columns:minmax(0,1fr) 54px 54px 74px}.esgr.mk .mka{grid-column:1/-1;justify-content:flex-start}
+  .esgr.mk{grid-template-columns:minmax(0,1fr) 54px 54px 74px}.esgr.bcr{grid-template-columns:minmax(0,1fr) 34px 40px 70px 66px;gap:5px;font-size:12.5px}.esgr.mk .mka{grid-column:1/-1;justify-content:flex-start}
   .esbt .note{width:100%;margin-left:0}
 }
 .cofil{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:8px;margin-bottom:10px}.cofil .eschips{margin:0;flex:1;min-width:0}.cofo{display:flex;flex-direction:column;gap:4px;font-size:12.5px;font-weight:600;color:#3b4a58}.cofo select{font:inherit;font-size:14px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:#fff;min-width:180px}
@@ -2975,7 +2975,12 @@ async function mdSave(c,blob,pasta){if(REAL&&typeof SB!=='undefined'&&SB&&user&&
 const mdCache={};
 async function mdUrl(ref){if(!ref)return '';if(ref.startsWith('data:')||ref.startsWith('blob:')||ref.startsWith('http'))return ref;if(mdCache[ref]&&(!mdCache[ref+'@']||Date.now()-mdCache[ref+'@']<50*6e4))return mdCache[ref];
   if(ref.startsWith('idb:')){const b=await mdGetLocal(ref.slice(4));return b?(mdCache[ref]=URL.createObjectURL(b)):''}
-  if(ref.startsWith('sb:')&&typeof SB!=='undefined'&&SB){const {data}=await SB.storage.from('midia').createSignedUrl(ref.slice(3),3600);if(data)mdCache[ref+'@']=Date.now();return data?(mdCache[ref]=data.signedUrl):''}return ''}
+  if(ref.startsWith('sb:')&&typeof SB!=='undefined'&&SB){const u=await mdSign(ref.slice(3));if(u)mdCache[ref+'@']=Date.now();return u?(mdCache[ref]=u):''}return ''}
+/* 14/12: junta os pedidos de link das fotos num só (antes eram 130 de uma vez ao abrir a tela) */
+const mdQ=new Map();let mdQT=null;
+function mdSign(path){if(mdQ.has(path))return mdQ.get(path).p;let res;const p=new Promise(r=>res=r);mdQ.set(path,{p,res});clearTimeout(mdQT);mdQT=setTimeout(mdFlush,40);return p}
+async function mdFlush(){const B=[...mdQ.entries()];mdQ.clear();for(let i=0;i<B.length;i+=100){const part=B.slice(i,i+100);let D=null;try{const r=await SB.storage.from('midia').createSignedUrls(part.map(x=>x[0]),3600);D=r.data}catch(e){}
+  const M={};(D||[]).forEach(d=>{if(d&&d.path&&d.signedUrl)M[d.path]=d.signedUrl});part.forEach(([k,v])=>v.res(M[k]||''))}}
 function mdFill(root){(root||document).querySelectorAll('[data-md]:not([data-mdok])').forEach(async el=>{el.setAttribute('data-mdok','1');const u=await mdUrl(el.dataset.md);if(u)el.src=u;else el.replaceWith(Object.assign(document.createElement('small'),{textContent:'Arquivo indisponível'}))})}
 new MutationObserver(()=>{document.querySelectorAll('img[src^="sb:"]').forEach(el=>{el.dataset.md=el.getAttribute('src');el.removeAttribute('src')});if(document.querySelector('[data-md]:not([data-mdok])'))mdFill()}).observe(document.documentElement,{childList:true,subtree:true});
 const mdH=(ref,cls)=>!ref?'':/\.(mp4|webm|mov)$/.test(ref)||ref.startsWith('vid:')?`<video class="${cls||'mdv'}" controls playsinline preload="metadata" data-md="${esc(ref.replace(/^vid:/,''))}"></video>`:`<img class="${cls||'mdi'}" alt="Foto" data-md="${esc(ref)}" data-gzoom>`;
@@ -3942,10 +3947,12 @@ const ljTrOut=(E,a,e)=>(E.mov||[]).filter(m=>m.t==='tr'&&m.at>=a&&m.at<e).reduce
 
 const ESNAV=[['cnt','Contagem'],['','Visão geral'],['itens','Lista de itens'],['comprar','Preciso comprar'],['produzir','Preciso produzir'],['vendas','Baixa pelas vendas'],['cmv','CMV real da operação'],['furo','Onde está o furo'],['hamb','Prova real do meu CMV'],['transf','Transferências'],['mov','Movimentações']];
 function esNavSync(){document.querySelectorAll('#nav [data-esnav]').forEach(b=>{const k=b.dataset.esnav,on=k==='cnt'?(!!esCnt||esV==='cnt'):!esCnt&&(esV===k||(k==='itens'&&esV==='item')||(k==='produzir'&&esV==='prodx'));b.setAttribute('aria-current',on&&location.hash==='#estoque'?'page':'false')})}
+/* valor do que vai comprar (14/12): arredonda para a unidade de compra, igual à coluna Comprar */
+const eBv=x=>{const n=eNeed(x),C=eCompra(x),p=eP(x);if(!(p>0))return 0;if(C.uc!==x.u&&C.cf>0)return Math.ceil(n/C.cf-1e-9)*C.cf*p;return n*p};
 const eBq=x=>{const n=eNeed(x),C=eCompra(x);if(C.uc!==x.u&&C.cf>0){const k=Math.ceil(n/C.cf-1e-9);return `${k} ${esc(uP(k,C.uc))}`}return `${eQ(n,x.u)} ${esc(uP(n,x.u))}`};
 function estBuyH(c,E){const B=eBuy(E.it),G={};B.forEach(x=>{const k=esBy==='cat'?x.cat:(x.f||'Sem fornecedor');(G[k]=G[k]||[]).push(x)});
   const ks=Object.keys(G).sort((a,b)=>esBy==='cat'?eCats(E).indexOf(a)-eCats(E).indexOf(b):(a==='Sem fornecedor')-(b==='Sem fornecedor')||G[b].length-G[a].length);if(esGo==null)esGo='';
-  const vx=x=>eNeed(x)*eP(x),tot=B.reduce((a,x)=>a+vx(x),0),z=B.filter(x=>eSt(x)==='zero').length,GV=k=>G[k].reduce((a,x)=>a+vx(x),0),mx=Math.max(1,...ks.map(GV));
+  const vx=eBv,tot=B.reduce((a,x)=>a+vx(x),0),z=B.filter(x=>eSt(x)==='zero').length,GV=k=>G[k].reduce((a,x)=>a+vx(x),0),mx=Math.max(1,...ks.map(GV));
   const U=B.filter(x=>abcOf(x)==='A').sort((a,b)=>(eSt(a)==='zero'?0:1)-(eSt(b)==='zero'?0:1)||vx(b)-vx(a));
   const byCat={};B.forEach(x=>byCat[x.cat]=(byCat[x.cat]||0)+vx(x));const bar=Object.entries(byCat).filter(e=>e[1]>0).sort((a,b)=>b[1]-a[1]);
   const ini=n=>esc(n.split(' ').filter(w=>w.length>2).slice(0,2).map(w=>w[0]).join('').toUpperCase()||n[0]||'?');
@@ -3958,7 +3965,7 @@ function estBuyH(c,E){const B=eBuy(E.it),G={};B.forEach(x=>{const k=esBy==='cat'
   ${U.length?`<div class="bcp gan" style="--d:1"><div class="bcph"><h2>Comprar primeiro</h2><span class="note">Só a curva A, os itens que mais pesam. Os zerados vêm primeiro.</span></div><div class="bcpl">${U.map(x=>`<button type="button" class="bcc ${eSt(x)}" data-esop="${esc(x.id)}" style="--cc:${ECOL[x.cat]||'#567C8D'}">${x.foto?`<img class="bcim" src="${x.foto}" alt="">`:`<span class="bcim bci">${ini(x.n)}</span>`}<span class="bct"><b>${esc(x.n)}</b><small>${eSt(x)==='zero'?'Zerado':'Abaixo do mínimo'}${abcOf(x)==='A'?' · curva A':''}</small></span><span class="bcq"><em>Comprar</em><b>${eBq(x)}</b>${vx(x)?`<small>${brl(vx(x))}</small>`:''}</span></button>`).join('')}</div></div>`:''}
   <div class="esby gan" style="--d:2" role="tablist"><span>Separar por</span><button type="button" role="tab" data-esby="cat" aria-selected="${esBy==='cat'}">Categoria</button><button type="button" role="tab" data-esby="forn" aria-selected="${esBy==='forn'}">Fornecedor</button></div>
   ${B.length?`<div class="esgl">${ks.map((k,i)=>{const L=G[k].sort((a,b)=>(eSt(a)==='zero'?0:1)-(eSt(b)==='zero'?0:1)||a.n.localeCompare(b.n)),op=esGo===k,v=GV(k),zz=L.filter(x=>eSt(x)==='zero').length;return `<div class="panel esgp bcg gan${op?' open':''}" style="--d:${Math.min(i+2,6)};--cc:${esBy==='cat'?(ECOL[k]||'#567C8D'):'#567C8D'}"><button type="button" class="esgh" data-esgo="${esc(k)}" aria-expanded="${op}">${esBy==='cat'?ePill(k):`<span class="esfn">${esc(k)}</span>`}<span class="tx">${L.length} ite${L.length!==1?'ns':'m'}${zz?` · <em class="bcz">${zz} zerado${zz!==1?'s':''}</em>`:''}</span><span class="bcv"><b>${v?brl(v):'—'}</b><i style="--w:${(v/mx*100).toFixed(1)}%"></i></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
-    ${op?`<div class="esgb"><div class="esgr hd"><span>Item</span><span>Tem</span><span>Mínimo</span><span>Comprar</span></div>${L.map(x=>`<div class="esgr"><span class="nm"><span class="esd ${eSt(x)}"></span><b>${esc(x.n)}</b>${esBy==='cat'?(x.f?`<small>${esc(x.f)}</small>`:''):`<small>${esc(x.cat)}</small>`}</span><span>${eQ(x.q,x.u)}</span><span>${eQ(x.min,x.u)}</span><span class="by">${eBq(x)}${ePedOf(c,x)?'<em class="espdt">Pedido feito</em>':''}</span></div>`).join('')}
+    ${op?`<div class="esgb"><div class="esgr bcr hd"><span>Item</span><span>Tem</span><span>Mínimo</span><span>Comprar</span><span>Valor</span></div>${L.map(x=>`<div class="esgr bcr"><span class="nm"><span class="esd ${eSt(x)}"></span><b>${esc(x.n)}</b>${esBy==='cat'?(x.f?`<small>${esc(x.f)}</small>`:''):`<small>${esc(x.cat)}</small>`}</span><span>${eQ(x.q,x.u)}</span><span>${eQ(x.min,x.u)}</span><span class="by">${eBq(x)}${ePedOf(c,x)?'<em class="espdt">Pedido feito</em>':''}</span><span class="bcvl">${vx(x)?brl(vx(x)):'—'}</span></div>`).join('')}
       <div class="bsbt" style="margin-top:12px">${esBy==='forn'&&k!=='Sem fornecedor'?`<button type="button" class="btn sm" data-espd="${esc(k)}">Pedir direto no WhatsApp</button><button type="button" class="btn ghost sm" data-escotg="${esc(k)}">Cotar com ${esc(k.split(' ')[0])}</button>`:`<button type="button" class="btn sm" data-escotg="${esc(k)}">${esBy==='cat'?'Cotar esta categoria':'Cotar estes itens'}</button>`}</div></div>`:''}</div>`}).join('')}</div>`:'<div class="panel"><p class="gempty">Nada abaixo do mínimo. Estoque em dia.</p></div>'}
   <details class="bcam"><summary>Como o portal calcula o mínimo e o ideal</summary>${estAmH(c,E)}</details>`}
 function prodFind(c,x){const P=prodS(c),k=nrm(x.n),has=p=>p.ing.some(g=>g[0]&&g[2]>0),pick=a=>{const J=P.map((p,j)=>j).filter(j=>a(P[j]));return J.length?(J.find(j=>has(P[j]))??J[0]):-1};
