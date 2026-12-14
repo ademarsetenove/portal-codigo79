@@ -86,20 +86,27 @@ async function consultor(body: { codigo?: string; senha?: string }) {
   { const e = senhaErro(senha); if (e) return json({ erro: e }, 400); }
   const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
   const hash = await sha256(`consultor:${codigo}`);
-  const { data: conv } = await sb.from("convites_consultor").select("id").eq("codigo_hash", hash).is("usado_em", null).maybeSingle();
+  const { data: conv } = await sb.from("convites_consultor").select("id,login,nome").eq("codigo_hash", hash).is("usado_em", null).maybeSingle();
   if (!conv) return json({ erro: "Código incorreto ou já usado." }, 400);
-  const { data: perfil } = await sb.from("perfis").select("user_id").eq("papel", "consultor").limit(1).maybeSingle();
+  // Equipe do Backstage (14/12): convite com login vira <login>@equipe.codigo79.app; sem login é o consultor principal.
+  const login = conv.login ? String(conv.login) : null;
+  if (login && !/^[a-z][a-z0-9.]{1,23}$/.test(login)) return json({ erro: "Convite inválido." }, 400);
+  const email = login ? `${login}@equipe.codigo79.app` : EMAIL_CONS;
+  let q = sb.from("perfis").select("user_id").eq("papel", "consultor");
+  q = login ? q.eq("login", login) : q.is("login", null);
+  const { data: perfil } = await q.limit(1).maybeSingle();
   if (perfil) {
     const { error } = await sb.auth.admin.updateUserById(perfil.user_id, { password: senha });
     if (error) return json({ erro: "Não foi possível trocar a senha. Tente de novo." }, 500);
+    if (login) await sb.from("perfis").update({ ativo: true }).eq("user_id", perfil.user_id);
   } else {
-    const { data: u, error } = await sb.auth.admin.createUser({ email: EMAIL_CONS, password: senha, email_confirm: true });
+    const { data: u, error } = await sb.auth.admin.createUser({ email, password: senha, email_confirm: true });
     if (error || !u.user) return json({ erro: "Não foi possível criar o acesso. Tente de novo." }, 500);
-    const { error: e2 } = await sb.from("perfis").insert({ user_id: u.user.id, cnpj: null, papel: "consultor", nome: "Código 79", socio: 1 });
+    const { error: e2 } = await sb.from("perfis").insert({ user_id: u.user.id, cnpj: null, papel: "consultor", nome: login ? (conv.nome || login) : "Código 79", socio: 1, login });
     if (e2) return json({ erro: "Não foi possível criar o acesso. Tente de novo." }, 500);
   }
   await sb.from("convites_consultor").update({ usado_em: new Date().toISOString() }).eq("id", conv.id);
-  return json({ ok: true, email: EMAIL_CONS });
+  return json({ ok: true, email, login, nome: login ? (conv.nome || login) : null });
 }
 
 // Primeiro acesso do gerente (11/12): código G79-XXXX gerado pelo dono (RPC convite_gerente), de uso único.
