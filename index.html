@@ -1069,7 +1069,7 @@ button:active,.btn:active,a:active,.insr:active{transform:scale(.97);transition-
 .foco{margin-top:10px;padding:10px 12px;border-radius:10px;background:var(--bg);display:grid;gap:2px;font-size:14px}.foco b{font-size:14px}
 .kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;font-size:14px}.kv span{color:var(--mut)}
 .seg2{display:flex;gap:6px}.seg2 button{flex:1;font:inherit;font-size:14.5px;font-weight:700;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:9px;cursor:pointer}.seg2 button[aria-pressed=true]{background:var(--b2);border-color:var(--b2);color:#fff}
-.acr{cursor:default;grid-template-columns:auto minmax(0,1fr) auto auto}.acb{display:flex;gap:6px}.acb a{text-decoration:none}
+.astp{margin:0 0 16px}#acG{margin:16px 0 0}.astb{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:0 0 10px}.astb.on{border-color:var(--b2);background:#e6f0f5}.astm{white-space:pre-wrap;font-size:14px;line-height:1.45;background:var(--bg,#f6f3ee);border-radius:10px;padding:10px 12px;margin:6px 0 8px;overflow-wrap:anywhere}.acr{cursor:default;grid-template-columns:auto minmax(0,1fr) auto auto}.acb{display:flex;gap:6px}.acb a{text-decoration:none}
 .mapa{display:grid;gap:6px;overflow-x:auto}.mpr{display:grid;grid-template-columns:minmax(12em,1.6fr) repeat(6,minmax(4.6em,1fr));gap:6px;align-items:stretch;font:inherit;color:var(--ink);background:none;border:0;padding:0;text-align:left;cursor:pointer;min-width:640px}
 .mph{cursor:default;font-size:12px;font-weight:700;color:var(--mut)}.mph span{padding:0 4px;text-align:center}.mph span:first-child{text-align:left}
 .mpn{display:grid;gap:3px;align-content:center;padding:8px 10px;border:1px solid var(--line);border-radius:10px}.mpn b{font-size:14.5px}.mpn .ctag{justify-self:start;font-style:normal;font-size:11px;font-weight:600;border-radius:999px;padding:1px 8px}
@@ -2441,7 +2441,9 @@ html:has(.drw:not([hidden])) .titob{display:none!important}main{padding-bottom:9
 </section>
 <section class="view" id="v-agendac">
   <div class="head"><div><h1>Sua agenda</h1><p>Você marca cada encontro: dia, hora, online ou presencial. O cliente vê na tela dele e confirma.</p></div><button type="button" class="btn sm" id="acNovo">+ Marcar encontro</button></div>
+  <div class="panel astp" id="acAv" hidden></div>
   <div class="panel"><div id="acL"></div><p class="note" style="margin:12px 0 0">Toque em <b>Google Agenda</b> para lançar o encontro na sua agenda do Google.</p></div>
+  <div class="panel astp" id="acG" hidden></div>
 </section>
 <section class="view" id="v-mapa">
   <div class="head"><div><h1>Mapa dos clientes</h1><p>Verde está bem, amarelo pede atenção, vermelho precisa de você. Toque num cliente para ver onde focar.</p></div></div>
@@ -7436,6 +7438,67 @@ function vgPergunta(c,E){if(!E||E.modo!=='presencial'||!vgFora(c)||vgHospFor(c,E
   ed.querySelector('[data-vgq="1"]').onclick=()=>{vgNovaHosp(c,E.d,1);vgSet('hosp');bClose();if(location.hash==='#viagens')viagens();else location.hash='viagens'};
   ed.querySelector('[data-vgq="0"]').onclick=()=>$('#vgQ')?.remove();
   $('#bDrw .drw-p')?.scrollTo?.({top:0,behavior:'smooth'})}
+// ===== Renata, assistente do escritório: avisos do encontro para o grupo do cliente + Google Agenda =====
+// A API oficial do WhatsApp não posta nos grupos que já existem (só grupos criados pela API, com selo de conta oficial e até 8 pessoas).
+// Por isso a Renata escreve a mensagem e o consultor manda no grupo com um toque (wa.me abre a escolha da conversa).
+function astS(){const C=consS();C.ast=C.ast||{};if(!C.ast.nome)C.ast.nome='Renata';C.avs=C.avs||{};return C.ast}
+const astKey=c=>{const I=encInfo(c);return (I.d||iso(encDate(c)))+'|'+(I.h||'')};
+function astEnv(c){const C=consS();astS();const k=astKey(c);let A=C.avs[c.cnpj];if(!A||A.k!==k)A=C.avs[c.cnpj]={k};return A}
+const astTipo=c=>ctrS(c).tipo==='Consultoria'?'consultoria':'mentoria';
+const astHora=d=>d.getHours()+'h'+(d.getMinutes()?String(d.getMinutes()).padStart(2,'0'):'');
+const astDia=d=>DSEML[d.getDay()]+', '+String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0');
+function astOnde(c){const I=encInfo(c);if(I.modo==='presencial')return `📍 Presencial, ${I.onde&&!/^no restaurante$/i.test(I.onde)?I.onde:'no restaurante'}\nComo chegar: ${mapsUrl(c)}`;const l=encLink(c);return l?`💻 Online, pelo Google Meet\nLink da chamada: ${l}`:'💻 Online. O link da chamada chega por aqui antes do encontro.'}
+function astMsg(c,k){const n=astS().nome,d=encDate(c),I=encInfo(c),pauta=I.obs?`\n📝 Pauta: ${I.obs}`:'',onde=astOnde(c),t=astTipo(c);
+  if(k==='marcado')return `Oi, pessoal! Tudo bem? Aqui é a ${n}, assistente do escritório da Código 79 😊\n\nO próximo encontro da ${t} do ${c.nome} ficou marcado para ${astDia(d)}, às ${astHora(d)}.\n${onde}${pauta}\n\nPor favor, confirmem por aqui ou no portal. Se precisar mudar, é só avisar. Obrigada!`;
+  if(k==='vespera')return `Oi, pessoal! Aqui é a ${n}, da Código 79 😊\n\nPassando para lembrar que amanhã, ${astDia(d)}, às ${astHora(d)}, tem o nosso encontro da ${t}.\n${onde}${pauta}\n\nSe puderem, separem uns minutinhos antes para olhar os números no portal. Até amanhã!`;
+  return `Bom dia, pessoal! Aqui é a ${n}, da Código 79 😊\n\nHoje, às ${astHora(d)}, é o nosso encontro da ${t}.\n${onde}${pauta}\n\nEstamos esperando vocês. Até daqui a pouco!`}
+const ASTK=[['marcado','Encontro marcado'],['vespera','Lembrete na véspera'],['hoje','Lembrete no dia']];
+function astDevido(c){if(!encSet(c))return '';const d=encDate(c),n=daysTo(iso(d)),A=astEnv(c);if(n<0)return '';if(n===0&&!A.hoje)return 'hoje';if(n===1&&!A.vespera)return 'vespera';if(!A.marcado&&n>1)return 'marcado';return ''}
+function astMandar(c,k){const t=astMsg(c,k);try{navigator.clipboard?.writeText(t)}catch(e){}window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank','noopener');const A=astEnv(c);A[k]=new Date().toISOString();consSave();miniOk('Escolha o grupo do cliente no WhatsApp. O texto também foi copiado.')}
+function astAbrir(i,real){const c=CLIENTES[i];if(!c)return;const A=astEnv(c),dv=astDevido(c);$('#bNovo').hidden=true;$('#bEdit').hidden=false;curCli=-1;
+  $('#bEdit').innerHTML=`<h2 style="margin:0 40px 4px 0">Avisar o grupo</h2><p class="note" style="margin:0 0 12px">${esc(c.nome)} · a ${esc(astS().nome)} escreve, você manda no grupo da ${astTipo(c)}.</p>`+ASTK.map(([k,l])=>`<div class="astb${k===dv?' on':''}"><div class="bsh"><h3>${l}</h3>${A[k]?`<em class="ctag ok">Enviado ${new Date(A[k]).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})}</em>`:k===dv?'<em class="ctag warn">Mandar agora</em>':''}</div><div class="astm">${esc(astMsg(c,k))}</div><div class="bsbt"><button type="button" class="btn sm${A[k]?' ghost':''}" data-astm="${i}:${k}">Mandar no grupo</button>${A[k]?`<button type="button" class="btn ghost sm" data-astu="${i}:${k}">Marcar como não enviado</button>`:''}</div></div>`).join('')+`<p class="note" style="margin:12px 0 0">O WhatsApp abre com o texto pronto. Escolha o grupo do cliente e toque em enviar.</p>`;
+  if(!real)bOpen()}
+$('#bEdit').addEventListener('click',e=>{const m=e.target.closest('[data-astm]');if(m){const [i,k]=m.dataset.astm.split(':');astMandar(CLIENTES[+i],k);astAbrir(+i,1);if(location.hash==='#agendac')agendac();return}
+  const u=e.target.closest('[data-astu]');if(u){const [i,k]=u.dataset.astu.split(':');delete astEnv(CLIENTES[+i])[k];consSave();astAbrir(+i,1);if(location.hash==='#agendac')agendac();return}
+  const q=e.target.closest('[data-astq]');if(q){astAbrir(+q.dataset.astq,1)}});
+// Google Agenda de verdade (função gagenda). Sem as chaves, fica o botão que abre o evento preenchido.
+let gSt=null,gLd=false;
+async function gCall(body){const {data,error}=await SB.functions.invoke('gagenda',{body});if(error){let j=null;try{j=await error.context.json()}catch(e){}return j||{ok:false,erro:'Sem conexão'}}return data}
+async function gLoad(){if(!REAL||!SB||gLd)return;gLd=true;gSt=await gCall({acao:'status'}).catch(()=>null);if(location.hash==='#agendac')agendac()}
+const gOn=()=>!!(gSt&&gSt.ligado&&gSt.chaves);
+function gEv(c){const I=encInfo(c),d=encDate(c),hh=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
+  return {id:I.gev||'',titulo:'Encontro Código 79 · '+c.nome,d:iso(d),h:hh,dur:I.dur||60,modo:I.modo||'online',local:I.modo==='presencial'?mapQ(c):(I.onde||''),desc:`${ctrS(c).tipo} · ${I.modo==='presencial'?'Presencial':'Online'}${I.obs?'\nPauta: '+I.obs:''}\n\nMarcado pelo portal Código 79.`}}
+async function gSync(c,quiet){if(!gOn())return false;const C=consS();C.enc=C.enc||{};const E=C.enc[c.cnpj]||(C.enc[c.cnpj]={...encInfo(c)});const j=await gCall({acao:'salvar',ev:gEv(c)});
+  if(!j||!j.ok){if(j&&j.msg==='desligado'){gSt.ligado=false}if(!quiet)miniOk('Não consegui lançar no Google Agenda. '+(j&&j.erro?'':'Tente de novo.'));return false}
+  E.gev=j.id;E.glk=j.link||'';const s=st(c);if(s.encC){s.encC.gev=j.id}
+  if((E.modo||'online')!=='presencial'&&j.meet&&!(E.onde||'').trim()){E.onde=j.meet;if(s.encC)s.encC.onde=j.meet;save(c)}
+  else if(s.encC)save(c);consSave();if(!quiet)miniOk(j.meet&&(E.modo||'online')!=='presencial'?'No Google Agenda, com a sala do Meet pronta.':'Lançado no seu Google Agenda.');return true}
+function gDrw(){const P=$('#acG');if(!P)return;if(!REAL){P.hidden=true;return}P.hidden=false;
+  if(!gSt){P.innerHTML='<p class="note" style="margin:0">Conferindo o Google Agenda...</p>';return}
+  if(!gSt.chaves){P.innerHTML='<div class="bsh"><h3>Google Agenda</h3><em class="ctag warn">Esperando as chaves</em></div><p class="note" style="margin:0">Falta criar o projeto no Google Cloud e salvar GOOGLE_CLIENT_ID e GOOGLE_CLIENT_SECRET no Supabase. Até lá, use o botão <b>Google Agenda</b> de cada encontro.</p>';return}
+  if(!gSt.ligado){P.innerHTML='<div class="bsh"><h3>Google Agenda</h3><em class="ctag warn">Desligado</em></div><p class="note" style="margin:0 0 8px">Ligue uma vez. Depois, cada encontro salvo vai sozinho para a sua agenda, e o online já ganha a sala do Meet.</p><button type="button" class="btn sm" data-gact="ligar">Ligar Google Agenda</button>';return}
+  P.innerHTML=`<div class="bsh"><h3>Google Agenda</h3><em class="ctag ok">Ligado</em></div><p class="note" style="margin:0 0 8px">${gSt.email?esc(gSt.email)+'. ':''}Encontro salvo aqui vai sozinho para o Google. Online ganha o link do Meet.</p><div class="bsbt"><button type="button" class="btn ghost sm" data-gact="todos">Mandar todos os encontros agora</button><button type="button" class="btn ghost sm" data-gact="desligar">Desligar</button></div>`}
+async function gAct(k,b){if(b)b.disabled=true;
+  if(k==='ligar'){const j=await gCall({acao:'url',volta:location.origin});if(j&&j.url){location.href=j.url;return}miniOk('Não consegui abrir o Google. Tente de novo.')}
+  if(k==='todos'){let n=0;for(const c of csL().filter(c=>encSet(c)&&daysTo(iso(encDate(c)))>=0)){if(await gSync(c,1))n++}miniOk(n?`${n} encontro${n>1?'s':''} no Google Agenda.`:'Nenhum encontro para mandar.');agendac()}
+  if(k==='desligar'){const j=await gCall({acao:'desligar'});if(j&&j.ok){gSt.ligado=false;miniOk('Google Agenda desligado.')}agendac()}
+  if(b)b.disabled=false}
+// a volta do Google cai em /?google=ok#agendac
+(function(){const q=new URLSearchParams(location.search).get('google');if(!q)return;history.replaceState(null,'',location.pathname+location.hash);setTimeout(()=>miniOk(q==='ok'?'Google Agenda ligado. Os próximos encontros vão sozinhos para lá.':q==='negado'?'Você não deu a permissão no Google. Pode tentar de novo.':'Não consegui ligar o Google Agenda. Tente de novo.'),1200)})();
+// depois de salvar um encontro: lança no Google e oferece o aviso da Renata
+const _vgPerg=vgPergunta;vgPergunta=function(c,E){_vgPerg(c,E);const i=CLIENTES.indexOf(c),ed=$('#bEdit');
+  if(ed&&i>=0)ed.insertAdjacentHTML('afterbegin',`<div class="vgq" id="astQ" role="status"><b>Avisar o grupo da ${astTipo(c)}?</b><span>A ${esc(astS().nome)} já escreveu a mensagem com ${encInfo(c).modo==='presencial'?'o endereço e o Maps':'o link da chamada'}.</span><div class="bsbt"><button type="button" class="btn sm" data-astq="${i}">Ver mensagem</button><button type="button" class="btn ghost sm" onclick="this.closest('.vgq').remove()">Depois</button></div></div>`);
+  if(gOn()){const C=consS();const k=astKey(c);if(C.avs&&C.avs[c.cnpj]&&C.avs[c.cnpj].k!==k)delete C.avs[c.cnpj];gSync(c).then(ok=>{if(ok&&curCli===i&&!cliEdit)cliDrw();if(location.hash==='#agendac')agendac()})}};
+// Agenda: avisos de hoje, botão por encontro e o quadro do Google
+const _agendac=agendac;agendac=function(){_agendac();gLoad();gDrw();
+  document.querySelectorAll('#acL .acr').forEach(r=>{const b=r.querySelector('[data-encc]');if(!b)return;const i=+b.dataset.encc,c=CLIENTES[i],dv=astDevido(c),I=encInfo(c);
+    b.insertAdjacentHTML('beforebegin',`<button type="button" class="btn ${dv?'':'ghost '}sm" data-astq="${i}">${dv?'Avisar o grupo':'Mensagens'}</button>`);
+    if(gOn()&&I.gev){const g=r.querySelector('a[href*="calendar.google.com/calendar/render"]');if(g){g.textContent='No Google ✓';g.href=I.glk||'https://calendar.google.com/calendar/r'}}});
+  const D=csM((c,i)=>({c,i,k:astDevido(c)})).filter(x=>x.k),P=$('#acAv');if(!P)return;P.hidden=!D.length;
+  P.innerHTML=D.length?`<div class="bsh"><h3>Avisos da ${esc(astS().nome)} para hoje</h3><em class="ctag warn">${D.length}</em></div>`+D.map(({c,i,k})=>`<div class="bsr acr"><span class="nm"><b>${esc(c.nome)}</b><small>${esc(ASTK.find(x=>x[0]===k)[1])} · ${esc(encLbl(encDate(c),1))}</small></span><span class="acb"><button type="button" class="btn sm" data-astm2="${i}:${k}">Mandar no grupo</button><button type="button" class="btn ghost sm" data-astq="${i}">Ver</button></span></div>`).join(''):''};
+$('#v-agendac').addEventListener('click',e=>{const q=e.target.closest('[data-astq]');if(q){astAbrir(+q.dataset.astq);return}
+  const m=e.target.closest('[data-astm2]');if(m){const [i,k]=m.dataset.astm2.split(':');astMandar(CLIENTES[+i],k);agendac();return}
+  const g=e.target.closest('[data-gact]');if(g){gAct(g.dataset.gact,g)}});
 /* ===== Parceiros: marcas que patrocinam o Ademar (pedido 14/12). Cadastro, campanhas pelo link da marca (#marca/<tk>), pagamentos mensais e Meus links ===== */
 const PCST=[['nova','Pedido novo','warn'],['fazendo','Criando','warn'],['aprovar','Esperando a marca aprovar','warn'],['ajuste','Ajustar','bad'],['aprovado','Aprovado, falta postar','ok'],['feito','Publicado','ok']];
 const pcStN=k=>PCST.find(x=>x[0]===k)||PCST[0];
