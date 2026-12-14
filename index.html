@@ -568,6 +568,16 @@ html.calm .view.on .rv{opacity:1!important;transform:none!important;transition:n
 .dcfl{position:relative;display:grid;gap:2px;padding:12px 14px;border:1.5px dashed #B9CCDA;border-radius:14px;background:#F6F9FB;cursor:pointer}.dcfl input{position:absolute;width:1px;height:1px;opacity:0}.dcfl span{font-weight:700}.dcfl small{color:var(--mut)}.dcfl:focus-within{outline:2px solid #567C8D}
 .dcmd{margin:0 0 12px;border-radius:14px;overflow:hidden;background:#EEF3F7;min-height:60px}.dcmd img,.dcmd video{display:block;width:100%;max-height:46vh;object-fit:contain;background:#0f1822}
 .dcbx{max-height:92vh;overflow:auto}
+.dcbx blockquote.cpq{white-space:normal}
+.cpq>span{display:block}
+.cpq .cpft{font-size:13px;font-weight:700;color:#5E6670;margin-bottom:6px}
+.cpq .cpfl{list-style:none;margin:0 0 10px;padding:0;display:grid;gap:6px}
+.cpq .cpfl li{display:flex;align-items:flex-start;gap:8px;font-weight:700;line-height:1.3;overflow-wrap:anywhere}
+.cpq .cpfl li::before{content:'';flex:none;margin-top:.42em;width:8px;height:8px;border-radius:50%;background:#567C8D}
+.cpq .cpfl li.mais{font-weight:500;color:#5E6670}
+.cpq .cpfl li.mais::before{background:transparent}
+.cpq span+.cpft{margin-top:12px}
+.cpq .cpfl:last-child{margin-bottom:0}
 [data-escatt]{cursor:pointer}
 .c79f{margin:48px auto 0;padding:18px 0 8px;border-top:1px solid rgba(47,65,86,.12);display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px 10px;font-size:12.5px;color:#8a97a5;letter-spacing:.01em}
 .c79f .c79fl{height:18px;width:auto;filter:brightness(0);opacity:.45;margin-right:4px}
@@ -6980,11 +6990,13 @@ function cotPopShow(demo){if(document.querySelector('.dcpo,dialog[open],.drw:not
   const fal=cpHr(Q.lim-Date.now()),N=D.n,nm=r=>r&&r.f?r.f.n:'um fornecedor';
   const ic={n:'<path d="M4 4h16v12H5.2L4 17.2z"/><path d="M8 9h8M8 12h5"/>',a:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/>',f:'<path d="M5 12l5 5 9-10"/>'}[D.k];
   const tit=D.k==='n'?(D.novos.length>1?`Chegaram ${D.novos.length} cotações novas`:'Acabou de chegar uma cotação nova'):D.k==='f'?'A cotação fechou':N?`Faltam ${fal} e você já tem ${N} cotaç${N>1?'ões':'ão'}`:`Faltam ${fal} e ainda não chegou nenhuma cotação`;
-  const txt=D.k==='n'?`${D.novos.map(nm).join(', ')} mandou${D.novos.length>1?'ram':''} os preços de "${esc(Q.t)}". ${Q.lim>Date.now()?`A cotação fecha em ${fal}.`:''}`:D.k==='f'?`"${esc(Q.t)}" fechou com ${N} resposta${N!==1?'s':''}. ${N?'O portal já separou de quem comprar cada item.':'Dá para mandar o link de novo e dar mais prazo.'}`:N?`"${esc(Q.t)}" está aberta. Veja o resultado parcial, ou cobre quem ainda não respondeu.`:`"${esc(Q.t)}" está aberta. Que tal mandar o link de novo para os fornecedores? Um lembrete costuma resolver.`;
+  /* 14/12, pedido do Ademar: quem respondeu aparece um fornecedor por linha, nada de nomes separados por vírgula */
+  const cpL=(R,t)=>{if(!R||!R.length)return '';const M=6;return `<span class="cpft">${t}</span><ul class="cpfl">${R.slice(0,M).map(r=>`<li>${esc(nm(r))}</li>`).join('')}${R.length>M?`<li class="mais">e mais ${R.length-M}</li>`:''}</ul>`};
+  const txt=D.k==='n'?`${cpL(D.novos,D.novos.length>1?'Mandaram os preços agora:':'Mandou os preços agora:')}<span>Cotação "${esc(Q.t)}".${Q.lim>Date.now()?` Fecha em ${fal}.`:''}</span>`:D.k==='f'?`<span>"${esc(Q.t)}" fechou com ${N} resposta${N!==1?'s':''}. ${N?'O portal já separou de quem comprar cada item.':'Dá para mandar o link de novo e dar mais prazo.'}</span>${cpL(Q.resp,'Responderam:')}`:N?`<span>"${esc(Q.t)}" está aberta. Veja o resultado parcial, ou cobre quem ainda não respondeu.</span>${cpL(Q.resp,'Já responderam:')}`:`<span>"${esc(Q.t)}" está aberta. Que tal mandar o link de novo para os fornecedores? Um lembrete costuma resolver.</span>`;
   const bt=D.k==='n'||(D.k==='f'&&N)?'Ver de quem comprar':D.k==='a'&&N?'Ver o resultado parcial':'Mandar o link de novo';
   const o=document.createElement('div');o.className='dcpo cpop';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label','Aviso da cotação');
   o.innerHTML=`<div class="dcbx"><button type="button" class="dcx" data-cpx aria-label="Fechar">×</button><div class="dct"><i class="cpi ${D.k}"><svg viewBox="0 0 24 24">${ic}</svg></i><span><b>${tit}</b><small>Cotação${demo?' (exemplo)':''} · ${esc(Q.t)}</small></span></div>
-  <blockquote>${txt}</blockquote>${D.k!=='f'?`<div class="cpbar"><span>Fecha em</span><b>${fal}</b><span>${N} resposta${N!==1?'s':''}</span></div>`:''}
+  <blockquote class="cpq">${txt}</blockquote>${D.k!=='f'?`<div class="cpbar"><span>Fecha em</span><b>${fal}</b><span>${N} resposta${N!==1?'s':''}</span></div>`:''}
   <div class="dcbs"><button type="button" data-cpgo style="background:#2F4156;color:#fff;border-color:#2F4156">${bt}</button><button type="button" data-cpx>Agora não</button></div></div>`;
   document.body.appendChild(o);
   const done=()=>{if(demo)return;sessionStorage.setItem('c79-cpop',key);const pf='c79-cps-'+c.cnpj+'-';if(D.k==='n')localStorage.setItem(pf+Q.id,String(N));if(D.k==='f')localStorage.setItem(pf+Q.id+'f','1')};
@@ -9335,7 +9347,7 @@ document.addEventListener('click',async e=>{if(!e.target.closest('[data-instalar
   const ios=/iphone|ipad|ipod/i.test(navigator.userAgent),m=document.createElement('div');m.className='instm';m.innerHTML=`<div class="instc" role="dialog" aria-label="Instalar o app"><h3>Instalar o Código 79</h3>${ios?'<ol><li>No Safari, toque no botão <b>Compartilhar</b> (o quadrado com a seta para cima).</li><li>Toque em <b>Adicionar à Tela de Início</b>.</li><li>Toque em <b>Adicionar</b>.</li></ol>':'<ol><li>Abra o menu do navegador (os 3 pontinhos).</li><li>Toque em <b>Instalar app</b> ou <b>Adicionar à tela inicial</b>.</li><li>Confirme.</li></ol>'}<p>Depois é só abrir pelo ícone, como qualquer aplicativo.</p><button type="button" class="btn" data-instx>Entendi</button></div>`;document.body.appendChild(m);m.addEventListener('click',ev=>{if(ev.target===m||ev.target.closest('[data-instx]'))m.remove()})});
 if(REAL)window.C79APP=APPM;
 /* aviso de versão nova: compara com /version.json (sem cache) */
-const C79_BUILD='20261214055426';
+const C79_BUILD='20261214134658';
 async function verCheck(){if(!REAL)return;try{const r=await fetch('/version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();if(j&&j.b&&j.b!==C79_BUILD&&!document.querySelector('.verbar')){document.body.insertAdjacentHTML('beforeend','<div class="verbar" role="status"><span>Tem uma versão nova do portal</span><button type="button" data-verup>Atualizar agora</button></div>')}}catch(e){}}
 document.addEventListener('click',async e=>{if(!e.target.closest('[data-verup]'))return;try{if(navigator.serviceWorker){const R=await navigator.serviceWorker.getRegistrations();await Promise.all(R.map(x=>x.update().catch(()=>{})))}if(window.caches){const K=await caches.keys();await Promise.all(K.map(k=>caches.delete(k)))}}catch(er){}location.reload()});
 setTimeout(verCheck,4000);setInterval(verCheck,5*60*1000);addEventListener('focus',()=>verCheck());
