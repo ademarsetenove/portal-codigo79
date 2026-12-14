@@ -5331,7 +5331,7 @@ function cotCalc(Q){const items=Q.it.map(x=>{const L=Q.resp.map(r=>{const v=coVq
     const of=Q.resp.map(r=>{const v=coVq(Q,r,x.k);return v&&v.ok&&v.of&&v.ofp>0?{r,v,p:v.ofp/(v.qv||1)}:null}).filter(Boolean).sort((a,b)=>a.p-b.p);return {x,L,best:L.find(o=>!o.v.sus)||null,of:of[0]||null}});
   const plan={};let tot=0,ref=0,cov=0;items.forEach(o=>{ref+=o.x.q*o.x.ref;if(!o.best)return;cov++;const id=o.best.r.id;(plan[id]=plan[id]||{r:o.best.r,L:[],t:0}).L.push(o);const v=o.x.q*o.best.p;plan[id].t+=v;tot+=v});
   const refCov=items.filter(o=>o.best).reduce((a,o)=>a+o.x.q*o.x.ref,0);
-  const sup=Q.resp.map(r=>{const mine=items.filter(o=>o.L.some(z=>z.r===r)),wins=items.filter(o=>o.best&&o.best.r===r).length,t=mine.reduce((a,o)=>a+o.x.q*o.L.find(z=>z.r===r).p,0),alt=mine.reduce((a,o)=>a+o.x.q*o.best.p,0),ofs=items.filter(o=>o.of&&o.of.r===r).length,ents=Object.values(r.it).filter(v=>v.ok&&v.ent).map(v=>v.ent).sort();
+  const sup=Q.resp.map(r=>{const mine=items.filter(o=>o.best&&o.L.some(z=>z.r===r)),wins=items.filter(o=>o.best&&o.best.r===r).length,t=mine.reduce((a,o)=>a+o.x.q*o.L.find(z=>z.r===r).p,0),alt=mine.reduce((a,o)=>a+o.x.q*o.best.p,0),ofs=items.filter(o=>o.of&&o.of.r===r).length,ents=Object.values(r.it).filter(v=>v.ok&&v.ent).map(v=>v.ent).sort();
     return {r,n:mine.length,wins,t,dif:alt?t/alt-1:0,ofs,ent:ents[0]||''}}).sort((a,b)=>b.wins-a.wins||a.dif-b.dif);
   const full=sup.filter(x=>x.n===Math.max(...sup.map(y=>y.n))).sort((a,b)=>a.t-b.t)[0];
   return {items,plan:Object.values(plan).sort((a,b)=>b.t-a.t),tot,ref,refCov,cov,sup,full}}
