@@ -2133,6 +2133,29 @@ i.crit{font-style:normal;font-size:11px;font-weight:600;background:#fbe3df;color
 .fzmod select,.fzmod input[type=date],#fzDi{width:100%;font:inherit;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:#fff}
 .fztp{font-size:12.5px;color:var(--mut);margin:6px 0 0}
 .fzpg{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:12px}.fzpg button{border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px;font:inherit;cursor:pointer}.fzpg button[aria-pressed="true"]{background:#e4edf3;border-color:var(--b2);font-weight:600}
+/* Meus gastos e DRE do consultor (14/12) */
+.bgtabs{margin:-4px 0 16px}
+.bgtop{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}.bgtop .fzper{margin-left:0}.bgtop>.btn{margin-left:auto}
+.bgq{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-bottom:14px}
+.bgqb{display:flex;flex-direction:column;align-items:center;gap:6px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:16px;padding:14px 8px;font:inherit;cursor:pointer;text-align:center}
+.bgqb:hover{border-color:var(--b2)}.bgqb .ic{width:26px;height:26px;stroke:var(--b2)}.bgqb b{font-size:14px;line-height:1.2}.bgqs .ic{stroke:#b26a0c}
+.bgk{grid-template-columns:repeat(5,minmax(0,1fr));margin-bottom:14px}.bgk .bskc b{font-size:22px}.bgks{background:#fdf6ec}
+.bgmod #gcDi,.bgmod #gcNc,.bgmod #gcCl{width:100%;font:inherit;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:#fff;color:#1f2d3d}
+.bgnc{display:flex;gap:6px;margin:4px 0 2px}.bgnc input{flex:1}
+.bgrep{display:flex;gap:8px;align-items:center;margin:12px 0 2px;font-size:14px;cursor:pointer}.bgrep input{width:18px;height:18px}
+.bgdk b.ok{color:var(--ok)}
+.bgins{background:#eef4f7;border-radius:12px;padding:10px 14px;margin:0 0 14px;font-size:14.5px}
+.bggrid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:14px;margin:14px 0}
+.bglg{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--mut);margin:2px 0 10px}.bglg span{display:flex;align-items:center;gap:5px}.bglg i{width:10px;height:10px;border-radius:3px;display:inline-block}
+.bgr{background:#257de0}.bgg{background:#f47230}
+.bgcols{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;align-items:end}
+.bgcol{display:flex;flex-direction:column;align-items:center;gap:3px;border:0;background:none;font:inherit;color:var(--ink);cursor:pointer;padding:4px 0;border-radius:10px}.bgcol.on{background:#eef4f7}
+.bgbars{display:flex;align-items:flex-end;justify-content:center;gap:2px;height:130px;width:100%}.bgbars i{display:block;width:34%;max-width:22px;min-height:2px;border-radius:4px 4px 0 0}
+.bgcol b{font-size:12.5px;font-weight:600}.bgcol small{font-size:11.5px;white-space:nowrap}.bgcol small.ok{color:var(--ok)}.bgcol small.bad{color:var(--bad)}
+.bgon>div{grid-template-columns:24px minmax(0,1.6fr) minmax(30px,.7fr) auto 3.4em}.bgon b{font-weight:600;font-size:14px}.bgon .bgtg{display:block;text-align:left;font-weight:400;font-size:11.5px;color:var(--mut)}
+.bgvc{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:9px 0;border-bottom:1px solid var(--line)}.bgvc:last-child{border:0}.bgvc span{text-align:right;font-weight:600}.bgvc small{grid-column:1/3;color:var(--mut);font-size:12.5px}
+@media(max-width:760px){.bgq{grid-template-columns:repeat(3,minmax(0,1fr))}.bgqb{padding:10px 4px}.bgqb b{font-size:12.5px}.bgk{grid-template-columns:repeat(2,minmax(0,1fr))}.bgk .bskc b{font-size:18px}.bgk .bskc small{display:none}.bgks{grid-column:1/3}
+ .bggrid{grid-template-columns:1fr}.bgtabs{overflow-x:auto;flex-wrap:nowrap}.bgtabs>button{white-space:nowrap}.bgtop .fzper{width:auto;flex:1}.bgbars{height:100px}.bgon>div{grid-template-columns:22px minmax(0,1fr) auto 3em}.bgon .fzbar{display:none}}
 .fzft{margin-top:12px}.fzftb{display:flex;align-items:center;gap:8px;border:1px dashed #b9cbd8;border-radius:12px;padding:11px 12px;cursor:pointer;color:var(--b1);font-size:14px}.fzftb input{position:absolute;opacity:0;width:1px;height:1px}.fzftb svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8}
 .fzfti{display:flex;align-items:center;gap:10px}.fzfti img{width:72px;height:72px;object-fit:cover;border-radius:10px;border:1px solid var(--line);background:#f4f7f9}
 /* Tito */
@@ -7926,7 +7949,7 @@ $('#v-paginas').addEventListener('change',async ev=>{const t=ev.target;if(pgV!==
   const k=t.dataset.k;let v=t.value.trim();if(k==='preco'||k==='valor'){v=num(v);v=isFinite(v)?v:0}else if(k==='q')v=parseInt(v)||0;A[k]=v;consSave();paginas();miniOk('Salvo')});
 function evLigarH(){const ok=evSyR.ok;
   return `<div class="panel"><h2>Sympla</h2><p class="note">${!pgReal()?'Funciona no portal online.':ok?'Conectado. Em cada evento, abra Ingressos e escolha qual evento do Sympla é ele. Os números de vendas e check-in chegam sozinhos.':ok===false?'Ainda não conectado.':'Conferindo…'}</p>
-  ${ok?'':`<h3 class="pgh3">Como conectar (só leitura)</h3><ol class="pgul"><li>Entre no Sympla com a conta que cria os eventos.</li><li>Vá em <b>Minha conta</b> &gt; <b>Integrações</b> e crie uma chave de acesso.</li><li>Mande a chave para a gente pelo projeto. Ela fica guardada no servidor, nunca aparece no portal, e só lê vendas e participantes.</li></ol>`}</div>`}
+  ${ok?'':`<h3 class="pgh3">Como conectar (só leitura)</h3><ol class="pgul"><li>Entre no Sympla com a conta que cria os eventos.</li><li>Vá em <b>Minha conta</b> &gt; <b>Integrações</b> e crie uma chave de acesso.</li><li>No Supabase, em <b>Edge Functions</b> &gt; <b>Secrets</b>, salve a chave com o nome <b>SYMPLA_TOKEN</b>. Ela fica só no servidor, nunca aparece no portal, e só lê vendas e participantes.</li></ol>`}</div>`}
 function vgPergunta(c,E){if(!E||E.modo!=='presencial'||!vgFora(c)||vgHospFor(c,E.d))return;const ed=$('#bEdit');if(!ed)return;
   ed.insertAdjacentHTML('afterbegin',`<div class="vgq" id="vgQ" role="alert"><b>Vai precisar dormir em ${esc(vgCidCli(c))}?</b><span>Encontro presencial em ${vDM(E.d)}. Se sim, eu já separo hotéis e Airbnb bem avaliados perto do restaurante.</span><div class="bsbt"><button type="button" class="btn sm" data-vgq="1">Sim, buscar onde ficar</button><button type="button" class="btn ghost sm" data-vgq="0">Não</button></div></div>`);
   ed.querySelector('[data-vgq="1"]').onclick=()=>{vgNovaHosp(c,E.d,1);vgSet('hosp');bClose();if(location.hash==='#viagens')viagens();else location.hash='viagens'};
@@ -8341,6 +8364,145 @@ const _bsfinW=bsfin;bsfin=function(){_bsfinW();wppPanel();asPanel();asLoad()};
 $('#v-bsfin').addEventListener('click',e=>{const w=e.target.closest('[data-bfw]');if(!w)return;const c=bfC(w.dataset.bfw),n=ctrS(c).wpp;window.open('https://wa.me/'+(n?(n.length<=11?'55'+n:n):'')+'?text='+encodeURIComponent(wppMsg(c)),'_blank','noopener')});
 $('#bfExp').onclick=()=>{const T=addD(0),L=[['Cliente','CNPJ','Tipo','Mensalidade','Como paga','Forma','Situação do mês','Meses em aberto']].concat(CLIENTES.concat(fcFinL(T.getFullYear(),T.getMonth()).map(x=>x.c)).map(c=>{const k=ctrS(c);return [c.nome,/^\d{14}$/.test(c.cnpj)?fmtCnpj(c.cnpj):'',k.tipo,(+k.valor||0).toFixed(2).replace('.',','),k.freq?fcFreqT(k):'Dia '+k.dia,k.forma,pgSt(c,T.getFullYear(),T.getMonth()).t,pgAberto(c).map(x=>MES[x.getMonth()]+'/'+x.getFullYear()).join(' ')]}));
   saveFile('financeiro-codigo79.csv','﻿'+L.map(r=>r.map(x=>`"${String(x).replace(/"/g,'""')}"`).join(';')).join('\n'),'Financeiro exportado')};
+/* ===== Meus gastos e DRE pessoal + profissional do consultor (pedido do Ademar, 14/12) =====
+   Dados em consS().gc = {gas:[{id,d,v,cat,g:'p'|'s',desc,cli,rep,rid,fim,skip,at}], cats:[{n,g}]}.
+   g 'p' = do trabalho, 's' = pessoal. rep = repete todo mês (cópias com rid, só até o mês atual). */
+const GCC=[['Gasolina','p'],['Hotel e hospedagem','p'],['Alimentação em viagem','p'],['Passagens aéreas','p'],['Uber, táxi e pedágio','p'],['Celular e internet','p'],['Ferramentas e assinaturas','p'],['Equipe e assistentes','p'],['Marketing e anúncios','p'],['Impostos e contador','p'],['Cursos e eventos','p'],['Outros do trabalho','p'],
+  ['Casa e contas','s'],['Mercado','s'],['Restaurantes e lazer','s'],['Saúde','s'],['Educação','s'],['Família','s'],['Carro (uso pessoal)','s'],['Compras pessoais','s'],['Outros pessoais','s']];
+const GC3=['Gasolina','Hotel e hospedagem','Alimentação em viagem'],GCN={'Gasolina':'Gasolina','Hotel e hospedagem':'Hotel','Alimentação em viagem':'Alimentação'};
+const GCI={'Gasolina':'<path d="M5 20V5a1 1 0 0 1 1-1h7a1 1 0 0 1 1 1v15M4 20h11M5 10h9M14 8l3 2v7a1.5 1.5 0 0 0 3 0V9l-3-3"/>','Hotel e hospedagem':'<path d="M3 18V7M3 14h18v4M21 14v-2a3 3 0 0 0-3-3h-7v5"/><circle cx="7" cy="11" r="1.8"/>','Alimentação em viagem':'<path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M16 21V3c-2 1.5-3 4-3 7h3"/>'};
+let gcV=(()=>{try{return localStorage.getItem('c79-bfv')||'rec'}catch(e){return 'rec'}})(),gcO=0,gcF='',gcM=null,gcOG={};
+const gcPode=()=>!!(user&&user.cons&&!user.lg);
+function gcS(){const C=consS();if(!C.gc)C.gc={gas:[],cats:[]};const G=C.gc;G.gas=G.gas||[];G.cats=G.cats||[];if(!REAL&&!G.demo&&!G.gas.length)gcDemo(G);return G}
+/* protótipo: alguns gastos de exemplo, para a tela não abrir vazia */
+function gcDemo(G){G.demo=1;const T=addD(0),id=()=>'g'+Math.random().toString(36).slice(2,9);
+  const add=(o,dd,v,cat,g,desc,x)=>{const d=new Date(T.getFullYear(),T.getMonth()-o,Math.min(dd,o?28:T.getDate()));G.gas.push({id:id(),d:iso(d),v,cat,g,desc,cli:'',at:+d,...(x||{})})};
+  for(let o=5;o>=0;o--){const f=1+((o*7)%5)/10;add(o,3,Math.round(240*f),'Gasolina','p','Posto, ida para cliente');add(o,12,Math.round(260*f),'Gasolina','p','Posto');add(o,13,Math.round(330*f),'Hotel e hospedagem','p','Hotel, consultoria fora');add(o,13,Math.round(85*f),'Alimentação em viagem','p','Almoço na estrada');add(o,14,Math.round(62*f),'Alimentação em viagem','p','Jantar');
+    add(o,18,Math.round(900*f),'Mercado','s','');add(o,22,Math.round(280*f),'Restaurantes e lazer','s','')}
+  const r=(n,g,v,dd)=>{const d=new Date(T.getFullYear(),T.getMonth()-5,dd);G.gas.push({id:id(),d:iso(d),v,cat:n,g,desc:'',cli:'',rep:true,at:+d})};
+  r('Celular e internet','p',139,5);r('Ferramentas e assinaturas','p',180,8);r('Casa e contas','s',1850,10);gcRepRun(G)}
+const gcCats=g=>GCC.filter(x=>x[1]===g).map(x=>x[0]).concat(gcS().cats.filter(x=>x.g===g).map(x=>x.n));
+function gcRepRun(G0){const G=G0||gcS(),T=fzKey(0);let ch=false;
+  G.gas.filter(x=>x.rep&&!x.rid).forEach(r=>{let k=fzAdd(r.d.slice(0,7),1),n=0;const fim=r.fim&&r.fim<T?r.fim:T;
+    while(k<=fim&&n++<36){if(!(r.skip||[]).includes(k)&&!G.gas.some(y=>y.rid===r.id&&y.d.slice(0,7)===k)){const [y,m]=k.split('-').map(Number),dd=Math.min(+r.d.slice(8,10),new Date(y,m,0).getDate());
+      G.gas.push({id:'g'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),d:k+'-'+String(dd).padStart(2,'0'),v:r.v,cat:r.cat,g:r.g,desc:r.desc,cli:r.cli||'',rid:r.id,at:Date.now()});ch=true}k=fzAdd(k,1)}});
+  if(ch&&!G0)consSave();return ch}
+function gcClis(){return csL().map(c=>({k:c.cnpj,n:c.nome})).concat(Object.values(fcS()).filter(f=>!fcCli(f)).map(f=>({k:fcKey(f),n:f.nome||'Cliente sem nome'})))}
+const gcCliN=k=>(gcClis().find(x=>x.k===k)||{}).n||'';
+/* cliente com encontro presencial perto da data do gasto (até 3 dias) */
+function gcSugCli(d){if(!d)return '';const t=fromIso(d);let b=null,bd=4;csL().forEach(c=>{try{if(!encSet(c)||encInfo(c).modo!=='presencial')return;const x=Math.abs((encDate(c)-t)/864e5);if(x<bd){bd=x;b=c.cnpj}}catch(e){}});return b||''}
+/* o que entrou no mês: mensalidades recebidas (mentoria e consultoria) e parceiros */
+function gcRec(key){const [y,m]=key.split('-').map(Number),Y=y,M=m-1,R={men:0,con:0,par:0,prev:0,ab:0,cli:{}};
+  csM(c=>c).concat(fcFinL(Y,M).map(x=>x.c)).forEach(c=>{const k=ctrS(c);if(!(+k.valor>0))return;const p=pgSt(c,Y,M);if(p.k==='na')return;const a=pgAmt(k,Y,M,p);
+    if(/consult/i.test(k.tipo||''))R.con+=a.rec;else R.men+=a.rec;R.prev+=+k.valor;R.ab+=a.av+a.at;R.cli[c.cnpj]=(R.cli[c.cnpj]||0)+a.rec});
+  parS().lista.forEach(p=>{const s=pcPg(p,Y,M),v=num(p.valor)||0;if(s.k==='na'||(p.off&&s.k!=='ok'))return;R.prev+=v;if(s.k==='ok')R.par+=v;else R.ab+=v});
+  R.tot=R.men+R.con+R.par;return R}
+function gcTot(key){const R={p:0,s:0,cp:{},cs:{},n:0,via:0,cli:{}};gcS().gas.forEach(x=>{if(String(x.d).slice(0,7)!==key)return;const g=x.g==='s'?'s':'p',C=g==='p'?R.cp:R.cs;R[g]+=x.v;C[x.cat]=(C[x.cat]||0)+x.v;R.n++;
+  if(g==='p'&&GC3.includes(x.cat)){R.via+=x.v;if(x.cli)R.cli[x.cli]=(R.cli[x.cli]||0)+x.v}});return R}
+const gcK=v=>Math.abs(v)>=1000?(v/1000).toFixed(1).replace('.',',')+' mil':String(Math.round(v));
+const gcIco=n=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${GCI[n]||'<path d="M12 5v14M5 12h14"/>'}</svg>`;
+/* abas do Financeiro: Recebimentos (o que já existia), Meus gastos e DRE */
+function gcTabs(){const V=$('#v-bsfin');if(!V)return;let t=$('#bfTabs');if(!t){V.querySelector('.head').insertAdjacentHTML('afterend','<div class="fztabs bgtabs" id="bfTabs" role="tablist" aria-label="Financeiro"></div>');t=$('#bfTabs')}
+  if(!$('#bgB'))V.insertAdjacentHTML('beforeend','<div id="bgB"></div>');const ok=gcPode();if(!ok)gcV='rec';t.hidden=!ok;
+  t.innerHTML=[['rec','Recebimentos'],['gas','Meus gastos'],['dre','DRE']].map(([k,n])=>`<button type="button" role="tab" data-gcv="${k}" aria-selected="${gcV===k}">${n}</button>`).join('');
+  const on=gcV==='rec';[...V.children].forEach(e=>{if(e.matches('.head,#bfTabs,#bgB'))return;if(on){if(e.dataset.gch){e.hidden=false;delete e.dataset.gch}}else if(!e.hidden){e.hidden=true;e.dataset.gch='1'}});
+  const ex=$('#bfExp');if(ex)ex.hidden=!on;$('#bgB').hidden=on;if(on)$('#bgB').innerHTML='';
+  const p=V.querySelector('.head p');if(p)p.textContent=on?'Mensalidades da mentoria e da consultoria.':gcV==='gas'?'Gasolina, hotel, alimentação e o resto. Do trabalho e pessoais, separados.':'Quanto entrou, quanto o trabalho custou e quanto sobrou para você.';
+  if(!on)$('#bfT').textContent=gcV==='gas'?'Meus gastos':'Seu DRE'}
+function gcRender(){gcTabs();if(gcV==='rec')return;gcRepRun();const key=fzKey(gcO),B=$('#bgB');
+  const nav=`<div class="fzper bgper"><button type="button" class="escpn" data-gcmo="-1" aria-label="Mês anterior"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button><b>${fzMes(key)}</b><button type="button" class="escpn" data-gcmo="1" aria-label="Próximo mês"${gcO>=0?' disabled':''}><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button></div>`;
+  B.innerHTML=gcV==='gas'?gcGasH(key,nav):gcDreH(key,nav)}
+function gcGasH(key,nav){const G=gcS(),T=gcTot(key),L=G.gas.filter(x=>String(x.d).slice(0,7)===key&&(!gcF||x.g===gcF)).sort((a,b)=>b.d.localeCompare(a.d)||b.at-a.at),tot=L.reduce((a,x)=>a+x.v,0);
+  const nC=n=>G.gas.filter(x=>x.cat===n&&String(x.d).slice(0,7)===key).length,outP=T.p-T.via;
+  return `<div class="bgtop">${nav}<button type="button" class="btn ghost sm" data-gcexp>Exportar</button></div>
+  <div class="bgq">${GC3.map(n=>`<button type="button" class="bgqb" data-gcadd="${esc(n)}">${gcIco(n)}<b>${GCN[n]}</b></button>`).join('')}<button type="button" class="bgqb" data-gcadd="p">${gcIco()}<b>Outro do trabalho</b></button><button type="button" class="bgqb bgqs" data-gcadd="s">${gcIco()}<b>Gasto pessoal</b></button></div>
+  <div class="bsk bgk">${GC3.map(n=>`<div class="bskc"><span>${GCN[n]}</span><b>${brl(T.cp[n]||0)}</b><small>${nC(n)} lançamento${nC(n)===1?'':'s'}</small></div>`).join('')}<div class="bskc"><span>Outros do trabalho</span><b>${brl(outP)}</b><small>Celular, ferramentas...</small></div><div class="bskc bgks"><span>Pessoais</span><b>${brl(T.s)}</b><small>Casa, mercado, lazer...</small></div></div>
+  <div class="fzflt"><div class="fzchips">${[['','Todos'],['p','Do trabalho'],['s','Pessoais']].map(([k,t])=>`<button type="button" data-gcf="${k}" aria-pressed="${gcF===k}">${t}</button>`).join('')}</div><span class="note">${L.length} lançamento${L.length===1?'':'s'} · ${brl2(tot)}</span></div>
+  <div class="fzls">${L.map(gcRow).join('')||`<div class="fzempty"><b>Nenhum gasto em ${fzMes(key).toLowerCase()}.</b><span>Toque em Gasolina, Hotel ou Alimentação lá em cima para lançar o primeiro.</span></div>`}</div>`}
+function gcRow(x){const cl=x.cli?gcCliN(x.cli):'';return `<button type="button" class="fzrow" data-gced="${esc(x.id)}"><span class="fzrc ${x.g==='s'?'tv':''}" title="${x.g==='s'?'Pessoal':'Do trabalho'}">${x.g==='s'?'P':'T'}</span><span class="fzrn"><b>${esc(x.desc||x.cat)}</b><small>${esc(x.cat)} · ${dBR(x.d)}${cl?' · '+esc(cl):''}${x.rep||x.rid?' · todo mês':''}</small></span><span class="fzrv"><b>${brl2(x.v)}</b></span></button>`}
+function gcDreH(key,nav){const R=gcRec(key),T=gcTot(key),k1=fzAdd(key,-1),R1=gcRec(k1),T1=gcTot(k1),rec=R.tot,pro=rec-T.p,sob=pro-T.s,pro1=R1.tot-T1.p,sob1=pro1-T1.s,cur=key===fzKey(0),P=v=>rec>0?pct(v/rec*100):'—';
+  const cmp=(v,v1)=>v1&&v!=null?((v-v1)/Math.abs(v1)*100>=0?'+':'')+((v-v1)/Math.abs(v1)*100).toFixed(0)+'%':'';
+  const ln=(lb,v,v1,cls)=>`<div class="fzdl ${cls||''}"><span>${lb}</span><b>${v<0?'− ':''}${brl2(Math.abs(v))}</b><small>${P(Math.abs(v))}</small><em>${cmp(v,v1)}</em></div>`;
+  const ord=(C,g)=>Object.entries(C).sort((a,b)=>(g==='p'?(GC3.includes(b[0])-GC3.includes(a[0]))||(GC3.indexOf(a[0])-GC3.indexOf(b[0])):0)||b[1]-a[1]);
+  const det=(id,lb,v,v1,L)=>{const o=gcOG[id]!==false;return `<div class="fzdl fzdg"><button type="button" data-gcdg="${id}" aria-expanded="${o}"><svg viewBox="0 0 24 24"><path d="${o?'M6 9l6 6 6-6':'M9 6l6 6-6 6'}"/></svg>${esc(lb)}</button><b>− ${brl2(v)}</b><small>${P(v)}</small><em>${cmp(v,v1)}</em></div>${o?L.map(([n,x])=>`<div class="fzdl fzds"><span>${esc(n)}</span><b>${brl2(x)}</b><small>${P(x)}</small><em></em></div>`).join(''):''}`};
+  let h=`<div class="bgtop">${nav}<button type="button" class="btn ghost sm" data-gcdexp>Exportar</button></div>
+  <div class="fzkp bgdk"><div><span>Entrou${cur?' até hoje':''}</span><b>${brl(rec)}</b><small>${R.ab>0?brl(R.ab)+(cur?' ainda a receber':' não foi pago'):'Tudo recebido'}</small></div>
+   <div><span>Resultado do trabalho</span><b class="${pro<0?'bad':''}">${pro<0?'− ':''}${brl(Math.abs(pro))}</b><small>${rec>0?'Sobra '+pct(pro/rec*100)+' do que entrou':'Depois dos gastos do trabalho'}</small></div>
+   <div><span>Gastos pessoais</span><b>${brl(T.s)}</b><small>${rec>0?pct(T.s/rec*100)+' do que entrou':'Casa, mercado, lazer'}</small></div>
+   <div><span>Sobrou no mês</span><b class="${sob<0?'bad':'ok'}">${sob<0?'− ':''}${brl(Math.abs(sob))}</b><small>${cur&&R.ab>0?`Recebendo o que falta: ${brl(sob+R.ab)}`:sob<0?'Gastou mais do que entrou':'Para guardar ou investir'}</small></div></div>`;
+  if(T.via)h+=`<p class="bgins">${GC3.map(n=>GCN[n].toLowerCase()).join(', ').replace(/, ([^,]*)$/,' e $1').replace(/^./,s=>s.toUpperCase())} somaram <b>${brl2(T.via)}</b>${rec>0?`, ${pct(T.via/rec*100)} do que entrou`:''}${T1.via?` (${fzMesC(k1)}: ${brl2(T1.via)})`:''}.</p>`;
+  h+=`<div class="panel fzdre"><div class="fzdh"><h2>DRE de ${fzMes(key)}</h2></div><div class="fzdl fzdc"><span></span><b>Valor</b><small>% do que entrou</small><em>x ${fzMesC(k1)}</em></div>
+   ${R.men||R1.men?ln('Mentorias',R.men,R1.men):''}${R.con||R1.con?ln('Consultorias',R.con,R1.con):''}${R.par||R1.par?ln('Parceiros (marcas)',R.par,R1.par):''}
+   ${ln('= Entrou no mês',rec,R1.tot,'fzdt')}
+   ${det('p','(−) Gastos do trabalho',T.p,T1.p,ord(T.cp,'p'))}
+   ${ln('= Resultado do trabalho',pro,pro1,'fzdt fzdr '+(pro>=0?'ok':'bad'))}
+   ${det('s','(−) Gastos pessoais',T.s,T1.s,ord(T.cs,'s'))}
+   ${ln('= Sobrou para você',sob,sob1,'fzdt fzdr '+(sob>=0?'ok':'bad'))}</div>`;
+  h+=`<div class="bggrid">${gcChartH(key)}${gcOndeH(T)}</div>`;
+  const VC=Object.entries(T.cli).sort((a,b)=>b[1]-a[1]);
+  if(VC.length)h+=`<div class="panel"><h2>Viagens por cliente</h2><p class="sub">Gasolina, hotel e alimentação ligados a um cliente, contra o que ele pagou no mês.</p>${VC.map(([k,v])=>{const r=R.cli[k]||0;return `<div class="bgvc"><b>${esc(gcCliN(k)||'Cliente')}</b><span>${brl2(v)} de viagem</span><small>${r>0?`${pct(v/r*100)} do que ele pagou (${brl(r)})`:'Ainda não pagou este mês'}</small></div>`}).join('')}</div>`;
+  if(!T.n&&!rec)h+=`<p class="note">Lance seus gastos em "Meus gastos" e marque as mensalidades como recebidas em "Recebimentos". O DRE se monta sozinho.</p>`;
+  return h}
+function gcChartH(key){const K=[5,4,3,2,1,0].map(i=>fzAdd(key,-i)),D=K.map(k=>{const R=gcRec(k),T=gcTot(k);return {k,r:R.tot,g:T.p+T.s,s:R.tot-T.p-T.s}}),mx=Math.max(1,...D.map(d=>Math.max(d.r,d.g)));
+  return `<div class="panel bgch"><h2>Últimos 6 meses</h2><div class="bglg"><span><i class="bgr"></i>Entrou</span><span><i class="bgg"></i>Gastos (trabalho + pessoais)</span></div>
+  <div class="bgcols">${D.map(d=>`<button type="button" class="bgcol${d.k===key?' on':''}" data-gcmk="${d.k}" aria-label="${fzMes(d.k)}: entrou ${brl2(d.r)}, gastos ${brl2(d.g)}, sobrou ${brl2(d.s)}"><span class="bgbars"><i class="bgr" style="height:${d.r/mx*100}%" title="Entrou: ${brl2(d.r)}"></i><i class="bgg" style="height:${d.g/mx*100}%" title="Gastos: ${brl2(d.g)}"></i></span><b>${fzMesC(d.k)}</b><small class="${d.s<0?'bad':'ok'}">${d.s<0?'−':'+'}${gcK(Math.abs(d.s))}</small></button>`).join('')}</div>
+  <p class="note">Embaixo de cada mês, quanto sobrou (em reais). Toque num mês para abrir o DRE dele.</p></div>`}
+function gcOndeH(T){const L=Object.entries(T.cp).map(([n,v])=>[n,v,'p']).concat(Object.entries(T.cs).map(([n,v])=>[n,v,'s'])).sort((a,b)=>b[1]-a[1]).slice(0,7),tot=T.p+T.s;
+  return `<div class="panel"><h2>Para onde foi o dinheiro</h2>${L.length?`<div class="fztop bgon">${L.map(([n,v,g],i)=>`<div><span class="fzi">${i+1}</span><b>${esc(n)}<small class="bgtg">${g==='s'?'pessoal':'trabalho'}</small></b><span class="fzbar sm"><i style="width:${v/L[0][1]*100}%"></i></span><span>${brl(v)}</span><small>${pct(v/tot*100)}</small></div>`).join('')}</div>`:'<p class="note">Nenhum gasto lançado neste mês.</p>'}</div>`}
+/* janela de lançar ou editar */
+function gcDef(){const k=fzKey(gcO);return k===fzKey(0)?iso(addD(0)):k+'-01'}
+function gcOpen(id,pre){const G=gcS(),x=id&&G.gas.find(y=>y.id===id);gcM=x?{...x,edit:1}:{id:'g'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),d:gcDef(),v:'',cat:'',g:'p',desc:'',cli:'',rep:false,...(pre||{})};
+  if(!x&&gcM.g==='p'&&GC3.includes(gcM.cat))gcM.cli=gcSugCli(gcM.d);gcDraw();if(!x)setTimeout(()=>$('#gcVi')?.focus(),60)}
+function gcKeep(){if(!gcM)return;const v=num(($('#gcVi')||{}).value);gcM.v=isFinite(v)?v:'';gcM.desc=(($('#gcDi')||{}).value||'').trim();gcM.d=($('#gcDt')||{}).value||gcM.d;if($('#gcCl'))gcM.cli=$('#gcCl').value;if($('#gcRp'))gcM.rep=$('#gcRp').checked}
+function gcDraw(){const M=gcM,C=gcCats(M.g),CL=gcClis();document.querySelector('.bgmod')?.remove();
+  document.body.insertAdjacentHTML('beforeend',`<div class="cvmod fzmod bgmod" data-gcbg><div class="cvbox" role="dialog" aria-modal="true" aria-label="${M.edit?'Editar gasto':'Novo gasto'}"><button type="button" class="cvx" data-gcx aria-label="Fechar">✕</button>
+  <h4>${M.edit?'Editar gasto':'Novo gasto'}</h4>
+  <label class="fzvl">Valor<span><i>R$</i><input id="gcVi" inputmode="decimal" placeholder="0,00" value="${M.v===''?'':esc(String(M.v).replace('.',','))}"></span></label>
+  <div class="fzpg bgpg"><button type="button" data-gcg="p" aria-pressed="${M.g==='p'}">Do trabalho</button><button type="button" data-gcg="s" aria-pressed="${M.g==='s'}">Pessoal</button></div>
+  <span class="fzlb">Categoria</span><div class="fzcats">${(M.all?C:C.filter((n,i)=>i<5||n===M.cat)).map(n=>`<button type="button" data-gcc="${esc(n)}" aria-pressed="${M.cat===n}">${esc(n)}</button>`).join('')}${!M.all&&C.length>5?'<button type="button" data-gcall>Mais categorias...</button>':''}</div>
+  ${M.all?`<div class="bgnc"><input id="gcNc" maxlength="40" placeholder="Outra categoria? Escreva aqui" aria-label="Nova categoria"><button type="button" class="btn ghost sm" data-bgnc>Criar</button></div>`:''}
+  <label class="fzlb" for="gcDt">Data</label><input id="gcDt" type="date" value="${esc(M.d)}">
+  <label class="fzlb" for="gcDi">Descrição (opcional)</label><input id="gcDi" value="${esc(M.desc||'')}" maxlength="120" placeholder="${M.g==='p'?'Ex.: Posto na BR-230, ida para João Pessoa':'Ex.: Feira do mês'}">
+  ${M.g==='p'?`<label class="fzlb" for="gcCl">De qual cliente? (opcional)</label><select id="gcCl"><option value="">Nenhum</option>${CL.map(c=>`<option value="${esc(c.k)}"${M.cli===c.k?' selected':''}>${esc(c.n)}</option>`).join('')}</select>`:''}
+  ${M.rid?`<p class="fztp">Este gasto se repete todo mês. <button type="button" class="gmore" data-gcstop>Parar de repetir</button></p>`:`<label class="bgrep"><input type="checkbox" id="gcRp"${M.rep?' checked':''}> Repete todo mês (ex.: aluguel, plano do celular)</label>`}
+  <div class="err" id="gcErr" role="alert"></div>
+  <div class="fzbt"><button type="button" class="btn" data-gcsv>Salvar</button>${M.edit?'<button type="button" class="btn ghost" data-gcdel>Excluir gasto</button>':''}</div></div></div>`)}
+function gcSave(){gcKeep();const G=gcS(),M=gcM,er=t=>{$('#gcErr').textContent=t};if(!(M.v>0))return er('Digite o valor.');if(!M.cat)return er('Escolha a categoria.');if(!M.d)return er('Escolha a data.');
+  const o={id:M.id,d:M.d,v:Math.round(M.v*100)/100,cat:M.cat,g:M.g==='s'?'s':'p',desc:M.desc||'',cli:M.g==='p'?M.cli||'':'',at:M.at||Date.now()};
+  if(M.rid)o.rid=M.rid;else if(M.rep){o.rep=true;if(M.skip)o.skip=M.skip}
+  const i=G.gas.findIndex(x=>x.id===o.id);if(i>=0)G.gas[i]=o;else G.gas.push(o);gcRepRun();consSave();gcM=null;document.querySelector('.bgmod')?.remove();
+  const k=o.d.slice(0,7);if(k<=fzKey(0)){const [y,m]=k.split('-').map(Number),[Y,Mo]=[addD(0).getFullYear(),addD(0).getMonth()+1];gcO=(y-Y)*12+(m-Mo)}gcRender();miniOk(`${M.edit?'Gasto salvo':'Lançado'}: ${o.cat}, ${brl2(o.v)}.`)}
+function gcDel(){const G=gcS(),i=G.gas.findIndex(x=>x.id===gcM.id);gcM=null;document.querySelector('.bgmod')?.remove();if(i<0)return;const snap=JSON.stringify(G),x=G.gas[i];G.gas.splice(i,1);
+  if(x.rid){const r=G.gas.find(y=>y.id===x.rid);if(r)r.skip=(r.skip||[]).concat(String(x.d).slice(0,7))}consSave();gcRender();
+  undoToast('Gasto excluído.',()=>{consS().gc=JSON.parse(snap);consSave();gcRender()})}
+function gcCsv(name,R){saveFile(name,'﻿'+R.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(';')).join('\r\n'),'Exportado. Abra no Excel.')}
+const gcN2=v=>(+v).toFixed(2).replace('.',',');
+$('#v-bsfin').addEventListener('click',e=>{const t=e.target;
+  const v=t.closest('[data-gcv]');if(v){gcV=v.dataset.gcv;try{localStorage.setItem('c79-bfv',gcV)}catch(_){}if(gcV==='rec'){gcTabs();bsfin()}else gcRender();return}
+  if(gcV==='rec')return;
+  const mo=t.closest('[data-gcmo]');if(mo){gcO=Math.min(0,gcO+ +mo.dataset.gcmo);gcRender();return}
+  const mk=t.closest('[data-gcmk]');if(mk){const [y,m]=mk.dataset.gcmk.split('-').map(Number),T=addD(0);gcO=(y-T.getFullYear())*12+(m-1-T.getMonth());gcRender();return}
+  const f=t.closest('[data-gcf]');if(f){gcF=f.dataset.gcf;gcRender();return}
+  const a=t.closest('[data-gcadd]');if(a){const n=a.dataset.gcadd;gcOpen(null,n==='p'||n==='s'?{g:n}:{g:'p',cat:n});return}
+  const ed=t.closest('[data-gced]');if(ed){gcOpen(ed.dataset.gced);return}
+  const dg=t.closest('[data-gcdg]');if(dg){const k=dg.dataset.gcdg;gcOG[k]=gcOG[k]===false;gcRender();return}
+  if(t.closest('[data-gcexp]')){const key=fzKey(gcO),L=gcS().gas.filter(x=>String(x.d).slice(0,7)===key).sort((a,b)=>a.d.localeCompare(b.d));
+    gcCsv(`meus-gastos-${key}.csv`,[['Data','Tipo','Categoria','Descrição','Cliente','Valor (R$)','Repete todo mês']].concat(L.map(x=>[dBR(x.d)+'/'+x.d.slice(0,4),x.g==='s'?'Pessoal':'Do trabalho',x.cat,x.desc||'',x.cli?gcCliN(x.cli):'',gcN2(x.v),x.rep||x.rid?'Sim':''])));return}
+  if(t.closest('[data-gcdexp]')){const K=[11,10,9,8,7,6,5,4,3,2,1,0].map(i=>fzAdd(fzKey(gcO),-i)),D=K.map(k=>({R:gcRec(k),T:gcTot(k)})),cats=g=>[...new Set(D.flatMap(d=>Object.keys(g==='p'?d.T.cp:d.T.cs)))];
+    const row=(lb,f)=>[lb,...D.map(d=>gcN2(f(d)))];
+    gcCsv('dre-pessoal-e-profissional.csv',[['Linha',...K.map(fzMesC).map((m,i)=>m+'/'+K[i].slice(0,4))],row('Mentorias',d=>d.R.men),row('Consultorias',d=>d.R.con),row('Parceiros (marcas)',d=>d.R.par),row('= Entrou no mês',d=>d.R.tot),row('(−) Gastos do trabalho',d=>d.T.p)]
+      .concat(cats('p').map(n=>row('   '+n,d=>d.T.cp[n]||0))).concat([row('= Resultado do trabalho',d=>d.R.tot-d.T.p),row('(−) Gastos pessoais',d=>d.T.s)]).concat(cats('s').map(n=>row('   '+n,d=>d.T.cs[n]||0))).concat([row('= Sobrou para você',d=>d.R.tot-d.T.p-d.T.s)]));return}});
+document.addEventListener('click',e=>{const t=e.target;if(!gcM||!t.closest('.bgmod'))return;
+  if(t.closest('[data-gcx]')||(t.matches('[data-gcbg]'))){gcM=null;document.querySelector('.bgmod')?.remove();return}
+  const g=t.closest('[data-gcg]');if(g){gcKeep();if(gcM.g!==g.dataset.gcg){gcM.g=g.dataset.gcg;gcM.cat=''}gcDraw();return}
+  const c=t.closest('[data-gcc]');if(c){gcKeep();gcM.cat=c.dataset.gcc;if(gcM.g==='p'&&GC3.includes(gcM.cat)&&!gcM.cli&&!gcM.edit)gcM.cli=gcSugCli(gcM.d);gcDraw();return}
+  if(t.closest('[data-gcall]')){gcKeep();gcM.all=1;gcDraw();return}
+  if(t.closest('[data-bgnc]')){gcKeep();const n=($('#gcNc').value||'').trim().replace(/\s+/g,' ');if(n.length<2){$('#gcNc').focus();return}const G=gcS(),ex=gcCats(gcM.g).find(x=>x.toLowerCase()===n.toLowerCase());if(!ex){G.cats.push({n,g:gcM.g});consSave()}gcM.cat=ex||n;gcDraw();return}
+  if(t.closest('[data-gcstop]')){gcKeep();const G=gcS(),r=G.gas.find(y=>y.id===gcM.rid);if(r){r.fim=String(gcM.d).slice(0,7);consSave()}delete gcM.rid;gcM.rep=false;gcDraw();miniOk('Não vai mais se repetir nos próximos meses.');return}
+  if(t.closest('[data-gcsv]')){gcSave();return}
+  if(t.closest('[data-gcdel]')){gcDel();return}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&gcM){gcM=null;document.querySelector('.bgmod')?.remove()}});
+const _bsfinG=bsfin;bsfin=function(){gcTabs();if(gcV==='rec'){_bsfinG();return}gcRender()};
 /* ===== Asaas no Financeiro (14/12, pedido do Ademar): cobrança por parcela, baixa automática pelo aviso do Asaas ===== */
 let asSt=null,asSyncAt=0,asLote=null;
 const asOn=()=>!!(REAL&&SB&&user&&user.cons&&user.real);
@@ -9195,7 +9357,7 @@ document.addEventListener('click',async e=>{if(!e.target.closest('[data-instalar
   const ios=/iphone|ipad|ipod/i.test(navigator.userAgent),m=document.createElement('div');m.className='instm';m.innerHTML=`<div class="instc" role="dialog" aria-label="Instalar o app"><h3>Instalar o Código 79</h3>${ios?'<ol><li>No Safari, toque no botão <b>Compartilhar</b> (o quadrado com a seta para cima).</li><li>Toque em <b>Adicionar à Tela de Início</b>.</li><li>Toque em <b>Adicionar</b>.</li></ol>':'<ol><li>Abra o menu do navegador (os 3 pontinhos).</li><li>Toque em <b>Instalar app</b> ou <b>Adicionar à tela inicial</b>.</li><li>Confirme.</li></ol>'}<p>Depois é só abrir pelo ícone, como qualquer aplicativo.</p><button type="button" class="btn" data-instx>Entendi</button></div>`;document.body.appendChild(m);m.addEventListener('click',ev=>{if(ev.target===m||ev.target.closest('[data-instx]'))m.remove()})});
 if(REAL)window.C79APP=APPM;
 /* aviso de versão nova: compara com /version.json (sem cache) */
-const C79_BUILD='20261214061500';
+const C79_BUILD='20261214063000';
 async function verCheck(){if(!REAL)return;try{const r=await fetch('/version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();if(j&&j.b&&j.b!==C79_BUILD&&!document.querySelector('.verbar')){document.body.insertAdjacentHTML('beforeend','<div class="verbar" role="status"><span>Tem uma versão nova do portal</span><button type="button" data-verup>Atualizar agora</button></div>')}}catch(e){}}
 document.addEventListener('click',async e=>{if(!e.target.closest('[data-verup]'))return;try{if(navigator.serviceWorker){const R=await navigator.serviceWorker.getRegistrations();await Promise.all(R.map(x=>x.update().catch(()=>{})))}if(window.caches){const K=await caches.keys();await Promise.all(K.map(k=>caches.delete(k)))}}catch(er){}location.reload()});
 setTimeout(verCheck,4000);setInterval(verCheck,5*60*1000);addEventListener('focus',()=>verCheck());
