@@ -2203,6 +2203,14 @@ html:has(.drw:not([hidden])) .titob{display:none!important}main{padding-bottom:9
 .pvdone{display:flex;flex-direction:column;gap:6px;margin:4px 0 12px}.pvdone>div{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 12px}.pvdone small{color:var(--mut);flex:1}
 .pvits{margin-top:8px}.pvits summary{cursor:pointer;font-size:14px;color:var(--mut)}.pvits ul{list-style:none;padding:0;margin:8px 0 0}.pvits li{display:flex;justify-content:space-between;padding:4px 0;border-top:1px solid var(--line);font-size:14px}
 @media(max-width:640px){.pvtop{flex-direction:column;align-items:stretch}.pvr{flex-wrap:wrap}.pvr .nm{flex:1 1 100%}.pvq input{width:64px}.pvg2{grid-template-columns:1fr}}
+.usl{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}.usr{all:unset;box-sizing:border-box;display:grid;grid-template-columns:minmax(0,2.2fr) 1.2fr .9fr 1fr 1.2fr 90px;gap:12px;align-items:center;width:100%;padding:12px 16px;border-top:1px solid var(--line);cursor:pointer;font-size:14px}.usr:hover{background:rgba(200,217,230,.18)}.usr:focus-visible{outline:2px solid var(--b2);outline-offset:-2px}.usr.ush{cursor:default;border-top:0;font-size:12px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.03em}.usr.ush:hover{background:none}.usr small,.ustr small{color:var(--mut);font-size:12px}.usr small.up,.bskc small.up{color:var(--ok)}.usr small.down,.bskc small.down{color:var(--bad)}.usr>span:nth-child(2) small{display:block}.usn{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center}.usn b{width:100%}.usn .ctag{display:inline-block;font-size:11.5px;font-weight:600;color:var(--b2);background:rgba(200,217,230,.45);border-radius:999px;padding:1px 8px}.usn .ctag,.usm .ctag,#usB .head .ctag{font-style:normal}.usp{width:90px;height:24px}.usp rect{fill:#b9cdd9}.usp rect.cur{fill:#2b6c8f}.usft{margin-top:12px}
+.usg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:16px}.usg .panel h2,.usm h2{font-size:16px;margin:0 0 12px}.usm{margin-top:16px;border-left:4px solid #d29a3c}.usm ul{margin:0;padding-left:18px;display:grid;gap:6px;font-size:14.5px}.usbt{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}#usB .head p .ctag{margin-right:8px}
+.usch .uslg{display:flex;gap:14px;font-size:12.5px;color:var(--mut);margin-bottom:8px}.uslg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}.usb{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;align-items:end}.usbc{display:grid;gap:4px;text-align:center}.usbc b{font-size:11px;color:var(--ink);min-height:14px;white-space:nowrap}.usbs{display:flex;flex-direction:column;justify-content:flex-end;gap:2px;border-bottom:1px solid var(--line)}.usbs span{display:block;border-radius:4px 4px 0 0;min-height:2px}.usbs span+span{border-radius:0}.usbc small{font-size:11px;color:var(--mut)}
+.ust{display:grid}.ustr{display:grid;grid-template-columns:minmax(0,2fr) repeat(4,minmax(0,1fr));gap:8px;padding:8px 0;border-top:1px solid var(--line);font-size:13.5px;align-items:center}.ustr.ush{border-top:0;font-size:11.5px;font-weight:700;color:var(--mut);text-transform:uppercase}.ustr small{display:block}.ustr.us3{grid-template-columns:minmax(0,1fr) auto}
+.usa{list-style:none;margin:0;padding:0;display:grid;gap:8px}.usa li{display:grid;grid-template-columns:minmax(0,9em) 1fr auto;gap:10px;align-items:center;font-size:13.5px}.usa i{height:10px;background:#eee6dc;border-radius:999px;overflow:hidden}.usa em{display:block;height:100%;background:#2b6c8f;border-radius:999px}.usa b{font-size:12.5px;white-space:nowrap}
+.ushr{display:grid;grid-template-columns:repeat(24,1fr);gap:2px}.ushr span{height:30px;background:#2b6c8f;border-radius:3px}.ushx{display:flex;justify-content:space-between;margin:4px 0 8px}.ushx small{font-size:11px;color:var(--mut)}
+.usrt{list-style:none;margin:0;padding:0;display:grid;gap:8px}.usrt li{display:grid;grid-template-columns:22px 1fr;gap:8px;font-size:14px}.usrt i{font-style:normal;font-weight:800;text-align:center}.usrt li.ok i{color:var(--ok)}.usrt li.warn i{color:#a8620f}.usrt li.bad i{color:var(--bad)}.usrt small{display:block;color:var(--mut);font-size:12.5px}
+@media(max-width:760px){.usr{grid-template-columns:1fr 1fr;gap:6px 12px}.usr.ush{display:none}.usr .usn{grid-column:1/-1}.usr>span:nth-child(4),.usr>span:nth-child(5){font-size:13px}.usr>span:nth-child(6){display:none}.usg{grid-template-columns:1fr}.ustr{grid-template-columns:minmax(0,1.6fr) repeat(4,minmax(0,1fr));font-size:12.5px}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -2461,6 +2469,7 @@ html:has(.drw:not([hidden])) .titob{display:none!important}main{padding-bottom:9
 </section>
 <section class="view" id="v-viagens"><div id="vgB"></div></section>
 <section class="view" id="v-parceiros"><div id="pcB"></div></section>
+<section class="view" id="v-uso"><div id="usB"></div></section>
 <section class="view" id="v-consultor">
   <div class="head"><div><h1>Seus clientes</h1><p id="kSub"></p></div></div>
   <div class="panel"><div class="scroll"><table class="tbl stack" id="tCli"></table></div></div>
@@ -2623,14 +2632,14 @@ function st(c){ // estado editável por cliente
   if(c._s.pratos&&!c._s.embMig){c._s.pratos.forEach(p=>{const E=p.ing.filter(g=>/^embalag/i.test(g[0]));if(E.length){p.emb=+E.reduce((a,g)=>a+g[2]*g[3],0).toFixed(2);p.embOn=true;p.ing=p.ing.filter(g=>!/^embalag/i.test(g[0]))}});c._s.embMig=1}
   return c._s;
 }
-const save=c=>{try{eTouch(c)}catch(e){}try{atvSave(c)}catch(e){}LS.set('c79-'+c.cnpj,c._s)};
+const save=c=>{try{eTouch(c)}catch(e){}try{atvSave(c)}catch(e){}try{usoSave(c)}catch(e){}LS.set('c79-'+c.cnpj,c._s)};
 
 let user=null,curFicha=0;
 const IC={faturamento:'<path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/>',whats:'<path d="M4 20l1.3-4A8 8 0 1 1 8 18.7z"/><path d="M9.5 9.5c.3 1.8 2.2 3.7 4 4l1-1.2 2 .9c-.2 1.2-1.1 1.8-2.2 1.8-3 0-6.3-3.3-6.3-6.3 0-1.1.6-2 1.8-2.2l.9 2z"/>',empresa:'<path d="M4 21V7l8-4 8 4v14"/><path d="M9 21v-5h6v5M8 10h2M14 10h2M8 13h2M14 13h2"/>',estoque:'<path d="M3 8l9-4 9 4v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/><path d="M7 20v-7h10v7M7 16h10"/>',cotacao:'<path d="M4 5h16v4H4zM6 9v10h12V9"/><path d="M9.5 13h5M9.5 16h3"/>',inicio:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',fichas:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/>',compras:'<path d="M3 4h2l2 12h11l2-8H6"/><circle cx="9" cy="20" r="1.5"/><circle cx="17" cy="20" r="1.5"/>',financeiro:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',assistente:'<path d="M4 5h16v11H9l-5 4z"/><path d="M9 10h.01M12 10h.01M15 10h.01"/>',mentoria:'<path d="M2 8l10-4 10 4-10 4z"/><path d="M6 10v5c3 2 9 2 12 0v-5"/>',consultor:'<circle cx="9" cy="8" r="3"/><path d="M3 20c0-3 3-5 6-5s6 2 6 5"/><circle cx="17" cy="9" r="2.5"/><path d="M16 15c3 0 5 2 5 5"/>',conta:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h4"/>',cpf:'<path d="M12 21s-7-4.5-9-9.5C1.6 7.8 4 5 7 5c2 0 3.4 1.1 5 3 1.6-1.9 3-3 5-3 3 0 5.4 2.8 4 6.5-2 5-9 9.5-9 9.5z"/>',aula:'<rect x="3" y="5" width="18" height="12" rx="2"/><path d="M10 9l5 2-5 2z"/><path d="M8 21h8"/>'};
-Object.assign(IC,{parceiros:'<path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.9z"/>'});
+Object.assign(IC,{uso:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',parceiros:'<path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.9z"/>'});
 Object.assign(IC,{painel:'<rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="5" rx="2"/><rect x="13" y="10" width="8" height="11" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/>',clientes:IC.consultor,agendac:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',materiais:'<path d="M4 5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5M9 8h6"/>',mapa:'<path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/>',bsfin:'<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/>',viagens:'<path d="M10.5 13.5 3 11l1.5-1.5 8 .5 4.5-4.5c.8-.8 2.2-.8 3 0s.8 2.2 0 3L15.5 13l.5 8-1.5 1.5-2.5-7.5-3 3v2.5L7.5 22 6 18l-4-1.5L3.5 15H6z"/>'});
 Object.assign(IC,{pessoas:'<circle cx="9" cy="8" r="3.2"/><path d="M3 19c.6-3.3 3-5 6-5s5.4 1.7 6 5"/><circle cx="17" cy="9" r="2.6"/><path d="M16.5 14c2.4.2 4 1.7 4.5 4.5"/>',dia:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.5 2"/><path d="M4 4l2.5 2.5M20 4l-2.5 2.5"/>',pedidos:'<path d="M15 19c0-2.8-2.7-5-6-5s-6 2.2-6 5"/><circle cx="9" cy="8" r="3.5"/><path d="M16 11l2 2 4-4"/>',caixa:'<path d="M3 7h18v12H3z"/><path d="M3 11h18M7 15h3"/><path d="M16 4l2 3M8 4L6 7"/>',metas:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1"/>',aval:'<path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/>',escala:'<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4M7.5 14h3M13.5 14h3M7.5 17h3"/>',rotina:'<path d="M4 20V10l8-6 8 6v10"/><path d="M10 20v-5h4v5"/><path d="M16.5 3.5v3"/>',crm:'<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M16 4.5a3 3 0 0 1 0 6M18.5 14.3c1.5.8 2.5 2.6 2.5 4.7"/>',gag:'<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M8 14.5l2.2 2 4-4"/>',geq:'<circle cx="8" cy="8" r="3"/><circle cx="16" cy="8" r="3"/><path d="M2.5 19c0-3 2.5-5 5.5-5s5.5 2 5.5 5M10.5 19c0-3 2.5-5 5.5-5s5.5 2 5.5 5"/>',gfic:IC.fichas,gcomp:IC.compras,ghoje:IC.inicio,gdem:'<path d="M8 12.5l3 3 6-7"/><rect x="3" y="3" width="18" height="18" rx="4"/>',gfala:'<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9.5h8M8 12.5h5"/>',gia:IC.assistente,gcpf:IC.cpf,gideia:'<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>',gerente:'<circle cx="12" cy="7.5" r="3.5"/><path d="M4.5 21c0-4 3.4-6.5 7.5-6.5s7.5 2.5 7.5 6.5"/><path d="M12 14.5l-1.4 2.6L12 21l1.4-3.9z"/>'});
-const BSK=['painel','pedidos','mapa','clientes','agendac','bsfin','materiais','viagens','parceiros'],BSN={parceiros:'Parceiros',viagens:'Viagens',gerente:'Acompanhar a equipe',pedidos:'Pedidos de acesso',painel:'Painel',mapa:'Mapa dos clientes',clientes:'Clientes',agendac:'Agenda',bsfin:'Financeiro',materiais:'Materiais'};
+const BSK=['painel','pedidos','mapa','clientes','uso','agendac','bsfin','materiais','viagens','parceiros'],BSN={uso:'Uso do portal',parceiros:'Parceiros',viagens:'Viagens',gerente:'Acompanhar a equipe',pedidos:'Pedidos de acesso',painel:'Painel',mapa:'Mapa dos clientes',clientes:'Clientes',agendac:'Agenda',bsfin:'Financeiro',materiais:'Materiais'};
 const ico=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg>`;
 const TABS=[['inicio','Início'],['fichas','Fichas técnicas'],['compras','Entrada de compras'],['estoque','Estoque'],['cotacao','Cotações'],['faturamento','Faturamento'],['financeiro','Financeiro e DRE'],['assistente','Tito, seu agente'],['mentoria','Trilha e materiais'],['cpf','Seu CPF'],['empresa','Dados da empresa'],['whats','WhatsApp da equipe'],['dia','Dia a dia'],['pessoas','Gestão de pessoas']];
 const GROUPS=[[null,['inicio']],['Você primeiro',['cpf']],['Mentoria',['assistente','mentoria']],['Cardápio e custo',['estoque','fichas']],['Cotação e compras',['cotacao','compras']],['Vendas e financeiro',['faturamento','financeiro','crm']],['Seu restaurante',['dia','pessoas','empresa','gerente','acessos','whats']]];
@@ -3195,10 +3204,10 @@ function route(){
   document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+h));
   if(BSK.includes(h)&&user)user.c=null;
   if(user&&user.c&&!user.cons&&!user.ger){const S=LS.get('c79-seen',{});S[user.c.cnpj]=Date.now();LS.set('c79-seen',S)}
-  nav();({whats:()=>{waD=null;waNew=false;whats()},empresa,estoque,cotacao,gag,geq,gfic,gcomp,ghoje,gdem,gfala,gia,gcpf,gerente,inicio,compras,fichas,faturamento,financeiro,assistente,mentoria,consultor,acessos,cpf,painel,clientes,agendac,materiais,mapa,bsfin,viagens,parceiros,pedidos,dia,pessoas})[h]?.();
+  nav();({whats:()=>{waD=null;waNew=false;whats()},empresa,estoque,cotacao,gag,geq,gfic,gcomp,ghoje,gdem,gfala,gia,gcpf,gerente,inicio,compras,fichas,faturamento,financeiro,assistente,mentoria,consultor,acessos,cpf,painel,clientes,agendac,materiais,mapa,bsfin,viagens,parceiros,uso,pedidos,dia,pessoas})[h]?.();
   document.querySelector('.titob')?.remove();if(TITO[h]&&user&&user.c&&!user.cons)document.body.insertAdjacentHTML('beforeend',titoBtn(h));
   scrollTo(0,0);if(typeof refShow==='function')refShow();
-  if(user&&user.ger&&user.c){try{atvRoute(h)}catch(e){}}
+  if(user&&user.ger&&user.c){try{atvRoute(h)}catch(e){}}try{usoRoute()}catch(e){}
 }
 
 /* cálculos */
@@ -7623,6 +7632,137 @@ document.addEventListener('submit',async e=>{if(e.target.id!=='mkForm')return;e.
     else{const P=parS(),pr=P.lista.find(x=>x.tk===mkTk&&!x.off);if(!pr){er.textContent='Este link não está ativo.';bt.disabled=false;return}P.dem.unshift({...p,prazo:p.prazo||null,id:'d'+Date.now().toString(36),tk:mkTk,pid:pr.id,st:'nova',post:'',nota:'',resp:'',criado_em:new Date().toISOString()});consSave()}
     mkOk=true;await mkLoad();mkRender();$('#mkV').scrollTop=0}catch(x){er.textContent='Não consegui enviar agora. Confira a internet.';bt.disabled=false}});
 // mapa
+/* ===== Uso do portal (pedido do Ademar, 14/12): quanto cada cliente usa o portal, quem usa, onde e quando.
+   O tempo é medido de verdade: só conta com a aba aberta e alguém mexendo nos últimos 90 s. Vai para a tabela uso_dia
+   (um registro por pessoa por dia), nunca para o estado. ===== */
+const USO={b:null,act:Date.now(),last:{},tk:0,fl:0,off:false};
+['pointerdown','keydown','scroll','touchstart','input','wheel'].forEach(t=>addEventListener(t,()=>{USO.act=Date.now()},{capture:true,passive:true}));
+const usoOn=()=>typeof REAL!=='undefined'&&REAL&&typeof SB!=='undefined'&&SB&&user&&user.real&&user.c&&!user.cons&&!USO.off;
+const usoQuem=()=>user.ger?(user.ger.nome||'Gerente'):(user.socio&&user.socio.nome)||user.c.dono||'Dono';
+function usoBuf(){if(!USO.b){try{USO.b=JSON.parse(localStorage.getItem('c79-uso')||'null')}catch(e){}if(!USO.b||typeof USO.b!=='object')USO.b={}}return USO.b}
+function usoBk(){const B=usoBuf(),T=new Date(),d=iso(T),k=user.c.cnpj+'|'+d;return B[k]||(B[k]={c:user.c.cnpj,d,q:usoQuem(),s:0,e:0,t:{},a:{},h:{},cel:0,pc:0})}
+const usoKeep=()=>{try{localStorage.setItem('c79-uso',JSON.stringify(USO.b||{}))}catch(e){}};
+const usoTela=()=>(location.hash.slice(1).split(/[/?]/)[0]||'inicio').replace(/[^a-z0-9_-]/gi,'').slice(0,30)||'inicio';
+function usoRoute(){if(!usoOn())return;const sk='c79-usoin-'+user.c.cnpj;if(!sessionStorage.getItem(sk)){sessionStorage.setItem(sk,'1');usoBk().e++;usoKeep()}USO.act=Date.now()}
+function usoSave(c){if(!usoOn()||user.c!==c||Date.now()-USO.act>4000)return;const h=usoTela(),T=Date.now();if(T-(USO.last[h]||0)<10000)return;USO.last[h]=T;const b=usoBk();b.a[h]=(b.a[h]||0)+1;usoKeep()}
+function usoTick(){if(!usoOn()||document.visibilityState!=='visible'||Date.now()-USO.act>90000)return;const b=usoBk(),h=usoTela(),hr=String(new Date().getHours());
+  b.s+=5;b.t[h]=(b.t[h]||0)+5;b.h[hr]=(b.h[hr]||0)+5;if(matchMedia('(max-width: 760px)').matches)b.cel+=5;else b.pc+=5;usoKeep()}
+async function usoFlush(){if(USO.fl||!usoOn())return;const B=usoBuf(),ks=Object.keys(B);if(!ks.length)return;USO.fl=1;
+  try{for(const k of ks){const b=B[k];if(!b||(!b.s&&!b.e&&!Object.keys(b.a).length)){delete B[k];continue}if(b.c!==user.c.cnpj)continue;
+      const snap=JSON.stringify(b),{data,error}=await SB.rpc('uso_registrar',{p:b});
+      if(error){if(/uso_registrar|function|404/i.test(error.message||error.code||''))USO.off=true;break}
+      if(data==='data'||data==='no'||data==='ok'){if(JSON.stringify(B[k])===snap)delete B[k];else{const n=B[k];n.s-=b.s;n.e-=b.e;n.cel-=b.cel;n.pc-=b.pc;['t','a','h'].forEach(x=>Object.keys(b[x]).forEach(y=>{n[x][y]-=b[x][y];if(n[x][y]<=0)delete n[x][y]}))}}}
+    const lim=iso(addD(-8));Object.keys(B).forEach(k=>{if(B[k].d<lim)delete B[k]})}catch(e){}finally{USO.fl=0;usoKeep()}}
+setInterval(usoTick,5000);setInterval(usoFlush,60000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')usoFlush()});
+
+/* ---- relatório no Backstage (#uso) ---- */
+let usoRows=null,usoAt=0,usoLd=false,usoV=(()=>{try{return JSON.parse(localStorage.getItem('c79-uso-v')||'{}')||{}}catch(e){return {}}})();
+const usoVS=()=>{try{localStorage.setItem('c79-uso-v',JSON.stringify(usoV))}catch(e){}};
+const usoReal=()=>typeof REAL!=='undefined'&&REAL&&typeof SB!=='undefined'&&SB&&user&&user.cons&&user.real;
+const USO_DE=56;
+async function usoLoad(force){if(!usoReal()||usoLd||(!force&&usoRows&&Date.now()-usoAt<6e4))return;usoLd=true;
+  try{const de=iso(addD(-USO_DE)),out=[];for(let p=0;p<20;p++){const {data,error}=await SB.from('uso_dia').select('*').gte('dia',de).order('dia').range(p*1000,p*1000+999);if(error)throw error;out.push(...(data||[]));if(!data||data.length<1000)break}
+    usoRows=out.map(r=>({c:r.cnpj,u:r.uid,d:r.dia,p:r.papel,q:r.quem,s:+r.seg||0,e:+r.ent||0,t:r.telas||{},a:r.acoes||{},h:r.horas||{},cel:+r.cel||0,pc:+r.pc||0,ul:r.ultimo?Date.parse(r.ultimo):0}));usoAt=Date.now()}
+  catch(e){usoRows=usoRows||[];usoErr=String(e&&e.message||e)}finally{usoLd=false}if(location.hash==='#uso')uso()}
+let usoErr='';
+/* exemplo para o protótipo (clientes de demonstração): números inventados, só para ver a tela */
+function usoDemo(){if(usoDemo.r)return usoDemo.r;const R=[],tel=['inicio','estoque','fichas','cotacao','financeiro','faturamento','cpf','compras','dia','ghoje','gfic'];
+  CLIENTES.forEach((c,ci)=>{let sd=(+String(c.cnpj).slice(0,6)||7)+ci*97;const rnd=()=>(sd=(sd*9301+49297)%233280)/233280,perfil=ci%4;
+    const ppl=[['dono',c.dono||'Dono','u'+ci+'a']].concat(perfil!==3?[['gerente','Gerente','u'+ci+'g']]:[]);
+    for(let i=USO_DE;i>=0;i--){const d=addD(-i),cai=perfil===2?Math.max(.1,1-(USO_DE-i)/USO_DE*1.1):1;ppl.forEach(([p,q,u],pi)=>{
+      const chance=(perfil===0?.85:perfil===1?.55:perfil===2?.7:.25)*cai*(pi?.8:1);if(rnd()>chance)return;
+      const s=Math.round((600+rnd()*(perfil===0?4800:2400))*(pi?.7:1)/5)*5,t={},h={},a={};let rest=s;
+      tel.filter((_,k)=>pi?k>8||k===1||k===4:k<9).forEach((x,k,L)=>{const v=k===L.length-1?rest:Math.round(rest*rnd()*.5/5)*5;if(v>0){t[x]=v;rest-=v;a[x]=Math.round(rnd()*6)}});
+      const hr=pi?8+Math.floor(rnd()*4):(rnd()<.5?7+Math.floor(rnd()*3):21+Math.floor(rnd()*2));h[hr]=Math.round(s*.6);h[hr+1]=s-h[hr];
+      const cel=Math.round(s*(pi?.9:rnd()));R.push({c:c.cnpj,u,d:iso(d),p,q,s,e:1+Math.floor(rnd()*3),t,a,h,cel,pc:s-cel,ul:Math.min(Date.now()-36e5,d.setHours(hr+1,Math.floor(rnd()*59)))})})}});
+  return usoDemo.r=R}
+const usoAll=()=>usoReal()?(usoRows||[]):usoDemo();
+const usoHr=s=>{s=Math.round(s/60);const h=Math.floor(s/60),m=s%60;return h?`${h}h${m?String(m).padStart(2,'0'):''}`:`${m} min`};
+const usoSeg=d=>{const t=new Date(d);t.setHours(0,0,0,0);t.setDate(t.getDate()-((t.getDay()+6)%7));return t};
+const usoPapel=p=>p==='gerente'?'Gerente':p==='socio'?'Sócio':'Dono';
+const usoNome=h=>{const x=String(h||'');if(!x||x==='inicio')return 'Início';try{return (typeof atvTela==='function'?atvTela(x):x)||x}catch(e){return x}};
+function usoCalc(c){const R=usoAll().filter(r=>r.c===c.cnpj),T=new Date(),hoje=iso(T),m0=usoSeg(T),m0i=iso(m0),D=864e5,s=st(c);
+  const em=(a,b)=>R.filter(r=>r.d>=a&&r.d<=b),soma=(L,f)=>L.reduce((x,r)=>x+(f?f(r):r.s),0);
+  const s7=iso(addD(-6)),sem=em(s7,hoje),prev=em(iso(addD(-13)),iso(addD(-7))),d30=em(iso(addD(-29)),hoje);
+  const diasDono=new Set((s.dias||[]).filter(d=>d>=s7));sem.forEach(r=>diasDono.add(r.d));
+  const ult=Math.max(0,...R.map(r=>r.ul||fromIso(r.d).getTime()),...(s.dias||[]).map(d=>fromIso(d).getTime()),...Object.values(s.atv||{}).flat().map(x=>x.t||0));
+  const W=[];for(let i=7;i>=0;i--){const a=new Date(m0.getTime()-i*7*D),b=new Date(a.getTime()+6*D),L=em(iso(a),iso(b));W.push({a,dono:soma(L.filter(r=>r.p!=='gerente')),eq:soma(L.filter(r=>r.p==='gerente')),dias:new Set(L.map(r=>r.d)).size})}
+  const P={};R.forEach(r=>{const x=P[r.u]||(P[r.u]={q:r.q,p:r.p,sem:0,d30:0,dias:new Set(),ul:0,cel:0,pc:0});x.q=r.q||x.q;if(r.d>=s7)x.sem+=r.s;if(r.d>=iso(addD(-29))){x.d30+=r.s;x.dias.add(r.d);x.cel+=r.cel;x.pc+=r.pc}x.ul=Math.max(x.ul,r.ul||0)});
+  const tel={},hrs=Array(24).fill(0);let cel=0,pc=0,ac=0;d30.forEach(r=>{Object.entries(r.t).forEach(([k,v])=>tel[k]=(tel[k]||0)+v);Object.entries(r.h).forEach(([k,v])=>{if(hrs[+k]!=null)hrs[+k]+=v});cel+=r.cel;pc+=r.pc;ac+=Object.values(r.a).reduce((a,b)=>a+b,0)});
+  const telSem={};sem.forEach(r=>Object.entries(r.t).forEach(([k,v])=>telSem[k]=(telSem[k]||0)+v));
+  const out={R,sem:soma(sem),prev:soma(prev),dias:diasDono.size,diasHoje:7,ent:soma(sem,r=>r.e),ult,W,P:Object.values(P).sort((a,b)=>b.d30-a.d30),tel:Object.entries(tel).sort((a,b)=>b[1]-a[1]),telSem,hrs,cel,pc,ac,d30:soma(d30),desde:R.length?R[0].d:null};
+  out.var=out.prev>0?(out.sem/out.prev-1)*100:null;
+  let nv=null;try{nv=nivel(c)}catch(e){}out.nv=nv;
+  const E=estS(c),inv=(E.cont||[]).filter(k=>k.v!=null&&(!k.g||k.g==='inv')).map(k=>k.at).filter(Boolean);out.invSem=[0,1,2,3,4,5,6,7].filter(i=>{const a=m0.getTime()-i*7*D;return inv.some(t=>t>=a&&t<a+7*D)}).length;out.temEst=!!(E.it&&E.it.length);
+  try{out.invP=out.temEst?invPrazo(E):null}catch(e){out.invP=null}
+  out.invUlt=inv.length?Math.max(...inv):0;
+  const Pr=s.pratos||[];out.fT=Pr.length;out.fC=Pr.filter(p=>p.ing&&p.ing.some(g=>g[2]>0&&g[3]>0)).length;
+  const ym=hoje.slice(0,7),G=(s.fz&&s.fz.gas)||[];out.gas=G.filter(x=>String(x.d).slice(0,7)===ym).length;
+  let Q=[];try{Q=st(c).cot||[]}catch(e){}out.cot30=Q.filter(q=>q.at>Date.now()-30*D).length;out.cotUlt=Q.length?Math.max(...Q.map(q=>q.at||0)):0;
+  const cp=s.cpf||{hist:[]},ws=[0,1,2,3].map(i=>iso(new Date(m0.getTime()-i*7*D)));out.cpf4=ws.filter(w=>(cp.hist||[]).some(x=>x.w===w)||(cp.cur&&cp.cur.w===w)).length;
+  const A=s.atv||{},eq=[];const gs=(s.gers||[]);Object.entries(A).forEach(([k,L])=>{if(!Array.isArray(L)||!L.length)return;const g=gs.find(x=>String(x.n)===k||x.nome===k),L7=L.filter(x=>x.t>Date.now()-7*D);
+    eq.push({n:g?g.nome:k,in:L7.filter(x=>x.k==='in').length,ab:L7.filter(x=>x.k==='ab').length,mu:L7.filter(x=>x.k==='mu').reduce((a,x)=>a+(x.q||1),0),ul:Math.max(...L.map(x=>x.t))})});out.eq=eq.sort((a,b)=>b.ul-a.ul);
+  const G2=s.gx||{};out.dem=(G2.dem||[]).filter(x=>x.at>Date.now()-30*D);out.demF=out.dem.filter(x=>x.feito).length;
+  const acc=(typeof ACC!=='undefined'&&ACC[c.cnpj])||{};out.semAcesso=c.real?!acc.senha:false;
+  const pa=Date.now()-ult;out.st=out.semAcesso&&!ult?['nunca','Ainda não entrou','bad']:!ult||pa>7*D?['parado',ult?`Parado há ${Math.floor(pa/D)} dias`:'Não entrou ainda','bad']:(out.sem<3600&&out.dias<3)?['pouco','Usa pouco','warn']:['bem','Usa bem','ok'];
+  const M=[];if(out.st[0]==='parado')M.push(`Não entra no portal há ${Math.floor(pa/D)} dias. Vale uma ligação para entender o que travou.`);
+  if(out.var!=null&&out.var<=-30)M.push(`O uso caiu ${Math.round(-out.var)}% em relação aos 7 dias anteriores.`);
+  if(out.var!=null&&out.var>=30)M.push(`O uso subiu ${Math.round(out.var)}% em relação aos 7 dias anteriores. Vale elogiar.`);
+  if(out.temEst&&out.invSem<6)M.push(`Fez inventário em ${out.invSem} das últimas 8 semanas.`);
+  if(out.fT&&out.fC<out.fT)M.push(`${out.fT-out.fC} produto${out.fT-out.fC>1?'s':''} ainda sem ficha técnica completa.`);
+  if(!out.gas)M.push('Nenhum gasto lançado neste mês.');
+  if(!out.cot30)M.push('Nenhuma cotação nos últimos 30 dias.');
+  if(out.cpf4<2)M.push(`Fez o check-in do Seu CPF em ${out.cpf4} das últimas 4 semanas.`);
+  const nunca=['estoque','fichas','financeiro','cotacao'].filter(k=>!tel[k]);if(out.R.length&&nunca.length)M.push(`Não abriu nos últimos 30 dias: ${nunca.map(usoNome).join(', ')}.`);
+  out.M=M;return out}
+const usoTag=x=>`<em class="ctag ${x.st[2]}">${esc(x.st[1])}</em>`;
+const usoVar=v=>v==null?'':`<small class="${v>=0?'up':'down'}">${v>=0?'▲':'▼'} ${Math.abs(Math.round(v))}% vs. 7 dias antes</small>`;
+const usoUlt=t=>{if(!t)return 'Nunca';const D=Math.floor((Date.now()-t)/864e5);return D<=0?'Hoje, '+new Date(t).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}):D===1?'Ontem':`Há ${D} dias`};
+function usoSpark(W){const mx=Math.max(1,...W.map(w=>w.dono+w.eq));return `<svg class="usp" viewBox="0 0 ${W.length*9} 24" aria-hidden="true">${W.map((w,i)=>{const h=Math.max(1,(w.dono+w.eq)/mx*22);return `<rect x="${i*9}" y="${24-h}" width="7" height="${h}" rx="2"${i===W.length-1?' class="cur"':''}/>`}).join('')}</svg>`}
+function usoBars(W){const mx=Math.max(1800,...W.map(w=>w.dono+w.eq)),H=150,bw=100/W.length;
+  return `<div class="usch"><div class="uslg"><span><i style="background:#2b6c8f"></i>Dono e sócios</span><span><i style="background:#d29a3c"></i>Gerente e equipe</span></div>
+  <div class="usb" role="img" aria-label="Horas no portal por semana, últimas 8 semanas">${W.map((w,i)=>{const t=w.dono+w.eq,hd=w.dono/mx*H,he=w.eq/mx*H;return `<div class="usbc" title="Semana de ${dBR(iso(w.a))}: ${usoHr(t)} (dono ${usoHr(w.dono)}, equipe ${usoHr(w.eq)}), ${w.dias} dia${w.dias===1?'':'s'} com uso"><b>${t?usoHr(t):''}</b><div class="usbs" style="height:${H}px">${he?`<span style="height:${he}px;background:#d29a3c"></span>`:''}${hd?`<span style="height:${hd}px;background:#2b6c8f"></span>`:''}</div><small>${i===W.length-1?'Esta':dBR(iso(w.a))}</small></div>`}).join('')}</div></div>`}
+function uso(){const B=$('#usB');if(!B)return;usoLoad();if(usoReal()&&!usoRows){B.innerHTML='<div class="head"><div><h1>Uso do portal</h1><p>Carregando…</p></div></div>';return}
+  const L=CLIENTES.map((c,i)=>({c,i,x:usoCalc(c)}));
+  if(usoV.sel&&!L.some(o=>o.c.cnpj===usoV.sel)){usoV.sel=null;usoVS()}
+  if(usoV.sel)return usoDet(L.find(o=>o.c.cnpj===usoV.sel));
+  const f=usoV.f||'todos',ord={nunca:0,parado:1,pouco:2,bem:3},V=L.filter(o=>f==='todos'||(f==='atencao'?o.x.st[0]!=='bem':o.x.st[0]==='bem')).sort((a,b)=>ord[a.x.st[0]]-ord[b.x.st[0]]||a.x.sem-b.x.sem);
+  const usando=L.filter(o=>o.x.sem>0||o.x.dias>0).length,tot=L.reduce((a,o)=>a+o.x.sem,0),par=L.filter(o=>o.x.st[0]==='parado'||o.x.st[0]==='nunca').length,desde=L.map(o=>o.x.desde).filter(Boolean).sort()[0];
+  B.innerHTML=`<div class="head"><div><h1>Uso do portal</h1><p>Quem está usando, quanto tempo e onde. Só conta o tempo com alguém mexendo, nunca a tela parada.</p></div><button type="button" class="btn ghost sm exp" data-usexp="todos">${typeof PCEXI!=='undefined'?PCEXI:''} Exportar</button></div>
+  ${usoErr&&usoReal()?`<p class="note" role="alert">Não consegui ler o tempo de uso agora (${esc(usoErr)}). O resto do relatório usa o que já está no portal.</p>`:''}
+  <div class="bsk bsk4"><div class="bskc"><span>Usaram nos últimos 7 dias</span><b>${usando} de ${L.length}</b><small>clientes</small></div><div class="bskc"><span>Horas no portal</span><b>${usoHr(tot)}</b><small>somando todos, últimos 7 dias</small></div><div class="bskc"><span>Média por cliente</span><b>${usoHr(L.length?tot/L.length:0)}</b><small>últimos 7 dias</small></div><div class="bskc"><span>Parados</span><b class="${par?'down':''}">${par}</b><small>sem entrar há 7 dias ou mais</small></div></div>
+  <div class="inslist"><div class="icats" role="tablist" aria-label="Filtrar">${[['todos','Todos',L.length],['atencao','Precisam de atenção',L.filter(o=>o.x.st[0]!=='bem').length],['bem','Usam bem',L.filter(o=>o.x.st[0]==='bem').length]].map(([k,t,n])=>`<button type="button" role="tab" data-usf="${k}" aria-selected="${f===k}">${t}<span>${n}</span></button>`).join('')}</div>
+  <div class="usl"><div class="usr ush"><span>Cliente</span><span>Últimos 7 dias</span><span>Dias com uso</span><span>Último acesso</span><span>Nível de dono</span><span>8 semanas</span></div>
+  ${V.map(({c,x})=>`<button type="button" class="usr" data-ussel="${esc(c.cnpj)}"><span class="usn"><b>${esc(c.nome)}</b>${usoTag(x)}${c.pl==='plataforma'?'<em class="ctag">Só plataforma</em>':''}</span><span><b>${usoHr(x.sem)}</b>${usoVar(x.var)}</span><span><b>${x.dias}</b><small> de 7 dias</small></span><span>${usoUlt(x.ult)}</span><span>${x.nv?`<b>${x.nv.sc}</b><small> ${esc(x.nv.L[0])}</small>`:'—'}</span><span>${usoSpark(x.W)}</span></button>`).join('')||'<p class="note" style="padding:14px">Nenhum cliente neste filtro.</p>'}</div></div>
+  <p class="note usft">${desde?`O tempo de uso está sendo medido desde ${dBR(desde)}. `:'O tempo de uso começa a ser medido a partir de agora. '}Dias com uso do dono antes disso vêm do registro de entradas do portal.${usoReal()?'':' Números de exemplo nos clientes de demonstração.'}</p>`}
+function usoDet(o){const B=$('#usB'),{c,x}=o,mxT=Math.max(1,...x.tel.map(t=>t[1])),hmx=Math.max(1,...x.hrs),pk=x.hrs.indexOf(Math.max(...x.hrs));
+  const rot=[];if(x.nv)x.nv.R.filter(r=>!/^(Entrar no portal|Cotação|Check-in)/.test(r[0])).forEach(r=>rot.push([r[0],r[1],r[2]>=1?'ok':r[2]>0?'warn':'bad']));
+  if(x.temEst)rot.push(['Inventários nas últimas 8 semanas',`${x.invSem} de 8${x.invUlt?` · último em ${dBR(iso(new Date(x.invUlt)))}`:''}`,x.invSem>=7?'ok':x.invSem>=4?'warn':'bad']);
+  rot.unshift(['Dias com uso do portal',`${x.dias} dos últimos 7`,x.dias>=5?'ok':x.dias>=3?'warn':'bad']);rot.push(['Cotações nos últimos 30 dias',x.cot30?`${x.cot30}`:'Nenhuma',x.cot30?'ok':'bad'],['Check-in do Seu CPF',`${x.cpf4} das últimas 4 semanas`,x.cpf4>=3?'ok':x.cpf4?'warn':'bad']);
+  if(x.dem.length)rot.push(['Pedidos para a equipe (30 dias)',`${x.dem.length} feitos, ${x.demF} concluídos`,x.demF>=x.dem.length*.7?'ok':'warn']);
+  B.innerHTML=`<div class="head"><div><button type="button" class="btn ghost sm" data-usback>‹ Todos os clientes</button><h1 style="margin-top:8px">${esc(c.nome)}</h1><p>${usoTag(x)} Último acesso: ${usoUlt(x.ult)}${x.desde?` · tempo medido desde ${dBR(x.desde)}`:''}</p><div class="usbt"><button type="button" class="btn ghost sm" data-uscp>Copiar resumo</button><button type="button" class="btn ghost sm exp" data-usexp="${esc(c.cnpj)}">${typeof PCEXI!=='undefined'?PCEXI:''} Exportar</button></div></div></div>
+  <div class="bsk bsk4"><div class="bskc"><span>Horas nos últimos 7 dias</span><b>${usoHr(x.sem)}</b>${usoVar(x.var)||'<small>sem comparação ainda</small>'}</div><div class="bskc"><span>Dias com uso</span><b>${x.dias} <small>de 7</small></b><small>últimos 7 dias</small></div><div class="bskc"><span>Entradas</span><b>${x.ent}</b><small>últimos 7 dias · ${x.ac} mudanças em 30 dias</small></div><div class="bskc"><span>Nível de dono</span><b>${x.nv?x.nv.sc:'—'}</b><small>${x.nv?esc(x.nv.L[0]):''}</small></div></div>
+  ${x.M.length?`<div class="panel usm"><h2>Para conversar com ${esc(c.dono||'o dono')}</h2><ul>${x.M.map(m=>`<li>${esc(m)}</li>`).join('')}</ul></div>`:''}
+  <div class="usg">
+   <div class="panel"><h2>Horas por semana</h2>${usoBars(x.W)}</div>
+   <div class="panel"><h2>Quem usa</h2>${x.P.length?`<div class="ust"><div class="ustr ush"><span>Pessoa</span><span>7 dias</span><span>30 dias</span><span>Dias</span><span>Último</span></div>${x.P.map(p=>`<div class="ustr"><span><b>${esc(p.q||'—')}</b><small>${usoPapel(p.p)} · ${p.cel+p.pc?Math.round(p.cel/(p.cel+p.pc)*100)+'% no celular':''}</small></span><span>${usoHr(p.sem)}</span><span>${usoHr(p.d30)}</span><span>${p.dias.size}</span><span>${usoUlt(p.ul)}</span></div>`).join('')}</div>`:'<p class="note">Ainda sem tempo medido. Aparece quando alguém do restaurante entrar.</p>'}</div>
+   <div class="panel"><h2>Onde passa o tempo <small class="note">30 dias</small></h2>${x.tel.length?`<ul class="usa">${x.tel.slice(0,9).map(([k,v])=>`<li><span>${esc(usoNome(k))}</span><i><em style="width:${Math.max(2,v/mxT*100)}%"></em></i><b>${usoHr(v)}</b></li>`).join('')}</ul>`:'<p class="note">Sem dados ainda.</p>'}</div>
+   <div class="panel"><h2>Horário e aparelho <small class="note">30 dias</small></h2>${x.d30?`<div class="ushr" role="img" aria-label="Uso por hora do dia">${x.hrs.map((v,h)=>`<span title="${h}h: ${usoHr(v)}" style="opacity:${v?.25+v/hmx*.75:.08}"></span>`).join('')}</div><div class="ushx"><small>0h</small><small>6h</small><small>12h</small><small>18h</small><small>23h</small></div><p class="note">Mais usa por volta das <b>${pk}h</b>. ${x.cel+x.pc?`<b>${Math.round(x.cel/(x.cel+x.pc)*100)}%</b> do tempo no celular e ${Math.round(x.pc/(x.cel+x.pc)*100)}% no computador.`:''}</p>`:'<p class="note">Sem dados ainda.</p>'}</div>
+   <div class="panel"><h2>Rotina de dono</h2><ul class="usrt">${rot.map(r=>`<li class="${r[2]}"><i aria-hidden="true">${r[2]==='ok'?'✓':r[2]==='warn'?'•':'✗'}</i><span>${esc(r[0])}<small>${esc(r[1])}</small></span></li>`).join('')}</ul></div>
+   <div class="panel"><h2>Equipe no portal <small class="note">7 dias</small></h2>${x.eq.length?`<div class="ust">${x.eq.map(p=>`<div class="ustr us3"><span><b>${esc(p.n)}</b><small>${p.in} entrada${p.in===1?'':'s'}, ${p.ab} telas abertas, ${p.mu} mudanças</small></span><span>${usoUlt(p.ul)}</span></div>`).join('')}</div>`:'<p class="note">Ninguém da equipe entrou nos últimos dias.</p>'}</div>
+  </div>`}
+function usoTxt(c,x){return [`Uso do portal: ${c.nome}`,`Situação: ${x.st[1]}`,`Últimos 7 dias: ${usoHr(x.sem)} em ${x.dias} de 7 dias${x.var!=null?` (${x.var>=0?'+':''}${Math.round(x.var)}% vs. 7 dias antes)`:''}`,`Último acesso: ${usoUlt(x.ult)}`,x.nv?`Nível de dono: ${x.nv.sc} (${x.nv.L[0]})`:'',x.tel.length?`Mais usado (30 dias): ${x.tel.slice(0,3).map(t=>usoNome(t[0])).join(', ')}`:'',x.M.length?'Pontos para conversar:\n- '+x.M.join('\n- '):''].filter(Boolean).join('\n')}
+function usoCsv(cn){const L=cn==='todos'?CLIENTES:CLIENTES.filter(c=>c.cnpj===cn),q=v=>`"${String(v??'').replace(/"/g,'""')}"`,hr=s=>(s/3600).toFixed(2).replace('.',',');let rows;
+  if(cn==='todos')rows=[['Cliente','CNPJ','Situação','Horas em 7 dias','Variação % (vs. 7 dias antes)','Dias com uso em 7 dias','Entradas em 7 dias','Último acesso','Horas em 30 dias','Nível de dono','Inventários em 8 semanas','Fichas completas','Gastos lançados no mês','Cotações em 30 dias','Check-ins do CPF em 4 semanas']].concat(L.map(c=>{const x=usoCalc(c);return [c.nome,c.cnpj,x.st[1],hr(x.sem),x.var==null?'':Math.round(x.var),x.dias,x.ent,x.ult?new Date(x.ult).toLocaleString('pt-BR'):'',hr(x.d30),x.nv?x.nv.sc:'',x.temEst?x.invSem:'',`${x.fC} de ${x.fT}`,x.gas,x.cot30,x.cpf4]}));
+  else{const c=L[0];rows=[['Data','Pessoa','Papel','Horas','Entradas','Mudanças','Celular (h)','Computador (h)','Telas']].concat(usoAll().filter(r=>r.c===cn).sort((a,b)=>b.d.localeCompare(a.d)).map(r=>[dBR(r.d)+' '+r.d.slice(0,4),r.q,usoPapel(r.p),hr(r.s),r.e,Object.values(r.a).reduce((a,b)=>a+b,0),hr(r.cel),hr(r.pc),Object.entries(r.t).sort((a,b)=>b[1]-a[1]).map(([k,v])=>usoNome(k)+' '+usoHr(v)).join(' | ')]))}
+  const nm=cn==='todos'?'uso-do-portal.csv':'uso-'+String(L[0]&&L[0].nome||cn).toLowerCase().replace(/[^a-z0-9]+/g,'-')+'.csv';saveFile(nm,'﻿'+rows.map(r=>r.map(q).join(';')).join('\n'),'Exportado')}
+$('#v-uso').addEventListener('click',async e=>{const t=e.target;
+  const f=t.closest('[data-usf]');if(f){usoV.f=f.dataset.usf;usoVS();uso();return}
+  const s=t.closest('[data-ussel]');if(s){usoV.sel=s.dataset.ussel;usoVS();uso();scrollTo(0,0);return}
+  if(t.closest('[data-usback]')){usoV.sel=null;usoVS();uso();return}
+  const x=t.closest('[data-usexp]');if(x){usoCsv(x.dataset.usexp);return}
+  if(t.closest('[data-uscp]')){const c=CLIENTES.find(k=>k.cnpj===usoV.sel);if(!c)return;const tx=usoTxt(c,usoCalc(c));try{await navigator.clipboard.writeText(tx);miniOk('Resumo copiado.')}catch(er){prompt('Copie o resumo:',tx)}}});
+
 function mapa(){const H=csM((c,i)=>({c,i,h:sdc(c)})).sort((a,b)=>b.h.lv-a.h.lv);
   $('#mpG').innerHTML=`<div class="mpr mph"><span>Cliente</span>${AREAS.map(a=>`<span data-s="${a.slice(0,3)}">${a}</span>`).join('')}</div>`+H.map(({c,i,h})=>`<button type="button" class="mpr" data-cli="${i}"><span class="mpn"><b>${esc(c.nome)}</b><span class="mpt"><em class="ctag ${LVC[h.lv]}">${h.lb}</em>${tpH(c)}</span></span>${h.A.map(a=>`<span class="mpc l${a.lv}" title="${esc(a.n+': '+a.t)}"><b>${esc(a.v)}</b><small>${a.n}</small></span>`).join('')}</button>`).join('');
   const F=H.filter(x=>x.h.foco);$('#mpF').innerHTML=F.length?F.map(({c,i,h})=>`<button type="button" class="bsr" data-cli="${i}"><span class="dotl l${h.foco.lv}"></span><span class="nm"><b>${esc(c.nome)}: ${esc(h.foco.n)}</b><small>${esc(h.foco.t)}. ${esc(h.foco.f)}</small></span><span class="ch" aria-hidden="true">›</span></button>`).join(''):'<p class="note">Nenhum ponto de atenção esta semana.</p>'}
