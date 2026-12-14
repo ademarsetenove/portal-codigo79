@@ -7131,28 +7131,30 @@ $('#bEdit').addEventListener('click',e=>{if(e.target.id==='eCliOk'){const i=+$('
 // ===== Viagens do consultor: vigias de passagem, hospedagem e milhas =====
 const VCAP=[['AJU','Aracaju','SE'],['BEL','Belém','PA'],['CNF','Belo Horizonte','MG'],['BVB','Boa Vista','RR'],['BSB','Brasília','DF'],['CGR','Campo Grande','MS'],['CGB','Cuiabá','MT'],['CWB','Curitiba','PR'],['FLN','Florianópolis','SC'],['FOR','Fortaleza','CE'],['GYN','Goiânia','GO'],['JPA','João Pessoa','PB'],['MCP','Macapá','AP'],['MCZ','Maceió','AL'],['MAO','Manaus','AM'],['NAT','Natal','RN'],['PMW','Palmas','TO'],['POA','Porto Alegre','RS'],['PVH','Porto Velho','RO'],['REC','Recife','PE'],['RBR','Rio Branco','AC'],['RIO','Rio de Janeiro','RJ'],['SSA','Salvador','BA'],['SLZ','São Luís','MA'],['SAO','São Paulo','SP'],['THE','Teresina','PI'],['VIX','Vitória','ES']];
 const vCap=k=>VCAP.find(x=>x[0]===k)||['',k,''];
+const VBASE=[['CPV,JPA,REC','Campina Grande, João Pessoa ou Recife','Campina Grande'],['CPV','Campina Grande','Campina Grande']].concat(VCAP.map(x=>[x[0],x[1],x[1]]));
+const vBase=k=>VBASE.find(x=>x[0]===k)||[k,k,k],vBaseL=k=>String(k||'').split(',');
 const VMIL=[['Smiles',16],['LATAM Pass',26],['Azul Fidelidade',13],['Livelo',15],['Esfera',15],['TAP Miles&Go',25],['Outro',15]];
 const VNOTA=[[70,'Boa (7+)'],[80,'Muito boa (8+)'],[90,'Excelente (9+)']];
 const vNorm=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().trim();
-function viaS(){const C=consS();if(!C.via)C.via={};const V=C.via;V.base=V.base||'FOR';V.vig=V.vig||[];V.hosp=V.hosp||[];V.mil=V.mil||[];V.of=V.of||[];V.ref=V.ref||Object.fromEntries(VMIL);V.hf=V.hf||{nota:80,max:'',tipo:'ambos'};return V}
+function viaS(){const C=consS();if(!C.via)C.via={};const V=C.via;if(!V.base||(V.base==='FOR'&&!V.bv))V.base='CPV,JPA,REC';V.bv=2;V.vig=V.vig||[];V.hosp=V.hosp||[];V.mil=V.mil||[];V.of=V.of||[];V.ref=V.ref||Object.fromEntries(VMIL);V.hf=V.hf||{nota:80,max:'',tipo:'ambos'};return V}
 let vgTab=(()=>{try{return localStorage.getItem('c79-vgt')||'pass'}catch(e){return 'pass'}})(),vgEd=null;
 const vgSet=t=>{vgTab=t;try{localStorage.setItem('c79-vgt',t)}catch(e){}};
 const vDM=s=>s?s.split('-').reverse().slice(0,2).join('/'):'';
 const vAdd=(s,n)=>{const d=fromIso(s);d.setDate(d.getDate()+n);return iso(d)};
-function gfUrl(o,dst,ida,volta){const q=`Flights from ${o} to ${dst} on ${ida}`+(volta?` through ${volta}`:' one way');return 'https://www.google.com/travel/flights?hl=pt-BR&curr=BRL&gl=BR&q='+encodeURIComponent(q)}
+function gfUrl(o,dst,ida,volta){o=vBaseL(o).join(' or ');const q=`Flights from ${o} to ${dst} on ${ida}`+(volta?` through ${volta}`:' one way');return 'https://www.google.com/travel/flights?hl=pt-BR&curr=BRL&gl=BR&q='+encodeURIComponent(q)}
 function bkUrl(cid,ent,sai,hf){const f=['review_score%3D'+(hf.nota||80)];if(num(hf.max)>0)f.push('price%3DBRL-0-'+Math.round(num(hf.max))+'-1');return `https://www.booking.com/searchresults.pt-br.html?ss=${encodeURIComponent(cid)}&checkin=${ent}&checkout=${sai}&group_adults=1&no_rooms=1&selected_currency=BRL&nflt=${f.join('%3B')}`}
 function abUrl(cid,ent,sai,hf){const p=new URLSearchParams({checkin:ent,checkout:sai,adults:'1',guest_favorite:'true'});if(num(hf.max)>0)p.set('price_max',String(Math.round(num(hf.max))));p.append('room_types[]','Entire home/apt');return `https://www.airbnb.com.br/s/${encodeURIComponent(cid.replace(/,\s*/,'--').replace(/\s+/g,'-'))}/homes?`+p}
 const mpUrl=(perto,cid)=>'https://www.google.com/maps/search/'+encodeURIComponent(perto?'hotéis perto de '+perto+', '+cid:'hotéis em '+cid);
 function vgCidCli(c){return String(c&&c.cid||'').split(',')[0].trim()}
-const VMETRO={FOR:['eusebio','caucaia','maracanau','aquiraz','maranguape','pacatuba','itaitinga','horizonte']};
-function vgFora(c){const cid=vNorm(vgCidCli(c)),bs=viaS().base;return !!cid&&cid!==vNorm(vCap(bs)[1])&&!(VMETRO[bs]||[]).includes(cid)}
+const VMETRO={CPV:['queimadas','lagoa seca','puxinana','massaranduba','boa vista','fagundes'],FOR:['eusebio','caucaia','maracanau','aquiraz','maranguape','pacatuba','itaitinga','horizonte']};
+function vgFora(c){const cid=vNorm(vgCidCli(c)),bs=viaS().base,b0=vBaseL(bs)[0];return !!cid&&cid!==vNorm(vBase(bs)[2])&&!(VMETRO[b0]||[]).includes(cid)}
 function vgHospFor(c,d){return viaS().hosp.find(h=>h.cnpj===c.cnpj&&h.ent===d)}
 function vgNovaHosp(c,d,dur){const V=viaS(),cid=String(c.cid||'').trim()||vgCidCli(c);const h={id:'h'+Date.now().toString(36),cnpj:c.cnpj,cli:c.nome,cid,ent:d,sai:vAdd(d,dur||1),st:'buscar',onde:'',at:Date.now()};V.hosp.unshift(h);consSave();return h}
 
 let vgRt={at:0,P:[],S:null,lo:false};
 const vgReal=()=>typeof REAL!=='undefined'&&REAL&&!!SB&&!!user&&!!user.real&&!!user.cons;
 async function vgLoad(force){if(!vgReal()||vgRt.lo||(!force&&Date.now()-vgRt.at<6e4))return;vgRt.lo=true;try{const [a,b]=await Promise.all([SB.from('viagem_precos').select('origem,dst,dur,ida,volta,preco,url,atualizado_em').order('preco').limit(5000),SB.from('viagem_sync').select('msg,ultima_em').eq('k','vigias').maybeSingle()]);vgRt.P=a.data||[];vgRt.S=b.data||null}catch(e){console.warn(e)}vgRt.at=Date.now();vgRt.lo=false;if(location.hash==='#viagens'&&vgTab==='pass')viagens()}
-function vgMelhor(V,v){const D=v.todas?VCAP.filter(x=>x[0]!==V.base).map(x=>x[0]):v.dst,M={};
+function vgMelhor(V,v){const D=v.todas?VCAP.filter(x=>!vBaseL(V.base).includes(x[0])).map(x=>x[0]):v.dst,M={};
   vgRt.P.forEach(r=>{if(r.origem!==V.base||+r.dur!==(+v.dur||0)||!D.includes(r.dst)||(v.de&&r.ida<v.de)||(v.ate&&r.ida>v.ate))return;if(!M[r.dst]||+r.preco<+M[r.dst].preco)M[r.dst]=r});return M}
 function viagens(){const V=viaS(),B=$('#vgB');if(!B)return;vgLoad();
   const nV=V.vig.length,nH=V.hosp.filter(h=>h.st!=='ok'&&daysTo(h.sai)>=0).length,nM=V.mil.filter(m=>m.venc&&daysTo(m.venc)>=0&&daysTo(m.venc)<=90).length;
@@ -7162,18 +7164,18 @@ function viagens(){const V=viaS(),B=$('#vgB');if(!B)return;vgLoad();
   <div id="vgC">${vgTab==='pass'?vgPass(V):vgTab==='hosp'?vgHosp(V):vgMil(V)}</div>`;
   if(vgTab==='mil')vgCalc()}
 
-function vgPass(V){const b=vCap(V.base);
-  const top=`<div class="panel vgbase"><label for="vgBase">Você sai de</label><select id="vgBase">${VCAP.map(([k,n])=>`<option value="${k}"${k===V.base?' selected':''}>${esc(n)} (${k})</option>`).join('')}</select><button type="button" class="btn sm" id="vgNovo">+ Novo vigia</button></div>`;
+function vgPass(V){const b=vBase(V.base);
+  const top=`<div class="panel vgbase"><label for="vgBase">Você sai de</label><select id="vgBase">${VBASE.map(([k,n])=>`<option value="${k}"${k===V.base?' selected':''}>${esc(n)} (${k.replace(/,/g,', ')})</option>`).join('')}</select><button type="button" class="btn sm" id="vgNovo">+ Novo vigia</button></div>`;
   const form=vgEd?vgForm(V):'';
   const rl=vgReal(),MB=V.vig.map(v=>v.off?{}:vgMelhor(V,v)),OF=[];V.vig.forEach((v,i)=>{if(v.off||!(num(v.max)>0))return;Object.values(MB[i]).forEach(r=>{if(+r.preco<=num(v.max)&&!OF.some(o=>o.dst===r.dst&&o.ida===r.ida&&o.dur===r.dur))OF.push(r)})});OF.sort((a,b)=>a.preco-b.preco);
   const of=OF.length?`<div class="panel vgof"><h2>Ofertas dentro do seu preço</h2>${OF.slice(0,8).map(o=>`<a class="bsr" href="${esc(o.url||gfUrl(V.base,o.dst,o.ida,o.volta))}" target="_blank" rel="noopener"><span class="bsd"><b>${esc(o.dst)}</b></span><span class="nm"><b>${esc(vCap(o.dst)[1])} por ${brl(+o.preco)}</b><small>ida ${vDM(o.ida)}${o.volta?', volta '+vDM(o.volta):', só ida'}</small></span><span class="ch" aria-hidden="true">›</span></a>`).join('')}</div>`:'';
-  const L=V.vig.map((v,i)=>{const D=v.todas?VCAP.filter(x=>x[0]!==V.base).map(x=>x[0]):v.dst,ida=v.de&&daysTo(v.de)>=0?v.de:iso(addD(7)),volta=v.dur>0?vAdd(ida,v.dur):'';
+  const L=V.vig.map((v,i)=>{const D=v.todas?VCAP.filter(x=>!vBaseL(V.base).includes(x[0])).map(x=>x[0]):v.dst,ida=v.de&&daysTo(v.de)>=0?v.de:iso(addD(7)),volta=v.dur>0?vAdd(ida,v.dur):'';
     return `<div class="panel vgc${v.off?' vgoff':''}"><div class="vgch"><div><h3>${esc(v.nome||'Vigia')}</h3><p class="note">${v.mot==='trab'?'Trabalho':'Evento'} · ${v.todas?'Todas as capitais':D.length+' destino'+(D.length!==1?'s':'')} · ida ${v.de?'de '+vDM(v.de)+' a '+vDM(v.ate):'quando der'} · ${v.dur>0?v.dur+' dia'+(v.dur>1?'s':'')+' lá':'só ida'}${num(v.max)>0?' · até '+brl(num(v.max)):''}</p></div><span class="ctag ${v.off?'':rl&&vgRt.S&&vgRt.S.ultima_em?'ok':'warn'}">${v.off?'Pausado':rl&&vgRt.S&&vgRt.S.ultima_em?'Vigiando':rl?'Esperando a primeira busca':'Busca automática em breve'}</span></div>
     <div class="vgd">${(()=>{const M=MB[i]||{};return D.slice().sort((a,b)=>(M[a]?+M[a].preco:1e9)-(M[b]?+M[b].preco:1e9)).map(k=>{const r=M[k],ok=r&&num(v.max)>0&&+r.preco<=num(v.max);return `<a href="${esc(r&&r.url||gfUrl(V.base,k,r?r.ida:ida,r?r.volta:volta))}" target="_blank" rel="noopener" title="${r?'Mais barato: ida '+vDM(r.ida):'Ver no Google Voos'}"${ok?' class="vgbom"':''}>${esc(vCap(k)[1])}<small>${r?brl(+r.preco)+' · '+vDM(r.ida):k}</small></a>`}).join('')})()}</div>
     <div class="bsbt"><button type="button" class="btn ghost sm" data-vged="${i}">Editar</button><button type="button" class="btn ghost sm" data-vgoff="${i}">${v.off?'Voltar a vigiar':'Pausar'}</button><button type="button" class="btn ghost sm vgdel" data-vgdel="${i}">Excluir</button></div></div>`}).join('');
   return top+form+of+(L||(vgEd?'':`<div class="panel vgempty"><h2>Crie seu primeiro vigia</h2><p>Escolha as cidades, o período e quanto quer pagar. Toque numa cidade para ver os preços no Google Voos já com as datas.</p><button type="button" class="btn sm" id="vgNovo2">+ Novo vigia</button></div>`))+(rl?`<div class="vgfoot vgst"><p class="note">Saindo de ${esc(b[1])}. Busco de manhã e à noite (7h e 19h).${vgRt.S?' '+esc(vgRt.S.msg||'')+(vgRt.S.ultima_em?' · '+dtHM(vgRt.S.ultima_em):''):''}</p>${V.vig.length?'<button type="button" class="btn ghost sm" id="vgJa">Buscar agora</button>':''}</div>`:`<p class="note vgfoot">Saindo de ${esc(b[1])}. A busca automática, de manhã e à noite, liga quando a fonte de preços for escolhida.</p>`)}
 
-function vgForm(V){const v=vgEd.v,ci=VCAP.filter(x=>x[0]!==V.base);
+function vgForm(V){const v=vgEd.v,ci=VCAP.filter(x=>!vBaseL(V.base).includes(x[0]));
   return `<div class="panel vgf"><h2>${vgEd.i<0?'Novo vigia':'Editar vigia'}</h2>
   <div class="field"><label for="vgN">Nome</label><input id="vgN" value="${esc(v.nome||'')}" placeholder="Ex.: Capitais para evento em março"></div>
   <div class="field"><label>Para quê</label><div class="seg2" id="vgMot"><button type="button" data-v="ev" aria-pressed="${v.mot!=='trab'}">Evento</button><button type="button" data-v="trab" aria-pressed="${v.mot==='trab'}">Trabalho</button></div></div>
@@ -8116,7 +8118,7 @@ document.addEventListener('click',async e=>{if(!e.target.closest('[data-instalar
   const ios=/iphone|ipad|ipod/i.test(navigator.userAgent),m=document.createElement('div');m.className='instm';m.innerHTML=`<div class="instc" role="dialog" aria-label="Instalar o app"><h3>Instalar o Código 79</h3>${ios?'<ol><li>No Safari, toque no botão <b>Compartilhar</b> (o quadrado com a seta para cima).</li><li>Toque em <b>Adicionar à Tela de Início</b>.</li><li>Toque em <b>Adicionar</b>.</li></ol>':'<ol><li>Abra o menu do navegador (os 3 pontinhos).</li><li>Toque em <b>Instalar app</b> ou <b>Adicionar à tela inicial</b>.</li><li>Confirme.</li></ol>'}<p>Depois é só abrir pelo ícone, como qualquer aplicativo.</p><button type="button" class="btn" data-instx>Entendi</button></div>`;document.body.appendChild(m);m.addEventListener('click',ev=>{if(ev.target===m||ev.target.closest('[data-instx]'))m.remove()})});
 if(REAL)window.C79APP=APPM;
 /* aviso de versão nova: compara com /version.json (sem cache) */
-const C79_BUILD='20261214050514';
+const C79_BUILD='20261214050917';
 async function verCheck(){if(!REAL)return;try{const r=await fetch('/version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();if(j&&j.b&&j.b!==C79_BUILD&&!document.querySelector('.verbar')){document.body.insertAdjacentHTML('beforeend','<div class="verbar" role="status"><span>Tem uma versão nova do portal</span><button type="button" data-verup>Atualizar agora</button></div>')}}catch(e){}}
 document.addEventListener('click',async e=>{if(!e.target.closest('[data-verup]'))return;try{if(navigator.serviceWorker){const R=await navigator.serviceWorker.getRegistrations();await Promise.all(R.map(x=>x.update().catch(()=>{})))}if(window.caches){const K=await caches.keys();await Promise.all(K.map(k=>caches.delete(k)))}}catch(er){}location.reload()});
 setTimeout(verCheck,4000);setInterval(verCheck,5*60*1000);addEventListener('focus',()=>verCheck());

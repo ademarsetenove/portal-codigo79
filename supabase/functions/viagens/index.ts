@@ -38,19 +38,20 @@ async function ciclo(sb: Sb) {
   if (!Deno.env.get("APIFY_TOKEN")) { await status(sb, "Esperando a chave da Apify"); return { ok: false, msg: "sem chave" }; }
   const { data: cd } = await sb.from("consultor_dados").select("dados").eq("k", "cons").maybeSingle();
   const via = (cd?.dados as any)?.via || {};
-  const base: string = via.base || "FOR";
+  const base: string = via.base || "CPV,JPA,REC";
+  const bases = base.split(",");
   const hoje = hojeFor(), amanha = addD(hoje, 1);
   // junta os vigias ativos por destino e duração, com a janela de ida somada
   const G = new Map<string, { dst: string; dur: number; de: string; ate: string }>();
   for (const v of (via.vig || [])) {
     if (v.off) continue;
-    const dsts: string[] = v.todas ? CAPS.filter((k) => k !== base) : (v.dst || []);
+    const dsts: string[] = v.todas ? CAPS.filter((k) => !bases.includes(k)) : (v.dst || []);
     const dur = Math.max(0, +v.dur || 0);
     let de = v.de && v.de > amanha ? v.de : amanha;
     let ate = v.ate && v.ate >= de ? v.ate : addD(de, 59);
     if (ate > addD(de, 89)) ate = addD(de, 89);
     for (const d of dsts) {
-      if (!CAPS.includes(d) || d === base) continue;
+      if (!CAPS.includes(d) || bases.includes(d)) continue;
       const k = d + "|" + dur, g = G.get(k);
       if (!g) G.set(k, { dst: d, dur, de, ate });
       else { if (de < g.de) g.de = de; if (ate > g.ate) g.ate = ate; }
