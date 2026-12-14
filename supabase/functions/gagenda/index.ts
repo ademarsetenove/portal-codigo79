@@ -148,9 +148,11 @@ Deno.serve(async (req) => {
       return json({ ok: true, chaves: temChaves(), ligado: !!data, email: data?.email || "" });
     }
     if (acao === "manual") {
-      if (!/^\d{14}$/.test(body.cnpj || "") || !/^\d{4}-\d{2}-\d{2}$/.test(body.d || "") || String(body.texto || "").trim().length < 200) return json({ ok: false, erro: "Cole a transcrição (pelo menos alguns parágrafos)." });
+      const pdf = typeof body.pdf === "string" && body.pdf.length > 100 ? body.pdf : "";
+      if (pdf.length > 11_000_000) return json({ ok: false, erro: "O PDF passa de 8 MB." });
+      if (!/^\d{14}$/.test(body.cnpj || "") || !/^\d{4}-\d{2}-\d{2}$/.test(body.d || "") || (!pdf && String(body.texto || "").trim().length < 200)) return json({ ok: false, erro: "Suba o PDF do Plaud ou cole a transcrição (pelo menos alguns parágrafos)." });
       const { data: cd } = await sb.from("consultor_dados").select("dados").eq("k", "cons").maybeSingle();
-      return json(await meetManual(sb, body.cnpj, body.d, String(body.h || ""), String(body.texto).slice(0, 400000), cd?.dados || {}));
+      return json(await meetManual(sb, body.cnpj, body.d, String(body.h || ""), String(body.texto || "").slice(0, 400000), cd?.dados || {}, pdf || undefined));
     }
     if (!temChaves()) return json({ ok: false, msg: "sem chaves" });
     if (acao === "url") {

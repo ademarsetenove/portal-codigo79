@@ -60,7 +60,7 @@ const SCHEMA = {
   },
 };
 
-async function diagnostico(nome: string, tipo: string, data: string, texto: string) {
+async function diagnostico(nome: string, tipo: string, data: string, texto: string, pdf?: string) {
   const key = Deno.env.get("ANTHROPIC_API_KEY");
   if (!key) throw new Error("sem-ia");
   const client = new Anthropic({ apiKey: key });
@@ -73,7 +73,9 @@ async function diagnostico(nome: string, tipo: string, data: string, texto: stri
       "Diga onde o restaurante está, o que vai bem, o que pede atenção, e termine SEMPRE com exatamente 5 próximos passos práticos para o dono fazer, cada um com como fazer e um prazo. " +
       "Tom: acolhedor, direto, de parceiro; nada de tom de venda. Português do Brasil, frases curtas, sem jargão. " +
       "Use só o que aparece na transcrição; quando faltar número, não invente. Não use emojis.",
-    messages: [{ role: "user", content: `Cliente: ${nome} (${tipo}). Encontro de ${data}.\n\nTranscrição:\n${texto}` }],
+    messages: [{ role: "user", content: pdf
+      ? [{ type: "document", source: { type: "base64", media_type: "application/pdf", data: pdf } }, { type: "text", text: `Cliente: ${nome} (${tipo}). Encontro de ${data}. O PDF acima é a transcrição do encontro (gravada no Plaud).` }]
+      : `Cliente: ${nome} (${tipo}). Encontro de ${data}.\n\nTranscrição:\n${texto}` }],
   });
   if (r.stop_reason === "refusal") throw new Error("A IA não conseguiu escrever o relatório deste encontro.");
   const bloco = (r.content || []).find((b: any) => b.type === "text");
@@ -251,15 +253,15 @@ async function processa(sb: Sb, at: string, cal: string, cnpj: string, e: any, C
 }
 
 // relatório a partir de uma transcrição colada pelo consultor (presencial gravado no celular, ou Meet sem transcrição)
-export async function manual(sb: Sb, cnpj: string, d: string, h: string, texto: string, C: any) {
+export async function manual(sb: Sb, cnpj: string, d: string, h: string, texto: string, C: any, pdf?: string) {
   const { data: cl } = await sb.from("clientes").select("nome").eq("cnpj", cnpj).maybeSingle();
   const nome = cl?.nome || "Cliente", tipo = (C.ctr?.[cnpj]?.tipo) || "Mentoria", data = dBR(d);
-  const R = await diagnostico(nome, tipo, data, texto);
-  const pdf = await gerarPdf(nome, tipo, data, R);
+  const R = await diagnostico(nome, tipo, data, texto, pdf);
+  const arq = await gerarPdf(nome, tipo, data, R);
   const path = `${cnpj}/encontros/${d}-${(h || "").replace(":", "")}.pdf`;
-  const up = await sb.storage.from("materiais").upload(path, pdf, { contentType: "application/pdf", upsert: true });
+  const up = await sb.storage.from("materiais").upload(path, arq, { contentType: "application/pdf", upsert: true });
   if (up.error) throw new Error("Storage: " + up.error.message);
   const etapa = Number.isInteger(C.et?.[cnpj]) ? C.et[cnpj] : 0;
-  await sb.from("encontro_relatorios").upsert({ cnpj, enc_d: d, enc_h: h || "", status: "pronto", msg: "", transcricao: texto.slice(0, 200000), relatorio: R, pdf_path: path, etapa, tentativas: 0, atualizado_em: new Date().toISOString() }, { onConflict: "cnpj,enc_d,enc_h" });
+  await sb.from("encontro_relatorios").upsert({ cnpj, enc_d: d, enc_h: h || "", status: "pronto", msg: "", transcricao: pdf ? "(PDF do Plaud)" : texto.slice(0, 200000), relatorio: R, pdf_path: path, etapa, tentativas: 0, atualizado_em: new Date().toISOString() }, { onConflict: "cnpj,enc_d,enc_h" });
   return { ok: true, path };
 }
