@@ -50,7 +50,7 @@ async function config(sb: Sb) {
     const u = limpaPerfil(p.u);
     if (u && !p.off && !perfis.includes(u)) perfis.push(u);
   }
-  const meu = limpaPerfil(C.meu || "");
+  const meu = limpaPerfil(C.meu ?? "ademarsetenove"); // padrão: o Instagram do Ademar (rodapé do portal)
   return { perfis: perfis.filter((p) => p !== meu).slice(0, MAX_PERFIS), meu, sobre: String(C.sobre || "").trim() || SOBRE_PADRAO };
 }
 
