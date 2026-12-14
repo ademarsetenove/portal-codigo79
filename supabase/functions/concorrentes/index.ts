@@ -7,6 +7,7 @@
 //   {acao:'coletar'} agendador a cada 15 min: junta os posts das coletas que terminaram e resume com a IA.
 //   {acao:'buscar'}  o consultor logado pede uma coleta agora.
 //   {acao:'pautas'}  o consultor logado pede novas ideias de conteúdo.
+//   {acao:'diag', perfil} o consultor logado pede o diagnóstico de um concorrente (comparado com o perfil dele, consS().conc.meu).
 import { createClient } from "npm:@supabase/supabase-js@2";
 import Anthropic from "npm:@anthropic-ai/sdk";
 
@@ -49,13 +50,16 @@ async function config(sb: Sb) {
     const u = limpaPerfil(p.u);
     if (u && !p.off && !perfis.includes(u)) perfis.push(u);
   }
-  return { perfis: perfis.slice(0, MAX_PERFIS), sobre: String(C.sobre || "").trim() || SOBRE_PADRAO };
+  const meu = limpaPerfil(C.meu || "");
+  return { perfis: perfis.filter((p) => p !== meu).slice(0, MAX_PERFIS), meu, sobre: String(C.sobre || "").trim() || SOBRE_PADRAO };
 }
 
 async function ciclo(sb: Sb) {
   if (!Deno.env.get("APIFY_TOKEN")) { await status(sb, "Esperando a chave da Apify"); return { ok: false, msg: "sem chave" }; }
-  const { perfis } = await config(sb);
-  if (!perfis.length) { await status(sb, "Nenhum perfil cadastrado", { ultima_em: new Date().toISOString() }); return { ok: true, perfis: 0 }; }
+  const cfg = await config(sb);
+  // o perfil do consultor entra na coleta para o diagnóstico comparar
+  const perfis = cfg.meu ? [...cfg.perfis, cfg.meu] : cfg.perfis;
+  if (!cfg.perfis.length) { await status(sb, "Nenhum perfil cadastrado", { ultima_em: new Date().toISOString() }); return { ok: true, perfis: 0 }; }
   const mes = hojeFor().slice(0, 7);
   const { data: s } = await sb.from("conc_sync").select("mes,posts_mes").eq("k", "ig").maybeSingle();
   const usados = s?.mes === mes ? (s?.posts_mes || 0) : 0;
@@ -159,7 +163,8 @@ async function coletar(sb: Sb) {
   await sb.from("conc_runs").delete().lt("iniciado_em", new Date(Date.now() - 7 * 864e5).toISOString());
   if (feitos) await status(sb, novos ? `${novos} post${novos !== 1 ? "s" : ""} novo${novos !== 1 ? "s" : ""}` : "Nada novo desde a última coleta", { ultima_em: new Date().toISOString() });
   const ia = await resumir(sb, novos > 0);
-  return { ok: true, feitos, novos, ia };
+  const dg = feitos ? await diagAuto(sb) : 0;
+  return { ok: true, feitos, novos, ia, diag: dg };
 }
 
 // ---------- IA ----------
@@ -177,14 +182,14 @@ const SCHEMA_PAUTAS = {
   },
 };
 
-async function claude(prompt: string, schema: unknown) {
+async function claude(prompt: string, schema: unknown, effort = "low") {
   const key = Deno.env.get("ANTHROPIC_API_KEY");
   if (!key) throw new Error("sem-ia");
   const client = new Anthropic({ apiKey: key });
   const r = await client.messages.create({
     model: "claude-opus-5-5",
     max_tokens: 16000,
-    output_config: { effort: "low", format: { type: "json_schema", schema } },
+    output_config: { effort, format: { type: "json_schema", schema } },
     messages: [{ role: "user", content: prompt }],
   } as never);
   if ((r as Any).stop_reason === "refusal") throw new Error("recusou");
@@ -230,9 +235,10 @@ async function resumir(sb: Sb, temNovo: boolean, forcarPautas = false) {
 }
 
 async function pautas(sb: Sb) {
-  const { sobre } = await config(sb);
+  const { sobre, meu } = await config(sb);
   const desde = new Date(Date.now() - 14 * 864e5).toISOString();
-  const { data: P } = await sb.from("conc_posts").select("id,perfil,tipo,legenda,curtidas,comentarios,views,postado_em").gte("postado_em", desde).limit(400);
+  const { data: P0 } = await sb.from("conc_posts").select("id,perfil,tipo,legenda,curtidas,comentarios,views,postado_em").gte("postado_em", desde).limit(400);
+  const P = (P0 || []).filter((p: Any) => p.perfil !== meu);
   if (!P || !P.length) return;
   const eng = (p: Any) => (p.curtidas || 0) + 3 * (p.comentarios || 0) + (p.views || 0) / 20;
   const top = P.sort((a: Any, b: Any) => eng(b) - eng(a)).slice(0, 20);
@@ -246,6 +252,87 @@ async function pautas(sb: Sb) {
   const ids = new Set(top.map((p: Any) => p.id));
   const lim = (o.pautas || []).slice(0, 6).map((x: Any) => ({ ...x, inspirado: (x.inspirado || []).filter((i: string) => ids.has(i)).slice(0, 3) }));
   await sb.from("conc_sync").upsert({ k: "ig", pautas: { semana: String(o.semana || ""), pautas: lim }, pautas_em: new Date().toISOString() });
+}
+
+// ---------- Diagnóstico por concorrente (pedido do Ademar em 14/12) ----------
+const DIAS_FOR = ["domingo", "segunda", "terça", "quarta", "quinta", "sexta", "sábado"];
+function stats(P: Any[]) {
+  const desde = Date.now() - 30 * 864e5;
+  const L = P.filter((p) => p.postado_em && Date.parse(p.postado_em) >= desde);
+  const n = L.length, eng = (p: Any) => (p.curtidas || 0) + (p.comentarios || 0);
+  const fm: Record<string, number> = {}, dia: Record<string, number> = {}, hora: Record<string, number> = {};
+  for (const p of L) {
+    fm[p.tipo || "foto"] = (fm[p.tipo || "foto"] || 0) + 1;
+    const d = new Date(Date.parse(p.postado_em) - 3 * 3600e3);
+    dia[DIAS_FOR[d.getUTCDay()]] = (dia[DIAS_FOR[d.getUTCDay()]] || 0) + 1;
+    const h = d.getUTCHours(), f = h < 12 ? "manhã" : h < 18 ? "tarde" : "noite";
+    hora[f] = (hora[f] || 0) + 1;
+  }
+  const top = (o: Record<string, number>) => Object.entries(o).sort((a, b) => b[1] - a[1])[0]?.[0] || "";
+  const reels = L.filter((p) => p.tipo === "reels" && p.views);
+  const pct = (k: string) => n ? Math.round(100 * (fm[k] || 0) / n) : 0;
+  return {
+    posts30: n, porSemana: +(n / 30 * 7).toFixed(1),
+    reels: pct("reels"), carrossel: pct("carrossel"), foto: pct("foto") + pct("video"),
+    engMedio: n ? Math.round(L.reduce((s, p) => s + eng(p), 0) / n) : 0,
+    comentMedio: n ? Math.round(L.reduce((s, p) => s + (p.comentarios || 0), 0) / n) : 0,
+    viewsReels: reels.length ? Math.round(reels.reduce((s, p) => s + (p.views || 0), 0) / reels.length) : 0,
+    diaMais: top(dia), periodo: top(hora),
+  };
+}
+const SCHEMA_DIAG = {
+  type: "object", additionalProperties: false,
+  required: ["resumo", "estrategia", "ganchos", "onde_ele_ganha", "onde_voce_ganha", "plano", "meta"],
+  properties: {
+    resumo: { type: "string" },
+    estrategia: { type: "array", items: { type: "string" } },
+    ganchos: { type: "array", items: { type: "string" } },
+    onde_ele_ganha: { type: "array", items: { type: "string" } },
+    onde_voce_ganha: { type: "array", items: { type: "string" } },
+    plano: { type: "array", items: { type: "object", additionalProperties: false, required: ["acao", "como", "quando"], properties: { acao: { type: "string" }, como: { type: "string" }, quando: { type: "string" } } } },
+    meta: { type: "string" },
+  },
+};
+async function diag(sb: Sb, perfil: string) {
+  const { sobre, meu } = await config(sb);
+  const desde = new Date(Date.now() - 30 * 864e5).toISOString();
+  const sel = "id,perfil,tipo,legenda,curtidas,comentarios,views,postado_em,resumo,tema,gancho";
+  const { data: E } = await sb.from("conc_posts").select(sel).eq("perfil", perfil).gte("postado_em", desde).order("postado_em", { ascending: false }).limit(40);
+  if (!E || E.length < 2) return { ok: false, msg: "poucos posts" };
+  const { data: M } = meu ? await sb.from("conc_posts").select(sel).eq("perfil", meu).gte("postado_em", desde).order("postado_em", { ascending: false }).limit(40) : { data: [] as Any[] };
+  const se = stats(E), sm = stats(M || []);
+  const lin = (p: Any) => `- ${String(p.postado_em || "").slice(0, 10)} | ${p.tipo} | ${p.curtidas} curtidas, ${p.comentarios} coment.${p.views ? ", " + p.views + " views" : ""}${p.tema ? " | tema: " + p.tema : ""}\n  ${String(p.legenda || "(sem legenda)").replace(/\s+/g, " ").slice(0, 400)}`;
+  const st = (s: Any) => `${s.posts30} posts em 30 dias (${s.porSemana} por semana); formatos: reels ${s.reels}%, carrossel ${s.carrossel}%, foto/vídeo ${s.foto}%; engajamento médio ${s.engMedio} por post; ${s.comentMedio} comentários por post; views médias dos reels ${s.viewsReels}; posta mais na ${s.diaMais} e de ${s.periodo}.`;
+  const o = await claude(
+    "Você é um estrategista de conteúdo para Instagram, experiente em marcas pessoais de consultores e mentores de negócios. Faça um diagnóstico profissional e honesto, em português do Brasil, comparando o perfil do cliente com um concorrente.\n\n" +
+    `CLIENTE (quem vai melhorar): ${meu ? "@" + meu : "perfil ainda não cadastrado"}. Sobre ele: ${sobre}\n` +
+    (meu && (M || []).length ? `Números do cliente: ${st(sm)}\nPosts do cliente:\n${(M || []).slice(0, 25).map(lin).join("\n")}\n\n` : "Ainda não temos os posts do cliente: compare com boas práticas e deixe isso claro.\n\n") +
+    `CONCORRENTE: @${perfil}. Números: ${st(se)}\nPosts do concorrente:\n${E.slice(0, 25).map(lin).join("\n")}\n\n` +
+    "Escreva:\n- resumo: 2 ou 3 frases sobre quem é esse concorrente no Instagram e por que ele engaja (ou não);\n" +
+    "- estrategia: 3 a 5 itens sobre o que ele está fazendo (pilares de conteúdo, formatos, frequência, tom, chamadas para ação), cada um com um exemplo concreto dos posts;\n" +
+    "- ganchos: 3 aberturas ou formatos que funcionaram para ele, descritos para servir de referência (sem copiar);\n" +
+    "- onde_ele_ganha: 2 a 4 pontos em que ele está na frente do cliente, com números quando houver;\n" +
+    "- onde_voce_ganha: 1 a 3 pontos em que o cliente já é melhor (se não houver dados, diga o diferencial que o cliente pode ocupar);\n" +
+    "- plano: 5 ações práticas para o cliente ter um perfil melhor que o desse concorrente. Cada uma com acao (curta), como (passo a passo em uma ou duas frases) e quando (ex.: esta semana, toda terça, nos próximos 30 dias);\n" +
+    "- meta: uma meta de 30 dias com número (ex.: 3 reels por semana e 20 comentários por post).\n" +
+    "Seja específico, nada genérico. Tom direto e acolhedor, sem tom de venda.",
+    SCHEMA_DIAG, "medium",
+  );
+  const dados = { ...o, ele: se, voce: meu ? sm : null, meu: meu || null };
+  await sb.from("conc_diag").upsert({ perfil, dados, feito_em: new Date().toISOString() });
+  return { ok: true };
+}
+// uma vez por semana por concorrente, no máximo 3 por coleta (custo baixo)
+async function diagAuto(sb: Sb) {
+  if (!Deno.env.get("ANTHROPIC_API_KEY")) return 0;
+  const { perfis } = await config(sb);
+  if (!perfis.length) return 0;
+  const { data: D } = await sb.from("conc_diag").select("perfil,feito_em").in("perfil", perfis);
+  const feito = Object.fromEntries((D || []).map((x: Any) => [x.perfil, Date.parse(x.feito_em)]));
+  const fila = perfis.filter((p) => !feito[p] || Date.now() - feito[p] > 7 * 864e5).slice(0, 3);
+  let n = 0;
+  for (const p of fila) { try { if ((await diag(sb, p)).ok) n++; } catch (_) { /* tenta na próxima */ } }
+  return n;
 }
 
 Deno.serve(async (req) => {
@@ -273,6 +360,12 @@ Deno.serve(async (req) => {
       if (!Deno.env.get("ANTHROPIC_API_KEY")) return json({ ok: false, msg: "sem ia" });
       const r = await resumir(sb, true, true);
       return json({ ok: !String(r).startsWith("erro"), msg: r });
+    }
+    if (acao === "diag") {
+      if (!Deno.env.get("ANTHROPIC_API_KEY")) return json({ ok: false, msg: "sem ia" });
+      const p = limpaPerfil(body.perfil || "");
+      if (!p) return json({ ok: false, msg: "perfil" }, 400);
+      return json(await diag(sb, p));
     }
     if (acao === "ciclo" || acao === "buscar") {
       const { data: rod } = await sb.from("conc_runs").select("run_id").eq("status", "rodando").limit(1);
