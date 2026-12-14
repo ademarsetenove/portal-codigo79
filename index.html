@@ -7175,7 +7175,7 @@ function lvHorasH(c){const X=lvHoras(c);if(!X)return '';const hh=h=>`${h}h às $
   const bars=X.A.map(x=>`<i title="${x.h}h: ${pd(x.p)} pedidos por dia" class="${x.h===X.pk.h?'pk':x.h===X.fr.h?'fr':''}" style="height:${Math.max(8,Math.round(x.p/mx*100))}%"></i>`).join('');
   return `<div class="lvh"><div class="lvhc pk"><span>Horário de pico</span><b>${hh(X.pk.h)}</b><small>${pd(X.pk.p)} pedidos por dia. Deixe a equipe e a produção prontas.</small></div><div class="lvhc fr"><span>Horário mais fraco</span><b>${hh(X.fr.h)}</b><small>${pd(X.fr.p)} pedido${X.fr.p>=1.5?'s':''} por dia. Bom horário para criar uma promoção.</small></div><div class="lvhb" aria-hidden="true">${bars}</div><p class="lvhn">Média dos últimos ${X.nd} dias com venda.</p></div>`}
 /* Resumo rápido (12/12, pedido do Ademar): ao entrar, o dono já vê ontem (ou hoje até agora): pedidos, faturamento e os 3 mais vendidos de cada canal */
-let iresD=sessionStorage.getItem('c79-ires')||'ontem';
+let iresD=sessionStorage.getItem('c79-ires')||'hoje'; /* 14/12, pedido do Ademar: abre em Hoje */
 const IRESC=[['sal','Mesa e balcão'],['del','Delivery próprio (site)'],['mkt','iFood']];
 let irCat=localStorage.getItem('c79-ircat')||'-';
 const irBeb=(n,k)=>/bebida|refri|suco|drink|cerveja|agua|água|vinho|dose/i.test(nrm(k||''))||(!k&&/\b(coca|guarana|refri|refrigerante|suco|agua|cerveja|heineken|skol|brahma|lata|pepsi|fanta|sprite|schweppes|h2oh|del valle|600ml|350ml|2l|1l|1,5l)\b/.test(nrm(n)));
@@ -7184,8 +7184,10 @@ async function irCatLoad(c){const s=st(c);if(!(user&&user.real&&SB&&user.c===c&&
   try{const {data:L,error}=await SB.functions.invoke('cw-catalogo',{body:{}});if(error||!L)return;const m={};for(const lj of (L.lojas||[]).slice(0,4)){const {data:D,error:e2}=await SB.functions.invoke('cw-catalogo',{body:{loja:lj}});if(e2||!D)continue;(D.cats||[]).forEach(k=>(k.it||[]).forEach(x=>{if(x.n&&k.n)m[nrm(x.n)]=String(k.n).trim()}))}
     if(Object.keys(m).length){s.cwCat={at:Date.now(),m};save(c);if(location.hash==='#inicio'||location.hash==='')iniResumo(c)}}catch(e){}}
 document.addEventListener('change',e=>{const t=e.target.closest&&e.target.closest('[data-ircat]');if(!t)return;irCat=t.value;localStorage.setItem('c79-ircat',irCat);iniResumo(user.c)});
+/* cupom iFood por loja (14/12): se a RPC por loja não trouxer desc_ifood, soma das vendas carregadas (c.vrows) */
+function iresCiLj(c,dia,lj,k){if(k!=='mkt')return 0;const R=c.vrows;if(!R)return null;let t=0;R.forEach(r=>{if(r.canal!=='ifood'||r.status==='canceled'||r.status==='canceling'||(r.loja||'p')!==lj)return;if(iso(new Date(r.criado_em))!==dia)return;t+=+r.desc_ifood||0});return t}
 function iresData(c,dia,lj){const R=lj?(c.vrl||[]).filter(r=>r.dia===dia&&r.loja===lj):(c.vrc||[]).filter(r=>r.dia===dia),P=lj?(c.vpl||[]).filter(r=>r.dia===dia&&r.loja===lj):(c.vpc||[]).filter(r=>r.dia===dia);
-  const ch=IRESC.map(([k,n])=>{const r=R.filter(x=>x.c===k),ped=r.reduce((a,x)=>a+(+x.ped||0),0),v=r.reduce((a,x)=>a+(+x.total||0),0);const all=P.filter(x=>x.c===k&&x.n).sort((a,b)=>(+b.q||0)-(+a.q||0)||(+b.v||0)-(+a.v||0)),ci=lj?null:r.reduce((a,x)=>a+(+x.desc_ifood||0),0);return {k,n,ped,v,ci,all,top:all.slice(0,3)}});
+  const ch=IRESC.map(([k,n])=>{const r=R.filter(x=>x.c===k),ped=r.reduce((a,x)=>a+(+x.ped||0),0),v=r.reduce((a,x)=>a+(+x.total||0),0);const all=P.filter(x=>x.c===k&&x.n).sort((a,b)=>(+b.q||0)-(+a.q||0)||(+b.v||0)-(+a.v||0)),ci=!lj||r.some(x=>x.desc_ifood!=null)?r.reduce((a,x)=>a+(+x.desc_ifood||0),0):iresCiLj(c,dia,lj,k);return {k,n,ped,v,ci,all,top:all.slice(0,3)}});
   const ped=ch.reduce((a,x)=>a+x.ped,0),v=ch.reduce((a,x)=>a+x.v,0);return {ch,ped,v,tk:ped?v/ped:0}}
 function iniResumo(c){const el=$('#iRes');if(!el)return;const ok=c&&c.vrc&&c.vpc&&(!user.ger||can('faturamento')||can('financeiro'));if(!ok){el.hidden=true;return}
   const T=new Date(),Y=new Date(T.getFullYear(),T.getMonth(),T.getDate()-1),ontem=iresD!=='hoje',D=ontem?Y:T,dia=iso(D),W=new Date(D.getFullYear(),D.getMonth(),D.getDate()-7);
