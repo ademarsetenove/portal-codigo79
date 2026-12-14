@@ -1063,6 +1063,8 @@ button:active,.btn:active,a:active,.insr:active{transform:scale(.97);transition-
 .ccro{margin:10px 0 0;padding-left:20px;font-size:15px;line-height:1.5}.ccro li+li{margin-top:2px}.ccid .note{margin:8px 0 0}.ccid .bsbt{margin-top:10px}.ccsem p{margin:0;font-size:15px;line-height:1.5}
 .ccadd{display:flex;gap:8px;margin-top:8px}.ccadd input{flex:1;min-width:0;font:inherit;font-size:16px;border:1px solid var(--line);border-radius:10px;padding:9px 12px;background:var(--card);color:var(--ink)}.ccaddp label{font-weight:700;font-size:14px}.ccaddp .err:empty,.vgempty .err:empty{display:none}
 .ccl{padding:6px 12px}.ccrow{position:relative;padding-left:26px!important;display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}.ccrow:first-child{border-top:0}.ccrow .nm{flex:1;min-width:0;display:flex;flex-direction:column}.ccrow .nm a{color:var(--ink);text-decoration:none;overflow-wrap:anywhere}.ccrow .nm small{color:var(--mut,#5b6b7a);font-size:13px}.ccrow .bsbt{margin:0;flex-wrap:nowrap}
+.ccvs{padding:10px 16px}.ccvr{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--line);font-size:14.5px}.ccvr.cchd{border-top:0;font-size:13px}.ccvr.cchd b{overflow-wrap:anywhere}.ccvr b{font-weight:700;text-align:right}.ccvr .ccbom{color:var(--ok)}.ccvr .ccruim{color:var(--bad)}.ccvs .note{margin:8px 0 0}
+.ccdg .ccr{margin-top:0}.ccul{margin:8px 0 0;padding-left:20px;font-size:15px;line-height:1.5}.ccul li+li{margin-top:4px}.ccul.ccneg li::marker{color:var(--bad)}.ccul.ccpos li::marker{color:var(--ok)}.ccplano .ccro li{margin-top:8px}.ccplano .ccro li b{display:block}.ccplano .ccro li span{display:block;font-size:14.5px}.ccplano .ccro li small{color:var(--mut,#5b6b7a);font-size:13px}.ccmeta{margin:12px 0 0;padding:10px 12px;border-radius:10px;background:rgba(46,125,91,.08);font-size:15px}.ccdg .bsbt{margin-top:10px}
 .ccsob summary{cursor:pointer;font-weight:700}.ccsob textarea{width:100%;box-sizing:border-box;font:inherit;font-size:15px;border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--card);color:var(--ink);margin-top:8px}
 @media(max-width:639px){.ccrow{flex-wrap:wrap}.ccrow .bsbt{width:100%;justify-content:flex-end}.ccm a{margin-left:0;width:100%}}
 .vgdel{color:var(--bad)!important}.vgof a.bsr{text-decoration:none}.vgd a.vgbom{border-color:var(--ok);background:rgba(46,125,91,.1)}.vgd a.vgbom small{color:var(--ok)}.vgst{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.vgst .note{margin:0;flex:1}.vgfoot{margin:14px 2px 0}.vgempty h2{margin:0 0 4px}.vgempty p{margin:0 0 12px;color:var(--mut)}.vgonde{font-weight:700;margin:10px 0}
@@ -7517,12 +7519,13 @@ function vgExport(){const V=viaS();let L,n;
 // ---------- Concorrentes (Backstage, pedido do Ademar em 14/12) ----------
 // Perfis do Instagram em consS().conc.perf [{u,off,at}] e o "sobre" do conteúdo em consS().conc.sobre.
 // A edge function "concorrentes" coleta pela Apify 1x por dia e resume com a IA (tabelas conc_*).
+let ccDg=(()=>{try{return localStorage.getItem('c79-ccd')||''}catch(e){return ''}})();
 let ccTab=(()=>{try{return localStorage.getItem('c79-cct')||'posts'}catch(e){return 'posts'}})(),ccFil=(()=>{try{return localStorage.getItem('c79-ccf')||''}catch(e){return ''}})(),ccMais=0;
 const ccSet=(t,f)=>{if(t!=null)ccTab=t;if(f!=null)ccFil=f;try{localStorage.setItem('c79-cct',ccTab);localStorage.setItem('c79-ccf',ccFil)}catch(e){}};
-function concS(){const C=consS();if(!C.conc)C.conc={};const K=C.conc;K.perf=K.perf||[];if(K.sobre==null)K.sobre='';return K}
+function concS(){const C=consS();if(!C.conc)C.conc={};const K=C.conc;K.perf=K.perf||[];if(K.sobre==null)K.sobre='';if(K.meu==null)K.meu='ademarsetenove';return K}
 const ccU=s=>String(s||'').trim().replace(/^https?:\/\/(www\.)?instagram\.com\//i,'').replace(/^@/,'').split(/[/?#\s]/)[0].toLowerCase();
-let ccRt={at:0,P:[],S:null,St:[],lo:false};
-async function ccLoad(force){if(!vgReal()||ccRt.lo||(!force&&Date.now()-ccRt.at<6e4))return;ccRt.lo=true;try{const [a,b,c]=await Promise.all([SB.from('conc_posts').select('id,perfil,tipo,legenda,url,curtidas,comentarios,views,postado_em,resumo,tema,gancho').order('postado_em',{ascending:false}).limit(600),SB.from('conc_sync').select('msg,ultima_em,pautas,pautas_em,ia_erro').eq('k','ig').maybeSingle(),SB.from('conc_perfil_st').select('perfil,nome,ultimo_post,erro')]);ccRt.P=a.data||[];ccRt.S=b.data||null;ccRt.St=c.data||[]}catch(e){console.warn(e)}ccRt.at=Date.now();ccRt.lo=false;if(location.hash==='#concorrentes')concorrentes()}
+let ccRt={at:0,P:[],S:null,St:[],Dg:{},lo:false};
+async function ccLoad(force){if(!vgReal()||ccRt.lo||(!force&&Date.now()-ccRt.at<6e4))return;ccRt.lo=true;try{const [a,b,c,dg]=await Promise.all([SB.from('conc_posts').select('id,perfil,tipo,legenda,url,curtidas,comentarios,views,postado_em,resumo,tema,gancho').order('postado_em',{ascending:false}).limit(600),SB.from('conc_sync').select('msg,ultima_em,pautas,pautas_em,ia_erro').eq('k','ig').maybeSingle(),SB.from('conc_perfil_st').select('perfil,nome,ultimo_post,erro'),SB.from('conc_diag').select('perfil,dados,feito_em')]);ccRt.P=a.data||[];ccRt.S=b.data||null;ccRt.St=c.data||[];ccRt.Dg=Object.fromEntries((dg&&dg.data||[]).map(x=>[x.perfil,x]))}catch(e){console.warn(e)}ccRt.at=Date.now();ccRt.lo=false;if(location.hash==='#concorrentes')concorrentes()}
 const ccDia=n=>new Date(Date.now()-n*864e5).toISOString();
 const CC_DEMO={P:[
   {id:'d1',perfil:'mentor.restaurante',tipo:'reels',url:'',curtidas:2140,comentarios:188,views:41200,postado_em:ccDia(1),resumo:'Mostra em 30 segundos como calcular o CMV do hambúrguer na frente da câmera.',tema:'dica de gestão',gancho:'Abre com "Seu hambúrguer está te dando prejuízo?"',legenda:''},
@@ -7533,18 +7536,28 @@ const CC_DEMO={P:[
   {titulo:'Seu CMV não fecha? Faz essa conta comigo',formato:'reels',roteiro:'Abra com a pergunta / Pegue um prato real da Sete Nove / Faça a conta do CMV na tela / Mostre o preço certo / Feche com "Não existe CNPJ forte com CPF fraco"',porque:'Conta feita na hora foi o que mais engajou na semana.',inspirado:['d1']},
   {titulo:'3 sinais de que você virou funcionário do seu restaurante',formato:'carrossel',roteiro:'Capa com a frase / Um sinal por página / O que fazer em cada um / Convite acolhedor para conversar',porque:'Listas de erros geram muito comentário.',inspirado:['d2']},
   {titulo:'Um dia na cozinha de um mentorado',formato:'reels',roteiro:'Chegada / O problema que encontramos / A mudança / O resultado depois de 30 dias',porque:'Bastidores com antes e depois prendem até o fim.',inspirado:['d4']}]}},
-  St:[{perfil:'mentor.restaurante',nome:'Mentor Restaurante',ultimo_post:ccDia(1)},{perfil:'gestao.food',nome:'Gestão Food',ultimo_post:ccDia(2)}]};
+  St:[{perfil:'mentor.restaurante',nome:'Mentor Restaurante',ultimo_post:ccDia(1)},{perfil:'gestao.food',nome:'Gestão Food',ultimo_post:ccDia(2)}],
+  Dg:{'mentor.restaurante':{feito_em:ccDia(0),dados:{resumo:'Mentor de donos de restaurante que cresce com reels curtos de conta feita na hora. Engaja porque mostra o problema do dono com números reais e promete uma solução rápida.',
+   estrategia:['Três pilares fixos: CMV, preço de venda e depoimento de cliente. Ex.: o reels do CMV do hambúrguer.','Reels de 30 a 40 segundos, sempre com a conta na tela.','Posta 4 vezes por semana, quase sempre à noite.','Termina todo post pedindo "comenta CMV que eu te mando a planilha", o que gera muito comentário.'],
+   ganchos:['Pergunta que dói logo na primeira frase ("Seu hambúrguer está te dando prejuízo?")','Número forte na capa do depoimento ("Saiu do vermelho em 3 meses")','Conta feita ao vivo, do começo ao fim'],
+   onde_ele_ganha:['Frequência: 4 posts por semana contra 1,5 seus.','Reels são 70% do perfil dele e 20% do seu.','Pede comentário em todo post: 188 comentários no melhor post.'],
+   onde_voce_ganha:['Você mostra a operação de verdade (Sete Nove), ele só fala de clientes.','Sua frase "Não existe CNPJ forte com CPF fraco" é um posicionamento que ninguém ocupa.'],
+   plano:[{acao:'Três reels por semana',como:'Grave em lote no domingo: um de número (CMV, preço), um de bastidor da Sete Nove e um de mentorado.',quando:'Toda semana, a partir de agora'},{acao:'Abrir com uma pergunta que dói',como:'Primeira frase falando a dor do dono, com número. Nada de "oi, pessoal".',quando:'Em todo reels'},{acao:'Pedir comentário com recompensa',como:'"Comenta FICHA que eu te mando o modelo" e responda cada um no direct.',quando:'Dois posts por semana'},{acao:'Série do CPF do dono',como:'Um post por semana sobre a cabeça do dono, tema que ele não toca.',quando:'Toda quarta'},{acao:'Depoimento com número na capa',como:'Peça a um mentorado um antes e depois com um número (CMV, lucro, horas).',quando:'Nos próximos 30 dias'}],
+   meta:'Em 30 dias: 12 reels publicados e média de 30 comentários por post.',
+   ele:{posts30:17,porSemana:4,reels:70,carrossel:18,foto:12,engMedio:1240,comentMedio:96,viewsReels:28000,diaMais:'terça',periodo:'noite'},
+   voce:{posts30:6,porSemana:1.4,reels:20,carrossel:50,foto:30,engMedio:310,comentMedio:18,viewsReels:4200,diaMais:'segunda',periodo:'manhã'},meu:'seu.perfil'}}}};
 const ccData=()=>vgReal()?ccRt:CC_DEMO;
+const ccDgSet=v=>{ccDg=v;try{localStorage.setItem('c79-ccd',v)}catch(e){}};
 const ccEng=p=>(+p.curtidas||0)+3*(+p.comentarios||0);
 const ccN=n=>(+n||0).toLocaleString('pt-BR');
 const ccTipo={reels:'Reels',carrossel:'Carrossel',video:'Vídeo',foto:'Foto'};
 function ccPerfis(){const K=concS();return vgReal()?K.perf:CC_DEMO.St.map(s=>({u:s.perfil,at:0,demo:1})).concat(K.perf)}
 function concorrentes(){const K=concS(),B=$('#ccB');if(!B)return;ccLoad();const D=ccData(),PF=ccPerfis(),P=D.P.filter(p=>PF.some(x=>x.u===p.perfil)),nov=P.filter(p=>p.postado_em&&Date.now()-Date.parse(p.postado_em)<7*864e5).length,pa=D.S&&D.S.pautas&&D.S.pautas.pautas||[];
-  const tabs=[['posts','O que postaram',nov],['ideias','Ideias para você',pa.length],['perfis','Perfis',PF.length]];
-  B.innerHTML=`<div class="head"><div><h1>Concorrentes</h1><p>${ccTab==='posts'?'O que eles postaram, em uma frase, e o que mais engajou.':ccTab==='ideias'?'Ideias de conteúdo para você, a partir do que funcionou para eles.':'Os perfis do Instagram que você acompanha.'}</p></div><button type="button" class="btn ghost sm exp" id="ccExp"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg> Exportar</button></div>
+  const tabs=[['posts','O que postaram',nov],['diag','Diagnóstico',0],['ideias','Ideias para você',pa.length],['perfis','Perfis',PF.length]];
+  B.innerHTML=`<div class="head"><div><h1>Concorrentes</h1><p>${ccTab==='posts'?'O que eles postaram, em uma frase, e o que mais engajou.':ccTab==='diag'?'O que cada concorrente faz e o que você precisa fazer para ter um perfil melhor.':ccTab==='ideias'?'Ideias de conteúdo para você, a partir do que funcionou para eles.':'Os perfis do Instagram que você acompanha.'}</p></div><button type="button" class="btn ghost sm exp" id="ccExp"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg> Exportar</button></div>
   ${vgReal()?'':'<p class="note ccdemo">Exemplo com dados fictícios. A coleta de verdade funciona no portal real.</p>'}
   <div class="fchips vgt" role="tablist" aria-label="Concorrentes">${tabs.map(([k,t,n])=>`<button type="button" role="tab" data-cct="${k}" aria-selected="${ccTab===k}">${t}${n?`<span>${n}</span>`:''}</button>`).join('')}</div>
-  <div id="ccC">${ccTab==='posts'?ccPosts(P,PF):ccTab==='ideias'?ccIdeias(D,pa):ccPerf(K,PF,D)}</div>`}
+  <div id="ccC">${ccTab==='posts'?ccPosts(P,PF):ccTab==='diag'?ccDiag(K,PF,D):ccTab==='ideias'?ccIdeias(D,pa):ccPerf(K,PF,D)}</div>`}
 
 function ccPosts(P,PF){if(!PF.length)return ccVazio();
   const M={};P.forEach(p=>{(M[p.perfil]=M[p.perfil]||[]).push(ccEng(p))});const med=u=>{const a=M[u]||[];return a.length>=3?a.reduce((s,x)=>s+x,0)/a.length:0};
@@ -7575,12 +7588,31 @@ function ccIdeias(D,pa){const S=D.S||{},ia=vgReal()?!!(S.pautas_em||ccRt.P.some(
 const ccTxt=x=>`${x.titulo}\n\nFormato: ${ccTipo[String(x.formato).toLowerCase()]||x.formato}\n\n${String(x.roteiro||'').split(' / ').map((s,i)=>(i+1)+'. '+s).join('\n')}\n\n${x.porque||''}`;
 
 function ccPerf(K,PF,D){const St=Object.fromEntries((D.St||[]).map(s=>[s.perfil,s])),S=D.S||{};
+  const meu=`<div class="panel ccaddp"><label for="ccMeu">Seu perfil</label><p class="note" style="margin:2px 0 0">Entra na coleta para o diagnóstico comparar você com cada concorrente.</p><div class="ccadd"><input id="ccMeu" value="${K.meu?'@'+esc(K.meu):''}" placeholder="@seuperfil" autocomplete="off" autocapitalize="none"><button type="button" class="btn ghost sm" id="ccMeuOk">Salvar</button></div><p class="err" id="ccMeuErr" role="alert"></p></div>`;
   const add=`<div class="panel ccaddp"><label for="ccNovo">Novo concorrente</label><div class="ccadd"><input id="ccNovo" placeholder="@perfil ou link do Instagram" autocomplete="off" autocapitalize="none"><button type="button" class="btn sm" data-ccadd="ccNovo">Adicionar</button></div><p class="err" id="ccErr" role="alert"></p></div>`;
   const L=PF.length?`<div class="panel ccl" data-dragl="cc">${PF.map(x=>{const i=K.perf.indexOf(x),s=St[x.u]||{},sit=x.off?'Pausado':s.erro?'Não consegui ler: perfil privado ou com outro nome?':s.ultimo_post?'Último post '+vDM(String(s.ultimo_post).slice(0,10)):'Esperando a primeira coleta';
     return `<div class="ccrow${x.off?' vgoff':''}"${x.demo?'':` data-dragi="${i}"`}>${x.demo?'':DRGI}<span class="nm"><a href="https://www.instagram.com/${esc(x.u)}/" target="_blank" rel="noopener"><b>@${esc(x.u)}</b></a><small${s.erro&&!x.off?' class="down"':''}>${s.nome?esc(s.nome)+' · ':''}${esc(sit)}</small></span>${x.demo?'':`<span class="bsbt"><button type="button" class="btn ghost sm" data-ccoff="${i}">${x.off?'Voltar':'Pausar'}</button><button type="button" class="btn ghost sm vgdel" data-ccdel="${i}" aria-label="Excluir @${esc(x.u)}">Excluir</button></span>`}</div>`}).join('')}</div>`:'';
   const sobre=`<details class="panel ccsob"${K.sobre?'':''}><summary>Sobre o seu conteúdo</summary><p class="note">A IA usa isso para pensar as ideias para você. Em branco, uso a Código 79: consultoria e mentoria para donos de restaurante, com tom acolhedor.</p><textarea id="ccSobre" rows="3" placeholder="Ex.: Ademar, consultor de restaurantes. Falo de gestão, CMV, equipe e da cabeça do dono.">${esc(K.sobre)}</textarea></details>`;
   const foot=vgReal()?`<div class="vgfoot vgst"><p class="note">Coleto todo dia às 6h, até 20 perfis.${S.msg?' '+esc(S.msg)+(S.ultima_em?' · '+dtHM(S.ultima_em):''):''}</p>${PF.some(x=>!x.off)?'<button type="button" class="btn ghost sm" id="ccJa">Coletar agora</button>':''}</div>`:'';
-  return add+L+sobre+foot}
+  return meu+add+L+sobre+foot}
+
+function ccDiag(K,PF,D){if(!PF.length)return ccVazio();
+  if(!PF.some(x=>x.u===ccDg))ccDg=PF[0].u;const u=ccDg,R=(D.Dg||{})[u],G=R&&R.dados,meu=vgReal()?K.meu:(K.meu||'seu.perfil');
+  const ch=PF.length>1?`<div class="fchips ccf" aria-label="Escolha o concorrente">${PF.map(x=>`<button type="button" data-ccdg="${esc(x.u)}" aria-pressed="${x.u===u}">@${esc(x.u)}</button>`).join('')}</div>`:'';
+  const pedeMeu=!meu?`<div class="panel ccaddp"><label for="ccMeu">Qual é o seu @ no Instagram?</label><p class="note" style="margin:2px 0 0">Com ele eu comparo você com cada concorrente, número por número.</p><div class="ccadd"><input id="ccMeu" placeholder="@seuperfil" autocomplete="off" autocapitalize="none"><button type="button" class="btn sm" id="ccMeuOk">Salvar</button></div><p class="err" id="ccMeuErr" role="alert"></p></div>`:'';
+  if(!G)return ch+pedeMeu+`<div class="panel vgempty"><h2>Diagnóstico de @${esc(u)} ainda não feito</h2><p>${vgReal()?'Eu faço um por semana para cada concorrente, depois que os posts chegam. Precisa de pelo menos 2 posts dos últimos 30 dias.':'O diagnóstico aparece aqui depois da primeira coleta.'}</p>${vgReal()?'<button type="button" class="btn sm" id="ccDgRe">Fazer agora</button>':''}</div>`;
+  const e=G.ele||{},v=G.voce,pct=x=>x!=null?x+'%':'–',num=x=>x!=null?ccN(x):'–',
+    row=(t,k,f)=>{const A=e[k],B=v?v[k]:null,w=v&&typeof A==='number'&&typeof B==='number'?B>=A:null;return `<div class="ccvr"><span>${t}</span><b>${esc(f(A))}</b><b class="${w===null?'':w?'ccbom':'ccruim'}">${v?esc(f(B)):'–'}</b></div>`},
+    qd=x=>x?(x.diaMais||'–')+(x.periodo?', '+x.periodo:''):'–';
+  const vs=`<div class="panel ccvs"><div class="ccvr cchd"><span></span><b>@${esc(u)}</b><b>Você</b></div>${row('Posts por semana','porSemana',x=>x!=null?String(x).replace('.',','):'–')}${row('Reels','reels',pct)}${row('Carrossel','carrossel',pct)}${row('Engajamento por post','engMedio',num)}${row('Comentários por post','comentMedio',num)}${e.viewsReels?row('Views por reels','viewsReels',num):''}<div class="ccvr"><span>Posta mais</span><b>${esc(qd(e))}</b><b>${v?esc(qd(v)):'–'}</b></div><p class="note">Últimos 30 dias.${v?' Verde: você está igual ou na frente. Vermelho: ele está na frente.':' Cadastre o seu @ em Perfis para comparar.'}</p></div>`;
+  const ul=(a,cl)=>a&&a.length?`<ul class="ccul${cl?' '+cl:''}">${a.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'';
+  return ch+pedeMeu+vs+
+  `<div class="panel ccdg"><span class="wlb">O que @${esc(u)} está fazendo</span><p class="ccr">${esc(G.resumo||'')}</p>${ul(G.estrategia)}</div>`+
+  (G.ganchos&&G.ganchos.length?`<div class="panel ccdg"><span class="wlb">O que prende a atenção no perfil dele</span>${ul(G.ganchos)}</div>`:'')+
+  `<div class="panel ccdg ccdgw"><span class="wlb">Onde ele está na sua frente</span>${ul(G.onde_ele_ganha,'ccneg')}<span class="wlb" style="margin-top:12px">Onde você já ganha</span>${ul(G.onde_voce_ganha,'ccpos')}</div>`+
+  `<div class="panel ccdg ccplano"><span class="wlb">O que você precisa fazer</span><ol class="ccro">${(G.plano||[]).map(x=>`<li><b>${esc(x.acao)}</b><span>${esc(x.como)}</span><small>${esc(x.quando)}</small></li>`).join('')}</ol>${G.meta?`<p class="ccmeta"><b>Meta de 30 dias:</b> ${esc(G.meta)}</p>`:''}<div class="bsbt"><button type="button" class="btn ghost sm" id="ccDgCp">Copiar o plano</button></div></div>`+
+  `<div class="vgfoot vgst"><p class="note">Diagnóstico de ${dtHM(R.feito_em)}. Refaço sozinho uma vez por semana.</p>${vgReal()?'<button type="button" class="btn ghost sm" id="ccDgRe">Refazer agora</button>':''}</div>`}
+const ccDgTxt=(u,G)=>`Diagnóstico: você x @${u}\n\n${G.resumo||''}\n\nO que você precisa fazer:\n${(G.plano||[]).map((x,i)=>`${i+1}. ${x.acao}: ${x.como} (${x.quando})`).join('\n')}\n\nMeta de 30 dias: ${G.meta||''}`;
 
 function ccAdd(id){const K=concS(),i=$('#'+id),er=$(id==='ccNovo'?'#ccErr':'#ccErr2'),u=ccU(i&&i.value);
   if(!u||!/^[a-z0-9._]{1,30}$/.test(u)){if(er)er.textContent='Escreva o @ do perfil, por exemplo @restaurante.';return}
@@ -7590,18 +7622,23 @@ function ccAdd(id){const K=concS(),i=$('#'+id),er=$(id==='ccNovo'?'#ccErr':'#ccE
 DRAG.cc=(f,t)=>{const K=concS();arrMove(K.perf,f,t);consSave();concorrentes()};
 
 function ccExport(){const D=ccData();let L,n;
-  if(ccTab==='ideias'){n='ideias-de-conteudo.csv';const pa=D.S&&D.S.pautas&&D.S.pautas.pautas||[];L=[['Ideia','Formato','Roteiro','Por quê']].concat(pa.map(x=>[x.titulo,x.formato,x.roteiro,x.porque]))}
+  if(ccTab==='diag'){const R=(D.Dg||{})[ccDg],G=R&&R.dados;n='diagnostico-'+(ccDg||'concorrente')+'.csv';L=[['Parte','Texto']];if(G){L.push(['Resumo',G.resumo]);(G.estrategia||[]).forEach(x=>L.push(['O que ele faz',x]));(G.ganchos||[]).forEach(x=>L.push(['O que prende',x]));(G.onde_ele_ganha||[]).forEach(x=>L.push(['Onde ele ganha',x]));(G.onde_voce_ganha||[]).forEach(x=>L.push(['Onde você ganha',x]));(G.plano||[]).forEach((x,i)=>L.push(['Ação '+(i+1),x.acao+': '+x.como+' ('+x.quando+')']));L.push(['Meta de 30 dias',G.meta])}}
+  else if(ccTab==='ideias'){n='ideias-de-conteudo.csv';const pa=D.S&&D.S.pautas&&D.S.pautas.pautas||[];L=[['Ideia','Formato','Roteiro','Por quê']].concat(pa.map(x=>[x.titulo,x.formato,x.roteiro,x.porque]))}
   else if(ccTab==='perfis'){n='concorrentes.csv';const St=Object.fromEntries((D.St||[]).map(s=>[s.perfil,s]));L=[['Perfil','Nome','Último post','Situação']].concat(ccPerfis().map(x=>{const s=St[x.u]||{};return ['@'+x.u,s.nome||'',s.ultimo_post?vDM(String(s.ultimo_post).slice(0,10)):'',x.off?'Pausado':s.erro?'Não consegui ler':'Ativo']}))}
   else{n='posts-dos-concorrentes.csv';const PF=ccPerfis();L=[['Perfil','Data','Tipo','Resumo','Tema','O que prende','Curtidas','Comentários','Views','Link','Legenda']].concat(D.P.filter(p=>PF.some(x=>x.u===p.perfil)&&(!ccFil||p.perfil===ccFil)).map(p=>['@'+p.perfil,p.postado_em?vDM(p.postado_em.slice(0,10)):'',ccTipo[p.tipo]||'',p.resumo||'',p.tema||'',p.gancho||'',p.curtidas,p.comentarios,p.views||'',p.url||'',p.legenda||'']))}
   saveFile(n,'﻿'+L.map(r=>r.map(x=>`"${String(x??'').replace(/"/g,'""')}"`).join(';')).join('\n'),'Exportado')}
 
-async function ccChama(acao,bt,txt){bt.disabled=true;bt.textContent=txt;try{const {data,error}=await SB.functions.invoke('concorrentes',{body:{acao}});let j=data;if(error){try{j=await error.context.json()}catch(e){j={}}}
-  miniOk(j&&j.msg==='sem chave'?'Falta salvar a chave da Apify no Supabase.':j&&j.msg==='sem ia'?'Falta salvar a chave da IA (ANTHROPIC_API_KEY) no Supabase.':acao==='buscar'&&j&&j.perfis?`Coletando ${j.perfis} perfi${j.perfis>1?'s':'l'}. Os posts chegam em uns 15 minutos.`:acao==='pautas'&&j&&j.ok?'Ideias novas prontas.':(j&&(j.msg||j.erro))||'Pedido enviado.')}catch(e){miniOk('Não consegui agora. Tente de novo, por favor.')}ccLoad(true)}
+async function ccChama(acao,bt,txt,extra){bt.disabled=true;bt.textContent=txt;try{const {data,error}=await SB.functions.invoke('concorrentes',{body:{acao,...(extra||{})}});let j=data;if(error){try{j=await error.context.json()}catch(e){j={}}}
+  miniOk(j&&j.msg==='sem chave'?'Falta salvar a chave da Apify no Supabase.':j&&j.msg==='sem ia'?'Falta salvar a chave da IA (ANTHROPIC_API_KEY) no Supabase.':acao==='buscar'&&j&&j.perfis?`Coletando ${j.perfis} perfi${j.perfis>1?'s':'l'}. Os posts chegam em uns 15 minutos.`:acao==='pautas'&&j&&j.ok?'Ideias novas prontas.':acao==='diag'&&j&&j.ok?'Diagnóstico pronto.':acao==='diag'&&j&&j.msg==='poucos posts'?'Ainda tenho poucos posts dele. Tento de novo depois da próxima coleta.':(j&&(j.msg||j.erro))||'Pedido enviado.')}catch(e){miniOk('Não consegui agora. Tente de novo, por favor.')}ccLoad(true)}
 
 $('#v-concorrentes').addEventListener('click',e=>{const K=concS(),t=e.target;
   const tb=t.closest('[data-cct]');if(tb){ccSet(tb.dataset.cct);ccMais=0;concorrentes();return}
   const fb=t.closest('[data-ccf]');if(fb){ccSet(null,fb.dataset.ccf);ccMais=0;concorrentes();return}
   if(t.closest('#ccExp')){ccExport();return}
+  const dgb=t.closest('[data-ccdg]');if(dgb){ccDgSet(dgb.dataset.ccdg);concorrentes();return}
+  if(t.closest('#ccDgRe')){ccChama('diag',t.closest('#ccDgRe'),'Analisando…',{perfil:ccDg});return}
+  if(t.closest('#ccDgCp')){const R=(ccData().Dg||{})[ccDg];if(R)navigator.clipboard?.writeText(ccDgTxt(ccDg,R.dados)).then(()=>miniOk('Plano copiado.'),()=>{});return}
+  if(t.closest('#ccMeuOk')){const v=ccU($('#ccMeu')&&$('#ccMeu').value),er=$('#ccMeuErr');if(v&&!/^[a-z0-9._]{1,30}$/.test(v)){if(er)er.textContent='Escreva o seu @, por exemplo @seuperfil.';return}if(v&&K.perf.some(x=>x.u===v)){if(er)er.textContent='Esse @ está na lista de concorrentes.';return}K.meu=v;consSave();concorrentes();miniOk(v?'Seu perfil @'+v+' salvo. '+(vgReal()?'Ele entra na próxima coleta.':''):'Seu perfil foi tirado.');return}
   if(t.closest('#ccMais')){ccMais+=12;concorrentes();return}
   const ad=t.closest('[data-ccadd]');if(ad){ccAdd(ad.dataset.ccadd);return}
   if(t.closest('#ccJa')){ccChama('buscar',t.closest('#ccJa'),'Coletando…');return}
@@ -7610,7 +7647,7 @@ $('#v-concorrentes').addEventListener('click',e=>{const K=concS(),t=e.target;
   const of=t.closest('[data-ccoff]');if(of){const x=K.perf[+of.dataset.ccoff];if(x){x.off=!x.off;consSave();concorrentes()}return}
   const dl=t.closest('[data-ccdel]');if(dl){const i=+dl.dataset.ccdel,x=K.perf[i];if(!x)return;K.perf.splice(i,1);consSave();concorrentes();undoToast('@'+x.u+' saiu da lista.',()=>{K.perf.splice(i,0,x);consSave();concorrentes()});return}
 });
-$('#v-concorrentes').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.target.id==='ccNovo'||e.target.id==='ccNovo2')){e.preventDefault();ccAdd(e.target.id)}});
+$('#v-concorrentes').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.target.id==='ccNovo'||e.target.id==='ccNovo2')){e.preventDefault();ccAdd(e.target.id)}if(e.key==='Enter'&&e.target.id==='ccMeu'){e.preventDefault();$('#ccMeuOk')?.click()}});
 $('#v-concorrentes').addEventListener('change',e=>{if(e.target.id==='ccSobre'){concS().sobre=e.target.value.trim().slice(0,800);consSave();miniOk('Salvo')}});
 
 /* Páginas e leads (pedido do Ademar, 14/12): cada página externa vira uma sub aba do Backstage.
@@ -9298,7 +9335,7 @@ document.addEventListener('click',async e=>{if(!e.target.closest('[data-instalar
   const ios=/iphone|ipad|ipod/i.test(navigator.userAgent),m=document.createElement('div');m.className='instm';m.innerHTML=`<div class="instc" role="dialog" aria-label="Instalar o app"><h3>Instalar o Código 79</h3>${ios?'<ol><li>No Safari, toque no botão <b>Compartilhar</b> (o quadrado com a seta para cima).</li><li>Toque em <b>Adicionar à Tela de Início</b>.</li><li>Toque em <b>Adicionar</b>.</li></ol>':'<ol><li>Abra o menu do navegador (os 3 pontinhos).</li><li>Toque em <b>Instalar app</b> ou <b>Adicionar à tela inicial</b>.</li><li>Confirme.</li></ol>'}<p>Depois é só abrir pelo ícone, como qualquer aplicativo.</p><button type="button" class="btn" data-instx>Entendi</button></div>`;document.body.appendChild(m);m.addEventListener('click',ev=>{if(ev.target===m||ev.target.closest('[data-instx]'))m.remove()})});
 if(REAL)window.C79APP=APPM;
 /* aviso de versão nova: compara com /version.json (sem cache) */
-const C79_BUILD='20261214055216';
+const C79_BUILD='20261214055426';
 async function verCheck(){if(!REAL)return;try{const r=await fetch('/version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();if(j&&j.b&&j.b!==C79_BUILD&&!document.querySelector('.verbar')){document.body.insertAdjacentHTML('beforeend','<div class="verbar" role="status"><span>Tem uma versão nova do portal</span><button type="button" data-verup>Atualizar agora</button></div>')}}catch(e){}}
 document.addEventListener('click',async e=>{if(!e.target.closest('[data-verup]'))return;try{if(navigator.serviceWorker){const R=await navigator.serviceWorker.getRegistrations();await Promise.all(R.map(x=>x.update().catch(()=>{})))}if(window.caches){const K=await caches.keys();await Promise.all(K.map(k=>caches.delete(k)))}}catch(er){}location.reload()});
 setTimeout(verCheck,4000);setInterval(verCheck,5*60*1000);addEventListener('focus',()=>verCheck());
