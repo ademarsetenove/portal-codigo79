@@ -7211,12 +7211,20 @@ function dicaShow(){if(document.querySelector('.dcpo,dialog[open]'))return;const
     if(e.target.closest('[data-dcx]')||e.target===o){dicaSet(d,{});close()}})}
 setInterval(()=>{try{dicaShow()}catch(e){}},1500);
 /* ===== Aviso da cotação ao entrar (13/12, pedido do Ademar): resposta nova, faltam X horas, cotação fechou ===== */
-function cotPopData(){if(!user||!user.c||user.cons)return null;if(user.ger&&!(typeof can==='function'&&can('cotacao')))return null;const c=user.c,T=Date.now(),L=cotS(c)||[];
-  const seen=k=>+(localStorage.getItem('c79-cps-'+c.cnpj+'-'+k)||0);
-  const ab=L.filter(q=>q.lim>T).sort((a,b)=>a.lim-b.lim),fe=L.filter(q=>q.lim<=T&&T-q.lim<24*36e5&&!seen(q.id+'f')).sort((a,b)=>b.lim-a.lim);
-  for(const Q of ab){const n=(Q.resp||[]).length,sv=seen(Q.id);if(n>sv)return {Q,k:'n',n,novos:Q.resp.slice(sv)}}
+/* 14/12, pedido do Ademar: cada resposta avisa UMA vez só. O que já foi avisado fica no estado (st.cpopV), que vale em todos os aparelhos e depois de recarregar.
+   Chave da resposta = CNPJ do fornecedor (ou id). "Faltam X" só aparece quando ninguém respondeu, no máximo uma vez por dia por cotação. */
+const cpRk=r=>((r&&r.f&&r.f.cnpj)||'').replace(/\D/g,'')||(r&&r.id)||(r&&r.f&&r.f.n)||'';
+function cpV(c){const S=st(c);if(!S.cpopV||typeof S.cpopV!=='object')S.cpopV={};return S.cpopV}
+function cpSeen(c,Q){const V=cpV(c),v=V[Q.id];if(v)return new Set(v.r||[]);
+  const sv=+(localStorage.getItem('c79-cps-'+c.cnpj+'-'+Q.id)||0);return new Set((Q.resp||[]).slice(0,sv).map(cpRk))}
+function cpMark(c,Q,k){const V=cpV(c),v=V[Q.id]=V[Q.id]||{};v.r=[...new Set([...(v.r||[]),...(Q.resp||[]).map(cpRk)])];if(k==='f')v.f=1;if(k==='a')v.a=iso(new Date());v.t=Q.lim;
+  const T=Date.now();Object.keys(V).forEach(id=>{if(V[id].t&&T-V[id].t>14*864e5)delete V[id]});save(c)}
+function cotPopData(){if(!user||!user.c||user.cons)return null;if(user.ger&&!(typeof can==='function'&&can('cotacao')))return null;const c=user.c,T=Date.now(),L=cotS(c)||[],V=cpV(c);
+  const fSeen=q=>(V[q.id]&&V[q.id].f)||+(localStorage.getItem('c79-cps-'+c.cnpj+'-'+q.id+'f')||0);
+  const ab=L.filter(q=>q.lim>T).sort((a,b)=>a.lim-b.lim),fe=L.filter(q=>q.lim<=T&&T-q.lim<24*36e5&&!fSeen(q)).sort((a,b)=>b.lim-a.lim);
+  for(const Q of ab){const R=Q.resp||[],S=cpSeen(c,Q),nv=R.filter(r=>!S.has(cpRk(r)));if(nv.length)return {Q,k:'n',n:R.length,novos:nv}}
   if(fe.length){const Q=fe[0];return {Q,k:'f',n:(Q.resp||[]).length}}
-  if(ab.length){const Q=ab[0];return {Q,k:'a',n:(Q.resp||[]).length}}return null}
+  const hoje=iso(new Date()),az=ab.find(q=>!(q.resp||[]).length&&!(V[q.id]&&V[q.id].a===hoje));if(az)return {Q:az,k:'a',n:0};return null}
 const cpHr=ms=>{const m=Math.max(1,Math.round(ms/6e4));if(m<60)return m+' minuto'+(m>1?'s':'');const h=Math.round(m/60);return h+' hora'+(h>1?'s':'')};
 function cotPopShow(demo){if(document.querySelector('.dcpo,dialog[open],.drw:not([hidden])'))return;const h=location.hash.slice(1)||'inicio';if(h!=='inicio'&&!demo)return;
   let D=demo||cotPopData();if(!D)return;const c=user.c,Q=D.Q,key=Q.id+':'+(D.k==='f'?'f':'')+':'+D.n;if(!demo&&sessionStorage.getItem('c79-cpop')===key)return;
@@ -7232,7 +7240,8 @@ function cotPopShow(demo){if(document.querySelector('.dcpo,dialog[open],.drw:not
   <blockquote class="cpq">${txt}</blockquote>${D.k!=='f'?`<div class="cpbar"><span>Fecha em</span><b>${fal}</b><span>${N} resposta${N!==1?'s':''}</span></div>`:''}
   <div class="dcbs"><button type="button" data-cpgo style="background:#2F4156;color:#fff;border-color:#2F4156">${bt}</button><button type="button" data-cpx>Agora não</button></div></div>`;
   document.body.appendChild(o);
-  const done=()=>{if(demo)return;sessionStorage.setItem('c79-cpop',key);const pf='c79-cps-'+c.cnpj+'-';if(D.k==='n')localStorage.setItem(pf+Q.id,String(N));if(D.k==='f')localStorage.setItem(pf+Q.id+'f','1')};
+  if(!demo)cpMark(c,Q,D.k);/* marca na hora em que aparece: mesmo que a tela feche sem toque, não volta */
+  const done=()=>{if(demo)return;sessionStorage.setItem('c79-cpop',key)};
   o.addEventListener('click',e=>{if(e.target.closest('[data-cpgo]')){done();o.remove();if(!demo){coSel=Q.id;coTab='rec';location.hash='cotacao'}else location.hash='cotacao';return}if(e.target.closest('[data-cpx]')||e.target===o){done();o.remove()}})}
 setInterval(()=>{try{if(/[?&]cotpop=1/.test(location.search)&&!sessionStorage.getItem('c79-cpdemo')&&user&&user.c){sessionStorage.setItem('c79-cpdemo','1');cotPopShow({Q:{id:'x',t:'Cotação da semana',lim:Date.now()+5*36e5+6e5,resp:[{f:{n:'Distribuidora Boa Compra'}}]},k:'n',n:1,novos:[{f:{n:'Distribuidora Boa Compra'}}]});return}cotPopShow()}catch(e){}},2500);
 /* ===== Lembrete do inventário (14/12, pedido do Ademar): enquanto o WhatsApp oficial não manda sozinho, no dia do inventário o dono vê um aviso: "Você já mandou o link para o Davi?" ===== */
@@ -9580,7 +9589,7 @@ document.addEventListener('click',async e=>{if(!e.target.closest('[data-instalar
   const ios=/iphone|ipad|ipod/i.test(navigator.userAgent),m=document.createElement('div');m.className='instm';m.innerHTML=`<div class="instc" role="dialog" aria-label="Instalar o app"><h3>Instalar o Código 79</h3>${ios?'<ol><li>No Safari, toque no botão <b>Compartilhar</b> (o quadrado com a seta para cima).</li><li>Toque em <b>Adicionar à Tela de Início</b>.</li><li>Toque em <b>Adicionar</b>.</li></ol>':'<ol><li>Abra o menu do navegador (os 3 pontinhos).</li><li>Toque em <b>Instalar app</b> ou <b>Adicionar à tela inicial</b>.</li><li>Confirme.</li></ol>'}<p>Depois é só abrir pelo ícone, como qualquer aplicativo.</p><button type="button" class="btn" data-instx>Entendi</button></div>`;document.body.appendChild(m);m.addEventListener('click',ev=>{if(ev.target===m||ev.target.closest('[data-instx]'))m.remove()})});
 if(REAL)window.C79APP=APPM;
 /* aviso de versão nova: compara com /version.json (sem cache) */
-const C79_BUILD='20261214170126';
+const C79_BUILD='20261214170732';
 async function verCheck(){if(!REAL)return;try{const r=await fetch('/version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();if(j&&j.b&&j.b!==C79_BUILD&&!document.querySelector('.verbar')){document.body.insertAdjacentHTML('beforeend','<div class="verbar" role="status"><span>Tem uma versão nova do portal</span><button type="button" data-verup>Atualizar agora</button></div>')}}catch(e){}}
 document.addEventListener('click',async e=>{if(!e.target.closest('[data-verup]'))return;try{if(navigator.serviceWorker){const R=await navigator.serviceWorker.getRegistrations();await Promise.all(R.map(x=>x.update().catch(()=>{})))}if(window.caches){const K=await caches.keys();await Promise.all(K.map(k=>caches.delete(k)))}}catch(er){}location.reload()});
 setTimeout(verCheck,4000);setInterval(verCheck,5*60*1000);addEventListener('focus',()=>verCheck());
