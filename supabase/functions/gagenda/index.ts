@@ -10,15 +10,18 @@
 //   {acao:'salvar', ev:{id?, titulo, d:'AAAA-MM-DD', h:'HH:MM', dur, modo, local, desc}} cria ou atualiza
 //   {acao:'apagar', id}
 //   {acao:'desligar'}
+//   {acao:'meet', cnpj?}  agendador a cada 15 min (header x-c79-cron) ou o consultor: relatório pós-reunião (meet.ts)
+//   {acao:'manual', cnpj, d, h, texto}  relatório a partir de uma transcrição colada
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { autoArtefatos, ciclo as meetCiclo, manual as meetManual } from "./meet.ts";
 
 const CORS = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-c79-cron",
   "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
 };
 const TZ = "America/Fortaleza";
-const ESCOPO = "https://www.googleapis.com/auth/calendar.events openid email";
+const ESCOPO = ["calendar.events", "meetings.space.readonly", "meetings.space.settings", "drive"].map((x) => "https://www.googleapis.com/auth/" + x).join(" ") + " openid email";
 const json = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { ...CORS, "Content-Type": "application/json" } });
 const env = (k: string) => Deno.env.get(k) || "";
 const temChaves = () => !!(env("GOOGLE_CLIENT_ID") && env("GOOGLE_CLIENT_SECRET"));
@@ -84,7 +87,10 @@ async function salvar(sb: Sb, ev: any) {
     : await fetch(`${base}?conferenceDataVersion=1`, { method: "POST", headers: H, body: JSON.stringify(corpo) });
   const j = await r.json();
   if (!r.ok) return { ok: false, erro: "Google " + r.status + ": " + (j.error?.message || "") };
-  return { ok: true, id: j.id, meet: j.hangoutLink || "", link: j.htmlLink || "" };
+  // online com Meet do Google: liga gravação e transcrição automáticas para o relatório pós-reunião
+  let auto = "";
+  if (j.conferenceData?.conferenceId && j.hangoutLink && !(atual?.hangoutLink)) auto = await autoArtefatos(at, j.conferenceData.conferenceId);
+  return { ok: true, id: j.id, meet: j.hangoutLink || "", link: j.htmlLink || "", auto };
 }
 
 async function voltaGoogle(sb: Sb, u: URL) {
@@ -118,7 +124,15 @@ Deno.serve(async (req) => {
   }
   if (req.method !== "POST") return json({ erro: "use POST" }, 405);
   const auth = req.headers.get("Authorization") || "";
+  const cron = req.headers.get("x-c79-cron");
   let ok = false;
+  if (cron) {
+    const { data } = await sb.rpc("wa_cron_ok", { p: cron });
+    if (!data) return json({ erro: "sem acesso" }, 401);
+    if (!temChaves()) return json({ ok: false, msg: "sem chaves" });
+    try { const { at, cal } = await tokenAcesso(sb); return json(await meetCiclo(sb, at, cal)); }
+    catch (e) { const m = String((e as Error).message || e); return json({ ok: false, msg: m }, m === "desligado" ? 200 : 500); }
+  }
   if (auth) {
     const us = createClient(url, env("SUPABASE_ANON_KEY"), { auth: { persistSession: false }, global: { headers: { Authorization: auth } } });
     const { data } = await us.rpc("eh_consultor");
@@ -133,6 +147,11 @@ Deno.serve(async (req) => {
       const { data } = await sb.from("google_agenda").select("email,ligado_em").eq("k", "consultor").maybeSingle();
       return json({ ok: true, chaves: temChaves(), ligado: !!data, email: data?.email || "" });
     }
+    if (acao === "manual") {
+      if (!/^\d{14}$/.test(body.cnpj || "") || !/^\d{4}-\d{2}-\d{2}$/.test(body.d || "") || String(body.texto || "").trim().length < 200) return json({ ok: false, erro: "Cole a transcrição (pelo menos alguns parágrafos)." });
+      const { data: cd } = await sb.from("consultor_dados").select("dados").eq("k", "cons").maybeSingle();
+      return json(await meetManual(sb, body.cnpj, body.d, String(body.h || ""), String(body.texto).slice(0, 400000), cd?.dados || {}));
+    }
     if (!temChaves()) return json({ ok: false, msg: "sem chaves" });
     if (acao === "url") {
       const volta = String(body.volta || "");
@@ -142,6 +161,7 @@ Deno.serve(async (req) => {
       return json({ ok: true, url: "https://accounts.google.com/o/oauth2/v2/auth?" + p });
     }
     if (acao === "salvar") return json(await salvar(sb, body.ev));
+    if (acao === "meet") { const { at, cal } = await tokenAcesso(sb); return json(await meetCiclo(sb, at, cal, body.cnpj || undefined)); }
     if (acao === "apagar") {
       if (!body.id) return json({ ok: true });
       const { at, cal } = await tokenAcesso(sb);
@@ -158,6 +178,7 @@ Deno.serve(async (req) => {
   } catch (e) {
     const m = String((e as Error).message || e);
     if (m === "desligado") return json({ ok: false, msg: "desligado" });
+    if (m === "sem-ia") return json({ ok: false, msg: "sem-ia", erro: "Falta a chave da IA (ANTHROPIC_API_KEY) no Supabase." });
     return json({ ok: false, erro: m }, 500);
   }
 });

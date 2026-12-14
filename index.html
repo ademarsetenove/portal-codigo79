@@ -2468,6 +2468,7 @@ html:has(.drw:not([hidden])) .titob{display:none!important}main{padding-bottom:9
   <div class="panel astp" id="acAv" hidden></div>
   <div class="panel"><div id="acL"></div><p class="note" style="margin:12px 0 0">Toque em <b>Google Agenda</b> para lançar o encontro na sua agenda do Google.</p></div>
   <div class="panel astp" id="acG" hidden></div>
+  <div class="panel astp" id="acR" hidden style="margin-top:16px"></div>
 </section>
 <section class="view" id="v-mapa">
   <div class="head"><div><h1>Mapa dos clientes</h1><p>Verde está bem, amarelo pede atenção, vermelho precisa de você. Toque num cliente para ver onde focar.</p></div></div>
@@ -7650,8 +7651,26 @@ async function gAct(k,b){if(b)b.disabled=true;
 const _vgPerg=vgPergunta;vgPergunta=function(c,E){_vgPerg(c,E);const i=CLIENTES.indexOf(c),ed=$('#bEdit');
   if(ed&&i>=0)ed.insertAdjacentHTML('afterbegin',`<div class="vgq" id="astQ" role="status"><b>Avisar o grupo da ${astTipo(c)}?</b><span>A ${esc(astS().nome)} já escreveu a mensagem com ${encInfo(c).modo==='presencial'?'o endereço e o Maps':'o link da chamada'}.</span><div class="bsbt"><button type="button" class="btn sm" data-astq="${i}">Ver mensagem</button><button type="button" class="btn ghost sm" onclick="this.closest('.vgq').remove()">Depois</button></div></div>`);
   if(gOn()){const C=consS();const k=astKey(c);if(C.avs&&C.avs[c.cnpj]&&C.avs[c.cnpj].k!==k)delete C.avs[c.cnpj];gSync(c).then(ok=>{if(ok&&curCli===i&&!cliEdit)cliDrw();if(location.hash==='#agendac')agendac()})}};
+// Relatórios dos encontros: Meet -> diagnóstico com os 5 próximos passos em PDF + gravação (função gagenda, meet.ts)
+let relL=null,relLd=0;
+async function relLoad(f){if(!REAL||!SB)return;if(!f&&Date.now()-relLd<6e4)return;relLd=Date.now();const {data,error}=await SB.from('encontro_relatorios').select('cnpj,enc_d,enc_h,status,msg,pdf_path,video_url,atualizado_em').order('enc_d',{ascending:false}).limit(12);if(!error){relL=data||[];if(location.hash==='#agendac')relDrw()}}
+const RELST={pronto:['Pronto','ok'],aguardando:['Esperando','warn'],sem_transcricao:['Sem transcrição','warn'],erro:['Deu erro','bad']};
+function relDrw(){const P=$('#acR');if(!P)return;if(!REAL){P.hidden=true;return}P.hidden=false;const cn=c=>{const x=CLIENTES.find(k=>k.cnpj===c);return x?x.nome:fmtCnpj(c)};
+  P.innerHTML=`<div class="bsh"><h3>Relatórios dos encontros</h3><button type="button" class="btn ghost sm" data-relact="colar">Colar transcrição</button></div><p class="note" style="margin:0 0 8px">Depois de cada reunião no Meet, a transcrição vira um diagnóstico com os 5 próximos passos, em PDF da Código 79. O PDF e a gravação aparecem nos materiais do cliente.</p>`+
+  (relL==null?'<p class="note">Carregando...</p>':relL.length?relL.map((r,i)=>{const s=RELST[r.status]||[r.status,'warn'];return `<div class="bsr acr"><span class="nm"><b>${esc(cn(r.cnpj))}</b><small>Encontro de ${dBR(r.enc_d)}${r.msg?' · '+esc(r.msg):''}</small></span><em class="ctag ${s[1]}">${s[0]}</em><span class="acb">${r.pdf_path?`<button type="button" class="btn sm" data-relpdf="${i}">Abrir PDF</button>`:''}${r.video_url?`<a class="btn ghost sm" href="${esc(r.video_url)}" target="_blank" rel="noopener">Vídeo</a>`:''}${r.status==='aguardando'?`<button type="button" class="btn ghost sm" data-relgo="${esc(r.cnpj)}">Ver agora</button>`:''}</span></div>`}).join(''):'<p class="note">Ainda nenhum. O primeiro aparece depois da próxima reunião online.</p>')}
+async function relAct(t){
+  const pf=t.closest('[data-relpdf]');if(pf){const r=relL[+pf.dataset.relpdf],w=window.open('','_blank');const {data}=await SB.storage.from('materiais').createSignedUrl(r.pdf_path,3600);if(data&&data.signedUrl){if(w)w.location=data.signedUrl;else location.href=data.signedUrl}else{if(w)w.close();miniOk('Não consegui abrir agora. Tente de novo.')}return}
+  const g=t.closest('[data-relgo]');if(g){g.disabled=true;g.textContent='Procurando...';const j=await gCall({acao:'meet',cnpj:g.dataset.relgo});const r=j&&j.res&&j.res[0];miniOk(r?(r.erro?'Ainda não: '+r.erro:r.msg==='pronto'?'Relatório pronto.':'Ainda não está pronto. Eu tento de novo sozinha a cada 15 minutos.'):(j&&j.erro)||'Nada para buscar agora.');relLoad(1);return}
+  if(t.closest('[data-relact="colar"]')){$('#bNovo').hidden=true;$('#bEdit').hidden=false;curCli=-1;const L=CLIENTES.filter(c=>c.real&&/^\d{14}$/.test(c.cnpj||''));
+    $('#bEdit').innerHTML=`<h2 style="margin:0 40px 4px 0">Relatório de um encontro</h2><p class="note" style="margin:0 0 12px">Cole a transcrição (do Meet, de um áudio gravado no celular, de onde for). Eu transformo em diagnóstico com os 5 próximos passos, em PDF da Código 79, e coloco nos materiais do cliente.</p>
+    <div class="field"><label for="rlCli">Cliente</label><select id="rlCli">${L.map(c=>`<option value="${c.cnpj}">${esc(c.nome)}</option>`).join('')}</select></div>
+    <div class="row"><div class="field"><label for="rlD">Dia do encontro</label><input id="rlD" type="date" value="${iso(addD(0))}"></div><div class="field"><label for="rlH">Hora</label><input id="rlH" type="time" step="900" value="15:00"></div></div>
+    <div class="field"><label for="rlT">Transcrição</label><textarea id="rlT" rows="9" placeholder="Cole aqui o texto da conversa"></textarea></div><div class="err" id="rlE" role="alert"></div>
+    <button type="button" class="btn" id="rlOk" style="width:100%">Gerar relatório</button>`;bOpen();
+    $('#rlOk').onclick=async()=>{const b=$('#rlOk'),tx=$('#rlT').value.trim();if(!L.length){$('#rlE').textContent='Nenhum cliente com portal.';return}if(tx.length<200){$('#rlE').textContent='Cole um pouco mais da conversa.';return}b.disabled=true;b.textContent='Escrevendo o diagnóstico... (leva até 1 minuto)';
+      const j=await gCall({acao:'manual',cnpj:$('#rlCli').value,d:$('#rlD').value,h:$('#rlH').value,texto:tx});if(j&&j.ok){bClose();miniOk('Relatório pronto. Já está nos materiais do cliente.');relLoad(1)}else{$('#rlE').textContent=(j&&j.erro)||'Não consegui agora. Tente de novo.';b.disabled=false;b.textContent='Gerar relatório'}};return}}
 // Agenda: avisos de hoje, botão por encontro e o quadro do Google
-const _agendac=agendac;agendac=function(){_agendac();gLoad();gDrw();
+const _agendac=agendac;agendac=function(){_agendac();gLoad();gDrw();relDrw();relLoad();
   document.querySelectorAll('#acL .acr').forEach(r=>{const b=r.querySelector('[data-encc]');if(!b)return;const i=+b.dataset.encc,c=CLIENTES[i],dv=astDevido(c),I=encInfo(c);
     b.insertAdjacentHTML('beforebegin',`<button type="button" class="btn ${dv?'':'ghost '}sm" data-astq="${i}">${dv?'Avisar o grupo':'Mensagens'}</button>`);
     if(gOn()&&I.gev){const g=r.querySelector('a[href*="calendar.google.com/calendar/render"]');if(g){g.textContent='No Google ✓';g.href=I.glk||'https://calendar.google.com/calendar/r'}}});
@@ -7659,7 +7678,8 @@ const _agendac=agendac;agendac=function(){_agendac();gLoad();gDrw();
   P.innerHTML=D.length?`<div class="bsh"><h3>Avisos da ${esc(astS().nome)} para hoje</h3><em class="ctag warn">${D.length}</em></div>`+D.map(({c,i,k})=>`<div class="bsr acr"><span class="nm"><b>${esc(c.nome)}</b><small>${esc(ASTK.find(x=>x[0]===k)[1])} · ${esc(encLbl(encDate(c),1))}</small></span><span class="acb"><button type="button" class="btn sm" data-astm2="${i}:${k}">Mandar no grupo</button><button type="button" class="btn ghost sm" data-astq="${i}">Ver</button></span></div>`).join(''):''};
 $('#v-agendac').addEventListener('click',e=>{const q=e.target.closest('[data-astq]');if(q){astAbrir(+q.dataset.astq);return}
   const m=e.target.closest('[data-astm2]');if(m){const [i,k]=m.dataset.astm2.split(':');astMandar(CLIENTES[+i],k);agendac();return}
-  const g=e.target.closest('[data-gact]');if(g){gAct(g.dataset.gact,g)}});
+  const g=e.target.closest('[data-gact]');if(g){gAct(g.dataset.gact,g);return}
+  if(e.target.closest('[data-relpdf],[data-relgo],[data-relact]'))relAct(e.target)});
 /* ===== Parceiros: marcas que patrocinam o Ademar (pedido 14/12). Cadastro, campanhas pelo link da marca (#marca/<tk>), pagamentos mensais e Meus links ===== */
 const PCST=[['nova','Pedido novo','warn'],['fazendo','Criando','warn'],['aprovar','Esperando a marca aprovar','warn'],['ajuste','Ajustar','bad'],['aprovado','Aprovado, falta postar','ok'],['feito','Publicado','ok']];
 const pcStN=k=>PCST.find(x=>x[0]===k)||PCST[0];
