@@ -1,6 +1,6 @@
 // Vigias de passagem do consultor (aba Viagens do Backstage).
 // Fonte: ator alom/google-flights-scraper da Apify, modo "calendar" (preço mais barato de cada dia de ida).
-// Segredo: APIFY_TOKEN. Limite do mês: APIFY_LIMITE_USD (padrão 5) e no máximo US$ 0,05 por busca.
+// Segredo: APIFY_TOKEN. Limite do mês: APIFY_LIMITE_USD (padrão 4; US$ 1 fica para a aba Concorrentes) e no máximo US$ 0,05 por busca.
 // Ações (POST):
 //   {acao:'ciclo'}   agendador 2x por dia (header x-c79-cron): lê os vigias e dispara uma busca por rota.
 //   {acao:'coletar'} agendador a cada 10 min: junta o resultado das buscas que terminaram.
@@ -62,7 +62,7 @@ async function ciclo(sb: Sb) {
   const mes = hoje.slice(0, 7);
   const { data: s } = await sb.from("viagem_sync").select("mes,datas_mes").eq("k", "vigias").maybeSingle();
   let usadas = s?.mes === mes ? (s?.datas_mes || 0) : 0;
-  const lim = Math.floor((+(Deno.env.get("APIFY_LIMITE_USD") || 5)) / USD_POR_DATA);
+  const lim = Math.floor((+(Deno.env.get("APIFY_LIMITE_USD") || 4)) / USD_POR_DATA);
   let n = 0, pulou = 0, erro = "";
   for (const g of G.values()) {
     const dias = Math.min(90, Math.round((Date.parse(g.ate) - Date.parse(g.de)) / 864e5) + 1);
@@ -80,7 +80,7 @@ async function ciclo(sb: Sb) {
       usadas += dias; n++;
     } catch (e) { erro = String((e as Error).message || e); }
   }
-  const msg = erro ? `Erro ao buscar: ${erro}` : pulou ? `Buscando ${n} rotas. ${pulou} ficaram para o mês que vem (limite de US$ ${Deno.env.get("APIFY_LIMITE_USD") || 5}).` : `Buscando ${n} rota${n !== 1 ? "s" : ""}`;
+  const msg = erro ? `Erro ao buscar: ${erro}` : pulou ? `Buscando ${n} rotas. ${pulou} ficaram para o mês que vem (limite de US$ ${Deno.env.get("APIFY_LIMITE_USD") || 4}).` : `Buscando ${n} rota${n !== 1 ? "s" : ""}`;
   await status(sb, msg, { mes, datas_mes: usadas, ultima_em: new Date().toISOString() });
   return { ok: !erro, rotas: n, pulou, erro };
 }
