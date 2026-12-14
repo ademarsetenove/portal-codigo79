@@ -3592,7 +3592,7 @@ function estOv(c,E){const L=E.it,O=$('#esB'),buy=eBuy(L),make=eMake(L),val=L.red
   const DC=O.querySelector('.esdc');if(DC){const hl=j=>{DC.classList.toggle('hov',j!=null);DC.querySelectorAll('[data-j]').forEach(e=>e.classList.toggle('on',e.dataset.j===j));const x=j!=null?TV[+j]:null;$('#esDk').textContent=x?x.k:'Total';$('#esDv').textContent=brl(x?x.v:val);$('#esDp').textContent=x?pct(val?x.v/val*100:0)+' do estoque':TV.length+' categorias'};DC.addEventListener('mouseover',e=>{const t=e.target.closest('[data-j]');hl(t?t.dataset.j:null)});DC.addEventListener('mouseleave',()=>hl(null));DC.addEventListener('focusin',e=>{const t=e.target.closest('[data-j]');if(t)hl(t.dataset.j)})}
   O.querySelectorAll('[data-escn]').forEach(el=>{const to=+el.dataset.escn;if(!to)return;const t0=performance.now();const f=t=>{const p=Math.min(1,(t-t0)/900);el.textContent=Math.round(to*(1-(1-p)**3));if(p<1)requestAnimationFrame(f)};requestAnimationFrame(f)})}
 let esRet=null;const esBack=(v,t)=>`<button type="button" class="esbk" data-esv="${v}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>${t}</button>`;
-function eFornAll(c,E){const S=new Set(E.it.map(x=>x.f).filter(Boolean));(E.forn||[]).forEach(f=>S.add(f));try{cotS(c).forEach(q=>(q.resp||[]).forEach(r=>r.f&&r.f.n&&S.add(r.f.n.trim())))}catch(e){}(st(c).compras||[]).forEach(x=>x.f&&S.add(x.f));return [...S].sort((a,b)=>a.localeCompare(b))}
+function eFornAll(c,E){const S=new Set(E.it.map(x=>x.f).filter(Boolean));(E.forn||[]).forEach(f=>S.add(f));try{cotS(c).forEach(q=>(q.resp||[]).forEach(r=>r.f&&r.f.n&&S.add(r.f.n.trim())))}catch(e){}(st(c).compras||[]).forEach(x=>x.f&&S.add(x.f));const X=st(c).fornX||{},V=new Set([...E.it.map(x=>x.f),...(E.forn||[]),...(st(c).fornC||[]).map(o=>o.n)].filter(Boolean).map(f=>nrm(String(f).trim())));return [...S].filter(f=>V.has(nrm(String(f).trim()))||!X[nrm(String(f).trim())]).sort((a,b)=>a.localeCompare(b))}
 const catOpts=(cats,sel)=>cats.map(k=>`<option${k===sel?' selected':''}>${esc(k)}</option>`).join('')+'<option value="__nova">+ Criar nova categoria</option>';
 const fornOpts=(FA,sel)=>`<option value=""${!sel?' selected':''}>Sem fornecedor</option>`+[...new Set([...(sel?[sel]:[]),...FA])].map(k=>`<option${k===sel?' selected':''}>${esc(k)}</option>`).join('');
 let esNewCat=false;
@@ -5453,13 +5453,15 @@ const coMatch=i=>(nrm(i.n).includes(nrm(coQ))||nrm(i.cat||'').includes(nrm(coQ))
 let coDel=null,coChg=null;
 
 /* ===== Fornecedores (lista dentro de Cotações) ===== */
-let coFv=false,cfvOpen=null,cfvEd=null,cfvQ='';
+let coFv=false,cfvOpen=null,cfvEd=null,cfvQ='',cfvDel=null;
 function cfvAll(c){const E=estS(c),s=st(c),M={},k=n=>nrm(String(n||'').trim()),add=n=>{n=String(n||'').trim();if(!n)return null;const K=k(n);return M[K]=M[K]||{n,v:'',tel:'',cnpj:'',its:[],cots:0,lr:0,li:0,g90:0,ped:0}};
-  E.it.forEach(x=>{if(x.cat===EPROD)return;const F=add(x.f);if(F)F.its.push(x)});(E.forn||[]).forEach(add);(s.compras||[]).forEach(x=>add(x.f));
+  E.it.forEach(x=>{if(x.cat===EPROD)return;const F=add(x.f);if(F){F.its.push(x);F.live=1}});(E.forn||[]).forEach(f=>{const F=add(f);if(F)F.live=1});(s.compras||[]).forEach(x=>add(x.f));
   cotS(c).forEach(Q=>{(Q.resp||[]).forEach(r=>{if(!r.f||!r.f.n)return;const F=add(r.f.n);F.cots++;if((r.at||0)>=F.lr){F.lr=r.at||0;F.v=r.f.v||F.v;F.tel=r.f.tel||F.tel;F.cnpj=r.f.cnpj||F.cnpj}});Object.values(Q.ped||{}).forEach(pd=>{const F=M[k(pd.f)];if(F)F.ped++})});
-  (s.fornC||[]).forEach(o=>{const F=add(o.n);if(o.v)F.v=o.v;if(o.tel)F.tel=o.tel;if(o.cnpj)F.cnpj=o.cnpj});
+  (s.fornC||[]).forEach(o=>{const F=add(o.n);if(!F)return;F.live=1;if(o.v)F.v=o.v;if(o.tel)F.tel=o.tel;if(o.cnpj)F.cnpj=o.cnpj});
   const d90=Date.now()-90*864e5;(E.mov||[]).forEach(m=>{if(m.t!=='in'||!m.f)return;const F=M[k(m.f)];if(!F)return;F.li=Math.max(F.li,m.at||0);if(m.at>=d90)F.g90+=(m.q||0)*(m.p||0)});
-  return Object.values(M).sort((a,b)=>b.its.length-a.its.length||b.li-a.li||a.n.localeCompare(b.n,'pt'))}
+  const X=s.fornX||{};return Object.values(M).filter(F=>!fornApagado(X,F.n,F.live,F.lr)).sort((a,b)=>b.its.length-a.its.length||b.li-a.li||a.n.localeCompare(b.n,'pt'))}
+/* Apagar fornecedor (14/12, pedido do Ademar): some da lista, mas cotações, pedidos e entradas antigas ficam guardados com o nome dele. Volta sozinho se for cadastrado de novo ou responder uma cotação nova. */
+const fornApagado=(X,n,live,lr)=>{const a=X[nrm(String(n||'').trim())];return !!a&&!live&&!((lr||0)>a)};
 function cfvForm(F){const o=F||{n:'',v:'',tel:'',cnpj:''};return `<div class="cfvf"><div class="emg"><label>Nome do fornecedor<input id="cfvN" value="${esc(o.n)}" placeholder="Ex.: Atacadão"></label><label>Vendedor<input id="cfvV" value="${esc(o.v)}" placeholder="Nome de quem atende"></label><label>WhatsApp<input id="cfvT" inputmode="tel" value="${esc(o.tel?fmtTel(o.tel):'')}" placeholder="(85) 99999-9999"></label><label>CNPJ (se souber)<input id="cfvC" inputmode="numeric" value="${esc(o.cnpj?fmtCnpj(o.cnpj):'')}"></label></div>
   <div class="esreca"><button type="button" class="btn" data-cfvok>${F?'Salvar':'Cadastrar fornecedor'}</button><button type="button" class="btn ghost" data-cfvx>Cancelar</button></div></div>`}
 /* Radar na primeira página (12/12, pedido do Ademar: "algo muito importante", com desenho) */
@@ -5507,7 +5509,7 @@ function cfvH(c){const A=cfvAll(c),O=$('#coB'),op=cotS(c).find(q=>q.lim>Date.now
   <div class="cfvl">${A.map(F=>{const on=cfvOpen===F.n,ed=cfvEd===F.n,ini=F.n.split(/\s+/).map(w=>w[0]).slice(0,2).join('').toUpperCase(),ct=[F.v,F.tel?fmtTel(F.tel):'',F.cnpj?'CNPJ '+fmtCnpj(F.cnpj):''].filter(Boolean).join(' · ');
     return `<div class="cfvc" data-cfvn="${esc(nrm(F.n+' '+F.its.map(x=>x.n).join(' ')))}"><div class="coph"><span class="av">${esc(ini)}</span><div><b>${esc(F.n)}</b><small>${ct?esc(ct):'Sem contato ainda'}</small></div></div>
       <div class="cfvt"><span>${F.its.length?`<b>${F.its.length}</b> ite${F.its.length!==1?'ns':'m'} no estoque`:'Nenhum item do estoque ainda'}</span><span>${F.li?'Última entrada <b>'+dBR(iso(new Date(F.li)))+'</b>':'Sem entrada ainda'}</span>${F.g90?`<span><b>${brl2(F.g90)}</b> em 90 dias</span>`:''}${F.cots?`<span>Respondeu <b>${F.cots}</b> cotaç${F.cots!==1?'ões':'ão'}</span>`:''}</div>
-      ${ed?cfvForm(F):`<div class="cfvb">${F.tel?`<a class="btn sm" target="_blank" rel="noopener" href="https://wa.me/55${F.tel}">WhatsApp</a>`:''}${F.tel&&op?`<a class="btn ghost sm" target="_blank" rel="noopener" data-cotenvf="${esc(nrm(F.n))}" href="https://wa.me/55${F.tel}?text=${encodeURIComponent(rotMsg(c,op,F))}">Mandar a cotação aberta${cotNovo(c,F)?' (1ª vez, com explicação)':''}</a>`:''}${F.its.length?`<button type="button" class="gmore" data-cfvo="${esc(F.n)}" aria-expanded="${on}">${on?'Esconder itens':'Ver itens'}</button>`:''}<button type="button" class="gmore" data-cfved="${esc(F.n)}">${F.tel?'Editar contato':'Colocar contato'}</button></div>
+      ${ed?cfvForm(F):`<div class="cfvb">${F.tel?`<a class="btn sm" target="_blank" rel="noopener" href="https://wa.me/55${F.tel}">WhatsApp</a>`:''}${F.tel&&op?`<a class="btn ghost sm" target="_blank" rel="noopener" data-cotenvf="${esc(nrm(F.n))}" href="https://wa.me/55${F.tel}?text=${encodeURIComponent(rotMsg(c,op,F))}">Mandar a cotação aberta${cotNovo(c,F)?' (1ª vez, com explicação)':''}</a>`:''}${F.its.length?`<button type="button" class="gmore" data-cfvo="${esc(F.n)}" aria-expanded="${on}">${on?'Esconder itens':'Ver itens'}</button>`:''}<button type="button" class="gmore" data-cfved="${esc(F.n)}">${F.tel?'Editar contato':'Colocar contato'}</button>${cfvDel===F.n||user.ger?'':`<button type="button" class="gmore codlb" data-cfvdel="${esc(F.n)}">Apagar fornecedor</button>`}${cfvDel===F.n?`<span class="codl">Apagar ${esc(F.n)} da sua lista?${F.its.length?` ${F.its.length} ite${F.its.length!==1?'ns':'m'} do estoque fica${F.its.length!==1?'m':''} sem fornecedor.`:''} As cotações e os pedidos antigos continuam guardados. <button type="button" class="btn sm codlok" data-cfvdelok>Sim, apagar</button><button type="button" class="btn ghost sm" data-cfvdelx>Cancelar</button></span>`:''}</div>
       ${on?`<div class="cfvi">${F.its.slice().sort((a,b)=>a.n.localeCompare(b.n,'pt')).map(x=>`<span>${esc(x.n)}<small>${eP(x)?brl2(eP(x))+'/'+esc(uN(x.u)):'sem preço'}</small></span>`).join('')}</div>`:''}`}</div>`}).join('')}</div><p class="gempty" id="cfvNone" hidden>Nenhum fornecedor com esse nome.</p>${(()=>{const k=estS(c).it.filter(x=>x.cat!==EPROD&&!x.f).length;return k?`<p class="note cfvsf">${k} ite${k!==1?'ns':'m'} do estoque ainda ${k!==1?'estão':'está'} sem fornecedor. <a href="#estoque" data-cfvsf>Colocar no estoque</a></p>`:''})()}`
   :`<div class="panel"><p class="gempty">Ainda não tem fornecedor. Cadastre aqui, coloque o fornecedor nos itens do estoque, ou mande uma cotação.</p></div>`}`;
   cfvFilter()}
@@ -5521,6 +5523,11 @@ document.addEventListener('click',e=>{if(!user||!user.c||(user.ger&&!can('cotaca
   const o=t.closest('[data-cfvo]');if(o){cfvOpen=cfvOpen===o.dataset.cfvo?null:o.dataset.cfvo;kp();return}
   const ed=t.closest('[data-cfved]');if(ed){cfvEd=ed.dataset.cfved;kp();setTimeout(()=>$('#cfvN')?.focus(),50);return}
   if(t.closest('[data-cfvx]')){cfvEd=null;kp();return}
+  const dl=t.closest('[data-cfvdel]');if(dl){cfvDel=dl.dataset.cfvdel;cfvEd=null;kp();return}
+  if(t.closest('[data-cfvdelx]')){cfvDel=null;kp();return}
+  if(t.closest('[data-cfvdelok]')&&cfvDel&&!user.ger){const n=cfvDel,K=nrm(n.trim()),s=st(c),E=estS(c);let k=0;
+    E.it.forEach(x=>{if(x.f&&nrm(String(x.f).trim())===K){x.f='';k++}});E.forn=(E.forn||[]).filter(f=>nrm(String(f).trim())!==K);s.fornC=(s.fornC||[]).filter(o=>nrm(String(o.n).trim())!==K);
+    s.fornX=s.fornX||{};s.fornX[K]=Date.now();if(cfvOpen===n)cfvOpen=null;cfvDel=null;save(c);kp();miniOk(n+' saiu da sua lista.'+(k?` ${k} ite${k!==1?'ns':'m'} ficou sem fornecedor.`:''));return}
   if(t.closest('[data-rdmore]')){radarOpen=!radarOpen;kp();return}
   const rv=t.closest('[data-rcv]');if(rv){rcvGo(c,rv.dataset.rcv);return}
   const ra=t.closest('[data-rdadd]');if(ra){const S=st(c);S.fornC=S.fornC||[];const n=ra.dataset.rdadd;if(!S.fornC.some(o=>nrm(o.n)===nrm(n)))S.fornC.push({n,v:ra.dataset.rdv||'',tel:ra.dataset.rdtel||'',cnpj:ra.dataset.rdcnpj||''});save(c);kp();miniOk(n+' entrou nos seus fornecedores. Já dá para mandar cotação.');return}
@@ -5529,7 +5536,7 @@ document.addEventListener('click',e=>{if(!user||!user.c||(user.ger&&!can('cotaca
   if(t.closest('[data-cfvok]')){const n=$('#cfvN').value.trim().replace(/\s+/g,' '),v=$('#cfvV').value.trim(),tel=digits($('#cfvT').value).replace(/^55(?=\d{10,11}$)/,''),cn=digits($('#cfvC').value);
     if(!n){miniOk('Coloque o nome do fornecedor.');return}if(tel&&!(tel.length===10||tel.length===11)){miniOk('Confira o WhatsApp: DDD e número.');return}if(cn&&cn.length!==14){miniOk('O CNPJ tem 14 números.');return}
     const s=st(c),E=estS(c),old=cfvEd!=='+'?cfvEd:null;if(!old&&cfvAll(c).some(F=>nrm(F.n)===nrm(n))){miniOk('Já existe um fornecedor com esse nome.');return}
-    s.fornC=(s.fornC||[]).filter(x=>nrm(x.n)!==nrm(old||n));s.fornC.push({n,v,tel,cnpj:cn});
+    s.fornC=(s.fornC||[]).filter(x=>nrm(x.n)!==nrm(old||n));s.fornC.push({n,v,tel,cnpj:cn});if(s.fornX)delete s.fornX[nrm(n)];
     if(old&&old!==n){E.it.forEach(x=>{if(x.f&&nrm(x.f)===nrm(old))x.f=n});E.forn=(E.forn||[]).map(f=>nrm(f)===nrm(old)?n:f);if(cfvOpen===old)cfvOpen=n}
     E.forn=E.forn||[];if(!E.forn.some(f=>nrm(f)===nrm(n)))E.forn.push(n);cfvEd=null;save(c);kp();miniOk(old?'Fornecedor atualizado.':'Fornecedor cadastrado.');return}
 });
@@ -9406,7 +9413,7 @@ document.addEventListener('click',async e=>{if(!e.target.closest('[data-instalar
   const ios=/iphone|ipad|ipod/i.test(navigator.userAgent),m=document.createElement('div');m.className='instm';m.innerHTML=`<div class="instc" role="dialog" aria-label="Instalar o app"><h3>Instalar o Código 79</h3>${ios?'<ol><li>No Safari, toque no botão <b>Compartilhar</b> (o quadrado com a seta para cima).</li><li>Toque em <b>Adicionar à Tela de Início</b>.</li><li>Toque em <b>Adicionar</b>.</li></ol>':'<ol><li>Abra o menu do navegador (os 3 pontinhos).</li><li>Toque em <b>Instalar app</b> ou <b>Adicionar à tela inicial</b>.</li><li>Confirme.</li></ol>'}<p>Depois é só abrir pelo ícone, como qualquer aplicativo.</p><button type="button" class="btn" data-instx>Entendi</button></div>`;document.body.appendChild(m);m.addEventListener('click',ev=>{if(ev.target===m||ev.target.closest('[data-instx]'))m.remove()})});
 if(REAL)window.C79APP=APPM;
 /* aviso de versão nova: compara com /version.json (sem cache) */
-const C79_BUILD='20261214155415';
+const C79_BUILD='20261214155955';
 async function verCheck(){if(!REAL)return;try{const r=await fetch('/version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();if(j&&j.b&&j.b!==C79_BUILD&&!document.querySelector('.verbar')){document.body.insertAdjacentHTML('beforeend','<div class="verbar" role="status"><span>Tem uma versão nova do portal</span><button type="button" data-verup>Atualizar agora</button></div>')}}catch(e){}}
 document.addEventListener('click',async e=>{if(!e.target.closest('[data-verup]'))return;try{if(navigator.serviceWorker){const R=await navigator.serviceWorker.getRegistrations();await Promise.all(R.map(x=>x.update().catch(()=>{})))}if(window.caches){const K=await caches.keys();await Promise.all(K.map(k=>caches.delete(k)))}}catch(er){}location.reload()});
 setTimeout(verCheck,4000);setInterval(verCheck,5*60*1000);addEventListener('focus',()=>verCheck());
@@ -9644,7 +9651,7 @@ document.addEventListener('click',e=>{if(!user||!user.c||user.cons&&!user.c)retu
   if(!(b.matches(DELSEL)||DELTX.test(b.textContent||'')))return;
   const c=user.c,cn=c.cnpj,before=JSON.stringify({s:st(c),a:ACC[cn]||null});
   setTimeout(()=>{const now=JSON.stringify({s:st(c),a:ACC[cn]||null});if(now===before)return;document.querySelectorAll('.mini').forEach(x=>x.remove());
-    const lb=(b.textContent||b.getAttribute('aria-label')||'').trim(),msg=/cotaç/i.test(lb)?'Cotação apagada.':/ficha/i.test(lb)?'Ficha excluída.':/produç/i.test(lb)?'Produção excluída.':/combo/i.test(lb)?'Combo excluído.':/promo/i.test(lb)?'Promoção excluída.':/insumo/i.test(lb)?'Insumo excluído.':/grupo/i.test(lb)?'Grupo excluído.':/item/i.test(lb)?'Item tirado do estoque.':/acesso/i.test(lb)?'Acesso removido.':/conta/i.test(lb)?'Conta excluída.':/compra/i.test(lb)?'Compra excluída.':'Excluído.';
+    const lb=(b.textContent||b.getAttribute('aria-label')||'').trim(),msg=b.matches('[data-cfvdelok]')?'Fornecedor apagado.':/cotaç/i.test(lb)?'Cotação apagada.':/ficha/i.test(lb)?'Ficha excluída.':/produç/i.test(lb)?'Produção excluída.':/combo/i.test(lb)?'Combo excluído.':/promo/i.test(lb)?'Promoção excluída.':/insumo/i.test(lb)?'Insumo excluído.':/grupo/i.test(lb)?'Grupo excluído.':/item/i.test(lb)?'Item tirado do estoque.':/acesso/i.test(lb)?'Acesso removido.':/conta/i.test(lb)?'Conta excluída.':/compra/i.test(lb)?'Compra excluída.':'Excluído.';
     undoToast(msg,()=>{const o=JSON.parse(before);c._s=o.s;save(c);if(o.a)ACC[cn]=o.a;else delete ACC[cn];saveAcc();try{route()}catch(er){}try{if(location.hash==='#fichas'&&typeof fichas==='function')fichas()}catch(er){}})},0)},true);
 }
 </script>
