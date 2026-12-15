@@ -6991,6 +6991,7 @@ function fEsModal(c,id,host){const E=estS(c),x=E.it.find(y=>y.id===id);if(!x)ret
     <div class="w2 esqr"><span class="lb">Compra com o fornecedor</span><div><select id="fqUc" aria-label="Unidade de compra">${[...new Set([C.uc,...EUN])].map(u=>`<option${u===C.uc?' selected':''}>${u}</option>`).join('')}</select><span>com</span><input id="fqCf" inputmode="decimal" value="${nf(C.cf)}" aria-label="Quantos vêm"><span data-fqu>${esc(uN(x.u))}</span></div></div>
     <label>Tem agora<input id="fqQ" inputmode="decimal" value="${eQ(x.q,x.u)}"></label>
     <label>Estoque mínimo<input id="fqMin" inputmode="decimal" value="${eQ(x.min,x.u)}"></label>
+    <label><span>Compra máxima <small>(até quanto ter)</small></span><input id="fqIde" inputmode="decimal" value="${x.ideal?eQ(x.ideal,x.u):''}" placeholder="—"></label>
   </div>
   <div class="esqa"><button type="button" class="btn" data-esqok>Salvar</button><button type="button" class="btn ghost" data-esqopen>Abrir tudo no estoque</button></div></div></div>`);
   setTimeout(()=>$('#fqN')?.focus(),60)}
@@ -7000,7 +7001,7 @@ function fEsSave(c,id){const E=estS(c),x=E.it.find(y=>y.id===id);if(!x)return fa
   const fu=pNum(v('fqFu')),cf=pNum(v('fqCf'));if(!(fu>0)||!(cf>0)){miniOk('Nas unidades, coloque um número maior que zero.');return false}
   const pr=pNum(v('fqPr')),q=pNum(v('fqQ')),mn=pNum(v('fqMin'));
   x.n=n;x.cat=v('fqCat')||x.cat;x.f=v('fqF').trim();x.u=v('fqU')||x.u;x.fu=fu;x.uf=v('fqUf')||x.uf;x.uc=v('fqUc')||x.uc;x.cf=cf;
-  if(pr!=null&&pr>=0&&pr!==x.pr){x.pr=pr;x.pm=null}if(mn!=null&&mn>=0)x.min=mn;if(q!=null&&q>=0&&q!==x.q){E.mov.push({id:x.id,t:'cnt',q,at:Date.now()});x.q=q}
+  if(pr!=null&&pr>=0&&pr!==x.pr){x.pr=pr;x.pm=null}const ide=pNum(v('fqIde'));if(mn!=null&&mn>=0&&mn!==x.min){x.min=mn;x.amx=1}if(v('fqIde').trim()===''){if(x.ideal){delete x.ideal;x.amx=1}}else if(ide!=null&&ide>=0&&ide!==x.ideal){x.ideal=ide;x.amx=1}if(q!=null&&q>=0&&q!==x.q){E.mov.push({id:x.id,t:'cnt',q,at:Date.now()});x.q=q}
   try{eInsSync(c)}catch(e){}save(c);return true}
 const FCN={salao:'Salão',delivery:'Delivery próprio',mkt:'Marketplace'},FCNS=['salao','delivery','mkt'];
 /* ===== Imagem da ficha para a equipe (sem custos) ===== */
