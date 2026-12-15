@@ -1,0 +1,8 @@
+{
+  "name": "portal-codigo79",
+  "private": true,
+  "description": "Portal Código 79. O site é estático (index.html); package.json existe só para a função api/esocial-ponte.js.",
+  "dependencies": {
+    "node-forge": "1.3.1"
+  }
+}
