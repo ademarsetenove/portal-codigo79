@@ -1,0 +1,5 @@
+{
+  "rewrites": [
+    { "source": "/p/:c/:i", "destination": "https://rqvvfvkqmngamjzxkzhl.supabase.co/functions/v1/pedido-img?c=:c&i=:i" }
+  ]
+}
