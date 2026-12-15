@@ -366,7 +366,7 @@ begin
   -- avisa a função nps (classificar o comentário e alertar o responsável). Se falhar, o agendador refaz.
   if v_com is not null or v_nota <= 6 then
     begin
-      select v into v_cron from privado.cfg where k = 'wa_cron';
+      select c.v into v_cron from privado.cfg c where c.k = 'wa_cron';  -- "c.": a variável k (o link) tem o mesmo nome da coluna
       perform net.http_post(
         url := 'https://rqvvfvkqmngamjzxkzhl.supabase.co/functions/v1/nps',
         headers := jsonb_build_object('Content-Type','application/json','apikey','sb_publishable_xJyp4ipbyGy9U4hLH2eq1A_zzN6xHjm','x-c79-cron', v_cron),

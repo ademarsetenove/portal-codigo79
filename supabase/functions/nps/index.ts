@@ -35,12 +35,12 @@ const SCHEMA = {
 };
 async function classificar(nota: number, comentario: string): Promise<string[] | null> {
   const key = Deno.env.get("ANTHROPIC_API_KEY");
-  if (!key) return [];
+  if (!key) { console.error("nps: sem ANTHROPIC_API_KEY"); return []; }
   try {
     const client = new Anthropic({ apiKey: key });
     const r = await client.messages.create({
       model: "claude-opus-5-5",
-      max_tokens: 2000,
+      max_tokens: 4000,
       output_config: { effort: "low", format: { type: "json_schema", schema: SCHEMA } },
       messages: [{
         role: "user",
@@ -54,8 +54,10 @@ async function classificar(nota: number, comentario: string): Promise<string[] |
     if (r.stop_reason === "refusal") return ["outros"];
     const tx = r.content.find((b) => b.type === "text")?.text || "{}";
     const cats = (JSON.parse(tx).categorias || []) as string[];
+    if (!cats.length) console.error("nps: IA sem categoria", r.stop_reason, tx.slice(0, 200));
     return cats.filter((c) => c in CATS).slice(0, 2);
-  } catch (_) {
+  } catch (e) {
+    console.error("nps: erro na IA", String(e).slice(0, 300));
     return null; // tenta de novo no próximo ciclo
   }
 }
