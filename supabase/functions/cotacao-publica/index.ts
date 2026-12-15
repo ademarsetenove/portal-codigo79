@@ -35,8 +35,10 @@ const sus = (v: Z, x: Item) => {
   const ref = Number(x.ref) || 0;
   return !!v && v.ok === 1 && Number(v.pr) > 0 && ref > 0 && !v.cf && Math.abs(Math.log(Number(v.pr) / (Number(v.qv) || 1) / ref)) > L4;
 };
+// Fornecedor com CNPJ (14) ou CPF (11), pedido do Ademar em 15/12 (ex.: verdureiro pessoa física).
+const DOC = /^(\d{11}|\d{14})$/;
 type Ent = { d?: string; ds?: string[]; p?: string; h1?: string; h2?: string };
-type Cot = { id: string; t: string; at: number; lim: number; it: Item[]; ent?: Ent | null; sq?: boolean };
+type Cot = { id: string; t: string; at: number; lim: number; it: Item[]; ent?: Ent | null; sq?: boolean; prev?: string; rt?: Record<string, string> };
 
 async function achar(sb: ReturnType<typeof createClient>, l: string) {
   const m = /^(\d{14})-([A-Za-z0-9]{1,40})$/.exec(l);
@@ -55,11 +57,26 @@ Deno.serve(async (req) => {
     auth: { persistSession: false },
   });
   if (req.method === "GET") {
-    const l = new URL(req.url).searchParams.get("l") || "";
+    const sp = new URL(req.url).searchParams;
+    const l = sp.get("l") || "";
     const a = await achar(sb, l);
     if (!a) return json({ erro: "Cotação não encontrada." }, 404);
     const { cot, cli } = a;
+    // Reenviar para quem cotou (14/12): com o token r, devolve os preços que esse fornecedor mandou na cotação anterior.
+    let pre: unknown = undefined;
+    const tok = sp.get("r") || "";
+    if (/^[A-Za-z0-9]{4,24}$/.test(tok) && cot.prev && cot.rt && DOC.test(String(cot.rt[tok] || ""))) {
+      const { data: pr } = await sb.from("cot_resp").select("dados").eq("cnpj", a.cnpj).eq("cot_id", cot.prev)
+        .eq("forn_cnpj", cot.rt[tok]).maybeSingle();
+      const d = pr?.dados as { f?: Record<string, unknown>; it?: Record<string, Z>; min?: number; pz?: unknown; bon?: string; obs?: string } | undefined;
+      if (d && d.f) {
+        const it: Record<string, Z> = {};
+        for (const x of cot.it || []) if (d.it && d.it[x.k]) it[x.k] = d.it[x.k];
+        pre = { f: d.f, it, min: d.min || 0, pz: d.pz || [], bon: d.bon || "", obs: d.obs || "" };
+      } else pre = null;
+    }
     return json({
+      pre,
       cli: { nome: cli?.nome || "", cid: cli?.cidade || "" },
       q: {
         id: cot.id, t: cot.t, at: cot.at, lim: cot.lim, sq: !!cot.sq,
@@ -78,7 +95,7 @@ Deno.serve(async (req) => {
     if (!(a.cot.lim > Date.now())) return json({ erro: "O prazo desta cotação acabou." }, 400);
     const r = body.r;
     const forn = String(r?.f?.cnpj || "").replace(/\D/g, "");
-    if (!r || !/^\d{14}$/.test(forn)) return json({ erro: "CNPJ do fornecedor inválido." }, 400);
+    if (!r || !DOC.test(forn)) return json({ erro: "CNPJ ou CPF do fornecedor inválido." }, 400);
     const it = r.it && typeof r.it === "object" ? r.it : {};
     const cf: string[] = [];
     for (const x of a.cot.it || []) {
