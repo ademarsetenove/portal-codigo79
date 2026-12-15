@@ -5028,6 +5028,7 @@ document.addEventListener('click',e=>{const t=e.target;if(!t.closest||!user||!us
   const a=t.closest('[data-pvimg]');if(a){pvImgOpen(c,a.dataset.pvimg);return}
   const sh=document.querySelector('.pvsh');if(!sh)return;if(t.closest('[data-pvshx]')||t===sh){sh.remove();return}
   const to=t.closest('[data-pvto]');if(to){const i=+to.dataset.pvto;pvImgSend(c,i>=0?sh.__P[i]:null);return}});
+let pvBackF=false;
 const pvFL=c=>`<datalist id="pvFL">${cfvAll(c).map(F=>`<option value="${esc(F.n)}">`).join('')}</datalist>`;
 /* 14/12, pedido dele: puxar os itens que já têm o fornecedor no estoque; "Quem faz" escolhe na equipe cadastrada */
 function pvFornIts(c,f,sel){const k=nrm(f||'').trim();if(!k)return [];return estS(c).it.filter(x=>x.cat!==EPROD&&x.f&&nrm(x.f).trim()===k&&!(sel||[]).some(o=>o.id===x.id))}
@@ -5084,7 +5085,7 @@ function pvManH(c){const E=estS(c),M=pvMan,its=M.L.map(o=>({o,x:E.it.find(y=>y.i
   return `<div class="panel gan pvform" style="--d:0"><h2>${M.id?'Editar pedido':'Novo pedido'}</h2><p class="note">Três passos: o que pedir, quem faz o pedido e como vai ser o recebimento.</p>
   ${CQ.length?`<div class="pvfrom"><b>Começar de uma cotação</b><div>${CQ.slice(0,8).map((z,i)=>`<button type="button" data-pvmq="${i}">${esc(z.p.r.f.n)}<small>${esc(z.Q.t)} · ${z.p.L.length} ite${z.p.L.length!==1?'ns':'m'} · ${brl(z.p.t)}</small></button>`).join('')}</div></div>`:''}
   <section class="pvstp"><h3><i>1</i>Fornecedor e itens</h3>
-  <label class="pvlb">Fornecedor<input id="pvF" list="pvFL" value="${esc(M.f)}" placeholder="Ex.: Ambev" autocomplete="off"></label>${pvFL(c)}${F.length?`<button type="button" class="btn ghost sm pvpull" data-pvpullm>Puxar ${F.length===1?'o item':'os '+F.length+' itens'} de ${esc(M.f.trim())} no estoque</button>`:''}
+  <label class="pvlb">Fornecedor${(()=>{const N=cfvAll(c).map(F=>F.n).sort((a,b)=>a.localeCompare(b,'pt-BR')),cur=(M.f||'').trim(),has=N.some(n=>nrm(n)===nrm(cur));return `<select id="pvF"><option value=""${cur?'':' selected'}>Escolha o fornecedor</option>${cur&&!has?`<option value="${esc(cur)}" selected>${esc(cur)}</option>`:''}${N.map(n=>`<option value="${esc(n)}"${nrm(n)===nrm(cur)?' selected':''}>${esc(n)}</option>`).join('')}<option value="__new">+ Adicionar novo fornecedor</option></select>`})()}</label>${F.length?`<button type="button" class="btn ghost sm pvpull" data-pvpullm>Puxar ${F.length===1?'o item':'os '+F.length+' itens'} de ${esc(M.f.trim())} no estoque</button>`:''}
   ${its.length?`<div class="pvfill"><span>Quantidade</span><button type="button" data-pvmfill="min">Completar até o mínimo</button><button type="button" data-pvmfill="ideal">Completar até o ideal</button></div>${nb?`<p class="pvbarn">${nb} ite${nb>1?'ns têm':'m tem'} preço melhor em outro fornecedor na última cotação.</p>`:''}<div class="copi pvcopi">${its.map(z=>pvItRowC(c,z.x,z.o.pk,z.o.pu||eP(z.x)*pvCf(z.x).cf,pvBarH(c,z.x,M.f,z.o.pu?z.o.pu/pvCf(z.x).cf:eP(z.x)))).join('')}</div><p class="note pvtot">${its.length} ite${its.length!==1?'ns':'m'}${v?' · cerca de '+brl(v):''}</p>`:'<p class="note">Escolha o fornecedor: os itens dele no estoque entram sozinhos. Ou busque abaixo.</p>'}${pvPick(c,M.L,M.f)}</section>
   <section class="pvstp"><h3><i>2</i>Quem faz o pedido</h3><div class="pvg3"><label class="pvlb">Quem faz<select id="pvMw">${pvQuemOp(c,M.quem)}</select></label><label class="pvlb">Dia<input id="pvMad" type="date" value="${esc(M.ad||pvT0())}"></label><label class="pvlb">Até que horas<input id="pvMat" type="time" value="${esc(M.ate||'')}"></label></div></section>
   <section class="pvstp"><h3><i>3</i>Quando a loja quer receber?</h3><div class="pvg3"><label class="pvlb">Dia da entrega<input id="pvMe" type="date" value="${esc(M.ent||pvDs(1))}"></label><label class="pvlb">Horário<input id="pvMeh" type="time" value="${esc(M.eh||'')}"></label><label class="pvlb">Quem recebe<select id="pvMr">${pvQuemOp(c,M.rcb)}</select></label></div>${tm?'':'<p class="note">Cadastre a equipe em Gestão de pessoas para escolher quem faz e quem recebe.</p>'}</section>
@@ -5196,7 +5197,7 @@ document.addEventListener('click',e=>{const t=e.target;if(!t.closest||!pvCan())r
   const cf=t.closest('[data-pvcatf]');if(cf){const FF=pvCatForn(c,cf.dataset.pvcatk),z=FF.find(e=>e[0]===cf.dataset.pvcatf);if(!z)return;esCatPd=null;pvMan=pvIdsMan(c,z[0],z[1]);pvEd=null;pvMq='';pvRe();scrollTo(0,0);miniOk(z[0]?'Pedido de '+z[0]+': quantidades até o ideal. Diga quem faz e quem recebe, por favor.':'Escreva o fornecedor, por favor.');return}
   const gf=t.closest('[data-pvgf]');if(gf){pvMan=pvGrpMan(c,gf.dataset.pvgf);pvEd=null;pvMq='';pvRe();scrollTo(0,0);miniOk('Os itens já entraram com a quantidade até o ideal. Diga quem faz e quem recebe, por favor.');return}
   const gi=t.closest('[data-pvgi]');if(gi){const k=gi.dataset.pvgi,F=cfvAll(c).find(z=>nrm(z.n)===nrm(k))||{};pvImgK='g:'+k;pvImgSend(c,{n:F.v||k,tel:String(F.tel||'').replace(/\D/g,''),k:'f',f:k});return}
-  const mg=t.closest('[data-pvmgo]');if(mg&&pvMan){const M=pvMan,f=($('#pvF')?.value||M.f||'').trim(),v=mg.dataset.pvmgo,tm=pvTeam(c).length;if(!f){miniOk('Escreva o nome do fornecedor, por favor.');$('#pvF')?.focus();return}
+  const mg=t.closest('[data-pvmgo]');if(mg&&pvMan){const M=pvMan,f=($('#pvF')?.value||M.f||'').trim(),v=mg.dataset.pvmgo,tm=pvTeam(c).length;if(!f){miniOk('Escolha o fornecedor, por favor.');$('#pvF')?.focus();return}
     const L=M.L.map(o=>({x:E.it.find(y=>y.id===o.id),pk:o.pk,pu:o.pu||0})).filter(z=>z.x);if(!L.some(z=>z.pk>0)){miniOk('Ponha pelo menos um item com quantidade.');return}
     const old=M.id&&(s.pedD||[]).find(z=>z.id===M.id),fz=v==='img'||v==='fz'?1:v==='sv'?(old&&old.fz?1:0):0;
     if(fz&&tm&&!M.quem){miniOk('Escolha quem faz o pedido, por favor.');$('#pvMw')?.focus();return}
@@ -5225,10 +5226,10 @@ document.addEventListener('input',e=>{if(!pvHere()||!pvCan())return;const t=e.ta
   if(d.pvrq!=null){const v=pNum(t.value);if(v==null||v<0)return;(pvRq[d.pvrq]=pvRq[d.pvrq]||{})[d.i]=v;return}
   if(d.pvq!=null){const v=pNum(t.value);if(v==null||v<0)return;if(pvEd){const o=pvEd.its.find(z=>z.id===d.pvq);if(o)o.q=v}else if(pvMan){const o=pvMan.L.find(z=>z.id===d.pvq);if(o){o.pk=v;const x=estS(user.c).it.find(y=>y.id===d.pvq),dd=document.querySelector(`[data-pvdd="${d.pvq}"]`),tt=document.querySelector(`[data-pvtt="${d.pvq}"]`);if(x&&dd)dd.innerHTML=pvDiasTx(pvDura(x,v));if(x&&tt){const pr=o.pu||eP(x)*pvCf(x).cf;tt.textContent=pr>0&&v>0?brl2(pr*v):'—'}}}return}
   if(d.pvp!=null&&pvEd){const v=pNum(t.value);const o=pvEd.its.find(z=>z.id===d.pvp);if(o)o.p=v>0?v:0;return}
-  if(t.id==='pvF'&&pvMan){pvMan.f=t.value;return}
+  if(t.id==='pvF'&&pvMan){if(t.value!=='__new')pvMan.f=t.value;return}
   if(/^pv(E[fwerh]|Eeh|M[wre]|Mad|Mat|Meh)$/.test(t.id)){pvEdRead();return}
   if(t.id==='pvMq'){pvMq=t.value;const p=t.selectionStart;clearTimeout(pvH.tm);pvH.tm=setTimeout(()=>{const y=scrollY;pvRe();scrollTo(0,y);const n=$('#pvMq');if(n){n.focus();try{n.setSelectionRange(p,p)}catch(er){}}},200);return}});
-document.addEventListener('change',e=>{if(e.target.id!=='pvF'||!pvMan||!user||!user.c)return;const c=user.c;pvMan.f=e.target.value;const y=scrollY;let n=0;if(!pvMan.L.length)n=pvPullM(c);pvRe();scrollTo(0,y);if(n)miniOk(`Puxei ${n} ite${n>1?'ns':'m'} de ${pvMan.f.trim()} do estoque. Confira as quantidades, por favor.`)});
+document.addEventListener('change',e=>{if(e.target.id!=='pvF'||!pvMan||!user||!user.c)return;const c=user.c;if(e.target.value==='__new'){/* 15/12, pedido do Ademar: fornecedor novo vai direto para o cadastro e volta para o pedido já escolhido */try{pvEdRead()}catch(er){}pvBackF=true;cfvEd='+';location.hash='fornecedores';setTimeout(()=>{scrollTo(0,0);$('#cfvN')?.focus()},250);return}pvMan.f=e.target.value;const y=scrollY;let n=0;if(!pvMan.L.length)n=pvPullM(c);pvRe();scrollTo(0,y);if(n)miniOk(`Puxei ${n} ite${n>1?'ns':'m'} de ${pvMan.f.trim()} do estoque. Confira as quantidades, por favor.`)});
 document.addEventListener('change',e=>{if(e.target.id!=='pvEf'||!pvEd||!user||!user.c)return;const c=user.c;pvEd.f=e.target.value;const y=scrollY;let n=0;if(!pvEd.its.length)n=pvPull(c);pvRe();scrollTo(0,y);if(n)miniOk(`Puxei ${n} ite${n>1?'ns':'m'} de ${pvEd.f.trim()} do estoque. Confira as quantidades e os preços, por favor.`)});
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('[data-cotenvf]');if(!a||!user||!user.c||user.cons)return;const c=user.c,S=st(c),k=a.dataset.cotenvf;if(!k)return;S.cotEnvF=S.cotEnvF||{};S.cotEnvF[k]=(S.cotEnvF[k]||0)+1;save(c)});
 /* ===== Pedido direto ao fornecedor ===== */
@@ -6155,7 +6156,7 @@ document.addEventListener('click',e=>{if(!user||!user.c||(user.ger&&!can('cotaca
   const y0=window.scrollY,kp=()=>{cotacao();window.scrollTo(0,y0)};
   const o=t.closest('[data-cfvo]');if(o){cfvOpen=cfvOpen===o.dataset.cfvo?null:o.dataset.cfvo;kp();return}
   const ed=t.closest('[data-cfved]');if(ed){cfvEd=ed.dataset.cfved;kp();setTimeout(()=>$('#cfvN')?.focus(),50);return}
-  if(t.closest('[data-cfvx]')){cfvEd=null;kp();return}
+  if(t.closest('[data-cfvx]')){cfvEd=null;if(pvBackF&&pvMan){pvBackF=false;location.hash='estoque';return}kp();return}
   const dl=t.closest('[data-cfvdel]');if(dl){cfvDel=dl.dataset.cfvdel;cfvEd=null;kp();return}
   if(t.closest('[data-cfvdelx]')){cfvDel=null;kp();return}
   if(t.closest('[data-cfvdelok]')&&cfvDel&&!user.ger){const n=cfvDel,K=nrm(n.trim()),s=st(c),E=estS(c);let k=0;
@@ -6178,7 +6179,7 @@ document.addEventListener('click',e=>{if(!user||!user.c||(user.ger&&!can('cotaca
     const s=st(c),E=estS(c),old=cfvEd!=='+'?cfvEd:null;if(!old&&cfvAll(c).some(F=>nrm(F.n)===nrm(n))){miniOk('Já existe um fornecedor com esse nome.');return}
     s.fornC=(s.fornC||[]).filter(x=>nrm(x.n)!==nrm(old||n));s.fornC.push({n,desc,v,tel,cnpj:cn,vend});if(s.fornX)delete s.fornX[nrm(n)];
     if(old&&old!==n){E.it.forEach(x=>{if(x.f&&nrm(x.f)===nrm(old))x.f=n;(x.fs||[]).forEach(o=>{if(fK(o.f)===fK(old))o.f=n})});E.forn=(E.forn||[]).map(f=>nrm(f)===nrm(old)?n:f);if(cfvOpen===old)cfvOpen=n}
-    E.forn=E.forn||[];if(!E.forn.some(f=>nrm(f)===nrm(n)))E.forn.push(n);cfvEd=null;save(c);kp();miniOk(old?'Fornecedor atualizado.':'Fornecedor cadastrado.');return}
+    E.forn=E.forn||[];if(!E.forn.some(f=>nrm(f)===nrm(n)))E.forn.push(n);cfvEd=null;save(c);if(pvBackF&&!old&&pvMan){pvBackF=false;pvMan.f=n;location.hash='estoque';setTimeout(()=>{if(!pvMan.L.length){const k=pvPullM(c);if(k)pvRe()}scrollTo(0,0)},300);miniOk(`${n} cadastrado e escolhido no pedido.`);return}kp();miniOk(old?'Fornecedor atualizado.':'Fornecedor cadastrado.');return}
 });
 /* ===== Link para o fornecedor se cadastrar sozinho (15/12, pedido do Ademar) =====
    O dono manda #cadforn/<cnpj>-<tok> (s.fornLk). O fornecedor preenche empresa, CNPJ ou CPF, vendedor, WhatsApp e o que vende.
