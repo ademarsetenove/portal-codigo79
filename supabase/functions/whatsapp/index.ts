@@ -40,8 +40,10 @@ const MODELOS: { name: string; text: string; ex: string[] }[] = [
   { name: "c79_recado", text: "Olá, {{1}}! Recado da {{2}}, enviado pelo Portal Código 79: {{3}}. Qualquer dúvida, fale direto com a sua equipe.", ex: ["Maria", "Burgueria Sete Nove", "a contagem do estoque de hoje fica para as 15h"] },
   { name: "c79_contagem", text: "Olá, {{1}}! Hoje é dia de contar o estoque da {{2}}: {{3}}. Faça a contagem pelo portal em " + SITE + ".", ex: ["Maria", "Burgueria Sete Nove", "Curva A e Bebidas"] },
   { name: "c79_zerados", text: "Olá, {{1}}! Na {{2}}, {{3}} itens do estoque estão zerados e {{4}} estão abaixo do mínimo. Veja o que comprar em " + SITE + ".", ex: ["Maria", "Burgueria Sete Nove", "5", "12"] },
+  // Alerta de nota baixa do NPS da Sete9 Cozinhas (enviado pela função nps para quem cuida do salão ou da cozinha)
+  { name: "c79_nps_alerta", text: "Olá, {{1}}! Chegou uma avaliação baixa na {{2}}, canal {{3}}: nota {{4}}, motivo {{5}}. O cliente escreveu: {{6}}. Entre em contato com ele e registre o que foi feito na plataforma, na aba Clientes.", ex: ["Marcos", "Burgueria 79", "Delivery próprio", "3", "Temperatura", "chegou frio e demorou"] },
 ];
-const TIPO_MODELO: Record<string, string> = { teste: "c79_teste", recado: "c79_recado", contagem: "c79_contagem", zerados: "c79_zerados" };
+const TIPO_MODELO: Record<string, string> = { teste: "c79_teste", recado: "c79_recado", contagem: "c79_contagem", zerados: "c79_zerados", nps: "c79_nps_alerta" };
 
 const limpa = (s: unknown, n = 400) => String(s ?? "").replace(/[\r\n\t]+/g, " ").replace(/ {4,}/g, "   ").trim().slice(0, n);
 
