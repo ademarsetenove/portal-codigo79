@@ -65,14 +65,19 @@ Deno.serve(async (req) => {
     // Reenviar para quem cotou (14/12): com o token r, devolve os preços que esse fornecedor mandou na cotação anterior.
     let pre: unknown = undefined;
     const tok = sp.get("r") || "";
-    if (/^[A-Za-z0-9]{4,24}$/.test(tok) && cot.prev && cot.rt && DOC.test(String(cot.rt[tok] || ""))) {
-      const { data: pr } = await sb.from("cot_resp").select("dados").eq("cnpj", a.cnpj).eq("cot_id", cot.prev)
+    if (/^[A-Za-z0-9]{4,24}$/.test(tok) && cot.rt && DOC.test(String(cot.rt[tok] || ""))) {
+      // 15/12: se o fornecedor já respondeu ESTA cotação (ex.: reaberta para ele mudar preços), devolve a resposta dele para editar.
+      const { data: cur } = await sb.from("cot_resp").select("dados").eq("cnpj", a.cnpj).eq("cot_id", cot.id)
         .eq("forn_cnpj", cot.rt[tok]).maybeSingle();
+      const tem = (cur?.dados as { it?: Record<string, unknown> } | undefined)?.it;
+      const { data: pr } = tem && Object.keys(tem).length ? { data: cur } : cot.prev
+        ? await sb.from("cot_resp").select("dados").eq("cnpj", a.cnpj).eq("cot_id", cot.prev).eq("forn_cnpj", cot.rt[tok]).maybeSingle()
+        : { data: null };
       const d = pr?.dados as { f?: Record<string, unknown>; it?: Record<string, Z>; min?: number; pz?: unknown; bon?: string; obs?: string } | undefined;
       if (d && d.f) {
         const it: Record<string, Z> = {};
         for (const x of cot.it || []) if (d.it && d.it[x.k]) it[x.k] = d.it[x.k];
-        pre = { f: d.f, it, min: d.min || 0, pz: d.pz || [], bon: d.bon || "", obs: d.obs || "" };
+        pre = { f: d.f, it, min: d.min || 0, pz: d.pz || [], bon: d.bon || "", obs: d.obs || "", cur: !!(tem && Object.keys(tem).length) };
       } else pre = null;
     }
     return json({
@@ -103,6 +108,19 @@ Deno.serve(async (req) => {
       if (!z) continue;
       if (!body.v) it[x.k] = norm(z, x); // página antiga: corrige sozinho
       if (sus(it[x.k], x)) cf.push(x.k);
+    }
+    // 15/12 (caso da Praso): entrar de novo nunca apaga o que o fornecedor já mandou.
+    // Item que não veio nesta resposta fica como estava; pagamento, mínimo e observação vazios também não apagam os antigos.
+    const { data: old } = await sb.from("cot_resp").select("dados").eq("cnpj", a.cnpj).eq("cot_id", a.cot.id).eq("forn_cnpj", forn).maybeSingle();
+    const od = old?.dados as { it?: Record<string, Z>; pz?: unknown[]; min?: number; obs?: string; bon?: string; sent?: number } | undefined;
+    if (od && od.it) for (const k of Object.keys(od.it)) if (!it[k]) it[k] = od.it[k];
+    const rr = r as Record<string, unknown>;
+    if (od) {
+      if (!(Array.isArray(rr.pz) && rr.pz.length) && Array.isArray(od.pz) && od.pz.length) rr.pz = od.pz;
+      if (!Number(rr.min) && Number(od.min)) rr.min = od.min;
+      if (!rr.obs && od.obs) rr.obs = od.obs;
+      if (!rr.bon && od.bon) rr.bon = od.bon;
+      if (!rr.sent && od.sent) rr.sent = od.sent;
     }
     r.it = it;
     const { error } = await sb.from("cot_resp").upsert(
