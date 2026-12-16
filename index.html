@@ -10444,7 +10444,7 @@ document.addEventListener('click',e=>{const t=e.target;
 addEventListener('keydown',e=>{if(e.key==='Escape'&&document.querySelector('.camo'))camClose()});
 addEventListener('hashchange',()=>{if(document.querySelector('.camo'))camClose()});
 /* aviso de versão nova: compara com /version.json (sem cache) */
-const C79_BUILD='20261216025743';
+const C79_BUILD='20261216204021';
 async function verCheck(){if(!REAL)return;try{const r=await fetch('/version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();if(j&&j.b&&String(j.b)>C79_BUILD&&!document.querySelector('.verbar')){document.body.insertAdjacentHTML('beforeend','<div class="verbar" role="status"><span>Tem uma versão nova do portal</span><button type="button" data-verup>Atualizar agora</button></div>')}}catch(e){}}
 document.addEventListener('click',async e=>{if(!e.target.closest('[data-verup]'))return;try{if(navigator.serviceWorker){const R=await navigator.serviceWorker.getRegistrations();await Promise.all(R.map(x=>x.update().catch(()=>{})))}if(window.caches){const K=await caches.keys();await Promise.all(K.map(k=>caches.delete(k)))}}catch(er){}location.reload()});
 setTimeout(verCheck,4000);setInterval(verCheck,5*60*1000);addEventListener('focus',()=>verCheck());
@@ -10465,7 +10465,7 @@ if(REAL){const _set=LS.set.bind(LS);LS.set=(k,v)=>{_set(k,v);if(rtLoading)return
   document.documentElement.classList.add('real')}
 function rtCliente(row){let c=CLIENTES.find(x=>x.cnpj===row.cnpj);if(!c){c=novoCliente(row.nome,row.cidade,row.cnpj,null,true)}c.real=true;c.nome=row.nome;if(row.dono)c.dono=row.dono;if(row.cidade)c.cid=row.cidade+(row.uf&&!/,/.test(row.cidade)?', '+row.uf:'');if(row.segmento)c.seg=row.segmento;c.pl=row.plano||'consultoria';return c}
 /* ===== Backstage do consultor no portal de verdade (pedido do Ademar, 11/12) ===== */
-document.addEventListener('click',e=>{if(REAL&&e.target.closest('#clNovoB')){e.stopImmediatePropagation();e.preventDefault();location.hash='pedidos';miniOk('No portal de verdade, o cliente novo entra pelo link do cadastro. Você libera aqui.')}},true);
+/* 16/12: "+ Cadastrar cliente" abre a ficha também no portal de verdade (antes mandava para Pedidos de acesso); a ficha libera a plataforma e gera o código */
 const cdT={},cliT={};
 function cdSched(k){clearTimeout(cdT[k]);cdT[k]=setTimeout(async()=>{try{const {error}=await SB.from('consultor_dados').upsert({k,dados:k==='cons'?consS():EXTRA_MATS,atualizado_em:new Date().toISOString()});if(error)throw error;rtStatus('Salvo')}catch(e){rtStatus('Não foi possível salvar agora. Confira a internet; vamos tentar de novo.');setTimeout(()=>cdSched(k),8000)}},1000)}
 function cliSched(cn){clearTimeout(cliT[cn]);cliT[cn]=setTimeout(()=>cliPush(cn),1200)}
