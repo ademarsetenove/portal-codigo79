@@ -10460,10 +10460,10 @@ $('#goB').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='gnT'
 /* menu do gerente */
 const _navG=nav;nav=function(){_navG();if(!(user&&user.ger&&user.c))return;const c=user.c,G=gS(c),cur=location.hash.slice(1),T=Object.fromEntries(TABS),pn=G.dem.filter(x=>!x.feito&&demSt(x)!=='semana').length;
   const a=(h,l)=>`<a href="#${h}"${cur===h?' aria-current="page"':''}>${ico(h)}${l}${h==='gdem'&&pn?`<span class="gbadge">${pn}</span>`:''}</a>`;
-  const MP={fichas:'gfic'},ex=PERMS.map(x=>x[0]).filter(h=>gPm(user.ger).includes(h)&&h!=='dia'&&h!=='pessoas'&&can(h==='semana'?'estoque':h)).map(h=>MP[h]||h);
+  const MP={fichas:'gfic'},ex=PERMS.map(x=>x[0]).filter(h=>gPm(user.ger).includes(h)&&h!=='dia'&&h!=='pessoas'&&!SOON[h]&&can(h==='semana'?'estoque':h)).map(h=>MP[h]||h);
   if(['gia','gcpf'].includes(cur)||(cur==='geq'&&!eqAval(user.ger))){location.replace('#ghoje');return}
   const ru=G.dif.filter(x=>x.resp&&x.rat>(G.gseen||0)).length+G.ide.filter(x=>x.st!=='nova'&&(x.sat||0)>(G.gseen||0)).length,dm=`<a href="#gdem"${cur==='gdem'||cur==='gfala'?' aria-current="page"':''}>${ico('gdem')}${GN.gdem}<span class="gstar" aria-label="importante">★</span>${pn+ru?`<span class="gbadge">${pn+ru}</span>`:''}</a>`;
-  $('#nav').innerHTML=a('ghoje',GN.ghoje)+dm+a('gag',GN.gag)+`<h4>Você e o time</h4>`+(eqAval(user.ger)?a('geq','Avalie sua equipe'):'')+(gPm(user.ger).includes('dia')?a('dia','Checklists'):'')+(gPm(user.ger).includes('pessoas')?a('pessoas','Escala, ponto e equipe'):'')+(ex.length?`<h4>Do restaurante</h4>`+ex.map(h=>h==='estoque'?`<a href="#estoque" data-esall${cur==='estoque'&&esV!=='comprar'?' aria-current="page"':''}>${ico('estoque')}${T.estoque}</a>`:h==='semana'?`<a href="#estoque" data-esnav="comprar"${cur==='estoque'&&esV==='comprar'?' aria-current="page"':''}>${ico('semana')}Compras da semana</a>`:a(h,GN[h]||T[h]||(PERMS.find(x=>x[0]===h)||[0,h])[1])).join(''):'')};
+  $('#nav').innerHTML=a('ghoje',GN.ghoje)+dm+a('gag',GN.gag)+`<h4>Você e o time</h4>`+(eqAval(user.ger)?a('geq','Avalie sua equipe'):'')+(can('dia')?a('dia','Checklists'):'')+(can('pessoas')?a('pessoas','Escala, ponto e equipe'):'')+(ex.length?`<h4>Do restaurante</h4>`+ex.map(h=>h==='estoque'?`<a href="#estoque" data-esall${cur==='estoque'&&esV!=='comprar'?' aria-current="page"':''}>${ico('estoque')}${T.estoque}</a>`:h==='semana'?`<a href="#estoque" data-esnav="comprar"${cur==='estoque'&&esV==='comprar'?' aria-current="page"':''}>${ico('semana')}Compras da semana</a>`:a(h,GN[h]||T[h]||(PERMS.find(x=>x[0]===h)||[0,h])[1])).join(''):'')};
 
 /* ===== Versão real: Supabase (login, dados online, cotação pública) ===== */
 const SB_URL='https://rqvvfvkqmngamjzxkzhl.supabase.co',SB_KEY='sb_publishable_xJyp4ipbyGy9U4hLH2eq1A_zzN6xHjm';
@@ -10491,7 +10491,7 @@ document.addEventListener('click',e=>{const t=e.target;
 addEventListener('keydown',e=>{if(e.key==='Escape'&&document.querySelector('.camo'))camClose()});
 addEventListener('hashchange',()=>{if(document.querySelector('.camo'))camClose()});
 /* aviso de versão nova: compara com /version.json (sem cache) */
-const C79_BUILD='20261216204021';
+const C79_BUILD='20261217044435';
 async function verCheck(){if(!REAL)return;try{const r=await fetch('/version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();if(j&&j.b&&String(j.b)>C79_BUILD&&!document.querySelector('.verbar')){document.body.insertAdjacentHTML('beforeend','<div class="verbar" role="status"><span>Tem uma versão nova do portal</span><button type="button" data-verup>Atualizar agora</button></div>')}}catch(e){}}
 document.addEventListener('click',async e=>{if(!e.target.closest('[data-verup]'))return;try{if(navigator.serviceWorker){const R=await navigator.serviceWorker.getRegistrations();await Promise.all(R.map(x=>x.update().catch(()=>{})))}if(window.caches){const K=await caches.keys();await Promise.all(K.map(k=>caches.delete(k)))}}catch(er){}location.reload()});
 setTimeout(verCheck,4000);setInterval(verCheck,5*60*1000);addEventListener('focus',()=>verCheck());
@@ -10722,7 +10722,6 @@ async function rtSync(force){if(!REAL||!SB||!user||!user.real||!user.c||VA||syBu
     if(mud&&!syMexendo())syRedraw()}
   catch(e){}finally{rtLoading=false;syBusy=false}}
 if(REAL){setInterval(()=>rtSync(false),20000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(()=>rtSync(true),600)});addEventListener('focus',()=>setTimeout(()=>rtSync(true),600))}
-window.__dbg=s=>eval(s);/*DBGTEMP*/
 /* F5 também volta para a mesma aba e sub-aba */
 /* voltar onde estava (pedido do Ademar, 11/12): guarda a tela, os filtros e a rolagem de cada aba, também se o app for fechado */
 const uiSY={};let uiH=location.hash;addEventListener('scroll',()=>{uiSY[location.hash]=scrollY},{passive:true});
