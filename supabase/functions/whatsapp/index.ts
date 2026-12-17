@@ -40,10 +40,12 @@ const MODELOS: { name: string; text: string; ex: string[] }[] = [
   { name: "c79_recado", text: "Olá, {{1}}! Recado da {{2}}, enviado pelo Portal Código 79: {{3}}. Qualquer dúvida, fale direto com a sua equipe.", ex: ["Maria", "Burgueria Sete Nove", "a contagem do estoque de hoje fica para as 15h"] },
   { name: "c79_contagem", text: "Olá, {{1}}! Hoje é dia de contar o estoque da {{2}}: {{3}}. Faça a contagem pelo portal em " + SITE + ".", ex: ["Maria", "Burgueria Sete Nove", "Curva A e Bebidas"] },
   { name: "c79_zerados", text: "Olá, {{1}}! Na {{2}}, {{3}} itens do estoque estão zerados e {{4}} estão abaixo do mínimo. Veja o que comprar em " + SITE + ".", ex: ["Maria", "Burgueria Sete Nove", "5", "12"] },
+  // Véspera do inventário do dia 1º (17/12, pedido do Ademar): vai no último dia do mês para quem recebe avisos de contagem
+  { name: "c79_inv_mes", text: "Oi, {{1}}, tudo bem? Amanhã é dia 1º e você precisa fazer o inventário da {{2}} para começar o mês. É com ele que o CMV e o resultado do mês fecham certinho. Por favor, reserve um tempinho amanhã e faça a contagem pelo portal em " + SITE + ". Muito obrigado!", ex: ["Davi", "Burgueria Sete Nove"] },
   // Alerta de nota baixa do NPS da Sete9 Cozinhas (enviado pela função nps para quem cuida do salão ou da cozinha)
   { name: "c79_nps_alerta", text: "Olá, {{1}}! Chegou uma avaliação baixa na {{2}}, canal {{3}}: nota {{4}}, motivo {{5}}. O cliente escreveu: {{6}}. Entre em contato com ele e registre o que foi feito na plataforma, na aba Clientes.", ex: ["Marcos", "Burgueria 79", "Delivery próprio", "3", "Temperatura", "chegou frio e demorou"] },
 ];
-const TIPO_MODELO: Record<string, string> = { teste: "c79_teste", recado: "c79_recado", contagem: "c79_contagem", zerados: "c79_zerados", nps: "c79_nps_alerta" };
+const TIPO_MODELO: Record<string, string> = { teste: "c79_teste", recado: "c79_recado", contagem: "c79_contagem", zerados: "c79_zerados", inv_mes: "c79_inv_mes", nps: "c79_nps_alerta" };
 
 const limpa = (s: unknown, n = 400) => String(s ?? "").replace(/[\r\n\t]+/g, " ").replace(/ {4,}/g, "   ").trim().slice(0, n);
 
@@ -98,7 +100,8 @@ function hojeFor() {
   const d = new Date(Date.now() - 3 * 3600e3);
   const ymd = d.toISOString().slice(0, 10);
   const t0 = Date.parse(ymd + "T00:00:00-03:00");
-  return { ymd, dow: d.getUTCDay(), t0, hora: d.getUTCHours() };
+  const fimMes = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 0)).getUTCDate();
+  return { ymd, dow: d.getUTCDay(), t0, hora: d.getUTCHours(), dia: d.getUTCDate(), fimMes };
 }
 type Grp = { n?: string; fr?: string; dias?: number[]; last?: number };
 function devida(g: Grp, h: ReturnType<typeof hojeFor>) {
@@ -130,13 +133,19 @@ async function lembretes(sb: Sb) {
     if (!E) continue;
     const { data: cli } = await sb.from("clientes").select("nome").eq("cnpj", cnpj).maybeSingle();
     const rest = cli?.nome || "sua empresa";
-    const grupos = [...(invDevido(E.inv, h) ? ["Inventário (todos os itens)"] : []), ...(E.grp || []).filter((g) => devida(g, h)).map((g) => g.n || "Contagem")];
+    // Inventário do dia 1º: fixo para todos os clientes, conta como feito qualquer inventário completo no dia
+    const dia1 = h.dia === 1 && ((E.inv?.last || 0) < h.t0);
+    const grupos = [...(dia1 ? ["Inventário do início do mês (todos os itens)"] : invDevido(E.inv, h) ? ["Inventário (todos os itens)"] : []), ...(E.grp || []).filter((g) => devida(g, h)).map((g) => g.n || "Contagem")];
     const it = E.it || [];
     const zer = it.filter((x) => !((x.q || 0) > 0)).length, bx = it.filter((x) => (x.q || 0) > 0 && (x.min || 0) > 0 && (x.q || 0) < (x.min || 0)).length;
     for (const c of porCnpj[cnpj]!) {
       const nome = String(c.nome).split(" ")[0];
       if (c.tipos.includes("contagem") && grupos.length) {
         const r = await enviar(sb, cnpj, c, "contagem", [nome, rest, lista(grupos.slice(0, 6))], `${c.id}:contagem:${h.ymd}`);
+        if (r.ok) env++; else if (!("pulado" in r)) err++;
+      }
+      if (c.tipos.includes("contagem") && h.dia === h.fimMes && it.length) {
+        const r = await enviar(sb, cnpj, c, "inv_mes", [nome, rest], `${c.id}:inv_mes:${h.ymd}`);
         if (r.ok) env++; else if (!("pulado" in r)) err++;
       }
       if (c.tipos.includes("zerados") && (zer || bx)) {
