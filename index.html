@@ -2426,6 +2426,7 @@ body.eqoff [data-invlk],body.eqoff [data-recnew],body.eqoff #invLk{display:none!
 @media(min-width:1000px){.login{margin:0 auto 0 max(4vw,24px)!important}}
 @media(max-width:999px){.exfoto{left:0;bottom:auto;width:auto;height:74vh;opacity:.9}.exfoto::after{content:"";position:absolute;inset:0;background:linear-gradient(to bottom,rgba(20,32,46,0) 28%,rgba(20,32,46,.7) 52%,rgba(20,32,46,.85) 100%)}.exfoto img{object-position:center 22%;-webkit-mask-image:linear-gradient(to bottom,#000 45%,transparent 100%);mask-image:linear-gradient(to bottom,#000 45%,transparent 100%)}.exw{padding-top:min(34vh,300px)}.exw .exlg{position:absolute;top:6px;left:50%;transform:translateX(-50%);filter:drop-shadow(0 4px 14px rgba(0,0,0,.6))}.exw{position:relative}.exp{text-shadow:0 2px 14px rgba(0,0,0,.7)}}
 @media(prefers-reduced-motion:reduce){.exfoto img+img{display:none}}
+#v-entrar #loginCard{background:linear-gradient(160deg,rgba(52,73,93,.36),rgba(31,45,61,.46))!important;backdrop-filter:blur(14px) saturate(1.2);-webkit-backdrop-filter:blur(16px) saturate(1.2);border:1px solid rgba(255,255,255,.14)}
 /* Início (17/12): encontro e "Fale com seu time" lado a lado; sem radar, agenda, atenção e horário de pico */
 #v-inicio #iRad,#v-inicio #iAg,#v-inicio .att-h,#v-inicio #iAtt,#v-inicio .lvh{display:none!important}
 .inid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin-bottom:14px;align-items:stretch}
@@ -10520,7 +10521,7 @@ document.addEventListener('click',e=>{const t=e.target;
 addEventListener('keydown',e=>{if(e.key==='Escape'&&document.querySelector('.camo'))camClose()});
 addEventListener('hashchange',()=>{if(document.querySelector('.camo'))camClose()});
 /* aviso de versão nova: compara com /version.json (sem cache) */
-const C79_BUILD='20261217050928';
+const C79_BUILD='20261217051404';
 async function verCheck(){if(!REAL)return;try{const r=await fetch('/version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();if(j&&j.b&&String(j.b)>C79_BUILD&&!document.querySelector('.verbar')){document.body.insertAdjacentHTML('beforeend','<div class="verbar" role="status"><span>Tem uma versão nova do portal</span><button type="button" data-verup>Atualizar agora</button></div>')}}catch(e){}}
 document.addEventListener('click',async e=>{if(!e.target.closest('[data-verup]'))return;try{if(navigator.serviceWorker){const R=await navigator.serviceWorker.getRegistrations();await Promise.all(R.map(x=>x.update().catch(()=>{})))}if(window.caches){const K=await caches.keys();await Promise.all(K.map(k=>caches.delete(k)))}}catch(er){}location.reload()});
 setTimeout(verCheck,4000);setInterval(verCheck,5*60*1000);addEventListener('focus',()=>verCheck());
