@@ -6,6 +6,8 @@
 // POST {acao:'webhook'}               -> cria (ou religa) o webhook do portal na conta do Asaas.
 // POST {acao:'cobrar', ...}           -> cria a cobrança (Pix ou boleto) de uma parcela e devolve link e Pix copia e cola.
 // POST {acao:'sync'}                  -> busca os pagamentos dos últimos 60 dias (caso algum aviso tenha se perdido).
+// POST {acao:'fatura', tk}             -> PÚBLICO (17/12): dados da página de pagamento #fatura/<tk> que o cliente abre pelo WhatsApp.
+//                                         tk = <id do pagamento>.<assinatura>; a assinatura é HMAC da chave, então o link não se adivinha.
 import { createClient } from "npm:@supabase/supabase-js@2";
 
 const CORS = {
@@ -24,6 +26,13 @@ async function whToken(): Promise<string> {
   const sig = new Uint8Array(await crypto.subtle.sign("HMAC", key, new TextEncoder().encode("c79-webhook")));
   return "c79" + [...sig].map((b) => b.toString(16).padStart(2, "0")).join("");
 }
+async function assina(pid: string): Promise<string> {
+  const k = Deno.env.get("ASAAS_API_KEY") || "";
+  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(k), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const sig = new Uint8Array(await crypto.subtle.sign("HMAC", key, new TextEncoder().encode("c79-fatura:" + pid)));
+  return [...sig].slice(0, 12).map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+const fatTk = async (pid: string) => pid + "." + await assina(pid);
 function igual(a: string, b: string) { if (a.length !== b.length) return false; let r = 0; for (let i = 0; i < a.length; i++) r |= a.charCodeAt(i) ^ b.charCodeAt(i); return r === 0; }
 
 async function asaas(path: string, init: RequestInit = {}) {
@@ -61,7 +70,39 @@ Deno.serve(async (req) => {
     return json({ ok: true });
   }
 
-  // 2) o consultor logado
+  let b: any = {}; try { b = await req.json(); } catch { /* vazio */ }
+
+  // 2) página pública da fatura (o cliente abre pelo link do WhatsApp, sem login)
+  if (b.acao === "fatura") {
+    try {
+      const tk = String(b.tk || ""), i = tk.lastIndexOf(".");
+      const pid = tk.slice(0, i), sig = tk.slice(i + 1);
+      if (i < 1 || !/^[A-Za-z0-9_]{4,40}$/.test(pid) || !Deno.env.get("ASAAS_API_KEY") || !igual(sig, await assina(pid))) return json({ ok: false, erro: "link" }, 404);
+      const p = await asaas("/payments/" + pid);
+      if (!p || !String(p.externalReference || "").startsWith("c79:")) return json({ ok: false, erro: "link" }, 404);
+      await grava(sb, p).catch(() => false);
+      const pago = PAGO.includes(p.status);
+      const canc = !!p.deleted || ["REFUNDED", "REFUND_REQUESTED", "CHARGEBACK_REQUESTED"].includes(p.status);
+      const st = pago ? "pago" : canc ? "cancelada" : "aberta";
+      if (b.leve) return json({ ok: true, st, pago_em: p.paymentDate || p.clientPaymentDate || null });
+      let nome = "", doc = "";
+      try { const c = await asaas("/customers/" + p.customer); nome = c?.company || c?.name || ""; doc = c?.cpfCnpj || ""; } catch { /* sem cliente */ }
+      let pix: any = null;
+      if (st === "aberta" && (p.billingType === "PIX" || p.billingType === "UNDEFINED")) {
+        try { const q = await asaas("/payments/" + pid + "/pixQrCode"); pix = { img: q?.encodedImage || null, txt: q?.payload || null }; } catch { /* sem pix */ }
+      }
+      const ref = String(p.externalReference);
+      return json({
+        ok: true, st, valor: p.value, venc: p.dueDate, parcela: /\d{4}-\d{2}-\d{2}$/.test(ref) ? ref.slice(-10) : p.dueDate,
+        pago_em: p.paymentDate || p.clientPaymentDate || null, desc: p.description || "", num: p.invoiceNumber || "",
+        nome, doc, pix, boleto: p.billingType === "BOLETO" ? (p.bankSlipUrl || null) : null, url: p.invoiceUrl || null,
+      });
+    } catch (e) {
+      return json({ ok: false, erro: "asaas" }, 502);
+    }
+  }
+
+  // 3) o consultor logado
   const auth = req.headers.get("Authorization") || "";
   let ok = false;
   if (auth) {
@@ -69,7 +110,6 @@ Deno.serve(async (req) => {
     const { data } = await us.rpc("eh_consultor"); ok = !!data;
   }
   if (!ok) return json({ erro: "sem acesso" }, 401);
-  let b: any = {}; try { b = await req.json(); } catch { /* vazio */ }
   try {
     if (b.acao === "status") {
       if (!Deno.env.get("ASAAS_API_KEY")) return json({ ok: false, chave: false });
@@ -106,7 +146,7 @@ Deno.serve(async (req) => {
       await grava(sb, p);
       let pix: string | null = null;
       if (p.billingType === "PIX" || p.billingType === "UNDEFINED") { try { pix = (await asaas("/payments/" + p.id + "/pixQrCode"))?.payload || null; } catch { /* sem pix */ } }
-      return json({ ok: true, id: p.id, url: p.invoiceUrl, pix, status: p.status });
+      return json({ ok: true, id: p.id, url: p.invoiceUrl, pix, status: p.status, tk: await fatTk(p.id) });
     }
     if (b.acao === "sync") {
       const de = new Date(Date.now() - 60 * 864e5).toISOString().slice(0, 10);
