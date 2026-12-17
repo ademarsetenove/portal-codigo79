@@ -2521,7 +2521,7 @@ html:has(.drw:not([hidden])) .titob{display:none!important}main{padding-bottom:9
 .dcbx.dcd{background:linear-gradient(135deg,#1f2d3d,#2b4155 60%,#567c8d);color:#fff;text-align:center;border:1px solid rgba(214,198,162,.35);box-shadow:0 30px 80px rgba(0,0,0,.35);padding:28px 24px 20px}
 .dcbx.dcd::before{display:none}
 /* 17/12, pedido do Ademar: fecha o Início com uma mensagem dele para a comunidade */
-.ademsg{display:flex;gap:18px;align-items:center;margin:18px 0 6px;padding:20px 22px;border-radius:18px;background:linear-gradient(135deg,#1f2d3d,#2b4155 60%,#567c8d);color:#fff;border:1px solid rgba(214,198,162,.35);box-shadow:0 14px 40px rgba(31,45,61,.18)}.ademsg[hidden]{display:none}.ademsg img{flex:none;width:76px;height:76px;border-radius:50%;object-fit:cover;border:3px solid #D6C6A2}.ademsg .amk{display:block;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#D6C6A2}.ademsg p{margin:6px 0 6px;font-size:16px;line-height:1.5;color:#F5EFEB}.ademsg p b{color:#fff}.ademsg small{font-family:Sora,sans-serif;font-weight:700;color:#D6C6A2;font-size:13.5px}@media(max-width:560px){.ademsg{flex-direction:column;text-align:center;padding:20px 18px}}
+.ademsg{display:flex;gap:18px;align-items:center;margin:18px 0 6px;padding:20px 22px;border-radius:18px;background:linear-gradient(135deg,#1f2d3d,#2b4155 60%,#567c8d);color:#fff;border:1px solid rgba(214,198,162,.35);box-shadow:0 14px 40px rgba(31,45,61,.18)}.ademsg[hidden]{display:none}.ademsg.ademtop{margin:6px 0 18px}.ademsg.ademtop img{width:88px;height:88px}.ademsg img{flex:none;width:76px;height:76px;border-radius:50%;object-fit:cover;border:3px solid #D6C6A2}.ademsg .amk{display:block;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#D6C6A2}.ademsg p{margin:6px 0 6px;font-size:16px;line-height:1.5;color:#F5EFEB}.ademsg p b{color:#fff}.ademsg small{font-family:Sora,sans-serif;font-weight:700;color:#D6C6A2;font-size:13.5px}@media(max-width:560px){.ademsg{flex-direction:column;text-align:center;padding:20px 18px}}
 .dcbx.dcd .dcft{width:84px;height:84px;margin:0 auto 12px;border-radius:50%;overflow:hidden;border:3px solid #D6C6A2;box-shadow:0 8px 24px rgba(0,0,0,.35);animation:pop .6s cubic-bezier(.2,.9,.3,1.2) both}
 .dcbx.dcd .dcft img{width:100%;height:100%;object-fit:cover;display:block}
 .dcbx.dcd .dch{margin:0 0 2px;font:800 clamp(22px,4vw,28px)/1.15 Sora,sans-serif;color:#D6C6A2}
@@ -2966,6 +2966,7 @@ span.foto.fxv-ph{cursor:default}
 
 <section class="view" id="v-inicio">
   <div class="hero"><div class="deco" aria-hidden="true"><svg viewBox="0 0 120 100" class="il" style="width:150px;right:36%;bottom:-6px;opacity:.12"><path d="M10 88h102M10 88V10"/><rect x="20" y="62" width="14" height="26" rx="2"/><rect x="42" y="50" width="14" height="38" rx="2"/><rect x="64" y="38" width="14" height="50" rx="2"/><rect x="86" y="22" width="14" height="66" rx="2"/><path d="M18 52l24-14 22 8 34-30"/><path d="M88 16h10v10"/></svg><svg viewBox="0 0 110 100" class="il" style="width:62px;right:28px;top:18px;opacity:.14"><ellipse cx="38" cy="80" rx="26" ry="8"/><path d="M12 80v-8c0 4 12 8 26 8s26-4 26-8v8"/><path d="M12 72v-8c0 4 12 8 26 8s26-4 26-8v8"/><path d="M12 64v-8c0 4 12 8 26 8s26-4 26-8v8"/><ellipse cx="38" cy="56" rx="26" ry="8"/><circle cx="80" cy="34" r="20"/><path d="M80 24v20M86 28c-2-3-12-3-12 2s12 3 12 8-10 5-12 2"/></svg></div><div><p id="iHi" style="margin:0 0 6px;font-weight:600"></p><h1 id="iTitle"></h1><p id="iSub" style="margin:8px 0 0"></p><span class="sync" id="iSync"></span><div class="hk" id="iHk"></div></div><div class="ring" id="iRing"></div></div>
+  <aside class="ademsg ademtop" id="iMsg" hidden><img src="/img/ademar-estudio.jpg" alt="Ademar Sete Nove" width="96" height="96"><div><span class="amk">Uma palavra minha para você</span><p>Construí com muito carinho e dediquei muita energia a esta plataforma para te ajudar a irmos juntos para o próximo nível no seu negócio. <b>Aproveite os seus dados.</b> Eu sempre falo: restaurante de sucesso tem dados. Esta plataforma é única, e só quem tem é você, que faz parte da nossa comunidade.</p><small>Ademar Sete Nove</small></div></aside>
   <p class="pcdica ini" id="iPc" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg><span><b>Dica do Código 79:</b> para aproveitar 100% do nosso serviço e da nossa entrega, priorize usar o sistema pelo computador.</span><button type="button" class="gmore" data-pcx aria-label="Fechar aviso">Entendi</button></p>
   <div id="iCnt"></div>
   <div id="iAniv"></div>
@@ -2981,7 +2982,6 @@ span.foto.fxv-ph{cursor:default}
   <div class="quick" id="iActs" hidden style="display:none"></div>
   <section class="liveband" aria-label="Suas vendas ao vivo"><div class="lbh"><span class="lbd" aria-hidden="true"><i></i></span><div><b>Suas vendas ao vivo</b><small>Direto do seu caixa, minuto a minuto. Faturamento, canais e ticket real, com o cupom do iFood à parte.</small></div></div>
   <div class="live-grid"><div class="panel live" id="iLive"></div><div class="panel" id="iTix"></div></div></section>
-  <aside class="ademsg" id="iMsg" hidden><img src="/img/ademar.jpg" alt="Ademar Sete Nove" loading="lazy"><div><span class="amk">Uma palavra minha para você</span><p><b>Aproveite os seus dados.</b> Eu sempre falo: restaurante de sucesso tem dados. Esta plataforma foi criada para você cuidar dos seus. Ela é única, e só quem tem é você, que faz parte da nossa comunidade.</p><small>Ademar Sete Nove</small></div></aside>
   <div class="kpis" id="iKpis" hidden></div>
   <div class="grid2" hidden>
     <div class="col">
@@ -11476,7 +11476,7 @@ document.addEventListener('click',e=>{const t=e.target;
 addEventListener('keydown',e=>{if(e.key==='Escape'&&document.querySelector('.camo'))camClose()});
 addEventListener('hashchange',()=>{if(document.querySelector('.camo'))camClose()});
 /* aviso de versão nova: compara com /version.json (sem cache) */
-const C79_BUILD='20261217083239';
+const C79_BUILD='20261217083801';
 /* 17/12: no iPad (app na tela inicial) a página fica viva por dias e o focus não dispara. Ao abrir ou voltar para o portal, se tem versão nova e a pessoa não está digitando, atualiza sozinho. */
 const verBusy=()=>{const a=document.activeElement;return !!(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&a.value)||!!document.querySelector('dialog[open],.camo')};
 async function verUp(){try{if(navigator.serviceWorker){const R=await navigator.serviceWorker.getRegistrations();await Promise.all(R.map(x=>x.update().catch(()=>{})))}if(window.caches){const K=await caches.keys();await Promise.all(K.map(k=>caches.delete(k)))}}catch(er){}location.reload()}
