@@ -88,6 +88,8 @@ button{cursor:pointer}
 .ring .rv{font:800 26px Sora,sans-serif;fill:#fff;stroke:none}
 .ring .rl{font:600 12px Manrope,sans-serif;fill:#d9e5ee;stroke:none}
 .ring p{margin:0;font-size:14px;color:#e6eef4}
+.evb .evl{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}.evb .evl:first-of-type{border-top:0}.evn{all:unset;cursor:pointer;display:flex;gap:10px;align-items:center;min-width:0}.evn span{min-width:0}.evn b{display:block}.evn small{display:block;color:#6b7280;font-size:.82rem}.evd{text-align:right;white-space:nowrap}.evd b{display:block}.evd em{font-style:normal;font-size:.8rem;font-weight:600}.evl.zero .evd em{color:var(--bad,#b4463f)}.evl.low .evd em{color:#b7791f}.evl.ok .evd em{color:#4a6b5d}.evb summary{cursor:pointer;padding:4px 0}
+@media(max-width:560px){.evb .evl{grid-template-columns:minmax(0,1fr) auto}.evb .evl>.btn{grid-column:1/-1;justify-self:start}}
 .pvins{display:block;color:var(--ink2,#5b6472);font-style:italic;margin-top:2px}.pvent{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.pvent input{width:80px!important}
 .cmvft{border-radius:14px;padding:12px 14px;background:#FFF4E5;border:1px solid #F1C27D;color:#5B3A0C;font-size:14px}.cmvft b{display:block;font:800 16px Sora,sans-serif;color:#8A4B00;margin-bottom:4px}.cmvft p{margin:0 0 6px;color:inherit}.cmvft ul{margin:0 0 8px;padding-left:18px}.cmvft li{margin:2px 0}
 .cmvft.dk{background:rgba(255,179,71,.14);border-color:rgba(255,179,71,.45);color:#ffe7c2}.cmvft.dk b{color:#ffb347}.cmvft.dk .hkgo{color:#fff}
@@ -3885,7 +3887,7 @@ const eUaH=x=>x.ua&&Date.now()-x.ua<3600e3?`<small class="esua" data-esua="${x.u
 setInterval(()=>{document.querySelectorAll('[data-esua]').forEach(el=>{const t=+el.dataset.esua;if(Date.now()-t>=3600e3)el.remove();else el.textContent=eAgo(t)})},1000);
 function estoque(){try{if(user&&user.c)eSysAll(user.c,estS(user.c))}catch(e){}if(user&&user.ger&&!gPm(user.ger).includes('estoque')){esV='comprar';esCnt=null}try{eTouch(user.c)}catch(e){}try{eInsSync(user.c)}catch(e){console.error(e)}if(!user.ger)eAutoTick(user.c);try{const E0=estS(user.c);if(eAbc(E0))save(user.c)}catch(e){console.error(e)}estoque0();esNavSync();esScanBar();{const lk=invLock(user.c);document.documentElement.classList.toggle('invlock',!!lk);if(lk&&!esCnt)$('#esB').insertAdjacentHTML('afterbegin',invLockBar(user.c,lk))}}
 function estoque0(){const c=user.c,E=estS(c),L=E.it,O=$('#esB');if(esCnt)return esCntG==='inv'?estInvH(c,E):estCntH(c,E);if(esV==='comprar')return estBuyH(c,E);if(esV==='produzir'){const r=estMakeH(c,E);esHx(c,E);return r}
-  if(esV==='itens')return estItensH(c,E);if(esV==='item'&&L.some(x=>x.id===esOpen))return estItemH(c,E);if(esV==='cats')return estCatsV(c,E);if(esV==='forn')return estFornV(c,E);if(esV==='mov'){const r=estMovV(c,E);esHx(c,E);return r}if(esV==='transf'&&ljTr(c))return ljTrfV(c,E);if(esV==='cmv'){const r=estCmvV(c,E);esHx(c,E);return r}if(esV==='furo'){const r=estFuroV(c,E);esHx(c,E);return r}if(esV==='hamb'){const r=estHambV(c,E);esHx(c,E);return r}if(esV==='vendas'){const r=estVendasV(c,E);esHx(c,E);return r}if(esV==='cnt')return estCntHub(c,E);if(esV==='prodx'&&L.some(x=>x.id===esOpen))return estProdX(c,E);
+  if(esV==='itens')return estItensH(c,E);if(esV==='item'&&L.some(x=>x.id===esOpen))return estItemH(c,E);if(esV==='cats')return estCatsV(c,E);if(esV==='forn')return estFornV(c,E);if(esV==='mov'){const r=estMovV(c,E);esHx(c,E);return r}if(esV==='transf'&&ljTr(c))return ljTrfV(c,E);if(esV==='cmv'){const r=estCmvV(c,E);esHx(c,E);return r}if(esV==='furo'){const r=estFuroV(c,E);esHx(c,E);return r}if(esV==='val'){const r=estValV(c,E);esHx(c,E);return r}if(esV==='hamb'){const r=estHambV(c,E);esHx(c,E);return r}if(esV==='vendas'){const r=estVendasV(c,E);esHx(c,E);return r}if(esV==='cnt')return estCntHub(c,E);if(esV==='prodx'&&L.some(x=>x.id===esOpen))return estProdX(c,E);
   esV='';const r=estOv(c,E);if(!L.length)O.insertAdjacentHTML('afterbegin',`<div class="panel esix esimv"><h2>Seu estoque ainda está vazio</h2><p class="note">Se os itens estão em outra plataforma ou numa planilha, traga tudo de uma vez em Excel, CSV ou PDF.</p><div class="esreca"><button type="button" class="btn" data-impopen>Importar estoque</button><button type="button" class="btn ghost" data-esnav="itens">Cadastrar um por um</button></div></div>`);return r}
 function eTree(V,W,H){const tot=V.reduce((a,v)=>a+v,0)||1,A=V.map(v=>v/tot*W*H),R=[];let x=0,y=0,w=W,h=H,row=[],i=0;
   const worst=(r,s)=>{const sm=r.reduce((a,b)=>a+b,0),mx=Math.max(...r),mn=Math.min(...r);return Math.max(s*s*mx/(sm*sm),sm*sm/(s*s*mn))};
@@ -4340,7 +4342,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('#nav [data-pvnav
   if(k==='cot'){location.hash='cotacao';return}
   esCnt=null;esCntCat='';esGEd=null;esGo=null;esSel=null;esBulk='';esV='comprar';pvTab=k;pvMan=null;pvEd=null;pvChg=null;try{pvKeep()}catch(e){}
   if(location.hash!=='#estoque')location.hash='estoque';else{nav();estoque();window.scrollTo(0,0)}});
-const ESNAV=[['','Visão geral'],['itens','Lista de itens'],['cnt','Contagem'],['produzir','Preciso produzir'],['vendas','Baixa pelas vendas'],['cmv','CMV real da operação'],['hamb','Prova real'],['transf','Transferências'],['mov','Movimentações']];
+const ESNAV=[['','Visão geral'],['itens','Lista de itens'],['cnt','Contagem'],['produzir','Preciso produzir'],['vendas','Baixa pelas vendas'],['cmv','CMV real da operação'],['hamb','Prova real'],['val','Validade'],['transf','Transferências'],['mov','Movimentações']];
 function esNavSync(){{const cs=location.hash==='#estoque'&&esV==='comprar'&&!esCnt,ea=document.querySelector('#nav a[href="#estoque"]:not([data-esnav])');if(ea){if(cs)ea.removeAttribute('aria-current');else if(location.hash==='#estoque')ea.setAttribute('aria-current','page')}}document.querySelectorAll('#nav [data-esnav]').forEach(b=>{const k=b.dataset.esnav,on=k==='cnt'?(!!esCnt||esV==='cnt'):!esCnt&&(esV===k||(k==='itens'&&esV==='item')||(k==='produzir'&&esV==='prodx'));b.setAttribute('aria-current',on&&location.hash==='#estoque'?'page':'false')})}
 /* valor do que vai comprar (14/12): arredonda para a unidade de compra, igual à coluna Comprar */
 const eBv=x=>{const n=eNeed(x),C=eCompra(x),p=eP(x);if(!(p>0))return 0;if(C.uc!==x.u&&C.cf>0)return ePkx(x,n)*C.cf*p;return buyRx(x,n)*p};
@@ -4399,6 +4401,8 @@ function esHx(c,E){const B=$('#esB'),hd=B&&B.querySelector('.head');if(!hd||B.qu
     H={g:'#3b1414,#6e2620,#9a4a3a',lb:'Perdas registradas em 30 dias',big:brl(v),sm:`${L.length} registro${L.length!==1?'s':''} de perda`,k:[['Última contagem',lcT],['Itens zerados',it.filter(x=>eSt(x)==='zero').length]]}}
   else if(esV==='hamb'){const Pr=(st(c).pratos||[]).filter(p=>p.ing&&p.ing.some(g=>g[2]>0)).length;
     H={g:'#2a2450,#3d3a73,#5b5b9a',lb:'A ficha bate com o estoque?',big:Pr+' ficha'+(Pr!==1?'s':''),sm:'é o que o portal compara com o que saiu de verdade',k:[['Última contagem',lcT],['Contagens feitas',(E.cont||[]).length]]}}
+  else if(esV==='val'){const hj=iso(new Date()),l7=iso(addD(7));let n7=0,nv=0;it.forEach(x=>eLotes(E,x).L.forEach(l=>{if(l.val<hj)nv++;else if(l.val<=l7)n7++}));
+    H={g:'#4a2a10,#7a4a1c,#b07a2a',lb:'Vence nos próximos 7 dias',big:n7+' lote'+(n7!==1?'s':''),sm:nv?`<em>${nv} lote${nv>1?'s':''} já vencido${nv>1?'s':''}</em>`:'nenhum lote vencido',k:[['Última contagem',lcT],['Entradas em 30 dias',m30.filter(m=>m.t==='in').length]]}}
   else if(esV==='mov'){const n=t=>m30.filter(m=>m.t===t).length;
     H={g:'#1d3a34,#2E6B5C,#3f8c78',lb:'Movimentações em 30 dias',big:String(m30.length),sm:'tudo o que entrou, saiu, foi perdido ou contado',k:[['Entradas',n('in')],['Saídas e perdas',n('out')+n('loss')]]}}
   else if(esV==='cnt'){const d=invDue(E);
@@ -4422,6 +4426,26 @@ function eVencOf(E,x,dias){if(!(x.q>0))return [];const lim=iso(addD(dias==null?3
   const M=E.mov.filter(m=>m.id===x.id&&(m.t==='in'||m.t==='prod')).sort((a,b)=>b.at-a.at);
   for(const m of M){if(rest<=0)break;const q=Math.min(rest,m.q||0);rest-=q;if(m.val&&q>0&&m.val<=lim)out.push({val:m.val,q})}return out}
 const vencTx=v=>{const d=Math.round((fromIso(v)-fromIso(iso(new Date())))/864e5);return d<0?'venceu':d===0?'vence hoje':d===1?'vence amanhã':'vence em '+d+' dias'};
+/* painel de validade (17/12): lotes que sobram de cada entrada (PEPS) */
+function eLotes(E,x){if(!(x.q>0))return {L:[],sem:0};let rest=x.q;const L=[];let sem=0;
+  const M=E.mov.filter(m=>m.id===x.id&&(m.t==='in'||m.t==='prod')).sort((a,b)=>b.at-a.at);
+  for(const m of M){if(rest<=0)break;const q=Math.min(rest,m.q||0);rest-=q;if(q<=0)continue;if(m.val)L.push({val:m.val,q,at:m.at,f:m.f||'',p:m.p||eP(x)});else sem+=q}
+  if(rest>0)sem+=rest;return {L,sem}}
+let esValP=7;
+function estValV(c,E){const hj=iso(new Date()),lim=iso(addD(esValP)),R=[];let semN=0,comN=0;
+  E.it.forEach(x=>{if(x.arq)return;const o=eLotes(E,x);if(o.L.length)comN++;else if(x.q>0)semN++;o.L.forEach(l=>R.push(Object.assign({x},l)))});
+  R.sort((a,b)=>a.val<b.val?-1:a.val>b.val?1:0);
+  const ve=R.filter(l=>l.val<hj),pr=R.filter(l=>l.val>=hj&&l.val<=lim),dp=R.filter(l=>l.val>lim),vv=A=>A.reduce((a,l)=>a+l.q*l.p,0);
+  const row=l=>{const x=l.x,d=l.val<hj?'zero':l.val<=iso(addD(2))?'low':'ok';return `<div class="evl ${d}"><button type="button" class="evn" data-esop="${esc(x.id)}">${x.foto?`<img class="esth" src="${x.foto}" alt="">`:''}<span><b>${esc(x.n)}</b><small>${eQ(l.q,x.u)} ${esc(uP(l.q,x.u))} · entrou ${dBR(iso(new Date(l.at)))}${l.f?' · '+esc(l.f):''}</small></span></button><span class="evd"><b>${dBR(l.val)}</b><em>${vencTx(l.val)}</em></span>${user.cons?'':`<button type="button" class="btn ghost sm" data-esloss="${esc(x.id)}">Perdi</button>`}</div>`};
+  const bl=(t,A,cl,emp)=>`<div class="panel gan evb ${cl}" style="--d:2"><div class="eschh"><h2>${t}</h2><span class="note">${A.length?A.length+' lote'+(A.length!==1?'s':'')+' · '+brl2(vv(A)):''}</span></div>${A.length?A.map(row).join(''):`<p class="note">${emp}</p>`}</div>`;
+  $('#esB').innerHTML=`<div class="head"><div>${esBack('','Voltar ao estoque')}<h1>Validade</h1><p>Cada entrada com data de validade vira um lote. O que vence primeiro sai primeiro. Se algo venceu, registre a perda.</p></div><div class="esheadb"><button type="button" class="btn" data-esloss>Perdi algo</button></div></div>
+  <div class="esby gan" style="--d:0" role="tablist"><span>Vence em até</span>${[[3,'3 dias'],[7,'7 dias'],[15,'15 dias']].map(([k,t])=>`<button type="button" role="tab" data-esvalp="${k}" aria-selected="${esValP===k}">${t}</button>`).join('')}</div>
+  <div class="esfuk gan" style="--d:1"><div class="bad"><span>Já venceu</span><b>${brl2(vv(ve))}</b><small>${ve.length} lote${ve.length!==1?'s':''}</small></div><div class="mid"><span>Vence em até ${esValP} dias</span><b>${brl2(vv(pr))}</b><small>${pr.length} lote${pr.length!==1?'s':''}</small></div><div class="good"><span>Com validade lançada</span><b>${comN}</b><small>${semN} ite${semN!==1?'ns':'m'} em estoque sem data</small></div></div>
+  ${ve.length?bl('Já venceu',ve,'zero',''):''}
+  ${bl('Vence em até '+esValP+' dias',pr,'low','Nada vencendo nesse prazo.')}
+  ${dp.length?`<details class="panel gan evb" style="--d:3"><summary><b>Depois disso</b> <span class="note">${dp.length} lote${dp.length!==1?'s':''}</span></summary>${dp.map(row).join('')}</details>`:''}
+  ${!R.length?`<div class="panel gan" style="--d:3"><h2>Nenhuma validade lançada ainda</h2><p class="note">Ao dar entrada (nota, pedido recebido ou manual), preencha a validade. A partir daí cada entrada vira um lote aqui.</p></div>`:''}`}
+document.addEventListener('click',e=>{if(location.hash!=='#estoque'||!user||!user.c)return;const f=e.target.closest('[data-esvalp]');if(f){esValP=+f.dataset.esvalp;estoque()}});
 /* perdas em 1 toque */
 let esLs=null;
 function esLossOpen(c,id){esLs={id:id||'',q:'',mot:'',ft:''};esLossDraw(c)}
