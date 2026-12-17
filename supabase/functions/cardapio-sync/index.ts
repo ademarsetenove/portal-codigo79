@@ -75,7 +75,8 @@ async function syncFonte(sb: any, f: Fonte, cap: number) {
       const ja = new Set(falta);
       for (const ifd of [true, false]) {
         if (falta.length >= cap) break;
-        let q = sb.from("vendas").select("pedido_id").eq("cnpj", f.cnpj).eq("loja", f.loja).is("desc_ifood", null).gte("criado_em", ini.toISOString());
+        // 17/12: também os que ainda não têm pagamentos/cliente (colunas novas)
+        let q = sb.from("vendas").select("pedido_id").eq("cnpj", f.cnpj).eq("loja", f.loja).is("pagamentos", null).gte("criado_em", ini.toISOString());
         q = ifd ? q.eq("canal", "ifood") : q.neq("canal", "ifood");
         const { data: sem } = await q.order("criado_em", { ascending: false }).limit(cap - falta.length);
         for (const r of sem || []) { const id = Number(r.pedido_id); if (!ja.has(id)) { ja.add(id); falta.push(id); } }
@@ -93,6 +94,14 @@ async function syncFonte(sb: any, f: Fonte, cap: number) {
           // descontos: sponsorship 'ifood' = o iFood paga (o restaurante recebe esse valor); 'merchant' = a loja paga
           desc_ifood: (d.discounts || []).filter((x: { sponsorship?: string }) => x.sponsorship === "ifood").reduce((a: number, x: { total?: number }) => a + (Number(x.total) || 0), 0),
           desc_loja: (d.discounts || []).filter((x: { sponsorship?: string }) => x.sponsorship !== "ifood").reduce((a: number, x: { total?: number }) => a + (Number(x.total) || 0), 0),
+          // 17/12: formas de pagamento, motivo do cancelamento, cliente, origem e entregador
+          pagamentos: (d.payments || []).map((x: { payment_method?: string; payment_type?: string; total?: number; payment_fee?: number }) => ({ m: x.payment_method || "", t: x.payment_type || "", v: Number(x.total) || 0, tx: Number(x.payment_fee) || 0 })),
+          motivo: d.cancellation_reason || null,
+          cli_id: d.customer?.id ?? null,
+          cli_nome: d.customer?.name ?? null,
+          cli_tel: d.customer?.phone ? String(d.customer.ddi || "") + String(d.customer.phone) : null,
+          origem: d.customer_origin || null,
+          entregador: d.driver_id ?? null,
           itens: (d.items || []).map((x: { name: string; quantity: number; total_price: number }) => ({ n: x.name, q: x.quantity, v: x.total_price })),
           atualizado_em: new Date().toISOString(),
         });
@@ -104,6 +113,15 @@ async function syncFonte(sb: any, f: Fonte, cap: number) {
     }
     const resto = Math.max(0, [...ids.entries()].filter(([id, st]) => have.get(id) !== st).length - cap);
     if (resto > 0) prox = p0; // termina estas páginas antes de seguir
+    // 17/12: avaliações dos últimos 30 dias (uma página por rodada)
+    try {
+      const rv = await get(`/merchant/reviews?start_date=${encodeURIComponent(fmt(new Date(agora.getTime() - 30 * 864e5)))}&end_date=${encodeURIComponent(fmt(agora))}&per_page=100&page=1`);
+      const av = (rv.reviews || []).map((x: { id: number; order_id?: number; customer_id?: number; rating?: number; comment?: string; answers?: unknown; created_at?: string }) => ({
+        cnpj: f.cnpj, loja: f.loja, id: x.id, pedido_id: x.order_id ?? null, cli_id: x.customer_id ?? null,
+        nota: x.rating ?? null, comentario: x.comment || null, respostas: x.answers || null, criado_em: x.created_at || null,
+      }));
+      if (av.length) await sb.from("cw_avaliacoes").upsert(av, { onConflict: "cnpj,loja,id" });
+    } catch (_) { /* avaliações são extra: não param a sincronização */ }
     const { count: semDesc } = await sb.from("vendas").select("pedido_id", { count: "exact", head: true }).eq("cnpj", f.cnpj).eq("loja", f.loja).is("desc_ifood", null);
     const msg = `${rows.length} pedidos lidos${semDesc ? `, ${semDesc} ainda sem os cupons` : ""}${resto ? `, faltam ${resto}` : ""}${prox > 1 ? `, histórico na página ${prox} de ${pages}` : ""}`;
     await f.marca(true, msg, prox);
