@@ -2436,6 +2436,11 @@ body.eqoff [data-invlk],body.eqoff [data-recnew],body.eqoff #invLk{display:none!
 .fbts .fesb{margin-left:0;padding:5px 12px;font-size:12.5px;font-weight:700;background:#2F4156;border-color:#2F4156;color:#fff;box-shadow:0 4px 10px -6px rgba(47,65,86,.7)}
 .fbts .fesb:hover{background:#1F2D3D;border-color:#1F2D3D}
 .fbts .fcvb{background:#2E8B6E;border-color:#2E8B6E;box-shadow:0 4px 10px -6px rgba(46,139,110,.8)}.fbts .fcvb:hover{background:#246F58;border-color:#246F58}
+.imgfo .scanc{max-width:460px}.imgfo-o{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:6px 0 14px}
+.imgfo-o button{display:flex;flex-direction:column;gap:4px;text-align:left;padding:14px;border-radius:14px;border:2px solid var(--line);background:var(--card);cursor:pointer;font:inherit;color:var(--ink)}
+.imgfo-o button small{color:var(--mut);font-size:12.5px;line-height:1.35}.imgfo-o button[aria-checked="true"]{border-color:var(--b1);background:#EEF4F8;box-shadow:0 0 0 3px rgba(86,124,141,.2)}
+.imgfo-bw{display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:12px;background:var(--bg);cursor:pointer}.imgfo-bw input{width:20px;height:20px}
+.imgfo-b{display:flex;justify-content:flex-end;gap:10px;margin-top:16px}
 /* 17/12: No estoque abre os dados da entrada */
 .pvokd>summary{list-style:none;cursor:pointer}.pvokd>summary::-webkit-details-marker{display:none}
 .pvokr{display:flex;align-items:center;gap:10px;align-self:flex-start}.pvokc{font-size:22px;color:var(--mut);transition:transform .2s}.pvokd[open] .pvokc{transform:rotate(90deg)}
@@ -2530,7 +2535,7 @@ span.foto.fxv-ph{cursor:default}
 <main><div class="wrap">
 
 <section class="view" id="v-entrar">
-  <div class="exfoto" aria-hidden="true"><img src="/img/entrada-1.jpg" alt=""><img src="/img/entrada-2.jpg" alt="" loading="lazy"></div>
+  <div class="exfoto" aria-hidden="true"><img src="/img/entrada-1.jpg" alt=""></div>
   <div class="login">
     <div class="exw" aria-label="Acesso exclusivo"><img class="exlg" alt="Código 79" src=""><span class="exey">Comunidade Código 79</span><h2 class="exh">Se você tem o acesso, está no caminho certo.</h2><p class="exp">Esta plataforma não está à venda. Ela é só de quem caminha junto com a gente: donos que decidiram sair do caos e comandar o restaurante como empresários. Seja bem-vindo à comunidade.</p></div>
     <div class="ticket" id="loginCard">
@@ -7205,6 +7210,20 @@ let fMpT=null;document.addEventListener('input',e=>{if(e.target.id!=='fMp'||!use
 document.addEventListener('click',e=>{if(e.target.closest('#fImg')&&user&&user.c){const p0=curRec(user.c);if(p0){const m=$('#fMp');if(m)p0.mp=m.value;fichaImg(user.c,p0,drwMode==='prod')}}});
 const ldImg=async src=>{if(!src)return null;if(src.startsWith('sb:'))src=await mdUrl(src).catch(()=>'');if(!src)return null;return new Promise(r=>{const i=new Image();if(/^https?:/.test(src)&&!src.startsWith(location.origin))i.crossOrigin='anonymous';i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src})};
 function cvWrap(x,t,w){const W=String(t).split(/\s+/),L=[];let l='';W.forEach(p=>{const tt=l?l+' '+p:p;if(x.measureText(tt).width>w&&l){L.push(l);l=p}else l=tt});if(l)L.push(l);return L}
+/* 17/12 (pedido do Ademar): imagens exportadas podem sair no formato de sempre (celular) ou numa folha A4 para imprimir, coloridas ou sem cor */
+let IMGO={a4:false,bw:false};try{IMGO=Object.assign(IMGO,JSON.parse(localStorage.getItem('c79-imgo')||'{}'))}catch(e){}
+function imgFmt(cv){return new Promise(res=>{const d=document.createElement('div');d.className='scano imgfo';
+  d.innerHTML=`<div class="scanc" role="dialog" aria-modal="true" aria-label="Formato da imagem"><h3>Como você quer a imagem?</h3>
+  <div class="imgfo-o" role="radiogroup"><button type="button" role="radio" data-imf="cel" aria-checked="${!IMGO.a4}"><b>Para o celular</b><small>Do jeito de sempre, para mandar no WhatsApp</small></button><button type="button" role="radio" data-imf="a4" aria-checked="${IMGO.a4}"><b>Folha A4</b><small>Para imprimir e deixar na cozinha</small></button></div>
+  <label class="imgfo-bw"><input type="checkbox" data-imbw${IMGO.bw?' checked':''}> <span><b>Sem cor</b> (preto e branco, gasta menos tinta)</span></label>
+  <div class="imgfo-b"><button type="button" class="btn ghost" data-imx>Cancelar</button><button type="button" class="btn" data-imok>Gerar imagem</button></div></div>`;
+  document.body.appendChild(d);const fim=v=>{d.remove();res(v)};
+  d.addEventListener('click',e=>{const t=e.target;const o=t.closest('[data-imf]');if(o){IMGO.a4=o.dataset.imf==='a4';d.querySelectorAll('[data-imf]').forEach(b=>b.setAttribute('aria-checked',b===o));return}
+    if(t===d||t.closest('[data-imx]')){fim(null);return}
+    if(t.closest('[data-imok]')){IMGO.bw=!!d.querySelector('[data-imbw]').checked;try{localStorage.setItem('c79-imgo',JSON.stringify(IMGO))}catch(er){}
+      let out=cv;if(IMGO.a4){const A=document.createElement('canvas');A.width=1654;A.height=2339;const x=A.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,A.width,A.height);const M=90,k=Math.min((A.width-2*M)/cv.width,(A.height-2*M)/cv.height),w=cv.width*k,h=cv.height*k;if(IMGO.bw)x.filter='grayscale(1)';x.drawImage(cv,(A.width-w)/2,M,w,h);out=A}
+      else if(IMGO.bw){const B=document.createElement('canvas');B.width=cv.width;B.height=cv.height;const x=B.getContext('2d');x.filter='grayscale(1)';x.drawImage(cv,0,0);out=B}
+      fim(out)}})})}
 async function fichaImg(c,p,prod){try{await Promise.all(['800 60px Sora','700 30px Sora','500 28px Manrope','700 28px Manrope'].map(f=>document.fonts.load(f)))}catch(e){}
   const NAV='#2F4156',DK='#1F2D3D',BG='#F5EFEB',TL='#567C8D',MUT='#5E6670',W=1080,PAD=64;
   const ing=p.ing.concat(p.embOn&&p.ei?p.ei:[]).filter(g=>g[0]&&g[2]>0).map(g=>{const du=dUn(g);return {n:g[0],q:nf(g[2]/UF[du][1]),u:uN(du)}});
@@ -7240,10 +7259,10 @@ async function fichaImg(c,p,prod){try{await Promise.all(['800 60px Sora','700 30
   const fy=H-hFt;x.fillStyle=NAV;x.fillRect(0,fy,W,hFt);x.fillStyle='#F5EFEB';x.font='700 26px Manrope';x.fillText('Siga a ficha: é ela que garante o mesmo sabor sempre.',PAD,fy+54);
   x.fillStyle='#C8D9E6';x.font='500 20px Manrope';x.fillText('Portal Código 79 · atualizada em '+new Date().toLocaleDateString('pt-BR'),PAD,fy+88);
   const fn=(prod?'producao-':'ficha-')+nrm(p.n).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')+'.png';
-  cv.toBlob(async b=>{if(!b)return;const f=new File([b],fn,{type:'image/png'});
+  {const cv2=await imgFmt(cv);if(!cv2)return;cv2.toBlob(async b=>{if(!b)return;const f=new File([b],fn,{type:'image/png'});
     if(navigator.canShare&&navigator.canShare({files:[f]})&&matchMedia('(pointer:coarse)').matches){try{await navigator.share({files:[f],title:p.n});return}catch(e){if(e&&e.name==='AbortError')return}}
     const d=await getDL();if(d){try{await d.save({filename:fn,data:b});miniOk('Imagem da ficha pronta.');return}catch(e){}}
-    const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=fn;document.body.appendChild(a);a.click();a.remove();miniOk('Imagem da ficha baixada. Mande no grupo da equipe.')},'image/png')}
+    const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=fn;document.body.appendChild(a);a.click();a.remove();miniOk('Imagem da ficha baixada. Mande no grupo da equipe.')},'image/png')}}
 
 /* ===== Ordem de produção em imagem (13/12, pedido do Ademar): quem faz, prazo, receitas e insumos ===== */
 document.addEventListener('change',e=>{const t=e.target;if(!t.matches||!t.matches('#esOq,#esOd,#esOh')||!user||!user.c||!esOpen)return;const E=estS(user.c),O=eOrd(E)[esOpen]=eOrd(E)[esOpen]||{};O.q=$('#esOq').value.trim();O.d=$('#esOd').value;O.h=$('#esOh').value;O.at=Date.now();
@@ -7291,10 +7310,10 @@ async function prodOrdImg(c,x0,p,lot,quem,dz,hz){try{await Promise.all(['800 60p
   const fy=H-hFt;x.fillStyle=NAV;x.fillRect(0,fy,W,hFt);x.fillStyle='#F5EFEB';x.font='700 26px Manrope';x.fillText(fim,PAD,fy+58);
   x.fillStyle='#C8D9E6';x.font='500 20px Manrope';x.fillText('Portal Código 79 · pedido em '+new Date().toLocaleDateString('pt-BR'),PAD,fy+94);
   const fn='producao-'+nrm(x0.n).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')+'.png';
-  cv.toBlob(async b=>{if(!b)return;const f=new File([b],fn,{type:'image/png'});
+  {const cv2=await imgFmt(cv);if(!cv2)return;cv2.toBlob(async b=>{if(!b)return;const f=new File([b],fn,{type:'image/png'});
     if(navigator.canShare&&navigator.canShare({files:[f]})&&matchMedia('(pointer:coarse)').matches){try{await navigator.share({files:[f],title:'Produção: '+x0.n});return}catch(e){if(e&&e.name==='AbortError')return}}
     const d=await getDL();if(d){try{await d.save({filename:fn,data:b});miniOk('Imagem da produção pronta.');return}catch(e){}}
-    const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=fn;document.body.appendChild(a);a.click();a.remove();miniOk('Imagem baixada. Mande para '+quem.split(' ')[0]+' no WhatsApp.')},'image/png')}
+    const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=fn;document.body.appendChild(a);a.click();a.remove();miniOk('Imagem baixada. Mande para '+quem.split(' ')[0]+' no WhatsApp.')},'image/png')}}
 
 const embNo=/bobina|luva|touca|papel toalha|saco de lixo|saco troco|grampo|g[áa]s|pl[áa]stico filme|detergente|esponja/i,embRk=n=>/sacola|saco deliv|saco kraft|^saco/i.test(n)?0:/embrulha|papel manteiga|papel/i.test(n)?1:/caixa|marmita|bandeja/i.test(n)?2:/copo/i.test(n)?3:/tampa/i.test(n)?4:/pote|potinho/i.test(n)?5:6;
 const embNm=n=>String(n).replace(/\s*-?\s*pacote com \d+\s*(und|un|unid)\.?/i,'').replace(/\[\s*\]/g,'').replace(/[\[\]]/g,'').replace(/\s+/g,' ').trim();
@@ -8291,8 +8310,8 @@ async function resImg(c){try{await Promise.all(['800 52px Sora','700 30px Sora',
   if(NL.length){y+=14;x.fillStyle='#fff';x.beginPath();x.roundRect(PAD,y,W-PAD*2,NL.length*36+50,20);x.fill();x.fillStyle=TL;x.fillRect(PAD,y,6,NL.length*36+50);x.fillStyle=DK;x.font='500 26px Manrope';let yy=y+42;NL.forEach(t=>{x.fillText(t,PAD+24,yy);yy+=36});y+=NL.length*36+80}
   const fy=H-110;x.fillStyle=NAV;x.fillRect(0,fy,W,110);x.fillStyle=BG;x.font='700 26px Manrope';x.fillText('Não existe CNPJ forte com CPF fraco.',PAD,fy+50);x.fillStyle='#C8D9E6';x.font='500 20px Manrope';x.fillText('Portal Código 79 · seu consultor',PAD,fy+84);
   const fn='resumo-'+nrm(c.nome).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')+'.png';
-  cv.toBlob(async b=>{if(!b)return;const f=new File([b],fn,{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]})&&matchMedia('(pointer:coarse)').matches){try{await navigator.share({files:[f],title:'Resumo '+c.nome});return}catch(e){if(e&&e.name==='AbortError')return}}
-    const d=await getDL();if(d){try{await d.save({filename:fn,data:b});miniOk('Imagem do resumo pronta.');return}catch(e){}}const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=fn;document.body.appendChild(a);a.click();a.remove();miniOk('Imagem do resumo baixada. É só mandar para o cliente.')},'image/png')}
+  {const cv2=await imgFmt(cv);if(!cv2)return;cv2.toBlob(async b=>{if(!b)return;const f=new File([b],fn,{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]})&&matchMedia('(pointer:coarse)').matches){try{await navigator.share({files:[f],title:'Resumo '+c.nome});return}catch(e){if(e&&e.name==='AbortError')return}}
+    const d=await getDL();if(d){try{await d.save({filename:fn,data:b});miniOk('Imagem do resumo pronta.');return}catch(e){}}const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=fn;document.body.appendChild(a);a.click();a.remove();miniOk('Imagem do resumo baixada. É só mandar para o cliente.')},'image/png')}}
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-resgo],[data-resx],[data-resimg],[data-reswa]');if(!t)return;const c=CLIENTES[curCli];if(!c)return;e.preventDefault();e.stopPropagation();
   if(t.dataset.resgo!=null){resOn=true;cliDrw();resLoad(c);$('#bDrw .drw-p')?.scrollTo(0,0);return}if(t.dataset.resx!=null){resOn=false;cliDrw();return}
   if(t.dataset.resimg!=null){resImg(c);return}if(t.dataset.reswa!=null){const tel=String(c.tel||c.whats||'').replace(/\D/g,'');window.open(`https://wa.me/${tel?(tel.length<=11?'55'+tel:tel):''}?text=${encodeURIComponent(resTxt(c))}`,'_blank');return}},true);
@@ -10616,7 +10635,7 @@ document.addEventListener('click',e=>{const t=e.target;
 addEventListener('keydown',e=>{if(e.key==='Escape'&&document.querySelector('.camo'))camClose()});
 addEventListener('hashchange',()=>{if(document.querySelector('.camo'))camClose()});
 /* aviso de versão nova: compara com /version.json (sem cache) */
-const C79_BUILD='20261217053548';
+const C79_BUILD='20261217053729';
 async function verCheck(){if(!REAL)return;try{const r=await fetch('/version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();if(j&&j.b&&String(j.b)>C79_BUILD&&!document.querySelector('.verbar')){document.body.insertAdjacentHTML('beforeend','<div class="verbar" role="status"><span>Tem uma versão nova do portal</span><button type="button" data-verup>Atualizar agora</button></div>')}}catch(e){}}
 document.addEventListener('click',async e=>{if(!e.target.closest('[data-verup]'))return;try{if(navigator.serviceWorker){const R=await navigator.serviceWorker.getRegistrations();await Promise.all(R.map(x=>x.update().catch(()=>{})))}if(window.caches){const K=await caches.keys();await Promise.all(K.map(k=>caches.delete(k)))}}catch(er){}location.reload()});
 setTimeout(verCheck,4000);setInterval(verCheck,5*60*1000);addEventListener('focus',()=>verCheck());
