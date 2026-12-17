@@ -2816,6 +2816,27 @@ span.foto.fxv-ph{cursor:default}
 @keyframes rcvGlow{0%,100%{box-shadow:0 10px 30px -18px rgba(16,26,38,.6),0 0 0 0 rgba(214,198,162,0)}50%{box-shadow:0 10px 30px -18px rgba(16,26,38,.6),0 0 0 5px rgba(214,198,162,.28)}}
 @media(prefers-reduced-motion:reduce){.panel.pvrcvi{animation:none}}
 @media(max-width:600px){.panel.pvrcvi{grid-template-columns:auto minmax(0,1fr)}.pvrcvi .btn{grid-column:1/-1}}
+
+/* 17/12, pedido do Ademar: Faturamento mais bonito e chamativo (identidade do Parabéns: escuro, dourado) */
+#v-faturamento .ftk{background:radial-gradient(60% 90% at 100% 0%,rgba(86,124,141,.55),transparent 70%),linear-gradient(135deg,#16222f,#1f2d3d 50%,#2b4155);border-radius:22px;padding:18px;gap:12px;box-shadow:0 26px 50px -30px rgba(16,26,38,.8);border:1px solid rgba(214,198,162,.3)}
+#v-faturamento .ftk>div{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:14px 16px}
+#v-faturamento .ftk span{color:#c8d9e6;font-weight:600;letter-spacing:.01em}
+#v-faturamento .ftk b{color:#fff;font-size:clamp(20px,2.4vw,28px)}
+#v-faturamento .ftk small{color:#9fb6c6}
+#v-faturamento .ftk>div:first-child{background:linear-gradient(135deg,rgba(214,198,162,.22),rgba(214,198,162,.06));border-color:rgba(214,198,162,.45)}
+#v-faturamento .ftk>div:first-child b{color:#D6C6A2;font-size:clamp(24px,3vw,34px)}
+#v-faturamento .ftk em.ok{color:#7fd3b4}#v-faturamento .ftk em.bad{color:#f29b8c}
+#v-faturamento .panel h2{position:relative;padding-left:12px}
+#v-faturamento .panel h2::before{content:"";position:absolute;left:0;top:.2em;bottom:.2em;width:4px;border-radius:4px;background:linear-gradient(#D6C6A2,#C9A86A)}
+#v-faturamento .ftb .a{background:linear-gradient(180deg,#6f9bb0,#2b4155);border-radius:6px 6px 2px 2px}
+#v-faturamento .ftb.hoje .a{background:linear-gradient(180deg,#E3D3AC,#C9A86A)}
+#v-faturamento .ftb .p{background:#ece4da;border-radius:6px 6px 2px 2px}
+#v-faturamento .ftlg.a{background:#4f7c92}
+#v-faturamento .fthr span{background:linear-gradient(180deg,#6f9bb0,#2b4155);border-radius:6px 6px 2px 2px}
+#v-faturamento .fthr .pk span{background:linear-gradient(180deg,#E3D3AC,#C9A86A);box-shadow:0 0 0 3px rgba(214,198,162,.25)}
+#v-faturamento .fthr .pk small{color:#9a7b3c;font-weight:800}
+#v-faturamento .ftcwr>i,#v-faturamento .ftcwr .dot{box-shadow:0 0 0 3px rgba(86,124,141,.15)}
+@media(max-width:700px){#v-faturamento .ftk{padding:12px;gap:8px}#v-faturamento .ftk>div:first-child{grid-column:1/-1}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -4562,7 +4583,7 @@ function faturamento(){const c=user.c,b=$('#v-faturamento');if(!b)return;ftLoad(
    <div class="ftbars" role="img" aria-label="Vendas por dia do mês">${Array.from({length:dim},(_,i)=>{const a=vr.C[i]||0,p=vr.P[i]||0;return `<div class="ftb${i+1===dN?' hoje':''}" title="Dia ${i+1}: ${brl(a)}${p?' · mês passado '+brl(p):''}"><span class="p" style="height:${p/mxD*100}%"></span><span class="a" style="height:${a/mxD*100}%"></span><small>${(i+1)%5===0||i===0?i+1:''}</small></div>`}).join('')}</div></div>
   <div class="ftg2"><div class="panel gan" style="--d:3"><h2>Por canal</h2>${(vr.ch||[]).filter(x=>x.v).sort((a,b)=>b.v-a.v).map(x=>`<div class="ljbr"><span class="k">${esc(x.n)}</span><span class="tr"><span class="fl" style="width:${fatM?x.v/fatM*100:0}%"></span></span><span class="v">${brl(x.v)}<small>${nf(x.ped)} ped · ${brl2(x.tk)}</small></span></div>`).join('')||'<p class="note">Sem vendas ainda.</p>'}</div>
    <div class="panel gan" style="--d:3"><h2>Por loja</h2>${Lj.length>1||ftCwList(c).length>1?Lj.map(([k,o])=>`<div class="ljbr"><span class="k">${esc(ftLojaNm(c,k))}</span><span class="tr"><span class="fl" style="width:${fatM?o.v/fatM*100:0}%"></span></span><span class="v">${brl(o.v)}<small>${pct(fatM?o.v/fatM*100:0)} · ${nf(o.ped)} ped</small></span></div>`).join('')+`<div class="ljtot"><span>Somando as lojas</span><b>${brl(fatM)}</b></div>`:`<p class="note">Tem dark kitchen ou outra marca? Conecte o Cardápio Web de cada uma aqui em cima e o faturamento aparece separado e somado.</p>${ftAdd?'':'<button type="button" class="btn ghost sm" data-ftadd>+ Conectar outra loja</button>'}`}</div></div>
-  ${cwVendasH(c)}<div class="panel gan" style="--d:4"><h2>Horários que mais vendem</h2><div class="fthr">${D.hr.map((v,i)=>({v,i})).filter(x=>x.i>=10||x.v>0).map(x=>`<div title="${x.i}h: ${brl(x.v)}"><span style="height:${x.v/Math.max(1,...D.hr)*100}%"></span><small>${x.i}h</small></div>`).join('')}</div></div>
+  ${cwVendasH(c)}<div class="panel gan" style="--d:4"><h2>Horários que mais vendem</h2><div class="fthr">${D.hr.map((v,i)=>({v,i})).filter(x=>x.i>=10||x.v>0).map(x=>`<div title="${x.i}h: ${brl(x.v)}"${x.v>0&&x.v===Math.max(...D.hr)?' class="pk"':''}><span style="height:${x.v/Math.max(1,...D.hr)*100}%"></span><small>${x.i}h</small></div>`).join('')}</div></div>
   ${MK.length>1?`<div class="panel gan" style="--d:5"><h2>Mês a mês</h2><div class="ftm">${MK.map(k=>`<div title="${k}: ${brl(meses[k])}"><b>${brl(meses[k]).replace('R$ ','')}</b><span style="height:${meses[k]/mxM*100}%"></span><small>${mesN[+k.slice(5)-1]}</small></div>`).join('')}</div><p class="note">O Cardápio Web entrega o histórico a partir do mês passado. Os meses seguintes vão aparecendo aqui.</p></div>`:''}`;
   b.innerHTML=h}
 document.addEventListener('click',async e=>{if(!user||!user.c||location.hash!=='#faturamento')return;const c=user.c,t=e.target;
