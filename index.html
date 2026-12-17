@@ -2550,7 +2550,7 @@ html:has(.drw:not([hidden])) .titob{display:none!important}main{padding-bottom:9
 .dcbx.dcd{background:linear-gradient(135deg,#1f2d3d,#2b4155 60%,#567c8d);color:#fff;text-align:center;border:1px solid rgba(214,198,162,.35);box-shadow:0 30px 80px rgba(0,0,0,.35);padding:28px 24px 20px}
 .dcbx.dcd::before{display:none}
 /* 17/12, pedido do Ademar: fecha o Início com uma mensagem dele para a comunidade */
-.ademsg{display:flex;gap:18px;align-items:center;margin:18px 0 6px;padding:20px 22px;border-radius:18px;background:linear-gradient(135deg,#1f2d3d,#2b4155 60%,#567c8d);color:#fff;border:1px solid rgba(214,198,162,.35);box-shadow:0 14px 40px rgba(31,45,61,.18)}.ademsg[hidden]{display:none}.ademsg.ademtop{margin:6px 0 18px}.ademsg.ademtop img{width:88px;height:88px}.ademsg img{flex:none;width:76px;height:76px;border-radius:50%;object-fit:cover;border:3px solid #D6C6A2}.ademsg .amk{display:block;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#D6C6A2}.ademsg p{margin:6px 0 6px;font-size:16px;line-height:1.5;color:#F5EFEB}.ademsg p b{color:#fff}.ademsg small{font-family:Sora,sans-serif;font-weight:700;color:#D6C6A2;font-size:13.5px}@media(max-width:560px){.ademsg{flex-direction:column;text-align:center;padding:20px 18px}}
+.ademsg{display:flex;gap:18px;align-items:center;margin:18px 0 6px;padding:20px 22px;border-radius:18px;background:linear-gradient(135deg,#1f2d3d,#2b4155 60%,#567c8d);color:#fff;border:1px solid rgba(214,198,162,.35);box-shadow:0 14px 40px rgba(31,45,61,.18)}.ademsg[hidden]{display:none}.fxvimg{display:flex;justify-content:flex-end;margin:10px 0 12px}.fxvimg .btn{display:inline-flex;align-items:center;gap:8px}.fxvimg svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2}.imgsh .scanc{max-height:92vh;overflow:auto}.imgsh img{display:block;width:100%;height:auto;border-radius:10px;border:1px solid var(--line);margin:10px 0;-webkit-touch-callout:default}.ademsg.ademtop{margin:6px 0 18px}.ademsg.ademtop img{width:88px;height:88px}.ademsg img{flex:none;width:76px;height:76px;border-radius:50%;object-fit:cover;border:3px solid #D6C6A2}.ademsg .amk{display:block;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#D6C6A2}.ademsg p{margin:6px 0 6px;font-size:16px;line-height:1.5;color:#F5EFEB}.ademsg p b{color:#fff}.ademsg small{font-family:Sora,sans-serif;font-weight:700;color:#D6C6A2;font-size:13.5px}@media(max-width:560px){.ademsg{flex-direction:column;text-align:center;padding:20px 18px}}
 .dcbx.dcd .dcft{width:84px;height:84px;margin:0 auto 12px;border-radius:50%;overflow:hidden;border:3px solid #D6C6A2;box-shadow:0 8px 24px rgba(0,0,0,.35);animation:pop .6s cubic-bezier(.2,.9,.3,1.2) both}
 .dcbx.dcd .dcft img{width:100%;height:100%;object-fit:cover;display:block}
 .dcbx.dcd .dch{margin:0 0 2px;font:800 clamp(22px,4vw,28px)/1.15 Sora,sans-serif;color:#D6C6A2}
@@ -8116,12 +8116,19 @@ function fEsSave(c,id){const E=estS(c),x=E.it.find(y=>y.id===id);if(!x)return fa
 const FCN={salao:'Salão',delivery:'Delivery próprio',mkt:'Marketplace'},FCNS=['salao','delivery','mkt'];
 /* ===== Imagem da ficha para a equipe (sem custos) ===== */
 let fMpT=null;document.addEventListener('input',e=>{if(e.target.id!=='fMp'||!user||!user.c)return;const p0=curRec(user.c);if(!p0)return;p0.mp=e.target.value;clearTimeout(fMpT);fMpT=setTimeout(()=>save(user.c),600)});
-document.addEventListener('click',e=>{if(e.target.closest('#fImg')&&user&&user.c){const p0=curRec(user.c);if(p0){const m=$('#fMp');if(m)p0.mp=m.value;fichaImg(user.c,p0,drwMode==='prod')}}});
+document.addEventListener('click',e=>{if(e.target.closest('#fImg,[data-fximg]')&&user&&user.c){const p0=curRec(user.c);if(p0){const m=$('#fMp');if(m)p0.mp=m.value;fichaImg(user.c,p0,drwMode==='prod')}}});
 const ldImg=async src=>{if(!src)return null;if(src.startsWith('sb:'))src=await mdUrl(src).catch(()=>'');if(!src)return null;return new Promise(r=>{const i=new Image();if(/^https?:/.test(src)&&!src.startsWith(location.origin))i.crossOrigin='anonymous';i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src})};
 function cvWrap(x,t,w){const W=String(t).split(/\s+/),L=[];let l='';W.forEach(p=>{const tt=l?l+' '+p:p;if(x.measureText(tt).width>w&&l){L.push(l);l=p}else l=tt});if(l)L.push(l);return L}
 /* 17/12 (pedido do Ademar): imagens exportadas podem sair no formato de sempre (celular) ou numa folha A4 para imprimir, coloridas ou sem cor */
 let IMGO={a4:false,bw:false};try{IMGO=Object.assign(IMGO,JSON.parse(localStorage.getItem('c79-imgo')||'{}'))}catch(e){}
-function imgFmt(cv){return new Promise(res=>{const d=document.createElement('div');d.className='scano imgfo';
+/* 17/12, bug do Ademar no iPhone: o compartilhar do iOS só abre dentro do toque. Antes ele vinha depois do toBlob (fora do toque) e falhava calado.
+   Agora, no celular, a imagem sai na hora do toque em "Gerar imagem"; se o celular não deixar compartilhar, mostra a imagem para tocar e segurar. */
+function imgB64(u){const b=atob(u.split(',')[1]),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return new Blob([a],{type:'image/png'})}
+function imgShow(u,fn){const d=document.createElement('div');d.className='scano imgsh';d.innerHTML=`<div class="scanc" role="dialog" aria-modal="true" aria-label="Imagem pronta"><h3>Imagem pronta</h3><p class="note">Toque e segure na imagem para salvar ou mandar no WhatsApp.</p><img src="${u}" alt="Imagem pronta"><div class="imgfo-b"><a class="btn ghost" href="${u}" download="${esc(fn||'imagem.png')}">Baixar</a><button type="button" class="btn" data-imshx>Fechar</button></div></div>`;document.body.appendChild(d);d.addEventListener('click',e=>{if(e.target===d||e.target.closest('[data-imshx]'))d.remove()})}
+function imgNow(cv,D){if(!matchMedia('(pointer:coarse)').matches)return false;let u='';try{u=cv.toDataURL('image/png')}catch(e){return false}const f=new File([imgB64(u)],D.fn,{type:'image/png'});
+  if(navigator.share&&navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f],title:D.title||''}).catch(e=>{if(e&&e.name==='AbortError')return;imgShow(u,D.fn)});return true}
+  imgShow(u,D.fn);return true}
+function imgFmt(cv,D){return new Promise(res=>{const d=document.createElement('div');d.className='scano imgfo';
   d.innerHTML=`<div class="scanc" role="dialog" aria-modal="true" aria-label="Formato da imagem"><h3>Como você quer a imagem?</h3>
   <div class="imgfo-o" role="radiogroup"><button type="button" role="radio" data-imf="cel" aria-checked="${!IMGO.a4}"><b>Para o celular</b><small>Do jeito de sempre, para mandar no WhatsApp</small></button><button type="button" role="radio" data-imf="a4" aria-checked="${IMGO.a4}"><b>Folha A4</b><small>Para imprimir e deixar na cozinha</small></button></div>
   <label class="imgfo-bw"><input type="checkbox" data-imbw${IMGO.bw?' checked':''}> <span><b>Sem cor</b> (preto e branco, gasta menos tinta)</span></label>
@@ -8132,7 +8139,7 @@ function imgFmt(cv){return new Promise(res=>{const d=document.createElement('div
     if(t.closest('[data-imok]')){IMGO.bw=!!d.querySelector('[data-imbw]').checked;try{localStorage.setItem('c79-imgo',JSON.stringify(IMGO))}catch(er){}
       let out=cv;if(IMGO.a4){const A=document.createElement('canvas');A.width=1654;A.height=2339;const x=A.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,A.width,A.height);const M=90,k=Math.min((A.width-2*M)/cv.width,(A.height-2*M)/cv.height),w=cv.width*k,h=cv.height*k;if(IMGO.bw)x.filter='grayscale(1)';x.drawImage(cv,(A.width-w)/2,M,w,h);out=A}
       else if(IMGO.bw){const B=document.createElement('canvas');B.width=cv.width;B.height=cv.height;const x=B.getContext('2d');x.filter='grayscale(1)';x.drawImage(cv,0,0);out=B}
-      fim(out)}})})}
+      if(D&&imgNow(out,D)){fim(null);return}fim(out)}})})}
 async function fichaImg(c,p,prod){try{await Promise.all(['800 60px Sora','700 30px Sora','500 28px Manrope','700 28px Manrope'].map(f=>document.fonts.load(f)))}catch(e){}
   const NAV='#2F4156',DK='#1F2D3D',BG='#F5EFEB',TL='#567C8D',MUT='#5E6670',W=1080,PAD=64;
   const ing=p.ing.concat(p.embOn&&p.ei?p.ei:[]).filter(g=>g[0]&&g[2]>0).map(g=>{const du=dUn(g);return {n:g[0],q:nf(g[2]/UF[du][1]),u:uN(du)}});
@@ -8168,7 +8175,7 @@ async function fichaImg(c,p,prod){try{await Promise.all(['800 60px Sora','700 30
   const fy=H-hFt;x.fillStyle=NAV;x.fillRect(0,fy,W,hFt);x.fillStyle='#F5EFEB';x.font='700 26px Manrope';x.fillText('Siga a ficha: é ela que garante o mesmo sabor sempre.',PAD,fy+54);
   x.fillStyle='#C8D9E6';x.font='500 20px Manrope';x.fillText('Portal Código 79 · atualizada em '+new Date().toLocaleDateString('pt-BR'),PAD,fy+88);
   const fn=(prod?'producao-':'ficha-')+nrm(p.n).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')+'.png';
-  {const cv2=await imgFmt(cv);if(!cv2)return;cv2.toBlob(async b=>{if(!b)return;const f=new File([b],fn,{type:'image/png'});
+  {const cv2=await imgFmt(cv,{fn,title:p.n});if(!cv2)return;cv2.toBlob(async b=>{if(!b)return;const f=new File([b],fn,{type:'image/png'});
     if(navigator.canShare&&navigator.canShare({files:[f]})&&matchMedia('(pointer:coarse)').matches){try{await navigator.share({files:[f],title:p.n});return}catch(e){if(e&&e.name==='AbortError')return}}
     const d=await getDL();if(d){try{await d.save({filename:fn,data:b});miniOk('Imagem da ficha pronta.');return}catch(e){}}
     const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=fn;document.body.appendChild(a);a.click();a.remove();miniOk('Imagem da ficha baixada. Mande no grupo da equipe.')},'image/png')}}
@@ -8219,7 +8226,7 @@ async function prodOrdImg(c,x0,p,lot,quem,dz,hz){try{await Promise.all(['800 60p
   const fy=H-hFt;x.fillStyle=NAV;x.fillRect(0,fy,W,hFt);x.fillStyle='#F5EFEB';x.font='700 26px Manrope';x.fillText(fim,PAD,fy+58);
   x.fillStyle='#C8D9E6';x.font='500 20px Manrope';x.fillText('Portal Código 79 · pedido em '+new Date().toLocaleDateString('pt-BR'),PAD,fy+94);
   const fn='producao-'+nrm(x0.n).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')+'.png';
-  {const cv2=await imgFmt(cv);if(!cv2)return;cv2.toBlob(async b=>{if(!b)return;const f=new File([b],fn,{type:'image/png'});
+  {const cv2=await imgFmt(cv,{fn,title:'Produção: '+x0.n});if(!cv2)return;cv2.toBlob(async b=>{if(!b)return;const f=new File([b],fn,{type:'image/png'});
     if(navigator.canShare&&navigator.canShare({files:[f]})&&matchMedia('(pointer:coarse)').matches){try{await navigator.share({files:[f],title:'Produção: '+x0.n});return}catch(e){if(e&&e.name==='AbortError')return}}
     const d=await getDL();if(d){try{await d.save({filename:fn,data:b});miniOk('Imagem da produção pronta.');return}catch(e){}}
     const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=fn;document.body.appendChild(a);a.click();a.remove();miniOk('Imagem baixada. Mande para '+quem.split(' ')[0]+' no WhatsApp.')},'image/png')}}
@@ -8309,7 +8316,7 @@ function prVis(c,k){const s=st(c),r=prCalc(c,k),fo=n=>{if(!n)return '';if(n.star
   return fxTop(`Promoção · ${ativa?'até '+dBR(k.ate):'encerrada'}`,k.brinde?`${k.alvo} + ${k.brinde} de graça`:k.alvo,r&&r.m1>0&&r.cm<=48.5,r?(r.m1<=0?'Esta promoção dá prejuízo':`Você ganha ${brl2(r.m1)} por venda`):'',r?[[k.brinde?'Valor normal':'Preço normal',brl2(r.p0)],['Na promoção',brl2(r.pp)],['CMV',pct(r.cm),r.cm<=s.meta?'up':'down']]:[],fxPh(fo(k.alvo),''))
    +`<div class="fxv-sec"><h3>Na promoção</h3><div class="fxv-ig">${T}</div>${r&&r.x>1.01&&r.m1>0?`<p class="note fxv-nt">Para lucrar o mesmo de antes, precisa vender ${nf(+r.x.toFixed(1))}× mais: se vendia 10, precisa vender ${Math.ceil(10*r.x)}.</p>`:''}</div>`}
 function fxWrap(c,p0,prod){const ed=$('#fEdit');if(!ed||!p0)return;const vz=!(p0.ing||[]).some(g=>g[0]),op=fxEdO!=null?fxEdO:vz;
-  ed.innerHTML=fxVisH(c,p0,prod)+`<details class="fxed"${op?' open':''}><summary>Editar ficha <span>insumos, quantidades, preço e preparo</span></summary><div class="fxed-b">${ed.innerHTML}</div></details>`;
+  ed.innerHTML=fxVisH(c,p0,prod)+`<div class="fxvimg"><button type="button" class="btn fimgb" data-fximg><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 16l5-5 4 4 3-3 6 6M15 9h.01"/></svg>Imagem para a equipe</button></div><details class="fxed"${op?' open':''}><summary>Editar ficha <span>insumos, quantidades, preço e preparo</span></summary><div class="fxed-b">${ed.innerHTML}</div></details>`;
   ed.querySelector('.fxed').addEventListener('toggle',ev=>{fxEdO=ev.target.open})}
 document.addEventListener('change',e=>{const t=e.target;if(t.matches&&t.matches('[data-fljs]')){fLj=t.value;fichas()}else if(t.matches&&t.matches('[data-fcns]')){fCnF=t.value;fichas()}});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-mcn]');if(!b)return;const k=b.dataset.mcn;fFil=fFil===k?'todos':k;fichas()});
@@ -9456,7 +9463,7 @@ async function resImg(c){try{await Promise.all(['800 52px Sora','700 30px Sora',
   if(NL.length){y+=14;x.fillStyle='#fff';x.beginPath();x.roundRect(PAD,y,W-PAD*2,NL.length*36+50,20);x.fill();x.fillStyle=TL;x.fillRect(PAD,y,6,NL.length*36+50);x.fillStyle=DK;x.font='500 26px Manrope';let yy=y+42;NL.forEach(t=>{x.fillText(t,PAD+24,yy);yy+=36});y+=NL.length*36+80}
   const fy=H-110;x.fillStyle=NAV;x.fillRect(0,fy,W,110);x.fillStyle=BG;x.font='700 26px Manrope';x.fillText('Não existe CNPJ forte com CPF fraco.',PAD,fy+50);x.fillStyle='#C8D9E6';x.font='500 20px Manrope';x.fillText('Portal Código 79 · seu consultor',PAD,fy+84);
   const fn='resumo-'+nrm(c.nome).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')+'.png';
-  {const cv2=await imgFmt(cv);if(!cv2)return;cv2.toBlob(async b=>{if(!b)return;const f=new File([b],fn,{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]})&&matchMedia('(pointer:coarse)').matches){try{await navigator.share({files:[f],title:'Resumo '+c.nome});return}catch(e){if(e&&e.name==='AbortError')return}}
+  {const cv2=await imgFmt(cv,{fn,title:'Resumo '+c.nome});if(!cv2)return;cv2.toBlob(async b=>{if(!b)return;const f=new File([b],fn,{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]})&&matchMedia('(pointer:coarse)').matches){try{await navigator.share({files:[f],title:'Resumo '+c.nome});return}catch(e){if(e&&e.name==='AbortError')return}}
     const d=await getDL();if(d){try{await d.save({filename:fn,data:b});miniOk('Imagem do resumo pronta.');return}catch(e){}}const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=fn;document.body.appendChild(a);a.click();a.remove();miniOk('Imagem do resumo baixada. É só mandar para o cliente.')},'image/png')}}
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-resgo],[data-resx],[data-resimg],[data-reswa]');if(!t)return;const c=CLIENTES[curCli];if(!c)return;e.preventDefault();e.stopPropagation();
   if(t.dataset.resgo!=null){resOn=true;cliDrw();resLoad(c);$('#bDrw .drw-p')?.scrollTo(0,0);return}if(t.dataset.resx!=null){resOn=false;cliDrw();return}
@@ -12093,7 +12100,7 @@ document.addEventListener('click',e=>{const t=e.target;
 addEventListener('keydown',e=>{if(e.key==='Escape'&&document.querySelector('.camo'))camClose()});
 addEventListener('hashchange',()=>{if(document.querySelector('.camo'))camClose()});
 /* aviso de versão nova: compara com /version.json (sem cache) */
-const C79_BUILD='20261217193541';
+const C79_BUILD='20261217224026';
 /* 17/12: no iPad (app na tela inicial) a página fica viva por dias e o focus não dispara. Ao abrir ou voltar para o portal, se tem versão nova e a pessoa não está digitando, atualiza sozinho. */
 const verBusy=()=>{const a=document.activeElement;return !!(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&a.value)||!!document.querySelector('dialog[open],.camo')};
 async function verUp(){try{if(navigator.serviceWorker){const R=await navigator.serviceWorker.getRegistrations();await Promise.all(R.map(x=>x.update().catch(()=>{})))}if(window.caches){const K=await caches.keys();await Promise.all(K.map(k=>caches.delete(k)))}}catch(er){}location.reload()}
