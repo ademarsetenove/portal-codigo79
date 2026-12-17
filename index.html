@@ -2369,7 +2369,7 @@ i.crit{font-style:normal;font-size:11px;font-weight:600;background:#fbe3df;color
 .fzcf{display:flex;flex-wrap:wrap;gap:8px}.fzcf input,.fzcf select{font:inherit;padding:9px 10px;border:1px solid var(--line);border-radius:10px;flex:1;min-width:140px}
 .fzcg h3{margin:0 0 6px;font-size:15px}.fzcr{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}.fzcr>div{flex:1;min-width:150px}.fzcr b{display:block}.fzcr small{color:var(--mut);font-size:12.5px}.fzcr select{width:auto;max-width:180px;font:inherit;font-size:13px;padding:6px;border:1px solid var(--line);border-radius:8px}
 .fzmod .cvbox{max-width:500px}.fzvl{display:block;font-size:13px;color:var(--mut);margin:6px 0 12px}.fzvl span{display:flex;align-items:center;gap:6px;border:2px solid var(--b3);border-radius:14px;padding:6px 14px;margin-top:4px}.fzvl i{font-style:normal;font:600 20px Sora,sans-serif;color:var(--mut)}.fzvl input{border:0;outline:0;font:700 30px Sora,sans-serif;width:100%;color:var(--ink);background:none}
-.fzlb{display:block;font-size:13px;color:var(--mut);margin:10px 0 5px}.fzcats{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}.fzcats button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 12px;font:inherit;font-size:13.5px;cursor:pointer}.fzcats button[aria-pressed="true"]{background:var(--b1);color:#fff;border-color:var(--b1)}
+.fzlb{display:block;font-size:13px;color:var(--mut);margin:10px 0 5px}.fzcats{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}.fzcats button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 12px;font:inherit;font-size:13.5px;cursor:pointer}.fzcats button[aria-pressed="true"]{background:var(--b1);color:#fff;border-color:var(--b1)}.fzfix{gap:8px}.fzcats .fzcm{font-weight:600;font-size:14.5px;padding:9px 16px;border:1.5px solid var(--b1);color:var(--b1)}.fzcats .fzcm.cmv{background:#e8f4f2;border-color:#2a8c80;color:#1e6b62}.fzcats .fzcm[aria-pressed="true"]{background:var(--b1);color:#fff;border-color:var(--b1)}
 .fzmod select,.fzmod input[type=date],#fzDi{width:100%;font:inherit;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:#fff}
 .fztp{font-size:12.5px;color:var(--mut);margin:6px 0 0}
 .fzpg{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:12px}.fzpg button{border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px;font:inherit;cursor:pointer}.fzpg button[aria-pressed="true"]{background:#e4edf3;border-color:var(--b2);font-weight:600}
@@ -8257,8 +8257,10 @@ const FZG=[['Pessoal','f',['Salários','Pró-labore','Encargos (INSS, FGTS)','Va
  ['Veículos e deslocamento','v',['Combustível','Manutenção do veículo','Estacionamento e pedágio']],
  ['Marketing','v',['Tráfego pago','Agência ou social media','Brindes e ações']],
  ['Limpeza e uniformes','v',['Material de limpeza','Uniformes']],
- ['Fora do resultado','x',['Empréstimos (parcela)','Investimentos (equipamento, reforma)','Retirada dos sócios']],
- ['Insumos (vão para o CMV)','c',['Fornecedores de insumos']]];
+ ['Fora do resultado','x',['Dívidas antigas','Empréstimos (parcela)','Investimentos (equipamento, reforma)','Retirada dos sócios']],
+ ['Insumos (vão para o CMV)','c',['Compras (CMV)']]];
+/* 17/12, pedido do Ademar: Compras (CMV) e Dívidas antigas sempre no topo do "Lancei um gasto" */
+const FZFIX=['Compras (CMV)','Dívidas antigas'];
 const FZT={f:'Fixo',v:'Variável',x:'Fora do resultado',c:'Vai para o CMV'};
 const FZK=[[/energ|enel|cemig|coelba|neoenergia|cosern|celpe|equatorial|light s|copel|cpfl|eletropaulo|energisa/,'Energia'],[/cagepa|sabesp|cagece|compesa|embasa|caern|saneag|copasa|deso|agua|saneamento/,'Água'],[/ultragaz|liquigas|supergasbras|copergas|nacional gas|\bgas\b|botij/,'Gás'],
  [/vivo|claro|\btim\b|\boi\b|internet|telefon|fibra|brisanet/,'Internet e telefone'],[/aluguel|imobili/,'Aluguel'],[/condomin/,'Condomínio'],[/iptu/,'IPTU'],[/contab|contador/,'Contador'],[/\bdas\b|simples nac|pgdas/,'Simples Nacional (DAS)'],[/darf|receita fed|icms|iss\b|sefaz|dae\b/,'Outros impostos'],
@@ -8284,9 +8286,13 @@ const FZDG={f:['Renegocie no vencimento do contrato e peça proposta de pelo men
 var fzV='res',fzO=0,fzM=null,fzX=null,fzQ={f:'',q:'',cat:''},fzOpenG={};
 function fzS(c){const s=st(c);if(!s.fz){s.fz={cats:[],gas:[],apr:{},meta:{},fat:{},alvo:35};
   FZG.forEach(([g,t,L])=>L.forEach(n=>s.fz.cats.push({n,g,t})));
-  const MP={'Pessoal':'Salários','Ocupação':'Aluguel','Taxas (apps, cartão)':'Taxas de cartão e Pix','Administrativo e sistemas':'Sistemas','Marketing':'Tráfego pago','Impostos':'Simples Nacional (DAS)','Fornecedores (boleto)':'Fornecedores de insumos'};
-  s.fz.cv=2;(s.contas||[]).forEach(x=>s.fz.gas.push({id:'g'+x.id,d:x.venc,v:x.v,cat:MP[x.cat]||'Material de escritório',desc:x.desc,pg:!!x.pago,ok:true,o:'man',at:Date.now()}))}
+  const MP={'Pessoal':'Salários','Ocupação':'Aluguel','Taxas (apps, cartão)':'Taxas de cartão e Pix','Administrativo e sistemas':'Sistemas','Marketing':'Tráfego pago','Impostos':'Simples Nacional (DAS)','Fornecedores (boleto)':'Compras (CMV)'};
+  s.fz.cv=3;(s.contas||[]).forEach(x=>s.fz.gas.push({id:'g'+x.id,d:x.venc,v:x.v,cat:MP[x.cat]||'Material de escritório',desc:x.desc,pg:!!x.pago,ok:true,o:'man',at:Date.now()}))}
   if(!s.fz.cv){s.fz.cv=2;if(!s.fz.cats.some(x=>x.n==='Combustível'))FZG.filter(z=>z[0]==='Veículos e deslocamento').forEach(([g,t,L])=>L.forEach(n=>s.fz.cats.push({n,g,t})))}
+  if(s.fz.cv<3){s.fz.cv=3;const F=s.fz,o='Fornecedores de insumos',nn='Compras (CMV)',ci=F.cats.find(x=>x.n===o);
+    if(ci&&!F.cats.some(x=>x.n===nn))ci.n=nn;else if(!F.cats.some(x=>x.n===nn))F.cats.push({n:nn,g:'Insumos (vão para o CMV)',t:'c'});
+    F.gas.forEach(x=>{if(x.cat===o)x.cat=nn});for(const k in F.apr)if(F.apr[k]===o)F.apr[k]=nn;
+    if(!F.cats.some(x=>x.n==='Dívidas antigas')){const i=F.cats.findIndex(x=>x.g==='Fora do resultado');F.cats.splice(i<0?F.cats.length:i,0,{n:'Dívidas antigas',g:'Fora do resultado',t:'x'})}}
   return s.fz}
 // gastos que chegaram pelo WhatsApp (foto do comprovante lida pelo Tito)
 let fzWaAt=0;async function fzWaSync(c){if(!(typeof SB!=='undefined'&&SB&&user&&user.real&&!user.ger)||Date.now()-fzWaAt<20000)return;fzWaAt=Date.now();
@@ -8313,10 +8319,10 @@ function fzCmv(c,key){const s=st(c),E=estS(c),L=E.it,[y,m]=key.split('-').map(Nu
   const CA=(E.cont||[]).filter(k=>k.v!=null&&(!k.g||k.g==='inv'));s.cmvEI=s.cmvEI||{};s.cmvEF=s.cmvEF||{};
   const pick=(o,auto)=>{if(o&&o.c==='m'){const v=num(o.v);return isFinite(v)&&v>0?v:null}if(o&&o.c){const k=CA.find(x=>String(x.at)===String(o.c));if(k)return k.v}return auto?auto.v:null};
   const ei=pick(s.cmvEI[key],CA.filter(k=>k.at<a+864e5&&k.at>=a-3*864e5).pop()),ef=cur?L.reduce((t,x)=>t+eV(x),0):pick(s.cmvEF[key],CA.filter(k=>k.at>=b&&k.at<e+864e5/2).pop());
-  const cpA=(s.compras||[]).filter(x=>{const t=fromIso(x.d).getTime();return t>=a&&t<e}).reduce((t,x)=>t+x.v,0),IN=(E.mov||[]).filter(mv=>mv.t==='in'&&mv.at>=a&&mv.at<e),cpE=IN.reduce((t,mv)=>t+mvV(mv,L.find(z=>z.id===mv.id)),0),cp=(cpA||cpE)-ljTrOut(E,a,e);
+  const cpA=(s.compras||[]).filter(x=>{const t=fromIso(x.d).getTime();return t>=a&&t<e}).reduce((t,x)=>t+x.v,0),IN=(E.mov||[]).filter(mv=>mv.t==='in'&&mv.at>=a&&mv.at<e),cpE=IN.reduce((t,mv)=>t+mvV(mv,L.find(z=>z.id===mv.id)),0),F=s.fz,cpF=F?F.gas.filter(x=>x.ok&&String(x.d).slice(0,7)===key&&fzCat(F,x.cat).t==='c').reduce((t,x)=>t+x.v,0):0,cp=(cpA||cpE||cpF)-ljTrOut(E,a,e);
   const by={};IN.forEach(mv=>{const x=L.find(z=>z.id===mv.id);if(!x)return;by[x.id]=by[x.id]||{n:x.n,v:0,q:0,u:x.u};by[x.id].v+=mvV(mv,x);by[x.id].q+=mv.q});
   const top=Object.values(by).sort((p,q)=>q.v-p.v).slice(0,5);
-  const ok=ei!=null&&ef!=null;return {v:ok?ei+cp-ef:cp,ok,cp,ei,ef,top,tot:cpE}}
+  const ok=ei!=null&&ef!=null;return {v:ok?ei+cp-ef:cp,ok,cp,ei,ef,top,tot:cpE,fin:!cpA&&!cpE&&cpF>0}}
 function fzTot(c,key){const F=fzS(c),R={cat:{},g:{},t:{f:0,v:0,x:0,c:0},imp:0,tax:0,n:0,pend:0,open:0};
   F.gas.forEach(x=>{if(String(x.d).slice(0,7)!==key)return;if(!x.ok){R.pend++;return}const C=fzCat(F,x.cat);R.cat[x.cat]=(R.cat[x.cat]||0)+x.v;R.g[C.g]=(R.g[C.g]||0)+x.v;R.t[C.t]=(R.t[C.t]||0)+x.v;R.n++;if(!x.pg)R.open+=x.v;
     if(C.g==='Impostos')R.imp+=x.v;else if(C.g==='Taxas de venda')R.tax+=x.v});
@@ -8340,7 +8346,7 @@ const fzArrow=(d,inv)=>d==null||Math.abs(d)<.05?'<span class="fzeq">igual</span>
 function financeiro(){const c=user.c,F=fzS(c);fzWaSync(c);if(!$('#fzB')){$('#v-financeiro').innerHTML='<div id="fzB"></div>'}
   const key=fzKey(fzO),tabs=[['res','Resumo'],['caixa','Fluxo de caixa'],['lan','Lançamentos'],['dre','DRE'],['mkt','iFood e apps'],['ext','Extrato do banco'],['cat','Categorias']],pend=F.gas.filter(x=>!x.ok).length;
   const nav=`<div class="fzper"><button type="button" class="escpn" data-fzmo="-1" aria-label="Mês anterior"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button><b>${fzMes(key)}</b><button type="button" class="escpn" data-fzmo="1" aria-label="Próximo mês"${fzO>=0?' disabled':''}><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button></div>`;
-  const head=`<div class="head fzhd"><div><h1>Financeiro</h1><p>Tudo que você paga e não é insumo entra aqui. Meta: custo fixo + variável até ${F.alvo}% do faturamento.</p></div><div class="fzact"><button type="button" class="btn" data-fzadd>+ Lancei um gasto</button><button type="button" class="btn ghost" data-fzv="ext">Subir extrato</button></div></div>
+  const head=`<div class="head fzhd"><div><h1>Financeiro</h1><p>Lance aqui tudo que você paga. Compras de insumos vão para o CMV. Meta: custo fixo + variável até ${F.alvo}% do faturamento.</p></div><div class="fzact"><button type="button" class="btn" data-fzadd>+ Lancei um gasto</button><button type="button" class="btn ghost" data-fzv="ext">Subir extrato</button></div></div>
   <div class="fztabs" role="tablist" aria-label="Financeiro">${tabs.map(([k,t])=>`<button type="button" role="tab" data-fzv="${k}" aria-selected="${fzV===k}">${t}${k==='lan'&&pend?` <span class="fzn">${pend}</span>`:''}</button>`).join('')}${['res','lan','dre'].includes(fzV)?nav:''}</div>`;
   const V={res:fzResH,caixa:cxH,lan:fzLanH,dre:fzDreH,mkt:mktH,ext:fzExtH,cat:fzCatH}[fzV]||fzResH;$('#fzB').innerHTML=head+V(c,key);cupRun($('#fzB'))}
 function fzResH(c,key){const F=fzS(c),R=fzRes(c,key),{L,R1}=fzCmp(c,key),pend=F.gas.filter(x=>!x.ok),T=new Date(),cur=key===fzKey(0);let h='';
@@ -8393,7 +8399,7 @@ function fzDreH(c,key){const F=fzS(c),R=fzRes(c,key),R1=fzRes(c,fzAdd(key,-1)),f
    ${det('imp','(−) Impostos sobre a venda',R.T.imp,R1.T.imp,catL('Impostos'))}
    ${det('tax','(−) Taxas de venda',R.T.tax,R1.T.tax,catL('Taxas de venda'))}
    ${ln('= Receita líquida',liq,liq1,'fzdt')}
-   ${det('cmv','(−) CMV real'+(R.M.ok?'':' (só compras: falta a contagem)'),cmv,cmv1,R.M.top.map(x=>[x.n+' (compras)',x.v]))}
+   ${det('cmv','(−) CMV real'+(R.M.ok?'':' (só compras: falta a contagem)')+(R.M.fin?' · compras lançadas aqui':''),cmv,cmv1,R.M.top.map(x=>[x.n+' (compras)',x.v]))}
    ${ln('= Margem de contribuição',mc,mc1,'fzdt')}`;
   grp('v').forEach(G=>h+=det('v:'+G.g,'(−) '+G.g,G.v,G.v1,G.L));
   grp('f').forEach(G=>h+=det('f:'+G.g,'(−) '+G.g,G.v,G.v1,G.L));
@@ -8500,14 +8506,15 @@ function fzCatH(c){const F=fzS(c),k=fzKey(fzO),T=fzTot(c,k),G=[...new Set(F.cats
 function fzOpen(c,id,pre){const F=fzS(c),x=id?F.gas.find(g=>g.id===id):null;fzM=x?{...x,edit:1}:{id:'g'+Date.now()+Math.random().toString(36).slice(2,5),d:iso(new Date()),v:'',cat:'',desc:'',pg:true,ok:true,o:'man',...(pre||{})};fzDraw(c)}
 function fzDraw(c){const F=fzS(c),G=fzM,cnt={};F.gas.forEach(x=>cnt[x.cat]=(cnt[x.cat]||0)+1);
   const top=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]).filter(n=>F.cats.some(x=>x.n===n)).slice(0,6),fav=(top.length>=4?top:top.concat(['Energia','Água','Gás','Diaristas e freelancers','Aluguel','Taxas de cartão e Pix'].filter(n=>!top.includes(n)))).slice(0,6);
-  if(G.cat&&!fav.includes(G.cat))fav.unshift(G.cat);
+  const fix=FZFIX.filter(n=>F.cats.some(x=>x.n===n));fav.splice(0,fav.length,...fav.filter(n=>!fix.includes(n)));
+  if(G.cat&&!fav.includes(G.cat)&&!fix.includes(G.cat))fav.unshift(G.cat);
   document.querySelector('.fzmod')?.remove();
   document.body.insertAdjacentHTML('beforeend',`<div class="cvmod fzmod" data-fzbg><div class="cvbox" role="dialog" aria-modal="true" aria-label="${G.edit?'Editar gasto':'Lancei um gasto'}"><button type="button" class="cvx" data-fzx aria-label="Fechar">✕</button>
   <h4>${G.edit?(G.ok?'Editar gasto':'Conferir gasto'):'Lancei um gasto'}</h4>
   <label class="fzvl">Valor<span><i>R$</i><input id="fzVi" inputmode="decimal" placeholder="0,00" value="${G.v===''?'':esc(String(G.v).replace('.',','))}"></span></label>
-  <span class="fzlb">Categoria</span><div class="fzcats">${fav.map(n=>`<button type="button" data-fzcc="${esc(n)}" aria-pressed="${G.cat===n}">${esc(n)}</button>`).join('')}</div>
+  <span class="fzlb">Categoria</span><div class="fzcats fzfix">${fix.map(n=>`<button type="button" class="fzcm${n===FZFIX[0]?' cmv':''}" data-fzcc="${esc(n)}" aria-pressed="${G.cat===n}">${esc(n)}</button>`).join('')}</div><div class="fzcats">${fav.map(n=>`<button type="button" data-fzcc="${esc(n)}" aria-pressed="${G.cat===n}">${esc(n)}</button>`).join('')}</div>
   <select id="fzCi" aria-label="Todas as categorias"><option value="">Outra categoria...</option>${[...new Set(F.cats.map(x=>x.g))].map(g=>`<optgroup label="${esc(g)}">${F.cats.filter(x=>x.g===g).map(x=>`<option${G.cat===x.n?' selected':''}>${esc(x.n)}</option>`).join('')}</optgroup>`).join('')}</select>
-  ${G.cat?`<p class="fztp">${esc(G.cat)} é <b>${FZT[fzCat(F,G.cat).t].toLowerCase()}</b>${fzCat(F,G.cat).t==='c'?': não conta de novo no resultado, porque o CMV já vem do estoque':''}.</p>`:''}
+  ${G.cat?`<p class="fztp">${fzCat(F,G.cat).t==='c'?`${esc(G.cat)} <b>vai para o CMV</b>`:`${esc(G.cat)} é <b>${FZT[fzCat(F,G.cat).t].toLowerCase()}</b>`}${fzCat(F,G.cat).t==='c'?': não entra nos '+F.alvo+'% de custo fixo + variável. Se as compras já tiverem entrada no estoque, o CMV vem de lá e não conta duas vezes':fzCat(F,G.cat).t==='x'?': sai do caixa, mas não é custo do mês, então não entra nos '+F.alvo+'%':''}.</p>`:''}
   <label class="fzlb" for="fzDi">Descrição (opcional)</label><input id="fzDi" value="${esc(G.desc||'')}" placeholder="Ex.: Conta de luz de novembro">
   <div class="fzpg"><button type="button" data-fzpg="1" aria-pressed="${!!G.pg}">Já paguei</button><button type="button" data-fzpg="0" aria-pressed="${!G.pg}">Ainda não paguei</button></div>
   <label class="fzlb" for="fzDt">${G.pg?'Data do pagamento':'Vencimento'}</label><input id="fzDt" type="date" value="${esc(G.d)}">
@@ -11476,7 +11483,7 @@ document.addEventListener('click',e=>{const t=e.target;
 addEventListener('keydown',e=>{if(e.key==='Escape'&&document.querySelector('.camo'))camClose()});
 addEventListener('hashchange',()=>{if(document.querySelector('.camo'))camClose()});
 /* aviso de versão nova: compara com /version.json (sem cache) */
-const C79_BUILD='20261217083801';
+const C79_BUILD='20261217144856';
 /* 17/12: no iPad (app na tela inicial) a página fica viva por dias e o focus não dispara. Ao abrir ou voltar para o portal, se tem versão nova e a pessoa não está digitando, atualiza sozinho. */
 const verBusy=()=>{const a=document.activeElement;return !!(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&a.value)||!!document.querySelector('dialog[open],.camo')};
 async function verUp(){try{if(navigator.serviceWorker){const R=await navigator.serviceWorker.getRegistrations();await Promise.all(R.map(x=>x.update().catch(()=>{})))}if(window.caches){const K=await caches.keys();await Promise.all(K.map(k=>caches.delete(k)))}}catch(er){}location.reload()}
