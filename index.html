@@ -2520,6 +2520,8 @@ html:has(.drw:not([hidden])) .titob{display:none!important}main{padding-bottom:9
 .acsw{all:unset;cursor:pointer;font:600 13px Manrope,sans-serif;padding:6px 14px;border-radius:999px;border:1px solid var(--line);background:#fff}.acsw[aria-checked=true]{background:#2E8B6E;color:#fff;border-color:#2E8B6E}#v-estoque .dias.acot .acsw{color:#1F2D3D!important;background:#fff!important;padding:7px 16px;display:inline-flex;align-items:center;gap:8px;font-weight:700}#v-estoque .dias.acot .acsw::before{content:'';width:10px;height:10px;border-radius:50%;background:#B9C6D1}#v-estoque .dias.acot .acsw[aria-checked=true]{background:#2E8B6E!important;color:#fff!important;border-color:#2E8B6E!important}#v-estoque .dias.acot .acsw[aria-checked=true]::before{background:#fff}.acsw:focus-visible{outline:2px solid #567C8D}.cpop .dcbx::before{background:linear-gradient(90deg,#2E6B5C,#567C8D,#C9862A)}.cpop .dct{padding-right:36px}
 .dcbx.dcd{background:linear-gradient(135deg,#1f2d3d,#2b4155 60%,#567c8d);color:#fff;text-align:center;border:1px solid rgba(214,198,162,.35);box-shadow:0 30px 80px rgba(0,0,0,.35);padding:28px 24px 20px}
 .dcbx.dcd::before{display:none}
+/* 17/12, pedido do Ademar: fecha o Início com uma mensagem dele para a comunidade */
+.ademsg{display:flex;gap:18px;align-items:center;margin:18px 0 6px;padding:20px 22px;border-radius:18px;background:linear-gradient(135deg,#1f2d3d,#2b4155 60%,#567c8d);color:#fff;border:1px solid rgba(214,198,162,.35);box-shadow:0 14px 40px rgba(31,45,61,.18)}.ademsg[hidden]{display:none}.ademsg img{flex:none;width:76px;height:76px;border-radius:50%;object-fit:cover;border:3px solid #D6C6A2}.ademsg .amk{display:block;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#D6C6A2}.ademsg p{margin:6px 0 6px;font-size:16px;line-height:1.5;color:#F5EFEB}.ademsg p b{color:#fff}.ademsg small{font-family:Sora,sans-serif;font-weight:700;color:#D6C6A2;font-size:13.5px}@media(max-width:560px){.ademsg{flex-direction:column;text-align:center;padding:20px 18px}}
 .dcbx.dcd .dcft{width:84px;height:84px;margin:0 auto 12px;border-radius:50%;overflow:hidden;border:3px solid #D6C6A2;box-shadow:0 8px 24px rgba(0,0,0,.35);animation:pop .6s cubic-bezier(.2,.9,.3,1.2) both}
 .dcbx.dcd .dcft img{width:100%;height:100%;object-fit:cover;display:block}
 .dcbx.dcd .dch{margin:0 0 2px;font:800 clamp(22px,4vw,28px)/1.15 Sora,sans-serif;color:#D6C6A2}
@@ -2967,6 +2969,7 @@ span.foto.fxv-ph{cursor:default}
   <div class="quick" id="iActs" hidden style="display:none"></div>
   <section class="liveband" aria-label="Suas vendas ao vivo"><div class="lbh"><span class="lbd" aria-hidden="true"><i></i></span><div><b>Suas vendas ao vivo</b><small>Direto do seu caixa, minuto a minuto. Faturamento, canais e ticket real, com o cupom do iFood à parte.</small></div></div>
   <div class="live-grid"><div class="panel live" id="iLive"></div><div class="panel" id="iTix"></div></div></section>
+  <aside class="ademsg" id="iMsg" hidden><img src="/img/ademar.jpg" alt="Ademar Sete Nove" loading="lazy"><div><span class="amk">Uma palavra minha para você</span><p><b>Aproveite os seus dados.</b> Eu sempre falo: restaurante de sucesso tem dados. Esta plataforma foi criada para você cuidar dos seus. Ela é única, e só quem tem é você, que faz parte da nossa comunidade.</p><small>Ademar Sete Nove</small></div></aside>
   <div class="kpis" id="iKpis" hidden></div>
   <div class="grid2" hidden>
     <div class="col">
@@ -7436,7 +7439,7 @@ function inicio(){
   if(att.length>3)att.length=3;
   $('#iAttN').textContent=att.length||'';$('#iAttN').hidden=!att.length;
   $('#iAtt').innerHTML=att.length?att.map((x,i)=>`<a href="#${x[2]}"${x[5]?` data-esup="${x[5]}"`:''} class="ac ${x[0]==='b'?'urg':'warn'}${x[2]==='cpf'?' cpfc':''}" style="animation-delay:${i*.07}s"><span class="ai">${ico(CTA[x[2]][1])}</span><span class="at"><b>${x[3]||TIT[x[2]]}</b><span>${x[4]||CTA[x[2]][0]}</span></span><span class="ab" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>`).join(''):'<div class="ac okc"><span class="ai">'+ico('inicio')+'</span><span class="at"><b>Tudo em dia</b><span>Nada pendente agora. Bom trabalho, parceiro.</span></span></div>';
-  {const q=$('#iCnt');if(q)q.innerHTML=user.ger?'':cntDonoH(c)}{const a=$('#iAniv');if(a)a.innerHTML=psAnivH(c)}$('#iEN').innerHTML=user.ger?'':vmCardH()+ecoCardH(c)+nivCardH(c);{const F=$('#iFale');if(F){F.innerHTML=user.ger?'':(pedCardH(c)||faleVazioH(c));F.hidden=!F.innerHTML}const D2=$('#iD2');if(D2)D2.classList.toggle('so1',!$('#iEnc')||$('#iEnc').hidden||!$('#iEnc').innerHTML.trim()||!F||F.hidden)}{const pl=soPlat(c),en=$('#iEnc'),tk=$('#tasks');if(en&&pl)en.hidden=true;const tp=tk&&tk.closest('.panel');if(tp)tp.hidden=pl}cupRun($('#iEN'));
+  {const q=$('#iCnt');if(q)q.innerHTML=user.ger?'':cntDonoH(c)}{const a=$('#iAniv');if(a)a.innerHTML=psAnivH(c)}{const m=$('#iMsg');if(m)m.hidden=!!user.ger}$('#iEN').innerHTML=user.ger?'':vmCardH()+ecoCardH(c)+nivCardH(c);{const F=$('#iFale');if(F){F.innerHTML=user.ger?'':(pedCardH(c)||faleVazioH(c));F.hidden=!F.innerHTML}const D2=$('#iD2');if(D2)D2.classList.toggle('so1',!$('#iEnc')||$('#iEnc').hidden||!$('#iEnc').innerHTML.trim()||!F||F.hidden)}{const pl=soPlat(c),en=$('#iEnc'),tk=$('#tasks');if(en&&pl)en.hidden=true;const tp=tk&&tk.closest('.panel');if(tp)tp.hidden=pl}cupRun($('#iEN'));
   $('#iActs').innerHTML=[['compras','compras','Dar entrada'],['fichas','fichas','Nova ficha'],['financeiro','conta','Lançar gasto'],['assistente','assistente','Perguntar ao Tito']].filter(x=>can(x[0])).map(x=>`<a href="#${x[0]}"><span>${ico(x[1])}</span>${x[2]}</a>`).join('');
   animBars=true;drawFat();animBars=false;countUp();
 }
@@ -11447,7 +11450,7 @@ document.addEventListener('click',e=>{const t=e.target;
 addEventListener('keydown',e=>{if(e.key==='Escape'&&document.querySelector('.camo'))camClose()});
 addEventListener('hashchange',()=>{if(document.querySelector('.camo'))camClose()});
 /* aviso de versão nova: compara com /version.json (sem cache) */
-const C79_BUILD='20261217081731';
+const C79_BUILD='20261217083155';
 /* 17/12: no iPad (app na tela inicial) a página fica viva por dias e o focus não dispara. Ao abrir ou voltar para o portal, se tem versão nova e a pessoa não está digitando, atualiza sozinho. */
 const verBusy=()=>{const a=document.activeElement;return !!(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&a.value)||!!document.querySelector('dialog[open],.camo')};
 async function verUp(){try{if(navigator.serviceWorker){const R=await navigator.serviceWorker.getRegistrations();await Promise.all(R.map(x=>x.update().catch(()=>{})))}if(window.caches){const K=await caches.keys();await Promise.all(K.map(k=>caches.delete(k)))}}catch(er){}location.reload()}
