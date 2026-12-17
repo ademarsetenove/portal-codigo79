@@ -2364,6 +2364,9 @@ i.crit{font-style:normal;font-size:11px;font-weight:600;background:#fbe3df;color
 .cxhelp>summary{display:flex;justify-content:space-between;align-items:center;cursor:pointer;list-style:none}.cxhelp>summary::-webkit-details-marker{display:none}.cxhelp>summary span{color:var(--mut);font-size:13px}.cxhelp ol{margin:10px 0 4px;padding-left:20px;line-height:1.5}.cxhelp li{margin:6px 0}
 @media(max-width:640px){.fzdl{grid-template-columns:minmax(0,1fr) 7.5em 3.6em}.fzdl em{display:block;grid-column:1/-1;text-align:right;margin-top:-4px;font-size:11.5px}.fzdl em:empty{display:none}.fzdl em i{display:inline;margin-right:6px}.fzdl em i::before{content:'Mês passado: '}.fzdc em{display:none!important}
  .fzchr{grid-template-columns:minmax(0,1fr) auto auto;font-size:13px}.fzchr>b:nth-of-type(2),.fzchr>b:nth-of-type(3){display:none}}
+.mtbig{width:100%;min-height:54px;font-size:16.5px;margin-top:6px}.mtk{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:14px}.mtk>div{background:var(--bg2,#f6f3ee);border-radius:12px;padding:12px}.mtk span{display:block;font-size:12.5px;color:var(--mut)}.mtk b{display:block;font-size:24px;margin:2px 0}.mtk small{font-size:12px;color:var(--mut)}
+.mtls{display:grid;gap:8px}.mtw{display:grid;gap:4px;text-align:left;width:100%;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px;font:inherit;color:inherit;cursor:pointer}.mtw.up{border-color:#e7b93c;background:#fffaf0}.mtwh{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.mtwh b{font-size:15.5px}.mtwh em{font-style:normal;font-weight:700;font-size:18px;text-align:right}.mtwh em small{display:block;font-size:11px;font-weight:400;color:var(--mut)}.mtwd{font-size:13px;color:var(--mut)}.mtwd b{font-weight:600}.mtal{font-size:13px;font-weight:600;color:#8a5a00}
+.mtf{background:#f4f7fb;border-radius:12px;padding:4px 12px 10px;margin:8px 0}.mtf input,.mtf select{width:100%;min-height:46px;font:inherit;font-size:16px;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:#fff;box-sizing:border-box}.mtcpc{margin:8px 0;font-size:15px}.mtcpc b{font-size:18px}
 .fzdl small.fzmok,.fzkp b.fzmok{color:var(--ok);font-weight:700}.fzdl small.fzmbad,.fzkp b.fzmbad{color:var(--bad);font-weight:700}
 .fzcfg summary{display:flex;flex-direction:column;gap:2px;cursor:pointer;list-style:none}.fzcfg summary::-webkit-details-marker{display:none}.fzcfg summary span{font-size:13px;color:var(--mut)}.fzcfg h3{font-size:14px;margin:14px 0 6px}
 .fzcfg2{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}.fzcfi{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--mut)}.fzcfi span{display:flex;align-items:center;gap:6px;color:var(--ink)}.fzcfi input{width:100%;min-width:0}
@@ -8266,7 +8269,7 @@ async function saveFile(name,data,msg){const d=await getDL();if(d){try{await d.s
 /* ===== Financeiro: gastos, DRE, comparações e metas ===== */
 // t: f = custo fixo, v = custo variável, x = fora do resultado, c = insumo (já entra no CMV pelo estoque)
 const FZG=[['Pessoal','f',['Salários','Pró-labore','Encargos (INSS, FGTS)','Vale-transporte','Alimentação da equipe','Férias e 13º','Rescisões']],
- ['Pessoal extra','v',['Diaristas e freelancers','Horas extras','Motoboys próprios']],
+ ['Pessoal extra','v',['Diaristas e freelancers','Horas extras','Motoboys próprios','Empresa de motoboys']],
  ['Ocupação','f',['Aluguel','Condomínio','IPTU']],
  ['Contas da casa','f',['Energia','Água','Gás','Internet e telefone']],
  ['Taxas de venda','v',['Taxas do iFood e apps','Taxas de cartão e Pix','Cupons pagos pela loja','Entregas terceirizadas']],
@@ -8312,6 +8315,8 @@ function fzS(c){const s=st(c);if(!s.fz){s.fz={cats:[],gas:[],apr:{},meta:{},fat:
     if(ci&&!F.cats.some(x=>x.n===nn))ci.n=nn;else if(!F.cats.some(x=>x.n===nn))F.cats.push({n:nn,g:'Insumos (vão para o CMV)',t:'c'});
     F.gas.forEach(x=>{if(x.cat===o)x.cat=nn});for(const k in F.apr)if(F.apr[k]===o)F.apr[k]=nn;
     if(!F.cats.some(x=>x.n==='Dívidas antigas')){const i=F.cats.findIndex(x=>x.g==='Fora do resultado');F.cats.splice(i<0?F.cats.length:i,0,{n:'Dívidas antigas',g:'Fora do resultado',t:'x'})}}
+  // 17/12, pedido do Ademar: motoboys por corrida. Categoria para empresa de entrega (ex.: Hashtag Entrega), custo variável. Nada é apagado.
+  if(s.fz.cv<4){s.fz.cv=4;const F=s.fz;if(!F.cats.some(x=>x.n==='Empresa de motoboys')){const i=F.cats.findIndex(x=>x.n==='Motoboys próprios');F.cats.splice(i<0?F.cats.length:i+1,0,{n:'Empresa de motoboys',g:i<0?'Pessoal extra':F.cats[i].g,t:'v'})}}
   return s.fz}
 // gastos que chegaram pelo WhatsApp (foto do comprovante lida pelo Tito)
 let fzWaAt=0;async function fzWaSync(c){if(!(typeof SB!=='undefined'&&SB&&user&&user.real&&!user.ger)||Date.now()-fzWaAt<20000)return;fzWaAt=Date.now();
@@ -8365,7 +8370,31 @@ function drVendas(c,key,F,C){const [y,m]=key.split('-').map(Number),a=new Date(y
   const R=c.vrows;if(R&&R.length&&key>=fzAdd(fzKey(0),-1)){O.src='rows';R.forEach(r=>{if(r.status==='canceled'||r.status==='canceling')return;const t=new Date(r.criado_em).getTime();if(t<a||t>=e)return;
       add(r.canal==='ifood'?'mkt':(r.tipo==='onsite'||r.tipo==='closed_table')?'sal':'del',+r.total||0,+r.desc_ifood||0,+r.desc_loja||0,1,iso(new Date(t)),r.loja||'p',Array.isArray(r.pagamentos)?r.pagamentos:null)});return O}
   if(c.vrc&&c.vrc.length){c.vrc.forEach(r=>{const day=String(r.dia).slice(0,10),t=fromIso(day).getTime();if(t<a||t>=e||!O.ch[r.c])return;O.src='vrc';add(r.c,+r.total||0,+r.desc_ifood||0,+r.desc_loja||0,+r.ped||0,day,'*',null)})}return O}
-const fzMk=(F,x)=>x.cp&&fzCat(F,x.cat).g==='Impostos'?x.cp:String(x.d).slice(0,7);
+const fzMk=(F,x)=>x.sem?mtMes(x.sem):x.cp&&fzCat(F,x.cat).g==='Impostos'?x.cp:String(x.d).slice(0,7);
+/* ===== 17/12, pedido do Ademar: Motoboys, custo por corrida. No gasto de motoboy o dono diz a semana (segunda a domingo), as corridas e, se quiser,
+   quanto os clientes pagaram de taxa de entrega. A plataforma divide sozinha. Na DRE conta no mês da semana trabalhada (o mês da quinta-feira dela). ===== */
+const fzMoto=(F,n)=>{if(!n)return false;const C=fzCat(F,n);return C.t==='v'&&/motoboy|entregador/i.test(n)};
+const mtDt=z=>{const [y,m,d]=String(z).split('-').map(Number);return new Date(y,m-1,d)};
+const mtAdd=(z,n)=>{const x=mtDt(z);x.setDate(x.getDate()+n);return iso(x)};
+const mtMes=sem=>mtAdd(sem,3).slice(0,7);
+const mtSeg=z=>{const x=mtDt(z),w=(x.getDay()+6)%7;x.setDate(x.getDate()-w);return iso(x)};
+const mtPer=sem=>`${dBR(sem)} a ${dBR(mtAdd(sem,6))}`;
+// semanas: soma os lançamentos de motoboy da mesma semana
+function mtSemanas(c){const F=fzS(c),W={};F.gas.forEach(x=>{if(!x.ok||!x.sem||!fzMoto(F,x.cat))return;const w=W[x.sem]=W[x.sem]||{sem:x.sem,v:0,co:0,te:0,teOk:0,L:[]};w.v+=x.v;w.co+=+x.co||0;if(x.te!=null&&x.te!==''){w.te+=+x.te||0;w.teOk=1}w.L.push(x)});
+  const L=Object.values(W).sort((a,b)=>b.sem.localeCompare(a.sem));L.forEach(w=>w.cpc=w.co>0?w.v/w.co:null);L.forEach((w,i)=>{const p=L[i+1];w.ant=p&&p.sem===mtAdd(w.sem,-7)?p:null;w.sobe=w.ant&&w.ant.cpc&&w.cpc?w.cpc/w.ant.cpc-1:null});return L}
+// pedidos e taxa de entrega do delivery próprio na semana (Cardápio Web), para ajudar a preencher
+function mtCw(c,sem){let ped=0,te=0,ok=0;const e=mtAdd(sem,6);(c.vrc||[]).forEach(r=>{const d=String(r.dia).slice(0,10);if(r.c!=='del'||d<sem||d>e)return;ok=1;ped+=+r.ped||0;te+=+r.entrega||0});return ok?{ped,te}:null}
+function fzMotoH(c){const F=fzS(c),L=mtSemanas(c),U=L.slice(0,4),uv=U.reduce((t,w)=>t+w.v,0),uc=U.reduce((t,w)=>t+w.co,0),med=uc>0?uv/uc:null,ute=U.filter(w=>w.teOk),dif=ute.length?ute.reduce((t,w)=>t+w.te-w.v,0):null,ul=L[0];
+  let h=`<div class="panel gan mtp" style="--d:0"><h2>Motoboys: quanto custa cada corrida</h2><p class="sub">Lance o que pagou aos motoboys na semana, de segunda a domingo, e quantas corridas foram. A conta é minha.</p>
+   <button type="button" class="btn mtbig" data-mtnew>+ Lançar semana dos motoboys</button>
+   ${L.length?`<div class="mtk"><div><span>Última semana</span><b>${ul.cpc!=null?brl2(ul.cpc):'—'}</b><small>por corrida · ${mtPer(ul.sem)}</small></div><div><span>Média das últimas ${U.length} semana${U.length>1?'s':''}</span><b>${med!=null?brl2(med):'—'}</b><small>por corrida · ${uc.toLocaleString('pt-BR')} corridas</small></div>${dif!=null?`<div><span>A entrega se paga?</span><b class="${dif>=0?'fzmok':'fzmbad'}">${dif>=0?'+ ':'− '}${brl2(Math.abs(dif))}</b><small>${dif>=0?'os clientes pagaram mais do que custou':'saiu do seu bolso'} (${ute.length} semana${ute.length>1?'s':''})</small></div>`:''}</div>`:''}</div>`;
+  if(!L.length)return h+`<div class="panel gan" style="--d:1"><p class="sub">Ainda não tem semana lançada. Exemplo: 1.391 corridas e R$ 12.564,76 pagos dão R$ 9,03 por corrida.</p></div>`;
+  h+=`<div class="panel gan" style="--d:1"><h2>Semana a semana</h2><div class="mtls">${L.map(w=>`<button type="button" class="mtw${w.sobe!=null&&w.sobe>.1?' up':''}" data-fzed="${esc(w.L[0].id)}"><span class="mtwh"><b>${mtPer(w.sem)}</b><em>${w.cpc!=null?brl2(w.cpc):'—'}<small>por corrida</small></em></span>
+    <span class="mtwd">${w.co?w.co.toLocaleString('pt-BR')+' corridas':'sem corridas'} · pago ${brl2(w.v)}${w.L.length>1?` (${w.L.length} lançamentos)`:''}</span>
+    ${w.teOk?`<span class="mtwd">Clientes pagaram ${brl2(w.te)} de entrega · <b class="${w.te-w.v>=0?'fzmok':'fzmbad'}">${w.te-w.v>=0?'sobrou '+brl2(w.te-w.v):'saiu do seu bolso '+brl2(w.v-w.te)}</b></span>`:''}
+    ${w.sobe!=null&&w.sobe>.1?`<span class="mtal">O custo por corrida subiu, confere. Foi de ${brl2(w.ant.cpc)} para ${brl2(w.cpc)} (+${pct(w.sobe*100)}).</span>`:''}</button>`).join('')}</div>
+   <div class="fzbt"><button type="button" class="btn ghost sm" data-mtexp>Exportar</button></div></div>`;
+  return h}
 function fzDre(c,key){key=key||fzKey(0);const F=fzS(c),Fa=fzFat(c,key),M=fzCmv(c,key),{T:TX,I,C}=drCfg(c),Vd=drVendas(c,key,F,C),cur=Fa.cur,Td=new Date(),[y,m]=key.split('-').map(Number),dim=new Date(y,m,0).getDate(),dN=cur?Td.getDate():dim;
   const ci=Fa.src==='cw'&&Vd.src?Vd.CI:0,fat=Fa.v+ci,base=cur&&Fa.v>0?fat*Fa.pv/Fa.v:fat,per=Vd.d0?` de ${dBR(Vd.d0)} a ${dBR(Vd.d1)}`:'';
   // lançamentos do mês por gaveta (imposto pelo mês da venda: competência)
@@ -8374,7 +8403,7 @@ function fzDre(c,key){key=key||fzKey(0);const F=fzS(c),Fa=fzFat(c,key),M=fzCmv(c
     if(K.t==='c')G.c.push(x);else if(K.t==='x')G.x.push(x);else if(K.g==='Impostos')G.imp.push(x);else if(x.cat==='Taxas do iFood e apps')G.ifd.push(x);else if(x.cat==='Taxas de cartão e Pix')G.car.push(x);else if(x.cat==='Cupons pagos pela loja')G.cup.push(x);else if(K.g==='Taxas de venda')G.tax.push(x);
     else{const t=K.t==='f'?'f':'v';(G[t][K.g]=G[t][K.g]||[]).push(x)}});
   const sm=L=>L.reduce((t,x)=>t+x.v,0),og=x=>x.o==='cx'?'caixa':x.o==='mkt'?'planilha do iFood':x.o==='ext'?'extrato':x.o==='wa'?'WhatsApp':x.o==='foto'?'foto':'lançado',
-    lst=L=>L.slice().sort((a,b)=>String(a.d).localeCompare(String(b.d))).map(x=>[`${dBR(x.d)} · ${x.desc||x.cat}${x.cp&&x.cp!==String(x.d).slice(0,7)?` (venda de ${fzMesC(x.cp)})`:''} · ${og(x)}`,x.v]);
+    lst=L=>L.slice().sort((a,b)=>String(a.sem||a.d).localeCompare(String(b.sem||b.d))).map(x=>[x.sem?`Semana ${mtPer(x.sem)} · ${x.desc||x.cat}${+x.co>0?` · ${(+x.co).toLocaleString('pt-BR')} corridas · ${brl2(x.v/x.co)} por corrida`:''}${x.te!=null&&x.te!==''?` · clientes pagaram ${brl2(+x.te)} de entrega`:''} · pago em ${dBR(x.d)} · ${og(x)}`:`${dBR(x.d)} · ${x.desc||x.cat}${x.cp&&x.cp!==String(x.d).slice(0,7)?` (venda de ${fzMesC(x.cp)})`:''} · ${og(x)}`,x.v]);
   const nl=L=>`${L.length} lançamento${L.length!==1?'s':''}`;
   const line=(id,lb,v,src,sub,o)=>Object.assign({id,lb,v,src,sub:sub||[]},o||{});
   // imposto
@@ -8473,11 +8502,11 @@ function fzMetaSug(c,key){const k1=fzAdd(key,-1),{L,R1}=fzCmp(c,k1),F=fzS(c);if(
 const fzBar=(p,alvo)=>{const w=Math.min(100,(p||0)/Math.max(alvo*1.4,1)*100),mk=alvo/Math.max(alvo*1.4,1)*100;return `<div class="fzbar"><i style="width:${w}%" class="${p>alvo?'bad':p>alvo-3?'warn':''}"></i><b style="left:${mk}%" title="Meta ${alvo}%"></b></div>`};
 const fzArrow=(d,inv)=>d==null||Math.abs(d)<.05?'<span class="fzeq">igual</span>':`<span class="${(d>0)!==!!inv?'fzup':'fzdn'}">${d>0?'▲':'▼'} ${Math.abs(d).toFixed(1).replace('.',',')} p.p.</span>`;
 function financeiro(){const c=user.c,F=fzS(c);fzWaSync(c);if(!$('#fzB')){$('#v-financeiro').innerHTML='<div id="fzB"></div>'}
-  const key=fzKey(fzO),tabs=[['res','Resumo'],['caixa','Fluxo de caixa'],['lan','Lançamentos'],['dre','DRE'],['mkt','iFood e apps'],['ext','Extrato do banco'],['cat','Categorias']],pend=F.gas.filter(x=>!x.ok).length;
+  const key=fzKey(fzO),tabs=[['res','Resumo'],['caixa','Fluxo de caixa'],['lan','Lançamentos'],['dre','DRE'],['moto','Motoboys'],['mkt','iFood e apps'],['ext','Extrato do banco'],['cat','Categorias']],pend=F.gas.filter(x=>!x.ok).length;
   const nav=`<div class="fzper"><button type="button" class="escpn" data-fzmo="-1" aria-label="Mês anterior"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button><b>${fzMes(key)}</b><button type="button" class="escpn" data-fzmo="1" aria-label="Próximo mês"${fzO>=0?' disabled':''}><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button></div>`;
   const head=`<div class="head fzhd"><div><h1>Financeiro</h1><p>Lance aqui tudo que você paga. Compras de insumos vão para o CMV. Meta: custo fixo + variável até ${F.alvo}% do faturamento.</p></div><div class="fzact"><button type="button" class="btn" data-fzadd>+ Lancei um gasto</button><button type="button" class="btn ghost" data-fzv="ext">Subir extrato</button></div></div>
   <div class="fztabs" role="tablist" aria-label="Financeiro">${tabs.map(([k,t])=>`<button type="button" role="tab" data-fzv="${k}" aria-selected="${fzV===k}">${t}${k==='lan'&&pend?` <span class="fzn">${pend}</span>`:''}</button>`).join('')}${['res','lan','dre'].includes(fzV)?nav:''}</div>`;
-  const V={res:fzResH,caixa:cxH,lan:fzLanH,dre:fzDreH,mkt:mktH,ext:fzExtH,cat:fzCatH}[fzV]||fzResH;$('#fzB').innerHTML=head+V(c,key);cupRun($('#fzB'))}
+  const V={res:fzResH,caixa:cxH,lan:fzLanH,dre:fzDreH,moto:fzMotoH,mkt:mktH,ext:fzExtH,cat:fzCatH}[fzV]||fzResH;$('#fzB').innerHTML=head+V(c,key);cupRun($('#fzB'))}
 function fzResH(c,key){const F=fzS(c),R=fzRes(c,key),{L,R1}=fzCmp(c,key),pend=F.gas.filter(x=>!x.ok),T=new Date(),cur=key===fzKey(0);let h='';
   const opP=R.opP,cls=opP==null?'':opP>R.alvo?'bad':opP>R.alvo-3?'warn':'ok';
   h+=`<div class="fzhero gan" style="--d:0"><div class="fzh1"><span>Custo fixo + variável</span><b class="${cls}">${opP==null?'—':pct(opP)}</b><small>${opP==null?'Precisa do faturamento do mês para calcular.':`${brl(R.op)} de ${brl(R.base)}${R.Fa.cur&&R.Fa.src==='cw'?' (faturamento previsto para o mês, no ritmo de hoje)':''}. Meta: até ${R.alvo}%.`}</small>${opP==null?'':fzBar(opP,R.alvo)}</div>
@@ -8593,6 +8622,10 @@ document.addEventListener('click',e=>{if(!user||!user.c)return;const c=user.c,t=
   const ok=t.closest('[data-cxok]');if(ok){const sel=document.querySelector(`[data-cxcat="${CSS.escape(ok.dataset.cxok)}"]`);cxAprova(c,ok.dataset.cxok,sel?sel.value:'');return}
   const no=t.closest('[data-cxno]');if(no){cxRecusa(c,no.dataset.cxno);return}
   if(t.closest('[data-cxexp]')){const R=[['Dia','Hora','Saída','Detalhe','Valor','Situação','Gaveta da DRE','Lançou','Aprovou/recusou']];cxdS(c).s.slice().sort((a,b)=>a.at-b.at).forEach(x=>R.push([dBR(x.d),cxHr(x.at),cxNm(x.tp),x.ds||'',fzN2(x.v),{p:'Esperando',a:'Aprovada',r:'Recusada'}[x.st],x.st==='a'?(x.cat||'Fora da DRE (no estoque)'):'',x.quem||'',x.apq||'']));fzCsv('caixa-'+c.nome.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g,'-')+'.csv',R);return}});
+// motoboys: custo por corrida ao vivo e semana trocada
+document.addEventListener('input',e=>{if(!e.target.closest||!e.target.closest('.fzmod')||!$('#fzCpc'))return;if(!['fzVi','fzCo'].includes(e.target.id))return;const v=num(($('#fzVi')||{}).value),co=parseInt(String(($('#fzCo')||{}).value||'').replace(/\D/g,''),10);
+  $('#fzCpc').innerHTML=v>0&&co>0?`Custo por corrida: <b>${brl2(v/co)}</b>`:'Digite o valor e as corridas: eu calculo o custo por corrida.'});
+document.addEventListener('change',e=>{if(e.target.id==='fzSem'&&fzM&&user&&user.c){fzKeep();fzDraw(user.c)}});
 var fzImp=null;
 /* ===== Marketplace: "Calcule seu marketplace do jeito certo" (pedido do Ademar, 08/12). Lê a planilha financeira do iFood e destrincha. ===== */
 let mktR=null,mktErr='';
@@ -8708,6 +8741,13 @@ function fzDraw(c){const F=fzS(c),G=fzM,cnt={};F.gas.forEach(x=>cnt[x.cat]=(cnt[
   <select id="fzCi" aria-label="Todas as categorias"><option value="">Outra categoria...</option>${[...new Set(F.cats.map(x=>x.g))].map(g=>`<optgroup label="${esc(g)}">${F.cats.filter(x=>x.g===g).map(x=>`<option${G.cat===x.n?' selected':''}>${esc(x.n)}</option>`).join('')}</optgroup>`).join('')}</select>
   ${G.cat?`<p class="fztp">${fzCat(F,G.cat).t==='c'?`${esc(G.cat)} <b>vai para o CMV</b>`:`${esc(G.cat)} é <b>${FZT[fzCat(F,G.cat).t].toLowerCase()}</b>`}${fzCat(F,G.cat).t==='c'?': não entra nos '+F.alvo+'% de custo fixo + variável. Se as compras já tiverem entrada no estoque, o CMV vem de lá e não conta duas vezes':fzCat(F,G.cat).t==='x'?': sai do caixa, mas não é custo do mês, então não entra nos '+F.alvo+'%':''}.</p>`:''}
   ${G.cat&&fzCat(F,G.cat).g==='Impostos'?(()=>{const k0=String(G.d||iso(new Date())).slice(0,7),cp=G.cp||(/DAS|Simples/i.test(G.cat)?fzAdd(k0,-1):k0);return `<label class="fzlb" for="fzCp">De qual mês de venda é este imposto?</label><select id="fzCp">${[1,0,-1,-2,-3].map(i=>fzAdd(k0,i)).map(k=>`<option value="${k}"${k===cp?' selected':''}>Vendas de ${fzMes(k)}</option>`).join('')}</select><p class="fztp">O imposto conta no mês da venda. O DAS pago em um mês é das vendas do mês anterior.</p>`})():''}
+  ${fzMoto(F,G.cat)?(()=>{const s0=G.sem||mtAdd(mtSeg(iso(new Date())),-7),ops=[];for(let i=-1;i<=10;i++)ops.push(mtAdd(mtSeg(iso(new Date())),-7*i));if(!ops.includes(s0))ops.push(s0);const cw=mtCw(c,s0),cpc=+G.co>0&&G.v>0?G.v/G.co:null;
+    return `<div class="mtf"><label class="fzlb" for="fzSem">Semana trabalhada (segunda a domingo)</label><select id="fzSem">${ops.sort().reverse().map(z=>`<option value="${z}"${z===s0?' selected':''}>${mtPer(z)}</option>`).join('')}</select>
+    <label class="fzlb" for="fzCo">Quantas corridas foram?</label><input id="fzCo" inputmode="numeric" placeholder="Ex.: 1391" value="${G.co?esc(String(G.co)):''}">
+    <p class="mtcpc" id="fzCpc">${cpc!=null?`Custo por corrida: <b>${brl2(cpc)}</b>`:'Digite o valor e as corridas: eu calculo o custo por corrida.'}</p>
+    <label class="fzlb" for="fzTe">Taxa de entrega que os clientes pagaram na semana (opcional)</label><input id="fzTe" inputmode="decimal" placeholder="0,00" value="${G.te!=null&&G.te!==''?esc(String(G.te).replace('.',',')):''}">
+    ${cw?`<p class="fztp">No Cardápio Web, delivery próprio nesta semana: ${cw.ped.toLocaleString('pt-BR')} pedidos e ${brl2(cw.te)} de taxa de entrega. ${cw.te>0?'<button type="button" class="gmore" data-mtuse="'+cw.te.toFixed(2)+'">Usar esta taxa</button>':''}</p>`:''}
+    <p class="fztp">Na DRE, conta no mês da semana trabalhada (${fzMes(mtMes(s0))}), mesmo se pagar depois.</p></div>`})():''}
   <label class="fzlb" for="fzDi">Descrição (opcional)</label><input id="fzDi" value="${esc(G.desc||'')}" placeholder="Ex.: Conta de luz de novembro">
   <div class="fzpg"><button type="button" data-fzpg="1" aria-pressed="${!!G.pg}">Já paguei</button><button type="button" data-fzpg="0" aria-pressed="${!G.pg}">Ainda não paguei</button></div>
   <label class="fzlb" for="fzDt">${G.pg?'Data do pagamento':'Vencimento'}</label><input id="fzDt" type="date" value="${esc(G.d)}">
@@ -8722,20 +8762,21 @@ function fzFoto(c,file){const F=fzM;if(!file)return;if(file.size>15e6){miniOk('A
     fzKeep();fzDraw(c);miniOk('Comprovante guardado')};
   if(file.type==='application/pdf'){const r=new FileReader();r.onload=()=>done(file,r.result);r.readAsDataURL(file);return}
   const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const S=Math.min(1,1100/Math.max(im.width,im.height)),cv=document.createElement('canvas');cv.width=im.width*S;cv.height=im.height*S;cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);const u=cv.toDataURL('image/jpeg',.62);cv.toBlob(b=>done(b,u),'image/jpeg',.62)};im.src=r.result};r.readAsDataURL(file)}
-function fzKeep(){if(!fzM)return;const v=num(($('#fzVi')||{}).value);fzM.v=isFinite(v)?v:'';fzM.desc=(($('#fzDi')||{}).value||'').trim();fzM.d=($('#fzDt')||{}).value||fzM.d;const cp=$('#fzCp');if(cp)fzM.cp=cp.value}
-function fzSave(c,force){fzKeep();const F=fzS(c),G=fzM;if(!(G.v>0)){$('#fzErr').textContent='Digite o valor.';return}if(!G.cat){$('#fzErr').textContent='Escolha a categoria.';return}if(!G.d){$('#fzErr').textContent='Escolha a data.';return}
+function fzKeep(){if(!fzM)return;const v=num(($('#fzVi')||{}).value);fzM.v=isFinite(v)?v:'';fzM.desc=(($('#fzDi')||{}).value||'').trim();fzM.d=($('#fzDt')||{}).value||fzM.d;const cp=$('#fzCp');if(cp)fzM.cp=cp.value;const sm=$('#fzSem');if(sm){fzM.sem=sm.value;const co=parseInt(String(($('#fzCo')||{}).value||'').replace(/\D/g,''),10);fzM.co=co>0?co:'';const te=String(($('#fzTe')||{}).value||'').trim(),tv=num(te);fzM.te=te&&isFinite(tv)?tv:''}}
+function fzSave(c,force){fzKeep();const F=fzS(c),G=fzM;if(!(G.v>0)){$('#fzErr').textContent='Digite o valor.';return}if(!G.cat){$('#fzErr').textContent='Escolha a categoria.';return}if(!G.d){$('#fzErr').textContent='Escolha a data.';return}if(fzMoto(F,G.cat)&&!(G.co>0)){$('#fzErr').textContent='Digite quantas corridas foram na semana.';$('#fzCo')?.focus();return}
   const dup=!G.edit&&F.gas.find(x=>x.cat===G.cat&&Math.abs(x.v-G.v)<.01&&Math.abs(fromIso(x.d)-fromIso(G.d))<=2*864e5);
   if(dup&&!force){$('#fzErr').innerHTML=`Parece repetido: já tem ${esc(G.cat)} de ${brl2(G.v)} em ${dBR(dup.d)}. <button type="button" class="gmore" data-fzsvf>Lançar mesmo assim</button>`;return}
-  const wasConf=G.edit&&!G.ok;const o={id:G.id,d:G.d,v:Math.round(G.v*100)/100,cat:G.cat,desc:G.desc,pg:!!G.pg,ok:true,o:G.o||'man',ft:G.ft||'',fit:G.fit||'',at:G.at||Date.now(),quem:G.quem||(user.ger?user.ger.nome:'Dono')};if(fzCat(F,G.cat).g==='Impostos'&&G.cp)o.cp=G.cp;['mk','fe','cx'].forEach(k=>{if(G[k]!=null)o[k]=G[k]});
+  const wasConf=G.edit&&!G.ok;const o={id:G.id,d:G.d,v:Math.round(G.v*100)/100,cat:G.cat,desc:G.desc,pg:!!G.pg,ok:true,o:G.o||'man',ft:G.ft||'',fit:G.fit||'',at:G.at||Date.now(),quem:G.quem||(user.ger?user.ger.nome:'Dono')};if(fzCat(F,G.cat).g==='Impostos'&&G.cp)o.cp=G.cp;if(fzMoto(F,G.cat)&&G.sem){o.sem=G.sem;o.co=G.co;if(G.te!==''&&G.te!=null)o.te=Math.round(G.te*100)/100}['mk','fe','cx'].forEach(k=>{if(G[k]!=null)o[k]=G[k]});
   const i=F.gas.findIndex(x=>x.id===G.id);if(i>=0)F.gas[i]=o;else F.gas.push(o);
   if(o.desc&&(o.o==='ext'||wasConf)){const k=fzAk(o.desc);if(k)F.apr[k]=o.cat}
   save(c);fzM=null;document.querySelector('.fzmod')?.remove();financeiro();
-  const R=fzRes(c,fzMk(F,o));miniOk(`${G.edit?'Gasto salvo':'Lançado'}: ${o.cat}, ${brl2(o.v)}.${R.opP!=null?` Custo fixo + variável do mês: ${pct(R.opP)}.`:''}`)}
+  const R=fzRes(c,fzMk(F,o));miniOk(`${G.edit?'Gasto salvo':'Lançado'}: ${o.cat}, ${brl2(o.v)}.${o.co?` Custo por corrida: ${brl2(o.v/o.co)}.`:R.opP!=null?` Custo fixo + variável do mês: ${pct(R.opP)}.`:''}`)}
 function fzCsv(name,R){saveFile(name,'﻿'+R.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(';')).join('\r\n'),'Exportado. Abra no Excel.')}
 const fzN2=v=>String(+(+v).toFixed(2)).replace('.',',');
 document.addEventListener('click',e=>{if(!user||!user.c)return;const c=user.c,t=e.target;
   if(t.closest('[data-fzbg]')&&!t.closest('.cvbox')||t.closest('[data-fzx]')){fzM=null;document.querySelector('.fzmod')?.remove();return}
   if(t.closest('.fzmod')){const F=fzS(c);
+    const mu=t.closest('[data-mtuse]');if(mu){const i=$('#fzTe');if(i){i.value=String(mu.dataset.mtuse).replace('.',',');i.focus()}return}
     const cc=t.closest('[data-fzcc]');if(cc){fzKeep();fzM.cat=cc.dataset.fzcc;fzDraw(c);return}
     const pg=t.closest('[data-fzpg]');if(pg){fzKeep();fzM.pg=pg.dataset.fzpg==='1';fzDraw(c);return}
     if(t.closest('[data-fzftx]')){fzKeep();if(fzM.ft&&fzM.ft.startsWith('ls:'))try{localStorage.removeItem('c79ft-'+fzM.ft.slice(3))}catch(e){}fzM.ft='';fzDraw(c);return}
@@ -8745,6 +8786,8 @@ document.addEventListener('click',e=>{if(!user||!user.c)return;const c=user.c,t=
     return}
   const B=t.closest('#fzB');if(!B)return;const F=fzS(c);
   if(t.closest('[data-fzadd]')){fzOpen(c);return}
+  if(t.closest('[data-mtnew]')){const F=fzS(c),last=F.gas.filter(x=>x.sem&&fzMoto(F,x.cat)).sort((a,b)=>b.at-a.at)[0],cat=last?last.cat:F.cats.some(x=>x.n==='Empresa de motoboys')?'Empresa de motoboys':(F.cats.find(x=>fzMoto(F,x.n))||{}).n||'';fzOpen(c,null,{cat});return}
+  if(t.closest('[data-mtexp]')){const R=[['Semana','Corridas','Valor pago','Custo por corrida','Taxa de entrega dos clientes','Diferença (clientes − motoboys)']];mtSemanas(c).forEach(w=>R.push([mtPer(w.sem),w.co,fzN2(w.v),w.cpc!=null?fzN2(w.cpc):'',w.teOk?fzN2(w.te):'',w.teOk?fzN2(w.te-w.v):'']));fzCsv('motoboys-'+c.nome.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g,'-')+'.csv',R);return}
   const bk=t.closest('[data-fzbk]');if(bk){const F=fzS(c),b=bk.dataset.fzbk;F.bkq=F.bkq||[];const i=F.bkq.indexOf(b);if(i<0)F.bkq.push(b);else F.bkq.splice(i,1);save(c);financeiro();miniOk(i<0?`Anotado: você quer conectar o ${b}. Enquanto isso, suba o extrato logo abaixo.`:'Tirei o aviso.');return}
   const v=t.closest('[data-fzv]');if(v){fzV=v.dataset.fzv;if(v.dataset.fzf!=null)fzQ.f=v.dataset.fzf;financeiro();return}
   const mo=t.closest('[data-fzmo]');if(mo){fzO=Math.min(0,fzO+(+mo.dataset.fzmo));financeiro();return}
@@ -11684,7 +11727,7 @@ document.addEventListener('click',e=>{const t=e.target;
 addEventListener('keydown',e=>{if(e.key==='Escape'&&document.querySelector('.camo'))camClose()});
 addEventListener('hashchange',()=>{if(document.querySelector('.camo'))camClose()});
 /* aviso de versão nova: compara com /version.json (sem cache) */
-const C79_BUILD='20261217161936';
+const C79_BUILD='20261217172155';
 /* 17/12: no iPad (app na tela inicial) a página fica viva por dias e o focus não dispara. Ao abrir ou voltar para o portal, se tem versão nova e a pessoa não está digitando, atualiza sozinho. */
 const verBusy=()=>{const a=document.activeElement;return !!(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&a.value)||!!document.querySelector('dialog[open],.camo')};
 async function verUp(){try{if(navigator.serviceWorker){const R=await navigator.serviceWorker.getRegistrations();await Promise.all(R.map(x=>x.update().catch(()=>{})))}if(window.caches){const K=await caches.keys();await Promise.all(K.map(k=>caches.delete(k)))}}catch(er){}location.reload()}
