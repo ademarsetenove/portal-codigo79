@@ -2418,6 +2418,14 @@ body.eqoff [data-invlk],body.eqoff [data-recnew],body.eqoff #invLk{display:none!
 .exh{margin:16px 0 10px;font-size:clamp(30px,4.6vw,44px);line-height:1.05;letter-spacing:-.02em;color:#fff;background:linear-gradient(100deg,#fff 30%,#D6C6A2 70%,#fff);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
 .exp{margin:0 auto;max-width:30em;font-size:17px;line-height:1.5;color:rgba(243,236,224,.86)}
 @media(max-width:600px){.exlg{height:46px;margin-bottom:14px}.exp{font-size:16px}}
+/* 17/12: fotos do Ademar em degradê na entrada (forte de um lado, somem no escuro); as duas se revezam */
+.exfoto{position:fixed;top:0;right:0;bottom:0;width:58vw;z-index:-1;pointer-events:none}
+.exfoto img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 28%;-webkit-mask-image:linear-gradient(to left,#000 38%,transparent 100%);mask-image:linear-gradient(to left,#000 38%,transparent 100%)}
+.exfoto img+img{opacity:0;animation:exfx 20s ease-in-out infinite}
+@keyframes exfx{0%,40%{opacity:0}50%,90%{opacity:1}100%{opacity:0}}
+@media(min-width:1000px){.login{margin:0 auto 0 max(4vw,24px)!important}}
+@media(max-width:999px){.exfoto{left:0;bottom:auto;width:auto;height:74vh;opacity:.9}.exfoto::after{content:"";position:absolute;inset:0;background:linear-gradient(to bottom,rgba(20,32,46,0) 28%,rgba(20,32,46,.7) 52%,rgba(20,32,46,.85) 100%)}.exfoto img{object-position:center 22%;-webkit-mask-image:linear-gradient(to bottom,#000 45%,transparent 100%);mask-image:linear-gradient(to bottom,#000 45%,transparent 100%)}.exw{padding-top:min(34vh,300px)}.exw .exlg{position:absolute;top:6px;left:50%;transform:translateX(-50%);filter:drop-shadow(0 4px 14px rgba(0,0,0,.6))}.exw{position:relative}.exp{text-shadow:0 2px 14px rgba(0,0,0,.7)}}
+@media(prefers-reduced-motion:reduce){.exfoto img+img{display:none}}
 /* Início (17/12): encontro e "Fale com seu time" lado a lado; sem radar, agenda, atenção e horário de pico */
 #v-inicio #iRad,#v-inicio #iAg,#v-inicio .att-h,#v-inicio #iAtt,#v-inicio .lvh{display:none!important}
 .inid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin-bottom:14px;align-items:stretch}
@@ -2459,6 +2467,7 @@ body.eqoff [data-invlk],body.eqoff [data-recnew],body.eqoff #invLk{display:none!
 <main><div class="wrap">
 
 <section class="view" id="v-entrar">
+  <div class="exfoto" aria-hidden="true"><img src="/img/entrada-1.jpg" alt=""><img src="/img/entrada-2.jpg" alt="" loading="lazy"></div>
   <div class="login">
     <div class="exw" aria-label="Acesso exclusivo"><img class="exlg" alt="Código 79" src=""><span class="exey">Comunidade Código 79</span><h2 class="exh">Se você tem o acesso, está no caminho certo.</h2><p class="exp">Esta plataforma não está à venda. Ela é só de quem caminha junto com a gente: donos que decidiram sair do caos e comandar o restaurante como empresários. Seja bem-vindo à comunidade.</p></div>
     <div class="ticket" id="loginCard">
@@ -10511,7 +10520,7 @@ document.addEventListener('click',e=>{const t=e.target;
 addEventListener('keydown',e=>{if(e.key==='Escape'&&document.querySelector('.camo'))camClose()});
 addEventListener('hashchange',()=>{if(document.querySelector('.camo'))camClose()});
 /* aviso de versão nova: compara com /version.json (sem cache) */
-const C79_BUILD='20261217050614';
+const C79_BUILD='20261217050928';
 async function verCheck(){if(!REAL)return;try{const r=await fetch('/version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();if(j&&j.b&&String(j.b)>C79_BUILD&&!document.querySelector('.verbar')){document.body.insertAdjacentHTML('beforeend','<div class="verbar" role="status"><span>Tem uma versão nova do portal</span><button type="button" data-verup>Atualizar agora</button></div>')}}catch(e){}}
 document.addEventListener('click',async e=>{if(!e.target.closest('[data-verup]'))return;try{if(navigator.serviceWorker){const R=await navigator.serviceWorker.getRegistrations();await Promise.all(R.map(x=>x.update().catch(()=>{})))}if(window.caches){const K=await caches.keys();await Promise.all(K.map(k=>caches.delete(k)))}}catch(er){}location.reload()});
 setTimeout(verCheck,4000);setInterval(verCheck,5*60*1000);addEventListener('focus',()=>verCheck());
