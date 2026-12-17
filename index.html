@@ -2426,6 +2426,48 @@ body.eqoff [data-invlk],body.eqoff [data-recnew],body.eqoff #invLk{display:none!
 @media(min-width:1000px){.login{margin:0 auto 0 max(4vw,24px)!important}}
 @media(max-width:999px){.exfoto{left:0;bottom:auto;width:auto;height:74vh;opacity:.9}.exfoto::after{content:"";position:absolute;inset:0;background:linear-gradient(to bottom,rgba(20,32,46,0) 28%,rgba(20,32,46,.7) 52%,rgba(20,32,46,.85) 100%)}.exfoto img{object-position:center 22%;-webkit-mask-image:linear-gradient(to bottom,#000 45%,transparent 100%);mask-image:linear-gradient(to bottom,#000 45%,transparent 100%)}.exw{padding-top:min(34vh,300px)}.exw .exlg{position:absolute;top:6px;left:50%;transform:translateX(-50%);filter:drop-shadow(0 4px 14px rgba(0,0,0,.6))}.exw{position:relative}.exp{text-shadow:0 2px 14px rgba(0,0,0,.7)}}
 @media(prefers-reduced-motion:reduce){.exfoto img+img{display:none}}
+/* 17/12: fichas em cartões com foto (lista) e ficha aberta no estilo da referência */
+.inslist.fgrid .insrows{grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px;padding-top:4px}
+.inslist.fgrid .insr{display:flex;flex-direction:column;align-items:stretch;gap:8px;padding:10px 10px 12px;border:1px solid var(--line)!important;border-radius:18px;background:var(--card);box-shadow:0 6px 18px -14px rgba(31,45,61,.35);transition:transform .2s ease,box-shadow .2s ease}
+.inslist.fgrid .insr .av{display:grid!important;width:100%!important;height:auto!important;aspect-ratio:4/3;margin:0!important;border-radius:13px;font-size:38px;background:linear-gradient(135deg,#E8F1F4,#F5EFEB);overflow:hidden}
+.inslist.fgrid .insr .av img{width:100%;height:100%;object-fit:cover}
+.inslist.fgrid .insr .nm b{font-size:15.5px;line-height:1.25;white-space:normal}
+.inslist.fgrid .insr .ctag{white-space:normal;line-height:1.35;padding:2px 9px}
+.inslist.fgrid .insr .vl{text-align:left;display:flex;flex-direction:column;gap:2px;margin-top:auto;padding-top:8px;border-top:1px dashed var(--line);font:700 20px Sora,sans-serif}
+.inslist.fgrid .insr .vl small{font:500 12.5px Inter,sans-serif;color:var(--mut)}
+.inslist.fgrid .insr .ch{display:none}
+.inslist.fgrid .insr:hover{background:var(--card)}
+@media(hover:hover) and (pointer:fine){.inslist.fgrid .insr:hover{transform:scale(1.035);box-shadow:0 18px 34px -18px rgba(31,45,61,.45);z-index:1}}
+@media(max-width:520px){.inslist.fgrid .insrows{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.inslist.fgrid .insr .vl{font-size:17px}}
+.fxv{margin:0 0 18px}
+.fxv-top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:18px;align-items:center;margin:4px 34px 18px 0}
+.fxv-cat{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--b2);background:rgba(200,217,230,.45);border-radius:999px;padding:4px 11px}
+.fxv-tx h2{font:800 clamp(24px,3.4vw,32px)/1.08 Sora,sans-serif;letter-spacing:-.02em;color:var(--ink);margin:10px 0 8px}
+.fxv-ok{margin:0 0 12px;font-weight:700;font-size:14px}.fxv-ok.up{color:#2E7D5B}.fxv-ok.down{color:#B4472F}
+.fxv-kp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.fxv-kp>div{background:var(--bg);border-radius:12px;padding:8px 10px;min-width:0}.fxv-kp span{display:block;font-size:11.5px;color:var(--mut);font-weight:600}.fxv-kp b{font:700 16px Sora,sans-serif;white-space:nowrap}.fxv-kp b.up{color:#2E7D5B}.fxv-kp b.down{color:#B4472F}
+.foto.fxv-ph{width:100%;height:auto;aspect-ratio:1/1;border-radius:50%;margin:0;box-shadow:0 24px 40px -24px rgba(31,45,61,.55);overflow:hidden;position:relative;display:grid;place-items:center;background:linear-gradient(135deg,#E8F1F4,#F5EFEB);border:6px solid #fff}
+.foto.fxv-ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.foto.fxv-ph svg{width:44px;height:44px}.foto.fxv-ph span{position:absolute;bottom:12%;left:50%;transform:translateX(-50%);background:rgba(31,45,61,.72);color:#fff;font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;white-space:nowrap}
+.foto.fxv-ph.tem span{opacity:0;transition:opacity .2s}.foto.fxv-ph.tem:hover span,.foto.fxv-ph.tem:focus-within span{opacity:1}
+.fxv-sec{background:var(--bg);border-radius:18px;padding:14px;margin-top:12px}
+.fxv-sec h3{margin:0 0 10px;font:700 16px Sora,sans-serif}.fxv-sec h3 small{font:500 12.5px Inter,sans-serif;color:var(--mut);margin-left:4px}
+.fxv-ig{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px}
+.fxv-i{background:var(--card);border-radius:14px;padding:8px 8px 10px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:3px;box-shadow:0 4px 12px -10px rgba(31,45,61,.4);min-width:0}
+.fxv-im{width:64px;height:64px;border-radius:14px;overflow:hidden;display:grid;place-items:center;margin-bottom:4px}.fxv-im img{width:100%;height:100%;object-fit:cover}
+.fxv-in{background:linear-gradient(135deg,#E8F1F4,#F5EFEB);color:var(--b1);font:700 24px Sora,sans-serif}
+.fxv-i b{font-size:13px;line-height:1.25;overflow-wrap:anywhere}.fxv-i em{font-style:normal;font-weight:700;font-size:13px;color:var(--b2)}.fxv-i small{font-size:11.5px;color:var(--mut)}
+.fxv-st{list-style:none;margin:0;padding:2px 2px 8px;display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch}
+.fxv-st li{flex:0 0 150px;scroll-snap-align:start;background:var(--card);border-radius:14px;padding:10px 12px;box-shadow:0 4px 12px -10px rgba(31,45,61,.4);position:relative}
+.fxv-st li+li::before{content:"";position:absolute;left:-10px;top:24px;width:10px;border-top:2px dotted #b9c9d4}
+.fxv-n{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--b1);color:#fff;font:700 13px Sora,sans-serif;margin-bottom:6px}
+.fxv-st p{margin:0;font-size:13.5px;line-height:1.4}
+.fxed{margin-top:6px;border-top:1px solid var(--line);padding-top:12px}
+.fxed>summary{cursor:pointer;list-style:none;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;font:700 16px Sora,sans-serif;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+.fxed>summary::-webkit-details-marker{display:none}.fxed>summary::before{content:"✎";font-size:15px}.fxed>summary span{font:500 13px Inter,sans-serif;color:var(--mut)}
+.fxed[open]>summary{margin-bottom:14px;background:var(--bg)}
+@media(max-width:600px){.fxv-top{grid-template-columns:1fr;margin-right:0}.fxv-top .fxv-ph{order:-1;width:min(200px,56%);justify-self:center}.fxv-tx{text-align:center}.fxv-kp{text-align:left}.fxv-ig{grid-template-columns:repeat(3,minmax(0,1fr))}}
+#v-entrar #loginCard{background:linear-gradient(160deg,rgba(52,73,93,.36),rgba(31,45,61,.46))!important;backdrop-filter:blur(14px) saturate(1.2);-webkit-backdrop-filter:blur(16px) saturate(1.2);border:1px solid rgba(255,255,255,.14)}
 /* Início (17/12): encontro e "Fale com seu time" lado a lado; sem radar, agenda, atenção e horário de pico */
 #v-inicio #iRad,#v-inicio #iAg,#v-inicio .att-h,#v-inicio #iAtt,#v-inicio .lvh{display:none!important}
 .inid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin-bottom:14px;align-items:stretch}
@@ -6928,7 +6970,7 @@ function prodSync(c){const s=st(c),I=insS(c),P=prodS(c),names=new Set(P.map(p=>p
   P.forEach(p=>{if(!p.ing.some(g=>g[0]&&g[2]>0)){const k0=p.n.toLowerCase();if(I[k0]&&I[k0].prod)delete I[k0];return}const q=num(String(p.rq).replace('.',','));const cq=q>0?q:1,o0=I[p.n.toLowerCase()];I[p.n.toLowerCase()]={n:p.n,cq,cu:p.ru,pr:+custo(p).toFixed(4),rd:100,cat:'Produção própria',prod:true};if(o0&&o0.eid)I[p.n.toLowerCase()].eid=o0.eid;if(o0&&o0.foto)I[p.n.toLowerCase()].foto=o0.foto;
     const base=insCost(I[p.n.toLowerCase()]),F=fam(p.ru);s.pratos.forEach(x=>x.ing.forEach(g=>{if(g[0].toLowerCase()===p.n.toLowerCase()&&fam(g[1])===F)g[3]=+base.toFixed(4)}))})}
 const curRec=c=>drwMode==='prod'?prodS(c)[curProd]:st(c).pratos[curFicha];
-function abrirProd(i){curProd=i;drwMode='prod';$('#fDrw').hidden=false;document.body.style.overflow='hidden';ficha();setTimeout(()=>$('#fDrw .drw-x').focus(),50)}
+function abrirProd(i){curProd=i;fxEdO=null;drwMode='prod';$('#fDrw').hidden=false;document.body.style.overflow='hidden';ficha();setTimeout(()=>$('#fDrw .drw-x').focus(),50)}
 const insCost=i=>i.pr/(i.cq*UF[i.cu][1])/(Math.max(1,i.rd)/100);
 function convHTML(c,name,rq,ru){const I=insS(c)[name.toLowerCase()]||{n:name,cq:1,cu:ru&&fam(ru)==='L'?'L':ru==='un'?'un':'kg',pr:'',rd:100},F=fam(I.cu);
   const uo=(sel,f)=>Object.keys(UF).filter(u=>!f||fam(u)===f).map(u=>`<option${u===sel?' selected':''}>${u}</option>`).join('');
@@ -7020,7 +7062,7 @@ function fichas(){
     const qi=$('#insQ');qi.oninput=()=>{fIns=qi.value;const pos=qi.selectionStart;fichas();const n=$('#insQ');n.focus();n.setSelectionRange(pos,pos)};
     if(!$('#fDrw').hidden&&drwMode==='ins')insDrw(drwIns);return}
   if(!['todos','acima','ok'].includes(fFil))fFil='todos';const L=P.filter(x=>ljPOk(c,x.p)&&(!fCnF||!x.p.cn||x.p.cn===fCnF)&&(!fPCat||(x.p.cat||x.p.cwc||'').trim()===fPCat)&&(fFil==='todos'||(fFil==='acima'?x.cm>x.mt:x.cm<=x.mt))).sort((a,b)=>b.cm-a.cm);
-  $('#fichas').innerHTML=lstHTML((!fmOpen&&!(user.ger&&!can('fichas'))?'<button type="button" class="btn ghost sm" data-fmopen>Montar pelo cardápio</button>':'')+(!(user.ger&&!can('fichas'))&&L.length?`<button type="button" class="btn ghost sm" data-fselon>${fSel?'Sair da seleção':'Selecionar vários'}</button>`:'')+'<button type="button" class="btn sm" id="novaF">+ Cadastre o produto que você vende</button>','Buscar produto',L.filter(({p})=>nrm(p.n).includes(nrm(fQ))).map(({p,i,cm,mt})=>{const ok=cm<=mt,vz=!(p.ing||[]).some(g=>g[0]);return rowHTML(fSel?`data-fs="${i}" aria-pressed="${fSel.has(i)}"`:`data-i="${i}"`,p.n,((p.cat||p.cwc)?esc(p.cat||p.cwc)+' · ':'')+(p.cn?FCN[p.cn]+' · ':'')+(ljOn(c)&&p.lj&&p.lj.length?p.lj.map(id=>{const x=ljS(c).L.find(y=>y.id===id);return x?ljNm(x):''}).filter(Boolean).join(', ')+' · ':'')+(vz?'Falta colocar os insumos':ok?'Na meta':'Acima da meta'),vz?'':ok?'ok':'bad',vz?'—':pct(cm),`CMV · venda ${brl2(p.p)}`+(!fSel&&!vz&&!ok&&!(user.ger&&!can('fichas'))?`<span class="fsug" data-fsug="${i}" role="button" title="Usar este preço">Para a meta: <b style="white-space:nowrap">${brl2(fSug(custo(p),mt))}</b> <u>Usar</u></span>`:''),vz?'':ok?'up':'down',p.foto)}).join(''),'');$('#fichas').insertAdjacentHTML('afterbegin',fCwH(c));if(fSel){const R=$('#fichas .insrows');if(R)R.insertAdjacentHTML('beforebegin',fSelH(c,L.filter(({p})=>nrm(p.n).includes(nrm(fQ))).map(x=>x.i)))}lstBind();
+  $('#fichas').innerHTML=lstHTML((!fmOpen&&!(user.ger&&!can('fichas'))?'<button type="button" class="btn ghost sm" data-fmopen>Montar pelo cardápio</button>':'')+(!(user.ger&&!can('fichas'))&&L.length?`<button type="button" class="btn ghost sm" data-fselon>${fSel?'Sair da seleção':'Selecionar vários'}</button>`:'')+'<button type="button" class="btn sm" id="novaF">+ Cadastre o produto que você vende</button>','Buscar produto',L.filter(({p})=>nrm(p.n).includes(nrm(fQ))).map(({p,i,cm,mt})=>{const ok=cm<=mt,vz=!(p.ing||[]).some(g=>g[0]);return rowHTML(fSel?`data-fs="${i}" aria-pressed="${fSel.has(i)}"`:`data-i="${i}"`,p.n,((p.cat||p.cwc)?esc(p.cat||p.cwc)+' · ':'')+(p.cn?FCN[p.cn]+' · ':'')+(ljOn(c)&&p.lj&&p.lj.length?p.lj.map(id=>{const x=ljS(c).L.find(y=>y.id===id);return x?ljNm(x):''}).filter(Boolean).join(', ')+' · ':'')+(vz?'Falta colocar os insumos':ok?'Na meta':'Acima da meta'),vz?'':ok?'ok':'bad',vz?'—':pct(cm),`CMV · venda ${brl2(p.p)}`+(!fSel&&!vz&&!ok&&!(user.ger&&!can('fichas'))?`<span class="fsug" data-fsug="${i}" role="button" title="Usar este preço">Para a meta: <b style="white-space:nowrap">${brl2(fSug(custo(p),mt))}</b> <u>Usar</u></span>`:''),vz?'':ok?'up':'down',p.foto)}).join(''),'');if(!fSel)$('#fichas .inslist')?.classList.add('fgrid');$('#fichas').insertAdjacentHTML('afterbegin',fCwH(c));if(fSel){const R=$('#fichas .insrows');if(R)R.insertAdjacentHTML('beforebegin',fSelH(c,L.filter(({p})=>nrm(p.n).includes(nrm(fQ))).map(x=>x.i)))}lstBind();
   if(!$('#fDrw').hidden&&drwMode==='ficha')ficha();
 }
 /* fichas a partir do cardápio (12/12): produtos vendidos no Cardápio Web sem ficha viram fichas em branco */
@@ -7096,7 +7138,7 @@ document.addEventListener('click',e=>{const t=e.target;if(!t.closest||!user||!us
   if(t.closest('[data-fcwall]')){const F=fCwFalta(c),all=F.every(a=>fCwX.has(a.n));fCwX=new Set(all?[]:F.map(a=>a.n));fichas();return}
   if(t.closest('[data-fcwok]')){const s=st(c),F=fCwFalta(c).filter(a=>fCwX.has(a.n));if(!F.length)return;F.forEach(a=>s.pratos.push({n:a.n,p:a.p||0,cn:a.cn||'',ing:[['','kg',0,0]],cw:1}));save(c);fCwO=false;fCwX=null;fFil='todos';fichas();miniOk(`${F.length} ficha${F.length>1?'s':''} criada${F.length>1?'s':''}. Agora é só colocar os insumos em cada uma.`);return}},true);
 document.addEventListener('change',e=>{const k=e.target.dataset&&e.target.dataset.fcwk;if(k==null||!fCwX)return;if(e.target.checked)fCwX.add(k);else fCwX.delete(k);const F=fCwFalta(user.c),n=F.filter(a=>fCwX.has(a.n)).length,b=document.querySelector('[data-fcwok]');if(b){b.disabled=!n;b.textContent=`Criar ${n} ficha${n!==1?'s':''} em branco`}const w=document.querySelector('[data-fcwall]');if(w)w.textContent=n===F.length?'Desmarcar todos':'Marcar todos'});
-function abrirFicha(i){curFicha=i;drwMode='ficha';$('#fDrw').hidden=false;document.body.style.overflow='hidden';ficha();setTimeout(()=>$('#fDrw .drw-x').focus(),50)}
+function abrirFicha(i){curFicha=i;fxEdO=null;drwMode='ficha';$('#fDrw').hidden=false;document.body.style.overflow='hidden';ficha();setTimeout(()=>$('#fDrw .drw-x').focus(),50)}
 function insDrw(n){const c=user.c,s=st(c),I=insS(c)[n.toLowerCase()],P=s.pratos.filter(p=>p.ing.some(g=>g[0].toLowerCase()===n.toLowerCase()));
   $('#fEdit').innerHTML=`<div class="fhd">${fotoHTML(I?I.foto:insDrw.foto,'ins:'+(I?I.n:''))}<h2 style="margin:0 40px 0 0">${I?esc(I.n):'Novo insumo'}</h2></div><p class="note" style="margin:0 0 14px">Cadastre do jeito que você compra. O portal converte para o grama ou mililitro da receita.</p>
   ${(()=>{const cur=I?insCat(c,I):(insDrw.cat||'Seco');return `<div class="field"><label>Categoria</label><div class="catp catps"><select data-setcatsel aria-label="Categoria">${catsS(c).map(k=>`<option value="${esc(k)}"${k===cur?' selected':''}>${esc(k)}</option>`).join('')}</select><button type="button" class="nc" data-newcat="1">+ Cadastrar outra</button></div></div>`})()}
@@ -7286,7 +7328,22 @@ function ficha(){
     <div class="fx-ok" style="font-weight:500">Ela já aparece nos <b>Insumos</b> com esse custo. É só escolher "${esc(p.n)}" na ficha do produto, como qualquer insumo.</div>
     <div class="fmpw"><label for="fMp">Modo de preparo <span class="note">(vai na imagem para a equipe; um passo por linha)</span></label><textarea id="fMp" rows="4" placeholder="Ex.:\nSelar o blend 2 min de cada lado\nQueijo por cima e abafar 30 s\nMontar: pão, molho, blend, salada">${esc(p0.mp||'')}</textarea></div>
     <div class="fxsv"><button class="btn" id="saveF" type="button">Salvar</button><button class="btn ghost sm fimgb" id="fImg" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 16l5-5 4 4 3-3 6 6M15 9h.01"/></svg>Imagem para a equipe</button><button class="btn ghost sm" id="delF" type="button">Excluir produção</button></div>`}
+  try{fxWrap(c,p0,drwMode==='prod')}catch(e){console.error(e)}
 }
+/* 17/12 (pedido do Ademar, referência da "ficha bonita"): ficha aberta com foto grande, preço/custo/CMV no topo, insumos em quadradinhos com foto e quantidade, preparo em passos numerados lado a lado; o editor fica recolhido em "Editar ficha" */
+let fxEdO=null;
+function fxVisH(c,p0,prod){const p=prod?{...p0,p:1}:p0,ct=custo(p),mt=metaOf(c,p0),cm=p.p?ct/p.p*100:0,ok=cm<=mt,IS=insS(c),G=(p0.ing||[]).filter(g=>g[0]),
+  ft=p0.foto,cat=(p0.cat||p0.cwc||'').trim(),ST=String(p0.mp||'').split(/\n+/).map(x=>x.trim()).filter(Boolean),
+  ph=`<label class="foto fxv-ph${ft?' tem':''}" title="${ft?'Trocar foto':'Colocar foto do produto'}"><input type="file" accept="image/*" data-foto="rec" hidden>${ft?`<img src="${ft}" alt="">`:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4zM12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8z"/></svg>'}<span>${ft?'Trocar foto':'Colocar foto'}</span></label>`,
+  kp=prod?[['Custo da receita',brl2(ct),''],['Rende',`${String(+(+p0.rq||0).toFixed(3)).replace('.',',')} ${esc(p0.ru||'')}`,''],['Insumos',String(G.length),'']]:[['Preço de venda',brl2(p.p),''],['Custo',brl2(ct),''],['CMV',G.length?pct(cm):'—',G.length?(ok?'up':'down'):'']];
+  return `<div class="fxv"><div class="fxv-top"><div class="fxv-tx">${cat||prod?`<span class="fxv-cat">${prod?'Produção própria':esc(cat)}</span>`:''}<h2>${esc(p0.n)}</h2>
+  ${!prod&&G.length?`<p class="fxv-ok ${ok?'up':'down'}">${ok?`Dentro da meta de ${mt}%`:`Acima da meta de ${mt}%`}</p>`:''}
+  <div class="fxv-kp">${kp.map(([t,v,k])=>`<div><span>${t}</span><b class="${k}">${v}</b></div>`).join('')}</div></div>${ph}</div>
+  <div class="fxv-sec"><h3>${prod?'Receita':'Ingredientes'} <small>${G.length?`${G.length} ${G.length>1?'itens':'item'}`:''}</small></h3>${G.length?`<div class="fxv-ig">${G.map(g=>{const I=IS[g[0].toLowerCase()],du=dUn(g),dq=g[2]/UF[du][1];return `<div class="fxv-i">${I&&I.foto?`<span class="fxv-im"><img src="${I.foto}" alt=""></span>`:`<span class="fxv-im fxv-in" aria-hidden="true">${esc(g[0].charAt(0).toUpperCase())}</span>`}<b>${esc(g[0])}</b><em>${String(+dq.toFixed(3)).replace('.',',')} ${du}</em><small>${brl2(g[2]*g[3])}</small></div>`}).join('')}</div>`:'<p class="note">Ainda sem insumos. Abra "Editar ficha" e coloque o que vai no produto.</p>'}</div>
+  <div class="fxv-sec"><h3>Modo de preparo</h3>${ST.length?`<ol class="fxv-st">${ST.map((t,i)=>`<li><span class="fxv-n">${i+1}</span><p>${esc(t)}</p></li>`).join('')}</ol>`:'<p class="note">Escreva o modo de preparo em "Editar ficha", um passo por linha. Ele aparece aqui em passos numerados e vai na imagem para a equipe.</p>'}</div></div>`}
+function fxWrap(c,p0,prod){const ed=$('#fEdit');if(!ed||!p0)return;const vz=!(p0.ing||[]).some(g=>g[0]),op=fxEdO!=null?fxEdO:vz;
+  ed.innerHTML=fxVisH(c,p0,prod)+`<details class="fxed"${op?' open':''}><summary>Editar ficha <span>insumos, quantidades, preço e preparo</span></summary><div class="fxed-b">${ed.innerHTML}</div></details>`;
+  ed.querySelector('.fxed').addEventListener('toggle',ev=>{fxEdO=ev.target.open})}
 document.addEventListener('change',e=>{const t=e.target;if(t.matches&&t.matches('[data-fljs]')){fLj=t.value;fichas()}else if(t.matches&&t.matches('[data-fcns]')){fCnF=t.value;fichas()}});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-mcn]');if(!b)return;const k=b.dataset.mcn;fFil=fFil===k?'todos':k;fichas()});
 $('#fTabs').onclick=$('#fChips').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.t){if(fTab!==b.dataset.t){fQ='';const F=$('#fichas');F.classList.add('anim');clearTimeout(F._a);F._a=setTimeout(()=>F.classList.remove('anim'),900)}fTab=b.dataset.t}else if(b.dataset.flj!=null)fLj=b.dataset.flj;else if(b.dataset.f)fFil=b.dataset.f;fichas()};
@@ -10520,7 +10577,7 @@ document.addEventListener('click',e=>{const t=e.target;
 addEventListener('keydown',e=>{if(e.key==='Escape'&&document.querySelector('.camo'))camClose()});
 addEventListener('hashchange',()=>{if(document.querySelector('.camo'))camClose()});
 /* aviso de versão nova: compara com /version.json (sem cache) */
-const C79_BUILD='20261217050928';
+const C79_BUILD='20261217051822';
 async function verCheck(){if(!REAL)return;try{const r=await fetch('/version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();if(j&&j.b&&String(j.b)>C79_BUILD&&!document.querySelector('.verbar')){document.body.insertAdjacentHTML('beforeend','<div class="verbar" role="status"><span>Tem uma versão nova do portal</span><button type="button" data-verup>Atualizar agora</button></div>')}}catch(e){}}
 document.addEventListener('click',async e=>{if(!e.target.closest('[data-verup]'))return;try{if(navigator.serviceWorker){const R=await navigator.serviceWorker.getRegistrations();await Promise.all(R.map(x=>x.update().catch(()=>{})))}if(window.caches){const K=await caches.keys();await Promise.all(K.map(k=>caches.delete(k)))}}catch(er){}location.reload()});
 setTimeout(verCheck,4000);setInterval(verCheck,5*60*1000);addEventListener('focus',()=>verCheck());
