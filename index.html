@@ -11314,10 +11314,14 @@ document.addEventListener('click',e=>{const t=e.target;
 addEventListener('keydown',e=>{if(e.key==='Escape'&&document.querySelector('.camo'))camClose()});
 addEventListener('hashchange',()=>{if(document.querySelector('.camo'))camClose()});
 /* aviso de versão nova: compara com /version.json (sem cache) */
-const C79_BUILD='20261217073920';
-async function verCheck(){if(!REAL)return;try{const r=await fetch('/version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();if(j&&j.b&&String(j.b)>C79_BUILD&&!document.querySelector('.verbar')){document.body.insertAdjacentHTML('beforeend','<div class="verbar" role="status"><span>Tem uma versão nova do portal</span><button type="button" data-verup>Atualizar agora</button></div>')}}catch(e){}}
-document.addEventListener('click',async e=>{if(!e.target.closest('[data-verup]'))return;try{if(navigator.serviceWorker){const R=await navigator.serviceWorker.getRegistrations();await Promise.all(R.map(x=>x.update().catch(()=>{})))}if(window.caches){const K=await caches.keys();await Promise.all(K.map(k=>caches.delete(k)))}}catch(er){}location.reload()});
-setTimeout(verCheck,4000);setInterval(verCheck,5*60*1000);addEventListener('focus',()=>verCheck());
+const C79_BUILD='20261217074133';
+/* 17/12: no iPad (app na tela inicial) a página fica viva por dias e o focus não dispara. Ao abrir ou voltar para o portal, se tem versão nova e a pessoa não está digitando, atualiza sozinho. */
+const verBusy=()=>{const a=document.activeElement;return !!(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&a.value)||!!document.querySelector('dialog[open],.camo')};
+async function verUp(){try{if(navigator.serviceWorker){const R=await navigator.serviceWorker.getRegistrations();await Promise.all(R.map(x=>x.update().catch(()=>{})))}if(window.caches){const K=await caches.keys();await Promise.all(K.map(k=>caches.delete(k)))}}catch(er){}location.reload()}
+async function verCheck(auto){if(!REAL)return;try{const r=await fetch('/version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();if(j&&j.b&&String(j.b)>C79_BUILD&&auto===true&&!verBusy()){verUp();return}if(j&&j.b&&String(j.b)>C79_BUILD&&!document.querySelector('.verbar')){document.body.insertAdjacentHTML('beforeend','<div class="verbar" role="status"><span>Tem uma versão nova do portal</span><button type="button" data-verup>Atualizar agora</button></div>')}}catch(e){}}
+document.addEventListener('click',e=>{if(e.target.closest('[data-verup]'))verUp()});
+setTimeout(()=>verCheck(true),2500);setInterval(verCheck,5*60*1000);addEventListener('focus',()=>verCheck());
+{let hidAt=0;document.addEventListener('visibilitychange',()=>{if(document.hidden){hidAt=Date.now();return}verCheck(hidAt&&Date.now()-hidAt>15000)});addEventListener('pageshow',e=>{if(e.persisted)verCheck(true)})}
 if(REAL&&'serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));
 const SB=REAL?window.supabase.createClient(SB_URL,SB_KEY):null;
 async function abLoad(){if(!REAL||!SB)return;try{const {data,error}=await SB.from('portal_cfg').select('dados').eq('k','abertos').maybeSingle();if(error)return;const L=data&&data.dados&&Array.isArray(data.dados.abertos)?data.dados.abertos:[];if(JSON.stringify(L)===JSON.stringify(ABERTOS))return;ABERTOS=L;try{localStorage.setItem('c79-abertos',JSON.stringify(L))}catch(e){}if(user){try{nav();route()}catch(e){}}}catch(e){}}
