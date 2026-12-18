@@ -12474,7 +12474,7 @@ document.addEventListener('click',e=>{const t=e.target;
 addEventListener('keydown',e=>{if(e.key==='Escape'&&document.querySelector('.camo'))camClose()});
 addEventListener('hashchange',()=>{if(document.querySelector('.camo'))camClose()});
 /* aviso de versão nova: compara com /version.json (sem cache) */
-const C79_BUILD='20261218032028';
+const C79_BUILD='20261218221453';
 /* 17/12: no iPad (app na tela inicial) a página fica viva por dias e o focus não dispara. Ao abrir ou voltar para o portal, se tem versão nova e a pessoa não está digitando, atualiza sozinho. */
 const verBusy=()=>{const a=document.activeElement;return !!(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&a.value)||!!document.querySelector('dialog[open],.camo')};
 async function verUp(){try{if(navigator.serviceWorker){const R=await navigator.serviceWorker.getRegistrations();await Promise.all(R.map(x=>x.update().catch(()=>{})))}if(window.caches){const K=await caches.keys();await Promise.all(K.map(k=>caches.delete(k)))}}catch(er){}location.reload()}
@@ -12704,12 +12704,14 @@ addEventListener('hashchange',route);
 document.body.insertAdjacentHTML('beforeend','<button type="button" class="reft" data-ref hidden aria-label="Atualizar esta tela"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg><span>Atualizar dados</span></button>');
 function refShow(){const b=document.querySelector('.reft');if(b)b.hidden=!user||['#entrar','#cadastro',''].includes(location.hash)||location.hash.startsWith('#forn/')||location.hash.startsWith('#wa/')||location.hash.startsWith('#gi/')||location.hash.startsWith('#vagas/')||location.hash.startsWith('#ponto/')}
 addEventListener('hashchange',()=>setTimeout(refShow,0));
+/* 18/12, Davi não via a Lista de itens: quando o dono libera tudo de um menu, o g.sub some do registro. O Object.assign antigo não apagava o g.sub velho da sessão aberta do colaborador, então a liberação nova não chegava até ele sair e entrar. Agora o que sumiu no registro também some na sessão. */
+function gerUpd(ng){const g=user.ger;Object.keys(g).forEach(k=>{if(!(k in ng)&&k!=='senha')delete g[k]});Object.assign(g,JSON.parse(JSON.stringify(ng)),{senha:true})}
 async function rtRefresh(){if(typeof SB==='undefined'||!SB||!user||!user.real)return;
   if(user.cons&&!user.c){pdReal=null;try{await consLoadReal()}catch(x){}await pdLoad();route();return}
   const c=user.c;if(!c)return;clearTimeout(rtTimer);if(rtTimer){rtTimer=null;await rtPush()}
   const {data:est,error}=await SB.from('estado').select('dados,atualizado_em').eq('cnpj',c.cnpj).maybeSingle();if(error||!est||!est.dados)return;
   const cur=JSON.stringify(c._s||{});if(JSON.stringify(est.dados)!==cur){rtLoading=true;LS.set('c79-'+c.cnpj,est.dados);c._s=null;st(c);rtLoading=false}c._base=JSON.stringify(est.dados);c._at=est.atualizado_em||c._at;
-  if(user.ger){const ng=(st(c).gers||[]).find(x=>+x.n===+user.ger.n);if(ng){Object.assign(user.ger,ng,{senha:true});st(c).gers[st(c).gers.indexOf(ng)]=user.ger}}else{ACC[c.cnpj]=Object.assign(ACC[c.cnpj]||{},{ger:st(c).gers||[]});try{await gerSt(c)}catch(e){}}
+  if(user.ger){const ng=(st(c).gers||[]).find(x=>+x.n===+user.ger.n);if(ng){gerUpd(ng);st(c).gers[st(c).gers.indexOf(ng)]=user.ger}}else{ACC[c.cnpj]=Object.assign(ACC[c.cnpj]||{},{ger:st(c).gers||[]});try{await gerSt(c)}catch(e){}}
   try{await rtMergeResp(c)}catch(e){}try{await rtVendas(c)}catch(e){}}
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-ref]');if(!b||!user)return;if(document.querySelector('.drw:not([hidden]) input:focus'))return;
   document.querySelectorAll('[data-ref]').forEach(x=>x.classList.add('on'));const y=scrollY;
@@ -12736,7 +12738,7 @@ async function rtSync(force){if(!REAL||!SB||!user||!user.real||!user.c||VA||syBu
       if(!e2&&e&&e.dados&&user&&user.c===c&&!rtTimer&&!cliT[cn]){const D=e.dados,loc=c._s||st(c),base=c._base?JSON.parse(c._base):{};
         [...new Set([...Object.keys(D),...Object.keys(loc)])].forEach(k=>{const lj=JSON.stringify(loc[k]),dj=JSON.stringify(D[k]);if(lj===dj)return;if(lj!==JSON.stringify(base[k])){if(dj===JSON.stringify(base[k]))return;const v=m3(base[k],loc[k],D[k],k);if(v===undefined)delete loc[k];else loc[k]=v;mud=true;return}if(D[k]===undefined)delete loc[k];else loc[k]=D[k];mud=true});
         c._base=JSON.stringify(D);c._at=e.atualizado_em;rtLoading=true;LS.set('c79-'+cn,loc);rtLoading=false;
-        if(user.ger){const ng=(loc.gers||[]).find(x=>+x.n===+user.ger.n);if(ng&&ng!==user.ger){Object.assign(user.ger,ng,{senha:true});loc.gers[loc.gers.indexOf(ng)]=user.ger;c._base=JSON.stringify(Object.assign(JSON.parse(c._base),{gers:loc.gers}))}}
+        if(user.ger){const ng=(loc.gers||[]).find(x=>+x.n===+user.ger.n);if(ng&&ng!==user.ger){gerUpd(ng);loc.gers[loc.gers.indexOf(ng)]=user.ger;c._base=JSON.stringify(Object.assign(JSON.parse(c._base),{gers:loc.gers}))}}
         else if(loc.gers){ACC[cn]=Object.assign(ACC[cn]||{},{ger:loc.gers})}}}
     if(mud&&!syMexendo())syRedraw()}
   catch(e){}finally{rtLoading=false;syBusy=false}}
