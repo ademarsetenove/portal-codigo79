@@ -2123,6 +2123,7 @@ button.gmore{background:none;border:0;padding:0;font-family:inherit;cursor:point
 .pssub{margin:-4px 0 14px}
 .pkeq{font-style:normal;color:#2E5E7E;font-weight:600}.cf30{margin:10px 0}
 .cpdv{grid-column:1/-1;font-style:normal;font-size:12.5px;font-weight:600;padding:5px 10px;border-radius:8px;justify-self:start}.cpdv.up{background:#FBEDE9;color:#B4432F}.cpdv.dn{background:#EAF5EF;color:#2E7D5B}.esnfl .nfdv{display:block;margin-top:6px}.nfped{margin:10px 0 0}
+.nfpk{margin:12px 0 0;padding:10px 12px;border:1px solid #D7E3EC;border-radius:10px;background:#F4F8FB;display:grid;gap:6px}.nfpk label{display:grid;gap:3px}.nfpk i{font-style:normal;font-size:11.5px;color:#5E6670}.nfpk select{font:inherit;font-size:14px;height:40px;border:1px solid #C9D6E2;border-radius:8px;padding:0 8px;background:#fff;max-width:100%}.nfpk small{font-size:12.5px;color:#3B4A5A}
 @media(max-width:600px){.cpin>div{grid-template-columns:1fr 1fr}.cpin .nm{grid-column:1/-1}}
 .cfvhb{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.cfvhb .btn svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;margin-right:6px;vertical-align:-3px}.cfvhb .btn b{margin-left:6px;font-size:12px;background:#E8EEF3;color:#2F4156;border-radius:999px;padding:1px 8px}
 .cfvsf{margin:14px 0 0}.cfvbk{margin:0 0 6px;font-size:13.5px}.cfvs{display:flex;align-items:center;gap:12px;margin:0 0 12px}.cfvs .esvq{flex:1;max-width:420px;margin:0}
@@ -4103,7 +4104,7 @@ function route(){
   else if(BSK.includes(h)&&!user.cons)h='inicio';
   else if(!BSK.includes(h)&&!user.c)h='painel';
   else if(!can(h)||(h==='acessos'&&(user.ger||user.cons||!socVer(h)))||(h==='cpf'&&(user.ger||!libOk('cpf')||(user.cons&&!st(user.c).cpfShare)))||(h==='acessos'&&!libOk(h)))h='inicio';
-  if(user&&user.c&&!user.ger&&!user.cons){donoDia(user.c);invEnvSync(user.c);recEnvSync(user.c);fcadSync(user.c);const lk=invLock(user.c);document.documentElement.classList.toggle('invlock',!!lk);if(lk&&h!=='estoque')h='estoque'}else document.documentElement.classList.remove('invlock');
+  if(user&&user.c&&!user.cons)envSyncAll(user.c);if(user&&user.c&&!user.ger&&!user.cons){donoDia(user.c);const lk=invLock(user.c);document.documentElement.classList.toggle('invlock',!!lk);if(lk&&h!=='estoque')h='estoque'}else document.documentElement.classList.remove('invlock');
   if(user&&user.ger&&(h==='inicio'||h==='gerente'))h=user.ger.cg==='caixa'&&can('caixa')?'caixa':user.ger.cg==='desperdicio'&&can('desp')?'desp':'ghoje';if(user&&user.ger){if(user.ger.cg==='desperdicio'&&can('desp')&&h!=='desp')h='desp';if(h==='fichas')h='gfic';if(h==='gcomp')h='compras';if((h==='gfic'&&!gPm(user.ger).includes('fichas'))||(h==='compras'&&!gPm(user.ger).includes('compras')))h='ghoje'}if(user&&!user.ger&&GK.includes(h))h=user.c?'inicio':'painel';
   clearT();if($('#fDrw'))fecharFicha();if($('#bDrw')&&!$('#bDrw').hidden)bClose();
   if(h==='entrar')document.documentElement.dataset.theme='dark';else delete document.documentElement.dataset.theme;
@@ -4188,6 +4189,7 @@ document.addEventListener('change',e=>{const t=e.target;if(!t.dataset||!user||!u
   if(t.dataset.nffile!=null){const f=t.files&&t.files[0];if(!f)return;f.text().then(txt=>{try{const N=nfParse(txt);N.it.forEach(r=>Object.assign(r,nfGuess(E,N.forn,r)));esNF=N;if(esV!=='itens'){esV='itens';esOpen=null}estoque();document.querySelector('.esnf')?.scrollIntoView({behavior:'smooth',block:'start'})}catch(er){miniOk('Não consegui ler esse arquivo. Use o XML da NF-e.')}});t.value='';return}
   if(t.dataset.nfi!=null&&esNF){const r=esNF.it[+t.dataset.nfi];r.id=t.value;if(r.id&&r.id!=='x'&&r.id!=='+'){const y=E.it.find(z=>z.id===r.id);r.f=nfF(r.u,y)}estoque();return}
   if(t.dataset.nfv!=null&&esNF){esNF.it[+t.dataset.nfv].val=t.value;return}
+  if(t.dataset.nfpk!=null&&esNF){esNF.pk=t.value;estoque();return}
   if(t.dataset.nff!=null&&esNF){const v=pNum(t.value);if(v>0)esNF.it[+t.dataset.nff].f=v;estoque();return}
   if(t.dataset.espm!=null){E.pmap=E.pmap||{};const k=nrm(t.dataset.espm);if(t.value)E.pmap[k]=t.value;else delete E.pmap[k];c._sys=null;save(c);estoque();return}
   if(t.dataset.escob!=null){const v=Math.round(pNum(t.value));if(v>0&&v<60){E.cob=v;save(c);c._sys=null;estoque()}return}});
@@ -4723,10 +4725,14 @@ function esCntApply(c,E,cnt,g,ex){ex=ex||{};const ids=Object.keys(cnt).filter(id
   const lcA={},zA={};E.mov.forEach(m=>{if(m.t==='cnt'&&m.at<at&&(!lcA[m.id]||m.at>lcA[m.id]))lcA[m.id]=m.at});E.mov.forEach(m=>{if(m.t==='zr'&&m.at<at&&m.at>(lcA[m.id]||0)&&+m.de>0)zA[m.id]=(zA[m.id]||0)+(+m.de)});
   ids.forEach(id=>{const x=E.it.find(y=>y.id===id),esp=Math.max(0,(SS&&SS.M[id]?SS.M[id].q:x.q)+(zA[id]||0)),pp=eP(x),q=+cnt[id];dv+=(q-esp)*pp;const m={id,t:'cnt',q,at,de:+(+x.q).toFixed(4),esp:+(+esp).toFixed(4),p:+pp.toFixed(4)};if(zA[id])m.zr=+zA[id].toFixed(4);{const B=EMBB['es:'+id];if(!ex.quem&&B&&embTot(x,B)===+q){const t=embTxt(x,B);if(t)m.emb=t}}if(ex.quem)m.quem=ex.quem;E.mov.push(m);x.q=q;SYSO.set(x,0)});c._sys=null;
   const r={at,n:ids.length,dv,v:+E.it.reduce((a,x)=>a+eV(x),0).toFixed(2),vc:+E.it.filter(eCmvOn).reduce((a,x)=>a+eV(x),0).toFixed(2),g:g||''};if(ex.quem)r.r=ex.quem;E.cont.push(r);if(g==='inv'){eInv(E).last=Math.max(eInv(E).last||0,at);try{autoCot(c,E)}catch(er){console.error(er)}}return {n:ids.length,dv}}
-async function invEnvSync(c){if(!c||!user||user.ger||user.cons||Date.now()-invSyncAt<20000)return;invSyncAt=Date.now();let A=[];
-  try{if(REAL){const {data,error}=await SB.from('inv_envios').select('id,nome,q,n,at').eq('cnpj',c.cnpj).is('aplicado_em',null).order('at');if(error)return;A=data||[]}else A=LS.get('c79-invenv-'+c.cnpj,[])}catch(e){return}
+/* 18/12: o que a equipe e os fornecedores mandam pelos links (recebimento, inventário, cadastro) entra na hora, no aparelho do dono OU do gerente que estiver aberto.
+   Antes só entrava quando o dono abria o portal (chegou a levar 2 h). Quem pega a linha primeiro marca aplicado_em na mesma gravação, então nunca entra duas vezes. */
+async function envClaim(tb,cn,cols){try{const {data,error}=await SB.from(tb).update({aplicado_em:new Date().toISOString()}).eq('cnpj',cn).is('aplicado_em',null).select(cols);if(error)return null;return (data||[]).sort((a,b)=>String(a.at).localeCompare(String(b.at)))}catch(e){return null}}
+function envSyncAll(c){if(!c||!user||user.cons||VA)return;invEnvSync(c);recEnvSync(c);fcadSync(c)}
+async function invEnvSync(c){if(!c||!user||user.cons||Date.now()-invSyncAt<20000)return;invSyncAt=Date.now();let A=[];
+  try{if(REAL){A=await envClaim('inv_envios',c.cnpj,'id,nome,q,n,at');if(!A)return}else A=LS.get('c79-invenv-'+c.cnpj,[])}catch(e){return}
   if(!A.length)return;const E=estS(c);let msg=[];for(const r of A){const x=esCntApply(c,E,r.q||{},'inv',{quem:r.nome||'Funcionário',at:new Date(r.at).getTime()});msg.push(`${r.nome||'Funcionário'} mandou o inventário: ${x.n} itens. ${Math.abs(x.dv)<1?'Bateu com o sistema.':x.dv<0?`Faltou ${brl2(-x.dv)} em mercadoria.`:`Sobrou ${brl2(x.dv)} em mercadoria.`}`)}
-  save(c);if(REAL){try{await SB.from('inv_envios').update({aplicado_em:new Date().toISOString()}).in('id',A.map(r=>r.id))}catch(e){}}else LS.set('c79-invenv-'+c.cnpj,[]);
+  save(c);if(!REAL)LS.set('c79-invenv-'+c.cnpj,[]);
   document.documentElement.classList.remove('invlock');route();setTimeout(()=>fogos(msg.join(' ')),300)}
 
 /* ===== Faturamento (menu próprio) e conexão do Cardápio Web por loja ===== */
@@ -6309,13 +6315,14 @@ function nfGuess(E,f,r){const k=(f||'')+'|'+r.cp;if(E.nfm&&E.nfm[k]){const y=E.i
   const tk=a=>nrm(a).replace(/[^a-z0-9 ]/g,' ').split(/\s+/).filter(w=>w.length>2&&!/^\d+$/.test(w)),T=tk(r.n);let best=null,bs=0;
   E.it.forEach(y=>{if(y.cat===EPROD)return;const Y=tk(y.n);if(!Y.length)return;const hit=Y.filter(w=>T.some(t=>t.startsWith(w)||w.startsWith(t))).length,sc=hit/Y.length+hit*.05;if(hit&&sc>bs){bs=sc;best=y}});
   if(!best||bs<.5)return {id:'',f:1};return {id:best.id,f:nfF(r.u,best)}}
-function estNfH(c,E){const N=esNF,items=E.it.filter(y=>y.cat!==EPROD).slice().sort((a,b)=>a.n.localeCompare(b.n,'pt'));let tot=0,ndv=0;const PF=pedFind(c,N.cnpj,N.forn),pd=PF&&PF.pd;
+function estNfH(c,E){const N=esNF,items=E.it.filter(y=>y.cat!==EPROD).slice().sort((a,b)=>a.n.localeCompare(b.n,'pt'));let tot=0,ndv=0;const PF=pedFind(c,N.cnpj,N.forn,N.it.map(r=>r.id),N.pk),pd=PF&&PF.pd,PA=pedAbertos(c),fc=nfFc(c,N,PF);
   return `<div class="panel esnf gan" style="--d:0"><div class="eschh"><h2>Nota fiscal ${esc(N.num||'')}</h2><span class="note">${esc(N.forn||'Fornecedor')} · ${N.dt?dBR(N.dt):''} · ${N.it.length} ite${N.it.length!==1?'ns':'m'}</span></div>
     <p class="note">Confira de qual item do seu estoque é cada produto da nota e quanto vem em cada unidade. O portal lembra da próxima vez.</p>
     <div class="esnfl">${N.it.map((r,i)=>{const y=r.id?E.it.find(z=>z.id===r.id):null,qq=y?r.q*r.f:0,pu=y&&r.f>0?r.vu/r.f:0;if(y)tot+=r.vt;return `<div class="${r.id==='x'?'off':y?'ok':'no'}"><span class="nm"><b>${esc(r.n)}</b><small>${nf(r.q)} ${esc(r.u)} × ${brl2(r.vu)} = ${brl2(r.vt)}</small></span>
       <label><i>É o item</i><select data-nfi="${i}"><option value="">Escolha o item</option><option value="x"${r.id==='x'?' selected':''}>Não entra no estoque</option><option value="+"${r.id==='+'?' selected':''}>+ Cadastrar como item novo</option>${items.map(z=>`<option value="${esc(z.id)}"${z.id===r.id?' selected':''}>${esc(z.n)}</option>`).join('')}</select></label>
       ${y?`<label><i>1 ${esc(r.u||'un')} da nota =</i><span class="nfu"><input data-nff="${i}" inputmode="decimal" value="${nf(r.f)}"> ${esc(uN(y.u))}</span></label><span class="res">Entra <b>${eQ(qq,y.u)} ${esc(uP(qq,y.u))}</b><small>${brl2(pu)} por ${esc(uN(y.u))}</small><label class="nfvl">Validade <input type="date" data-nfv="${i}" value="${esc(r.val||'')}"></label></span>`:'<span></span><span></span>'}${(()=>{const D=y&&pedDif(pd,y.id,pu);if(!D)return '';ndv++;return `<em class="cpdv ${D.d>0?'up':'dn'} nfdv">Combinado na cotação: ${brl2(D.o.p)} por ${esc(uN(y.u))}. A nota veio ${D.d>0?'mais cara':'mais barata'} (${pctS(D.d)})</em>`})()}</div>`}).join('')}</div>
-    ${pd?`<p class="${ndv?'cowarn':'note'} nfped">${ndv?`<b>${ndv} ite${ndv!==1?'ns vieram':'m veio'} com preço diferente do combinado</b> no pedido de ${dtHM(pd.at)} (cotação "${esc(PF.Q.t)}"). Vale conferir com o fornecedor antes de pagar.`:`Preços conferidos com o pedido de ${dtHM(pd.at)} (cotação "${esc(PF.Q.t)}"): tudo igual ao combinado.`}</p>`:''}
+    ${PA.length?`<div class="nfpk"><label><i>Esta nota é do pedido</i><select data-nfpk><option value=""${!PF?' selected':''}>Não veio de um pedido</option>${PA.map(o=>`<option value="${esc(o.key)}"${PF&&PF.key===o.key?' selected':''}>${esc(o.pd.f||'Fornecedor')} · ${o.Q.direto?'pedido direto':'cotação'} de ${dtHM(o.pd.at)} · ${(o.pd.L||[]).length} ite${(o.pd.L||[]).length!==1?'ns':'m'}</option>`).join('')}</select></label><small>${PF?`Ao dar entrada, este pedido sai de "Esperando chegar"${N.forn&&nrm(N.forn)!==nrm(fc)?` e a nota fica no fornecedor <b>${esc(fc)}</b>`:''}.`:'Se a mercadoria veio de um pedido, escolha aqui para ele sair de "Esperando chegar".'}</small></div>`:''}
+    ${pd?`<p class="${ndv?'cowarn':'note'} nfped">${ndv?`<b>${ndv} ite${ndv!==1?'ns vieram':'m veio'} com preço diferente do combinado</b> no pedido de ${dtHM(pd.at)} ${PF.Q.direto?'(pedido direto)':`(cotação "${esc(PF.Q.t)}")`}. Vale conferir com o fornecedor antes de pagar.`:`Preços conferidos com o pedido de ${dtHM(pd.at)} ${PF.Q.direto?'(pedido direto)':`(cotação "${esc(PF.Q.t)}")`}: tudo igual ao combinado.`}</p>`:''}
     <div class="esbkt">Vai para o estoque: <b>${brl2(tot)}</b> de ${brl2(N.it.reduce((a,r)=>a+r.vt,0))} da nota</div>
     <div class="esreca"><button type="button" class="btn" data-nfok>Dar entrada</button><button type="button" class="btn ghost" data-nfx>Cancelar</button></div></div>`}
 // ===== Tela "Baixa pelas vendas" =====
@@ -6705,13 +6712,22 @@ document.addEventListener('click',e=>{if(!user||!user.c||(user.ger&&!can('estoqu
   if(t.closest('[data-eszrok]')&&esZr&&!user.cons){if(($('#esZrI').value||'').trim().toUpperCase()!=='ZERAR')return;const at=Date.now(),q={};E.it.forEach(x=>{if(x.q!==0){q[x.id]=x.q;E.mov.push({id:x.id,t:'zr',q:0,de:x.q,at,o:'pelo dono'});x.q=0}});E.zbk={at,q};esZr=false;save(c);estoque();window.scrollTo(0,0);miniOk(`Estoque zerado: ${Object.keys(q).length} ite${Object.keys(q).length!==1?'ns':'m'}.`);return}
   if(t.closest('[data-eszrun]')&&E.zbk){const z=E.zbk;Object.entries(z.q).forEach(([id,v])=>{const x=E.it.find(y=>y.id===id);if(x&&x.q===0)x.q=v});E.mov=E.mov.filter(m=>!(m.t==='zr'&&m.at===z.at));delete E.zbk;save(c);estoque();miniOk('Pronto, o estoque voltou como estava.');return}
   if(t.closest('[data-nfx]')){esNF=null;estoque();return}
-  if(t.closest('[data-nfok]')&&esNF){const N=esNF,at=Date.now();let n=0;E.nfm=E.nfm||{};if(N.forn){E.forn=E.forn||[];if(!eFornAll(c,E).includes(N.forn))E.forn.push(N.forn)}
-    N.it.forEach(r=>{if(r.id==='+'){const nx={id:'i'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),n:cap1(r.n.toLowerCase()),cat:eCatI(catGuess(r.n)),q:0,min:0,u:EUN.includes(nfU(r.u))?nfU(r.u):'un',pr:0,pm:null,f:N.forn||''};nx.uf=nx.u==='litro'?'L':nx.u;nx.fu=1;E.it.push(nx);r.id=nx.id;r.f=1}
+  if(t.closest('[data-nfok]')&&esNF){const N=esNF,at=Date.now(),S=st(c);let n=0;E.nfm=E.nfm||{};
+    /* 18/12: liga a nota ao pedido antes de tudo; o nome do fornecedor no estoque é o do pedido (a nota vem com a razão social) */
+    const PF=pedFind(c,N.cnpj,N.forn,N.it.map(r=>r.id),N.pk),fc=nfFc(c,N,PF);if(fc){E.forn=E.forn||[];if(!eFornAll(c,E).some(f=>nrm(f)===nrm(fc)))E.forn.push(fc)}
+    N.it.forEach(r=>{if(r.id==='+'){const nx={id:'i'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),n:cap1(r.n.toLowerCase()),cat:eCatI(catGuess(r.n)),q:0,min:0,u:EUN.includes(nfU(r.u))?nfU(r.u):'un',pr:0,pm:null,f:fc};nx.uf=nx.u==='litro'?'L':nx.u;nx.fu=1;E.it.push(nx);r.id=nx.id;r.f=1}
       const y=r.id&&r.id!=='x'?E.it.find(z=>z.id===r.id):null;if(!y)return;const q=r.q*(r.f||1),pu=r.f>0?r.vu/r.f:0;if(!(q>0))return;
-      if(pu>0){ePriceUp(E,y,pu,N.forn);const base=Math.max(0,y.q);y.pm=base>0&&eP(y)?(base*eP(y)+q*pu)/(base+q):pu;y.pr=+pu.toFixed(4)}
-      y.q=+(Math.max(0,y.q)+q).toFixed(4);if(N.forn&&!y.f)y.f=N.forn;E.mov.push(Object.assign({id:y.id,t:'in',q:+q.toFixed(4),at,p:pu>0?+pu.toFixed(4):eP(y),f:N.forn||'',o:'NF '+(N.num||'')},r.val?{val:r.val}:{}));E.nfm[(N.forn||'')+'|'+r.cp]={id:y.id,f:r.f||1};n++});
+      if(pu>0){ePriceUp(E,y,pu,fc);const base=Math.max(0,y.q);y.pm=base>0&&eP(y)?(base*eP(y)+q*pu)/(base+q):pu;y.pr=+pu.toFixed(4)}
+      y.q=+(Math.max(0,y.q)+q).toFixed(4);if(fc&&!y.f)y.f=fc;E.mov.push(Object.assign({id:y.id,t:'in',q:+q.toFixed(4),at,p:pu>0?+pu.toFixed(4):eP(y),f:fc,o:'NF '+(N.num||'')},r.val?{val:r.val}:{}));E.nfm[(N.forn||'')+'|'+r.cp]={id:y.id,f:r.f||1};n++});
     N.it.filter(r=>r.id==='x').forEach(r=>{E.nfm[(N.forn||'')+'|'+r.cp]={id:'x',f:1}});
-    if(!n){miniOk('Escolha o item de pelo menos um produto da nota.');return}{const PF=pedFind(c,N.cnpj,N.forn);if(PF){let dif=0;N.it.forEach(r=>{const y=r.id&&r.id!=='x'&&E.it.find(z=>z.id===r.id);if(y&&pedDif(PF.pd,y.id,r.f>0?r.vu/r.f:0))dif++});PF.pd.chg={at,n,dif,via:'nota '+(N.num||'')}}}esNF=null;save(c);estoque();miniOk(`Entrada da nota registrada em ${n} ite${n!==1?'ns':'m'}.`);return}
+    if(!n){miniOk('Escolha o item de pelo menos um produto da nota.');return}
+    let ligou='';if(PF){let dif=0;N.it.forEach(r=>{const y=r.id&&r.id!=='x'&&E.it.find(z=>z.id===r.id);if(y&&pedDif(PF.pd,y.id,r.f>0?r.vu/r.f:0))dif++});const quem=user&&user.ger&&user.ger.nome||'';
+      PF.pd.chg={at,n,dif,via:'nota '+(N.num||'')+(quem?' por '+quem.split(' ')[0]:'')};const R=PF.pd.rec&&S.recL&&S.recL[PF.pd.rec];if(R&&!R.done)R.done={at,nome:quem||'pela nota',via:'nota',obs:''};
+      /* lembra que a razão social da nota é este fornecedor, e guarda o CNPJ no cadastro dele */
+      const cn=cnD(N.cnpj);if(N.forn&&nrm(N.forn)!==nrm(PF.pd.f||'')){S.fAl=S.fAl||{};S.fAl[nrm(N.forn)]=PF.pd.f;if(cn)S.fAl[cn]=PF.pd.f}
+      if(cn.length===14){const o=(S.fornC||[]).find(z=>nrm(String(z.n||'').trim())===nrm(PF.pd.f||''));if(o&&!cnD(o.cnpj))o.cnpj=cn;if(!PF.pd.cnpj)PF.pd.cnpj=cn}
+      ligou=` O pedido da ${PF.pd.f||'fornecedor'} saiu de "Esperando chegar".`}
+    esNF=null;save(c);estoque();miniOk(`Entrada da nota registrada em ${n} ite${n!==1?'ns':'m'}.${ligou}`);return}
   const lt=t.closest('[data-eslot]');if(lt){esLot=Math.max(.5,esLot+ +lt.dataset.eslot*.5);estoque();return}
   const pf=t.closest('[data-esprf]');if(pf){let i=pf.dataset.esprf;if(i==='new'){const x=E.it.find(y=>y.id===esOpen);prodS(c).push({n:x.n,rq:1,ru:x.u==='kg'||x.u==='g'?x.u:x.u==='litro'?'L':'un',ing:[['','kg',0,0]]});save(c);i=prodS(c).length-1}fTab='prod';location.hash='fichas';setTimeout(()=>abrirProd(+i),250);return}
   if(t.closest('[data-esncx]')){esNewCat=false;estoque();return}
@@ -7226,8 +7242,8 @@ document.addEventListener('submit',async e=>{if(e.target.id!=='fdF')return;e.pre
   fdBusy=false;fcadRender();$('#fdV').scrollTop=0});
 /* o dono recebe: entra na lista de fornecedores */
 let fcadAt=0;
-async function fcadSync(c){if(!c||!user||user.ger||user.cons||Date.now()-fcadAt<8000)return;fcadAt=Date.now();let A=[];
-  try{if(REAL){const {data,error}=await SB.from('forn_cad').select('id,at,dados').eq('cnpj',c.cnpj).is('aplicado_em',null).order('at');if(error)return;A=data||[]}else A=LS.get('c79-fcad-'+c.cnpj,[])}catch(e){return}
+async function fcadSync(c){if(!c||!user||user.cons||Date.now()-fcadAt<8000)return;fcadAt=Date.now();let A=[];
+  try{if(REAL){A=await envClaim('forn_cad',c.cnpj,'id,at,dados');if(!A)return}else A=LS.get('c79-fcad-'+c.cnpj,[])}catch(e){return}
   if(!A.length)return;const s=st(c),E=estS(c),nm=[];s.fornC=s.fornC||[];
   A.forEach(row=>{const D=row.dados||{},n=String(D.n||'').trim().replace(/\s+/g,' ').slice(0,80);if(!n)return;const cn=digits(String(D.cnpj||'')).slice(0,14),tel=digits(String(D.tel||'')).replace(/^55(?=\d{10,11}$)/,'').slice(0,11),vd=String(D.v||'').trim().slice(0,60),desc=String(D.desc||'').trim().slice(0,300),at=new Date(row.at).getTime()||Date.now();
     const same=z=>(cn&&digits(String(z.cnpj||''))===cn)||nrm(String(z.n||'').trim())===nrm(n);let o=s.fornC.find(same);
@@ -7236,7 +7252,7 @@ async function fcadSync(c){if(!c||!user||user.ger||user.cons||Date.now()-fcadAt<
     if(vd||tel){const i=o.vend.findIndex(x=>(tel&&x.tel===tel)||(vd&&nrm(x.n)===nrm(vd)));if(i>=0)o.vend[i]={n:vd||o.vend[i].n,tel:tel||o.vend[i].tel};else o.vend.push({n:vd,tel})}
     if(o.vend[0]){o.v=o.vend[0].n;o.tel=o.vend[0].tel}o.lk=at;
     if(s.fornX)delete s.fornX[nrm(String(o.n).trim())];E.forn=E.forn||[];if(!E.forn.some(f=>nrm(f)===nrm(o.n)))E.forn.push(o.n);if(!nm.includes(o.n))nm.push(o.n)});
-  save(c);if(REAL){try{await SB.from('forn_cad').update({aplicado_em:new Date().toISOString()}).in('id',A.map(r=>r.id))}catch(e){}}else LS.set('c79-fcad-'+c.cnpj,[]);
+  save(c);if(!REAL)LS.set('c79-fcad-'+c.cnpj,[]);
   if(nm.length){if(location.hash==='#fornecedores')cotacao();setTimeout(()=>miniOk(`${nm.join(', ')} ${nm.length>1?'se cadastraram':'se cadastrou'} pelo link e já ${nm.length>1?'estão':'está'} nos seus fornecedores.`),300)}}
 const cnD=v=>String(v||'').replace(/\D/g,''),dtHM=at=>new Date(at).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}).replace(',',' às');
 /* ===== Economia gerada com o Código 79 (cotações e ajustes de ficha) ===== */
@@ -7314,10 +7330,22 @@ function coTnSave(){const c=user.c,Q=cotS(c).find(q=>q.id===coTn),v=($('#coTnI')
 const fvMoney=v=>{const d=String(v||'').replace(/\D/g,'').replace(/^0+(?=\d)/,'');return d?(+d/100).toFixed(2).replace('.',','):''};
 const fvMoneyF=n=>n>0?(+n).toFixed(2).replace('.',','):'';
 document.addEventListener('input',e=>{const t=e.target;if(!t.matches||!t.closest('#fornV'))return;if(!(t.matches('[data-f="pr"],[data-f="ofp"],#fvMin')||(t.dataset.fa&&/:pr$/.test(t.dataset.fa))))return;const v=fvMoney(t.value);if(t.value!==v){t.value=v;try{t.setSelectionRange(v.length,v.length)}catch(x){}}});
-/* acha o pedido em aberto do fornecedor da nota (pelo CNPJ ou pelo nome) */
-function pedFind(c,cnpj,nome){const cn=cnD(cnpj),nm=nrm(nome||''),lim=Date.now()-45*864e5;let best=null;
-  cotS(c).forEach(Q=>Object.entries(Q.ped||{}).forEach(([k,pd])=>{if(pd.chg||pd.at<lim)return;if((cn&&cnD(k)===cn)||(nm&&nrm(pd.f)===nm)){if(!best||pd.at>best.pd.at)best={Q,pd}}}));
-  (st(c).pedD||[]).forEach(pd=>{if(pd.chg||pd.at<lim)return;if((cn&&cnD(pd.cnpj)===cn)||(nm&&nrm(pd.f)===nm)){if(!best||pd.at>best.pd.at)best={Q:{t:'pedido direto',direto:1},pd}}});return best}
+/* acha o pedido em aberto do fornecedor da nota (18/12): pelo CNPJ, pelo nome, pelo apelido já ligado antes, por um nome parecido
+   ("LAURY COMERCIO DE CONDIMENTOS..." x "Laury Temperos") ou pelos itens da nota que estão no pedido. Na conferência a pessoa pode trocar o pedido. */
+const FGEN=new Set('comercio comercial ltda eireli epp distribuidora distribuicao distribuidor distribuidores alimentos alimento industria ind com das dos atacado atacadista atacarejo varejo varejista produtos servicos cia mei grupo loja casa empresa sociedade limitada filial matriz brasil nordeste'.split(' '));
+const fTok=t=>nrm(t||'').replace(/[^a-z0-9 ]/g,' ').split(/\s+/).filter(w=>w.length>2&&!FGEN.has(w)&&!/^\d+$/.test(w));
+const fParec=(a,b)=>{const A=fTok(a),B=fTok(b);return A.some(x=>B.some(y=>x===y||(x.length>=4&&y.length>=4&&(x.startsWith(y)||y.startsWith(x)))))};
+function pedAbertos(c){const L=[],lim=Date.now()-45*864e5;
+  cotS(c).forEach(Q=>Object.entries(Q.ped||{}).forEach(([k,pd])=>{if(!pd.chg&&pd.at>=lim)L.push({key:'q|'+Q.id+'|'+k,Q,pd,cn:cnD(k)||cnD(pd.cnpj)})}));
+  (st(c).pedD||[]).forEach(pd=>{if(!pd.chg&&!pd.fz&&pd.at>=lim)L.push({key:'d|'+pd.id,Q:{t:'pedido direto',direto:1},pd,cn:cnD(pd.cnpj)})});return L}
+function pedFind(c,cnpj,nome,ids,key){const L=pedAbertos(c);if(key!==undefined)return key?L.find(o=>o.key===key)||null:null;
+  const cn=cnD(cnpj),nm=nrm(nome||''),al=(st(c).fAl||{})[cn||nm]||'',I=(ids||[]).filter(i=>i&&i!=='x'&&i!=='+');let best=null,bs=0;
+  L.forEach(o=>{const pd=o.pd;let sc=0;if(cn&&o.cn===cn)sc=100;else if(nm&&nrm(pd.f)===nm)sc=90;else if(al&&nrm(pd.f)===nrm(al))sc=85;
+    const PI=(pd.L||[]).map(z=>z.id),hit=I.filter(i=>PI.includes(i)).length,r=I.length?hit/I.length:0;
+    if(!sc&&fParec(nome,pd.f))sc=40+r*40;else if(!sc&&r>=.5&&hit>=2)sc=20+r*40;
+    if(sc>bs||(sc===bs&&sc&&pd.at>best.pd.at)){bs=sc;best=o}});return bs>0?best:null}
+/* nome do fornecedor que fica no estoque: o do pedido ou o que já foi ligado antes, para não virar um fornecedor novo a cada nota */
+const nfFc=(c,N,PF)=>PF&&PF.pd.f?PF.pd.f:((st(c).fAl||{})[cnD(N.cnpj)||nrm(N.forn||'')]||N.forn||'');
 function pedDif(pd,id,pu){const o=pd&&pd.L.find(z=>z.id===id);if(!o||!(o.p>0)||!(pu>0))return null;const d=pu/o.p-1;return Math.abs(d)<.01?null:{o,d}}
 const pctS=d=>(d>0?'+':'−')+Math.abs(d*100).toFixed(1).replace('.',',').replace(',0','')+'%';
 function coNewInit(c,from,pre){coCat='';coFo='';coLow=false;const d=new Date(Date.now()+2*864e5);d.setHours(18,0,0,0);coOpen=null;const de=new Date(Date.now()+3*864e5);coNew={t:'Cotação da semana '+dBR(iso(new Date())),lim:dtl(d),it:{},resp:c.dono||'',ed:iso(de),ep:'Manhã',h1:'08:00',h2:'12:00',sq:!(from&&from.sq===false)};coQ='';const SR=cotSrc(c);if(from)from.it.forEach(x=>{if(SR[x.k])coNew.it[x.k]=x.q});if(pre)Object.entries(pre).forEach(([k,q])=>{if(SR[k])coNew.it[k]=q})}
@@ -7749,8 +7777,8 @@ document.addEventListener('click',async e=>{if(!$('#rcV')||!rvI)return;const t=e
 /* o dono recebe: dá entrada no estoque */
 let recSyncAt=0;
 let rvCf30='';
-async function recEnvSync(c){if(!c||!user||user.ger||user.cons||Date.now()-recSyncAt<20000)return;recSyncAt=Date.now();let A=[];
-  try{if(REAL){const {data,error}=await SB.from('rec_envios').select('id,tok,nome,at,dados').eq('cnpj',c.cnpj).is('aplicado_em',null).order('at');if(error)return;A=data||[]}else A=LS.get('c79-recenv-'+c.cnpj,[])}catch(e){return}
+async function recEnvSync(c){if(!c||!user||user.cons||Date.now()-recSyncAt<20000)return;recSyncAt=Date.now();let A=[];
+  try{if(REAL){A=await envClaim('rec_envios',c.cnpj,'id,tok,nome,at,dados');if(!A)return}else A=LS.get('c79-recenv-'+c.cnpj,[])}catch(e){return}
   if(!A.length)return;const s=st(c),E=estS(c),msg=[];
   A.forEach(row=>{const R=s.recL&&s.recL[row.tok],D=row.dados||{};if(!R||R.done)return;const at=new Date(row.at).getTime()||Date.now(),nome=row.nome||D.nome||'Colaborador';let n=0,dif=0;if(!REAL&&(D.foto||D.xml)){const K='c79-recarq-'+c.cnpj,M=LS.get(K,{});M[row.id]={foto:D.foto||'',xml:D.xml||''};try{LS.set(K,M)}catch(e){}}
     R.L.forEach((o,i)=>{const x=o.id&&E.it.find(z=>z.id===o.id),q=+((D.q||{})[i]);if(!x||!(q>0))return;const pr=+((D.p||{})[i])||o.p;
@@ -7760,7 +7788,7 @@ async function recEnvSync(c){if(!c||!user||user.ger||user.cons||Date.now()-recSy
     const src=R.k==='q'?((cotS(c).find(q=>q.id===R.qid)||{}).ped||{})[R.cn]:(s.pedD||[]).find(z=>z.id===R.pid);if(src&&!src.chg)src.chg={at,n,dif,via:'link de '+nome};
     if(R.f){E.forn=E.forn||[];if(!eFornAll(c,E).includes(R.f))E.forn.push(R.f)}
     msg.push(`${nome} recebeu a mercadoria da ${R.f||'fornecedor'}: ${n} ite${n!==1?'ns':'m'} no estoque.${dif?` ${dif} com preço diferente do combinado.`:''}${D.obs?' Observação: '+D.obs:''}`)});
-  save(c);if(REAL){try{await SB.from('rec_envios').update({aplicado_em:new Date().toISOString()}).in('id',A.map(r=>r.id))}catch(e){}}else LS.set('c79-recenv-'+c.cnpj,A.map(r=>({...r,ap:1})).filter(r=>!r.ap));
+  save(c);if(!REAL)LS.set('c79-recenv-'+c.cnpj,A.map(r=>({...r,ap:1})).filter(r=>!r.ap));
   if(msg.length){if(['#compras','#estoque','#cotacao','#fornecedores','#inicio'].includes(location.hash))route();setTimeout(()=>miniOk(msg.join(' ')),300)}}
 async function recVer(c,rid){let D=null;try{if(REAL){const {data}=await SB.from('rec_envios').select('dados').eq('id',rid).maybeSingle();D=data&&data.dados}else D=((LS.get('c79-recarq-'+c.cnpj,{}))[rid]||null)}catch(e){}
   if(!D||(!D.foto&&!D.xml)){miniOk('Não achei a nota deste recebimento.');return}
@@ -12100,7 +12128,7 @@ document.addEventListener('click',e=>{const t=e.target;
 addEventListener('keydown',e=>{if(e.key==='Escape'&&document.querySelector('.camo'))camClose()});
 addEventListener('hashchange',()=>{if(document.querySelector('.camo'))camClose()});
 /* aviso de versão nova: compara com /version.json (sem cache) */
-const C79_BUILD='20261217224026';
+const C79_BUILD='20261218020605';
 /* 17/12: no iPad (app na tela inicial) a página fica viva por dias e o focus não dispara. Ao abrir ou voltar para o portal, se tem versão nova e a pessoa não está digitando, atualiza sozinho. */
 const verBusy=()=>{const a=document.activeElement;return !!(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&a.value)||!!document.querySelector('dialog[open],.camo')};
 async function verUp(){try{if(navigator.serviceWorker){const R=await navigator.serviceWorker.getRegistrations();await Promise.all(R.map(x=>x.update().catch(()=>{})))}if(window.caches){const K=await caches.keys();await Promise.all(K.map(k=>caches.delete(k)))}}catch(er){}location.reload()}
@@ -12129,12 +12157,38 @@ function rtCliente(row){let c=CLIENTES.find(x=>x.cnpj===row.cnpj);if(!c){c=novoC
 const cdT={},cliT={};
 function cdSched(k){clearTimeout(cdT[k]);cdT[k]=setTimeout(async()=>{try{const {error}=await SB.from('consultor_dados').upsert({k,dados:k==='cons'?consS():EXTRA_MATS,atualizado_em:new Date().toISOString()});if(error)throw error;rtStatus('Salvo')}catch(e){rtStatus('Não foi possível salvar agora. Confira a internet; vamos tentar de novo.');setTimeout(()=>cdSched(k),8000)}},1000)}
 function cliSched(cn){clearTimeout(cliT[cn]);cliT[cn]=setTimeout(()=>{delete cliT[cn];cliPush(cn)},1200)}
+/* 18/12: junta o que eu mudei com o que outra pessoa salvou ao mesmo tempo (dono, gerente e equipe no mesmo restaurante).
+   Antes, quem salvava por último trocava a parte inteira (ex.: todo o estoque) e a entrada do outro sumia.
+   b = como estava quando eu carreguei, l = como está aqui, r = como está no banco agora. */
+function m3(b,l,r,k){const J=JSON.stringify,jb=J(b),jl=J(l),jr=J(r);
+  if(jl===jb)return r;if(jr===jb||jl===jr)return l;
+  const isO=v=>v&&typeof v==='object'&&!Array.isArray(v);
+  if(Array.isArray(l)&&Array.isArray(r)){const B=Array.isArray(b)?b:[],idOf=x=>isO(x)&&x.id!=null?String(x.id):null;
+    const uni=A=>A.every(x=>idOf(x)!=null)&&new Set(A.map(idOf)).size===A.length;if(uni(l)&&uni(r)&&uni(B)){const Bm=new Map(B.map(x=>[idOf(x),x])),Rm=new Map(r.map(x=>[idOf(x),x])),seen=new Set(),out=[];
+      l.forEach(x=>{const i=idOf(x);seen.add(i);if(Rm.has(i))out.push(m3(Bm.get(i),x,Rm.get(i)));else if(!Bm.has(i)||J(x)!==J(Bm.get(i)))out.push(x)});
+      r.forEach(x=>{const i=idOf(x);if(seen.has(i))return;if(!Bm.has(i)||J(x)!==J(Bm.get(i)))out.push(x)});return out}
+    const cnt=a=>{const m=new Map();a.forEach(x=>{const j=J(x);m.set(j,(m.get(j)||0)+1)});return m},CB=cnt(B),CL=cnt(l),tira=new Map(),out=[];
+    CB.forEach((n,j)=>{const d=n-(CL.get(j)||0);if(d>0)tira.set(j,d)});
+    r.forEach(x=>{const j=J(x),d=tira.get(j);if(d){tira.set(j,d-1);return}out.push(x)});
+    const CB2=new Map(CB);l.forEach(x=>{const j=J(x),d=CB2.get(j);if(d){CB2.set(j,d-1);return}out.push(x)});return out}
+  if(isO(l)&&isO(r)){const B=isO(b)?b:{},o={};new Set([...Object.keys(r),...Object.keys(l),...Object.keys(B)]).forEach(q=>{const v=m3(B[q],l[q],r[q],q);if(v!==undefined)o[q]=v});return o}
+  if(k==='q'&&typeof b==='number'&&typeof l==='number'&&typeof r==='number')return +(r+(l-b)).toFixed(4);
+  return l}
 async function cliPush(cn){if(VA)return;const c=CLIENTES.find(x=>x.cnpj===cn);if(!c||!c.real)return;const cur=c._s||st(c),base=c._base?JSON.parse(c._base):{};
   const own=user&&user.c===c,WL=['encC','enc','encPed','tasks','agenda','chat'],ks=[...new Set([...Object.keys(cur),...Object.keys(base)])].filter(k=>(own||WL.includes(k))&&JSON.stringify(cur[k])!==JSON.stringify(base[k]));if(!ks.length)return;
-  try{const {data:e,error:e1}=await SB.from('estado').select('dados').eq('cnpj',cn).maybeSingle();if(e1)throw e1;const D=(e&&e.dados)||{};ks.forEach(k=>{if(k==='atv'&&own&&user.ger){const pk=gPk(user.ger);D.atv=Object.assign({},D.atv||{},{[pk]:(cur.atv||{})[pk]||[]});return}if(cur[k]===undefined)delete D[k];else D[k]=cur[k]});
-    const P=JSON.stringify(D),AT=new Date().toISOString();const {error}=await SB.from('estado').upsert({cnpj:cn,dados:D,atualizado_em:AT});if(error)throw error;c._base=P;c._at=AT;
+  const snap={};ks.forEach(k=>{snap[k]=cur[k]===undefined?undefined:JSON.parse(JSON.stringify(cur[k]))});
+  try{let P,AT,D,ok=false;for(let t=0;t<4&&!ok;t++){const {data:e,error:e1}=await SB.from('estado').select('dados,atualizado_em').eq('cnpj',cn).maybeSingle();if(e1)throw e1;D=(e&&e.dados)||{};
+    ks.forEach(k=>{if(k==='atv'&&own&&user.ger){const pk=gPk(user.ger);D.atv=Object.assign({},D.atv||{},{[pk]:(cur.atv||{})[pk]||[]});return}const v=m3(base[k],snap[k],D[k],k);if(v===undefined)delete D[k];else D[k]=v});
+    P=JSON.stringify(D);AT=new Date().toISOString();
+    /* grava só se ninguém salvou entre a leitura e a gravação; se salvou, lê de novo e junta outra vez */
+    if(e){const {data:u,error}=await SB.from('estado').update({dados:D,atualizado_em:AT}).eq('cnpj',cn).eq('atualizado_em',e.atualizado_em).select('cnpj');if(error)throw error;ok=!!(u&&u.length)}
+    else{const {error}=await SB.from('estado').upsert({cnpj:cn,dados:D,atualizado_em:AT});if(error)throw error;ok=true}}
+    if(!ok){const {error}=await SB.from('estado').upsert({cnpj:cn,dados:D,atualizado_em:AT});if(error)throw error}
+    c._base=P;c._at=AT;
     /* traz o que outra pessoa mudou sem trocar o objeto em uso (não perde o que se digitou enquanto salvava) */
-    const N=JSON.parse(P),loc=c._s||st(c);if(ks.includes('atv')&&N.atv)loc.atv=N.atv;Object.keys(N).forEach(k=>{if(!ks.includes(k)&&JSON.stringify(loc[k])!==JSON.stringify(N[k]))loc[k]=N[k]});Object.keys(loc).forEach(k=>{if(!(k in N)&&!ks.includes(k)&&base[k]!==undefined)delete loc[k]});
+    const N=JSON.parse(P),loc=c._s||st(c);if(ks.includes('atv')&&N.atv)loc.atv=N.atv;
+    Object.keys(N).forEach(k=>{if(k==='atv'&&ks.includes(k))return;if(ks.includes(k)){const jl=JSON.stringify(loc[k]);if(jl===JSON.stringify(N[k]))return;loc[k]=jl===JSON.stringify(snap[k])?N[k]:m3(snap[k],loc[k],N[k],k);return}if(JSON.stringify(loc[k])!==JSON.stringify(N[k]))loc[k]=N[k]});
+    Object.keys(loc).forEach(k=>{if(!(k in N)&&!ks.includes(k)&&base[k]!==undefined)delete loc[k]});
     rtLoading=true;LS.set('c79-'+cn,loc);rtLoading=false;rtStatus('Salvo')}
   catch(x){rtLoading=false;rtStatus('Não foi possível salvar agora. Confira a internet; vamos tentar de novo.');setTimeout(()=>cliSched(cn),8000)}}
 async function consLoadReal(){if(!SB)return;const [a,b,d,lb]=await Promise.all([SB.rpc('consultor_clientes'),SB.rpc('consultor_planos'),SB.from('consultor_dados').select('k,dados'),SB.rpc('consultor_libs')]);if(a.error)throw a.error;const LB={};((lb&&lb.data)||[]).forEach(r=>LB[r.cnpj]=Array.isArray(r.lib)?r.lib:null);
@@ -12334,13 +12388,13 @@ async function rtSync(force){if(!REAL||!SB||!user||!user.real||!user.c||VA||syBu
     const {data:r,error}=await SB.from('estado').select('atualizado_em').eq('cnpj',cn).maybeSingle();
     if(!error&&r&&r.atualizado_em&&r.atualizado_em!==c._at){const {data:e,error:e2}=await SB.from('estado').select('dados,atualizado_em').eq('cnpj',cn).maybeSingle();
       if(!e2&&e&&e.dados&&user&&user.c===c&&!rtTimer&&!cliT[cn]){const D=e.dados,loc=c._s||st(c),base=c._base?JSON.parse(c._base):{};
-        [...new Set([...Object.keys(D),...Object.keys(loc)])].forEach(k=>{const lj=JSON.stringify(loc[k]);if(lj!==JSON.stringify(base[k]))return;if(lj===JSON.stringify(D[k]))return;if(D[k]===undefined)delete loc[k];else loc[k]=D[k];mud=true});
+        [...new Set([...Object.keys(D),...Object.keys(loc)])].forEach(k=>{const lj=JSON.stringify(loc[k]),dj=JSON.stringify(D[k]);if(lj===dj)return;if(lj!==JSON.stringify(base[k])){if(dj===JSON.stringify(base[k]))return;const v=m3(base[k],loc[k],D[k],k);if(v===undefined)delete loc[k];else loc[k]=v;mud=true;return}if(D[k]===undefined)delete loc[k];else loc[k]=D[k];mud=true});
         c._base=JSON.stringify(D);c._at=e.atualizado_em;rtLoading=true;LS.set('c79-'+cn,loc);rtLoading=false;
         if(user.ger){const ng=(loc.gers||[]).find(x=>+x.n===+user.ger.n);if(ng&&ng!==user.ger){Object.assign(user.ger,ng,{senha:true});loc.gers[loc.gers.indexOf(ng)]=user.ger;c._base=JSON.stringify(Object.assign(JSON.parse(c._base),{gers:loc.gers}))}}
         else if(loc.gers){ACC[cn]=Object.assign(ACC[cn]||{},{ger:loc.gers})}}}
     if(mud&&!syMexendo())syRedraw()}
   catch(e){}finally{rtLoading=false;syBusy=false}}
-if(REAL){setInterval(()=>rtSync(false),20000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(()=>rtSync(true),600)});addEventListener('focus',()=>setTimeout(()=>rtSync(true),600))}
+if(REAL){setInterval(()=>{rtSync(false);if(user&&user.c&&!document.hidden&&!syMexendo())envSyncAll(user.c)},20000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(()=>rtSync(true),600)});addEventListener('focus',()=>setTimeout(()=>rtSync(true),600))}
 /* F5 também volta para a mesma aba e sub-aba */
 /* voltar onde estava (pedido do Ademar, 11/12): guarda a tela, os filtros e a rolagem de cada aba, também se o app for fechado */
 const uiSY={};let uiH=location.hash;addEventListener('scroll',()=>{uiSY[location.hash]=scrollY},{passive:true});
