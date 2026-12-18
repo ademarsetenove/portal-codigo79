@@ -2123,7 +2123,7 @@ button.gmore{background:none;border:0;padding:0;font-family:inherit;cursor:point
 .pssub{margin:-4px 0 14px}
 .pkeq{font-style:normal;color:#2E5E7E;font-weight:600}.cf30{margin:10px 0}
 .cpdv{grid-column:1/-1;font-style:normal;font-size:12.5px;font-weight:600;padding:5px 10px;border-radius:8px;justify-self:start}.cpdv.up{background:#FBEDE9;color:#B4432F}.cpdv.dn{background:#EAF5EF;color:#2E7D5B}.esnfl .nfdv{display:block;margin-top:6px}.nfped{margin:10px 0 0}
-.nfpk{margin:12px 0 0;padding:10px 12px;border:1px solid #D7E3EC;border-radius:10px;background:#F4F8FB;display:grid;gap:6px}.nfpk label{display:grid;gap:3px}.nfpk i{font-style:normal;font-size:11.5px;color:#5E6670}.nfpk select{font:inherit;font-size:14px;height:40px;border:1px solid #C9D6E2;border-radius:8px;padding:0 8px;background:#fff;max-width:100%}.nfpk small{font-size:12.5px;color:#3B4A5A}
+.nfpk{margin:12px 0 0;padding:10px 12px;border:1px solid #D7E3EC;border-radius:10px;background:#F4F8FB;display:grid;gap:6px}.nfpk label{display:grid;gap:3px}.nfpk i{font-style:normal;font-size:11.5px;color:#5E6670}.nfpk select{font:inherit;font-size:14px;height:40px;border:1px solid #C9D6E2;border-radius:8px;padding:0 8px;background:#fff;max-width:100%}.nfpk small{font-size:12.5px;color:#3B4A5A}.nffo{margin:10px 0 12px}.nffo.nfreq{border-color:#E3B341;background:#FFF8E6}
 @media(max-width:600px){.cpin>div{grid-template-columns:1fr 1fr}.cpin .nm{grid-column:1/-1}}
 .cfvhb{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.cfvhb .btn svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;margin-right:6px;vertical-align:-3px}.cfvhb .btn b{margin-left:6px;font-size:12px;background:#E8EEF3;color:#2F4156;border-radius:999px;padding:1px 8px}
 .cfvsf{margin:14px 0 0}.cfvbk{margin:0 0 6px;font-size:13.5px}.cfvs{display:flex;align-items:center;gap:12px;margin:0 0 12px}.cfvs .esvq{flex:1;max-width:420px;margin:0}
@@ -4190,6 +4190,7 @@ document.addEventListener('change',e=>{const t=e.target;if(!t.dataset||!user||!u
   if(t.dataset.nfi!=null&&esNF){const r=esNF.it[+t.dataset.nfi];r.id=t.value;if(r.id&&r.id!=='x'&&r.id!=='+'){const y=E.it.find(z=>z.id===r.id);r.f=nfF(r.u,y)}estoque();return}
   if(t.dataset.nfv!=null&&esNF){esNF.it[+t.dataset.nfv].val=t.value;return}
   if(t.dataset.nfpk!=null&&esNF){esNF.pk=t.value;estoque();return}
+  if(t.dataset.nffo!=null&&esNF){esNF.fsel=t.value;delete esNF.pk;estoque();return}
   if(t.dataset.nff!=null&&esNF){const v=pNum(t.value);if(v>0)esNF.it[+t.dataset.nff].f=v;estoque();return}
   if(t.dataset.espm!=null){E.pmap=E.pmap||{};const k=nrm(t.dataset.espm);if(t.value)E.pmap[k]=t.value;else delete E.pmap[k];c._sys=null;save(c);estoque();return}
   if(t.dataset.escob!=null){const v=Math.round(pNum(t.value));if(v>0&&v<60){E.cob=v;save(c);c._sys=null;estoque()}return}});
@@ -6315,9 +6316,10 @@ function nfGuess(E,f,r){const k=(f||'')+'|'+r.cp;if(E.nfm&&E.nfm[k]){const y=E.i
   const tk=a=>nrm(a).replace(/[^a-z0-9 ]/g,' ').split(/\s+/).filter(w=>w.length>2&&!/^\d+$/.test(w)),T=tk(r.n);let best=null,bs=0;
   E.it.forEach(y=>{if(y.cat===EPROD)return;const Y=tk(y.n);if(!Y.length)return;const hit=Y.filter(w=>T.some(t=>t.startsWith(w)||w.startsWith(t))).length,sc=hit/Y.length+hit*.05;if(hit&&sc>bs){bs=sc;best=y}});
   if(!best||bs<.5)return {id:'',f:1};return {id:best.id,f:nfF(r.u,best)}}
-function estNfH(c,E){const N=esNF,items=E.it.filter(y=>y.cat!==EPROD).slice().sort((a,b)=>a.n.localeCompare(b.n,'pt'));let tot=0,ndv=0;const PF=pedFind(c,N.cnpj,N.forn,N.it.map(r=>r.id),N.pk),pd=PF&&PF.pd,PA=pedAbertos(c),fc=nfFc(c,N,PF);
+function estNfH(c,E){const N=esNF,items=E.it.filter(y=>y.cat!==EPROD).slice().sort((a,b)=>a.n.localeCompare(b.n,'pt'));let tot=0,ndv=0;const fc=nfFc(c,N),PF=pedFind(c,N.cnpj,fc||N.forn,N.it.map(r=>r.id),N.pk),pd=PF&&PF.pd,PA=pedAbertos(c),FL=cfvAll(c).map(o=>o.n).sort((a,b)=>a.localeCompare(b,'pt')),fsv=N.fsel!==undefined?N.fsel:fc;
   return `<div class="panel esnf gan" style="--d:0"><div class="eschh"><h2>Nota fiscal ${esc(N.num||'')}</h2><span class="note">${esc(N.forn||'Fornecedor')} · ${N.dt?dBR(N.dt):''} · ${N.it.length} ite${N.it.length!==1?'ns':'m'}</span></div>
     <p class="note">Confira de qual item do seu estoque é cada produto da nota e quanto vem em cada unidade. O portal lembra da próxima vez.</p>
+    <div class="nfpk nffo${fc?'':' nfreq'}"><label><i>Fornecedor desta nota</i><select data-nffo><option value=""${!fsv?' selected':''}>Escolha o fornecedor</option>${FL.map(n=>`<option value="${esc(n)}"${fsv&&fsv!=='+'&&nrm(fsv)===nrm(n)?' selected':''}>${esc(n)}</option>`).join('')}${N.forn&&!FL.some(n=>nrm(n)===nrm(N.forn))?`<option value="+"${fsv==='+'?' selected':''}>+ Cadastrar como novo: ${esc(N.forn)}</option>`:''}</select></label><small>${N.forn?`Na nota está: ${esc(N.forn)}. `:''}${fc?'O portal lembra desta escolha nas próximas notas.':'Escolha na lista para a nota entrar no fornecedor certo.'}</small></div>
     <div class="esnfl">${N.it.map((r,i)=>{const y=r.id?E.it.find(z=>z.id===r.id):null,qq=y?r.q*r.f:0,pu=y&&r.f>0?r.vu/r.f:0;if(y)tot+=r.vt;return `<div class="${r.id==='x'?'off':y?'ok':'no'}"><span class="nm"><b>${esc(r.n)}</b><small>${nf(r.q)} ${esc(r.u)} × ${brl2(r.vu)} = ${brl2(r.vt)}</small></span>
       <label><i>É o item</i><select data-nfi="${i}"><option value="">Escolha o item</option><option value="x"${r.id==='x'?' selected':''}>Não entra no estoque</option><option value="+"${r.id==='+'?' selected':''}>+ Cadastrar como item novo</option>${items.map(z=>`<option value="${esc(z.id)}"${z.id===r.id?' selected':''}>${esc(z.n)}</option>`).join('')}</select></label>
       ${y?`<label><i>1 ${esc(r.u||'un')} da nota =</i><span class="nfu"><input data-nff="${i}" inputmode="decimal" value="${nf(r.f)}"> ${esc(uN(y.u))}</span></label><span class="res">Entra <b>${eQ(qq,y.u)} ${esc(uP(qq,y.u))}</b><small>${brl2(pu)} por ${esc(uN(y.u))}</small><label class="nfvl">Validade <input type="date" data-nfv="${i}" value="${esc(r.val||'')}"></label></span>`:'<span></span><span></span>'}${(()=>{const D=y&&pedDif(pd,y.id,pu);if(!D)return '';ndv++;return `<em class="cpdv ${D.d>0?'up':'dn'} nfdv">Combinado na cotação: ${brl2(D.o.p)} por ${esc(uN(y.u))}. A nota veio ${D.d>0?'mais cara':'mais barata'} (${pctS(D.d)})</em>`})()}</div>`}).join('')}</div>
@@ -6714,7 +6716,7 @@ document.addEventListener('click',e=>{if(!user||!user.c||(user.ger&&!can('estoqu
   if(t.closest('[data-nfx]')){esNF=null;estoque();return}
   if(t.closest('[data-nfok]')&&esNF){const N=esNF,at=Date.now(),S=st(c);let n=0;E.nfm=E.nfm||{};
     /* 18/12: liga a nota ao pedido antes de tudo; o nome do fornecedor no estoque é o do pedido (a nota vem com a razão social) */
-    const PF=pedFind(c,N.cnpj,N.forn,N.it.map(r=>r.id),N.pk),fc=nfFc(c,N,PF);if(fc){E.forn=E.forn||[];if(!eFornAll(c,E).some(f=>nrm(f)===nrm(fc)))E.forn.push(fc)}
+    const fc=nfFc(c,N);if(!fc){miniOk('Escolha o fornecedor da nota, por favor.');document.querySelector('[data-nffo]')?.focus();return}const PF=pedFind(c,N.cnpj,fc,N.it.map(r=>r.id),N.pk);if(fc){E.forn=E.forn||[];if(!eFornAll(c,E).some(f=>nrm(f)===nrm(fc)))E.forn.push(fc)}
     N.it.forEach(r=>{if(r.id==='+'){const nx={id:'i'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),n:cap1(r.n.toLowerCase()),cat:eCatI(catGuess(r.n)),q:0,min:0,u:EUN.includes(nfU(r.u))?nfU(r.u):'un',pr:0,pm:null,f:fc};nx.uf=nx.u==='litro'?'L':nx.u;nx.fu=1;E.it.push(nx);r.id=nx.id;r.f=1}
       const y=r.id&&r.id!=='x'?E.it.find(z=>z.id===r.id):null;if(!y)return;const q=r.q*(r.f||1),pu=r.f>0?r.vu/r.f:0;if(!(q>0))return;
       if(pu>0){ePriceUp(E,y,pu,fc);const base=Math.max(0,y.q);y.pm=base>0&&eP(y)?(base*eP(y)+q*pu)/(base+q):pu;y.pr=+pu.toFixed(4)}
@@ -6723,11 +6725,12 @@ document.addEventListener('click',e=>{if(!user||!user.c||(user.ger&&!can('estoqu
     if(!n){miniOk('Escolha o item de pelo menos um produto da nota.');return}
     let ligou='';if(PF){let dif=0;N.it.forEach(r=>{const y=r.id&&r.id!=='x'&&E.it.find(z=>z.id===r.id);if(y&&pedDif(PF.pd,y.id,r.f>0?r.vu/r.f:0))dif++});const quem=user&&user.ger&&user.ger.nome||'';
       PF.pd.chg={at,n,dif,via:'nota '+(N.num||'')+(quem?' por '+quem.split(' ')[0]:'')};const R=PF.pd.rec&&S.recL&&S.recL[PF.pd.rec];if(R&&!R.done)R.done={at,nome:quem||'pela nota',via:'nota',obs:''};
-      /* lembra que a razão social da nota é este fornecedor, e guarda o CNPJ no cadastro dele */
-      const cn=cnD(N.cnpj);if(N.forn&&nrm(N.forn)!==nrm(PF.pd.f||'')){S.fAl=S.fAl||{};S.fAl[nrm(N.forn)]=PF.pd.f;if(cn)S.fAl[cn]=PF.pd.f}
-      if(cn.length===14){const o=(S.fornC||[]).find(z=>nrm(String(z.n||'').trim())===nrm(PF.pd.f||''));if(o&&!cnD(o.cnpj))o.cnpj=cn;if(!PF.pd.cnpj)PF.pd.cnpj=cn}
+      if(cnD(N.cnpj).length===14&&!PF.pd.cnpj)PF.pd.cnpj=cnD(N.cnpj);
       ligou=` O pedido da ${PF.pd.f||'fornecedor'} saiu de "Esperando chegar".`}
-    esNF=null;save(c);estoque();miniOk(`Entrada da nota registrada em ${n} ite${n!==1?'ns':'m'}.${ligou}`);return}
+    /* lembra que a razão social da nota é este fornecedor, e guarda o CNPJ no cadastro dele */
+    {const cn=cnD(N.cnpj);if(N.forn&&nrm(N.forn)!==nrm(fc)){S.fAl=S.fAl||{};S.fAl[nrm(N.forn)]=fc;if(cn)S.fAl[cn]=fc}
+      if(cn.length===14){const o=(S.fornC||[]).find(z=>nrm(String(z.n||'').trim())===nrm(fc));if(o&&!cnD(o.cnpj))o.cnpj=cn}}
+    esNF=null;save(c);estoque();miniOk(`Entrada da nota registrada em ${n} ite${n!==1?'ns':'m'} (${fc}).${ligou}`);return}
   const lt=t.closest('[data-eslot]');if(lt){esLot=Math.max(.5,esLot+ +lt.dataset.eslot*.5);estoque();return}
   const pf=t.closest('[data-esprf]');if(pf){let i=pf.dataset.esprf;if(i==='new'){const x=E.it.find(y=>y.id===esOpen);prodS(c).push({n:x.n,rq:1,ru:x.u==='kg'||x.u==='g'?x.u:x.u==='litro'?'L':'un',ing:[['','kg',0,0]]});save(c);i=prodS(c).length-1}fTab='prod';location.hash='fichas';setTimeout(()=>abrirProd(+i),250);return}
   if(t.closest('[data-esncx]')){esNewCat=false;estoque();return}
@@ -7345,7 +7348,12 @@ function pedFind(c,cnpj,nome,ids,key){const L=pedAbertos(c);if(key!==undefined)r
     if(!sc&&fParec(nome,pd.f))sc=40+r*40;else if(!sc&&r>=.5&&hit>=2)sc=20+r*40;
     if(sc>bs||(sc===bs&&sc&&pd.at>best.pd.at)){bs=sc;best=o}});return bs>0?best:null}
 /* nome do fornecedor que fica no estoque: o do pedido ou o que já foi ligado antes, para não virar um fornecedor novo a cada nota */
-const nfFc=(c,N,PF)=>PF&&PF.pd.f?PF.pd.f:((st(c).fAl||{})[cnD(N.cnpj)||nrm(N.forn||'')]||N.forn||'');
+/* 18/12, pedido do Ademar: na conferência a pessoa escolhe o fornecedor cadastrado numa caixa de seleção. O portal já deixa escolhido o mais provável
+   (CNPJ, nome já ligado antes, mesmo nome, nome parecido ou o pedido em aberto com os mesmos itens). Sem fornecedor escolhido, não dá entrada. */
+function nfFsug(c,N){const L=cfvAll(c),S=st(c).fAl||{},cn=cnD(N.cnpj),eq=n=>L.find(x=>nrm(x.n)===nrm(n||''));let o=cn&&L.find(x=>cnD(x.cnpj)===cn);if(o)return o.n;
+  const al=(cn&&S[cn])||S[nrm(N.forn||'')];if(al&&eq(al))return eq(al).n;if(N.forn&&eq(N.forn))return eq(N.forn).n;
+  const P=N.forn?L.filter(x=>fParec(N.forn,x.n)):[];if(P.length===1)return P[0].n;const PF=pedFind(c,N.cnpj,N.forn,N.it.map(r=>r.id));return PF&&eq(PF.pd.f)?eq(PF.pd.f).n:''}
+const nfFc=(c,N)=>{const f=N.fsel!==undefined?N.fsel:nfFsug(c,N);return f==='+'?(N.forn||''):f};
 function pedDif(pd,id,pu){const o=pd&&pd.L.find(z=>z.id===id);if(!o||!(o.p>0)||!(pu>0))return null;const d=pu/o.p-1;return Math.abs(d)<.01?null:{o,d}}
 const pctS=d=>(d>0?'+':'−')+Math.abs(d*100).toFixed(1).replace('.',',').replace(',0','')+'%';
 function coNewInit(c,from,pre){coCat='';coFo='';coLow=false;const d=new Date(Date.now()+2*864e5);d.setHours(18,0,0,0);coOpen=null;const de=new Date(Date.now()+3*864e5);coNew={t:'Cotação da semana '+dBR(iso(new Date())),lim:dtl(d),it:{},resp:c.dono||'',ed:iso(de),ep:'Manhã',h1:'08:00',h2:'12:00',sq:!(from&&from.sq===false)};coQ='';const SR=cotSrc(c);if(from)from.it.forEach(x=>{if(SR[x.k])coNew.it[x.k]=x.q});if(pre)Object.entries(pre).forEach(([k,q])=>{if(SR[k])coNew.it[k]=q})}
@@ -12128,7 +12136,7 @@ document.addEventListener('click',e=>{const t=e.target;
 addEventListener('keydown',e=>{if(e.key==='Escape'&&document.querySelector('.camo'))camClose()});
 addEventListener('hashchange',()=>{if(document.querySelector('.camo'))camClose()});
 /* aviso de versão nova: compara com /version.json (sem cache) */
-const C79_BUILD='20261218020605';
+const C79_BUILD='20261218021408';
 /* 17/12: no iPad (app na tela inicial) a página fica viva por dias e o focus não dispara. Ao abrir ou voltar para o portal, se tem versão nova e a pessoa não está digitando, atualiza sozinho. */
 const verBusy=()=>{const a=document.activeElement;return !!(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&a.value)||!!document.querySelector('dialog[open],.camo')};
 async function verUp(){try{if(navigator.serviceWorker){const R=await navigator.serviceWorker.getRegistrations();await Promise.all(R.map(x=>x.update().catch(()=>{})))}if(window.caches){const K=await caches.keys();await Promise.all(K.map(k=>caches.delete(k)))}}catch(er){}location.reload()}
