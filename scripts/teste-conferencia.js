@@ -129,7 +129,7 @@ const URL = process.env.URL || 'http://127.0.0.1:8079/index.html';
     t('4. motoboys (R$ 12.564,76) em outras taxas vão para o delivery e a soma dos canais fecha com a Sobra da venda', Math.abs(R.dre.somaCanais - R.dre.sobra) < 0.02 && R.dre.ou.some(([k, v]) => k === 'del' && v >= 12564.76), R.dre);
     t('5. faturamento com o mesmo nome e valor: sem cupom R$ 182.931 e com cupom R$ 215.445', R.fat.s === 182931 && R.fat.c === 215445 && R.dre.fat === 215445 && has(R.iniTxt, 'Vendas sem cupom do iFood') && has(R.ftTxt, 'Vendas sem cupom do iFood R$ 182.931') && has(R.ftTxt, 'Vendas com cupom do iFood R$ 215.445') && has(R.dreTxt, 'Vendas com cupom do iFood'), R.fat);
     t('6. ticket médio = faturamento ÷ pedidos = R$ 43,86 no Início e no Faturamento', R.fat.tk === 43.86 && has(R.iniTxt, 'R$ 43,86') && has(R.ftTxt, 'R$ 43,86'), R.fat);
-    t('6. comissão do iFood é um parâmetro só (23% + 3,2%, não 18%)', has(R.iniTxt, '+ 3,2% do pagamento online') && !/Comissão do iFood 18/.test(R.iniTxt), R.comLiq);
+    t('6. comissão do iFood é um parâmetro só (23% + 3,2% = 26,2%, não 18%)', has(R.iniTxt, 'Taxa do iFood 26,2%') && !/iFood 18/.test(R.iniTxt), R.comLiq);
     t('7. CMV com a base escrita e aviso de que não é o mês inteiro (inventário de 13/12)', R.cmv.parc && /de 13\/12/.test(R.cmv.base) && has(R.cmv.aviso, 'Não é o mês inteiro'), R.cmv);
     t('7. o mesmo CMV no Início, no Estoque e na DRE', R.cmv.p != null && has(R.iniTxt, R.cmv.txt) && has(R.dreTxt, R.cmv.txt) && has(R.estCmvTxt, 'Não é o período inteiro'), [R.cmv.txt]);
     t('8. economia aparece já com o valor final (sem contar de 0 até o valor)', R.ecoImediato === 'R$ 20,00', R.ecoImediato);

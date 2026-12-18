@@ -2942,6 +2942,29 @@ span.foto.fxv-ph{cursor:default}
 .dpbx{margin:8px 0 0;font-size:12.5px;color:var(--mut)}.dpsfb{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center}.dprot .cxdup{margin-top:4px}
 .dpdre span{font-style:italic}
 @media(max-width:640px){.dpkp{grid-template-columns:1fr}.dpkp button{flex-direction:row;flex-wrap:wrap;align-items:baseline;column-gap:10px}.dpkp small{flex-basis:100%}.dp2{grid-template-columns:1fr}.dpgrid{grid-template-columns:1fr 1fr}.dpit{font-size:14.5px}}
+.mkav{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;background:#fff5e6;border:1px solid #f0d3a6;color:#7a4a08;border-radius:12px;padding:12px 14px;margin:8px 0 12px;font-size:14px}
+.mkav>div{flex:1 1 240px}.mkav b{display:block;font-size:15px;margin-bottom:2px}.mkav span{display:block}.mkav .btn{min-height:44px}
+.mkav.dif{background:#eef4fb;border-color:#c5d8ec;color:#23466b}
+.cfmk h3{margin:18px 0 6px;font-size:16px}.cfok{color:#1f7a4d;font-weight:600;margin:6px 0}
+.cfpre{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.cfpre button{text-align:left;border:1.5px solid var(--line);background:#fff;border-radius:14px;padding:14px;min-height:64px;cursor:pointer;font:inherit}
+.cfpre button[aria-pressed="true"]{border-color:var(--teal,#567C8D);background:#eef5f7}
+.cfpre b{display:block;font-size:15px}.cfpre small{display:block;color:var(--mut,#5E6670);margin:3px 0}.cfpre em{font-style:normal;font-weight:700}
+.cff{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}
+.cff label{display:flex;justify-content:space-between;align-items:center;gap:10px;border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.cff label small{display:block;color:var(--mut,#5E6670);font-size:12px;font-weight:400}
+.cff input{width:96px;min-height:44px;font-size:17px;text-align:right}.cff i{font-style:normal;font-size:12px;margin-left:4px}
+.cfyn>div{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-top:1px dashed var(--line)}
+.cfyn .yn button{min-height:44px;min-width:64px;font:inherit;font-weight:700;border:1.5px solid var(--line);background:#fff;color:var(--ink);border-radius:10px;padding:8px 16px;cursor:pointer}
+.cfyn .yn button[aria-pressed=true],.mcmk .yn button[aria-pressed=true]{background:var(--b2,#2F4156);border-color:var(--b2,#2F4156);color:#fff}
+.cfmk .btn.big{width:100%;min-height:52px;font-size:16px;margin-top:14px}
+.cfex{margin-top:16px;border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:#fafbfc}
+.cfno{font-style:normal;font-size:11px;color:#b5650a}
+.mcr.sub{font-weight:600;background:#f6f8fa;border-radius:8px;padding:6px 0}.mcr small{color:var(--mut,#5E6670);font-weight:400}
+.mcp{font-style:normal;font-size:11.5px;color:var(--mut,#5E6670);margin-left:6px;font-weight:400}.mcz{color:var(--mut,#5E6670);font-weight:500}
+.mcmk input{min-height:40px}
+.mkt .mklb{display:block}.mkt .mklb b{font-size:16px}
+@media (max-width:640px){.cff input{width:84px}.cfpre{grid-template-columns:1fr}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -3075,6 +3098,7 @@ span.foto.fxv-ph{cursor:default}
 </section>
 
 <section class="view" id="v-empresa"><div id="emB"></div></section>
+<section class="view" id="v-config"><div id="cfgB"></div></section>
 <section class="view" id="v-whats"><div id="waB"></div></section>
 <section class="view" id="v-estoque"><div id="esB"></div></section>
 <section class="view" id="v-cotacao"><div id="coB"></div></section>
@@ -3445,9 +3469,10 @@ Object.assign(IC,{painel:'<rect x="3" y="3" width="8" height="8" rx="2"/><rect x
 Object.assign(IC,{paginas:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M7 13h4M7 16h7"/><circle cx="17" cy="14.5" r="2"/>'});
 Object.assign(IC,{pessoas:'<circle cx="9" cy="8" r="3.2"/><path d="M3 19c.6-3.3 3-5 6-5s5.4 1.7 6 5"/><circle cx="17" cy="9" r="2.6"/><path d="M16.5 14c2.4.2 4 1.7 4.5 4.5"/>',dia:'<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2.8h6V4"/><path d="M8.5 10l1.5 1.5 2.5-2.5M8.5 15.5l1.5 1.5 2.5-2.5M14.5 10.5h1.5M14.5 16h1.5"/>',avaliacoes:'<path d="M12 3.2l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.6l-5.2 2.7 1-5.8-4.3-4.1 5.9-.8z"/>',pedidos:'<path d="M15 19c0-2.8-2.7-5-6-5s-6 2.2-6 5"/><circle cx="9" cy="8" r="3.5"/><path d="M16 11l2 2 4-4"/>',caixa:'<path d="M3 7h18v12H3z"/><path d="M3 11h18M7 15h3"/><path d="M16 4l2 3M8 4L6 7"/>',metas:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1"/>',aval:'<path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/>',escala:'<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4M7.5 14h3M13.5 14h3M7.5 17h3"/>',rotina:'<path d="M4 20V10l8-6 8 6v10"/><path d="M10 20v-5h4v5"/><path d="M16.5 3.5v3"/>',crm:'<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M16 4.5a3 3 0 0 1 0 6M18.5 14.3c1.5.8 2.5 2.6 2.5 4.7"/>',gag:'<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M8 14.5l2.2 2 4-4"/>',geq:'<circle cx="8" cy="8" r="3"/><circle cx="16" cy="8" r="3"/><path d="M2.5 19c0-3 2.5-5 5.5-5s5.5 2 5.5 5M10.5 19c0-3 2.5-5 5.5-5s5.5 2 5.5 5"/>',gfic:IC.fichas,gcomp:IC.compras,ghoje:IC.inicio,gdem:'<path d="M8 12.5l3 3 6-7"/><rect x="3" y="3" width="18" height="18" rx="4"/>',gfala:'<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9.5h8M8 12.5h5"/>',gia:IC.assistente,gcpf:IC.cpf,gideia:'<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>',gerente:'<circle cx="12" cy="7.5" r="3.5"/><path d="M4.5 21c0-4 3.4-6.5 7.5-6.5s7.5 2.5 7.5 6.5"/><path d="M12 14.5l-1.4 2.6L12 21l1.4-3.9z"/>'});
 const BSK=['painel','pedidos','mapa','clientes','uso','agendac','bsfin','materiais','paginas','viagens','parceiros','palestras','concorrentes'],BSN={palestras:'Palestras',uso:'Uso do portal',paginas:'Páginas e leads',parceiros:'Parceiros',concorrentes:'Concorrentes',viagens:'Viagens',gerente:'Acompanhar a equipe',pedidos:'Pedidos de acesso',painel:'Painel',mapa:'Mapa dos clientes',clientes:'Clientes',agendac:'Agenda',bsfin:'Financeiro',materiais:'Materiais'};
+IC.config='<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1 7 17M17 7l2.1-2.1"/>';
 const ico=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg>`;
-const TABS=[['inicio','Início'],['fichas','Fichas técnicas'],['compras','Entrada de compras'],['estoque','Estoque'],['cotacao','Cotações'],['fornecedores','Fornecedores'],['faturamento','Faturamento'],['financeiro','Financeiro e DRE'],['caixa','Caixa do dia'],['desp','Desperdício'],['assistente','Tito, seu agente'],['mentoria','Trilha e materiais'],['cpf','Seu CPF'],['empresa','Dados da empresa'],['whats','WhatsApp da equipe'],['dia','Processos'],['pessoas','RH e gestão de pessoas'],['avaliacoes','Avaliações']];
-const GROUPS=[[null,['inicio']],['Você primeiro',['cpf']],['Mentoria',['assistente','mentoria']],['Coração do restaurante',['estoque','semana','desp','fichas','fornecedores','cotacao','compras']],['Vendas e financeiro',['faturamento','avaliacoes','financeiro','caixa','crm']],['RH',['pessoas']],['Seu restaurante',['dia','empresa','gerente','acessos','whats']]];
+const TABS=[['inicio','Início'],['fichas','Fichas técnicas'],['compras','Entrada de compras'],['estoque','Estoque'],['cotacao','Cotações'],['fornecedores','Fornecedores'],['faturamento','Faturamento'],['financeiro','Financeiro e DRE'],['caixa','Caixa do dia'],['desp','Desperdício'],['assistente','Tito, seu agente'],['mentoria','Trilha e materiais'],['cpf','Seu CPF'],['empresa','Dados da empresa'],['config','Configurações'],['whats','WhatsApp da equipe'],['dia','Processos'],['pessoas','RH e gestão de pessoas'],['avaliacoes','Avaliações']];
+const GROUPS=[[null,['inicio']],['Você primeiro',['cpf']],['Mentoria',['assistente','mentoria']],['Coração do restaurante',['estoque','semana','desp','fichas','fornecedores','cotacao','compras']],['Vendas e financeiro',['faturamento','avaliacoes','financeiro','caixa','crm']],['RH',['pessoas']],['Seu restaurante',['dia','empresa','config','gerente','acessos','whats']]];
 const SOON={mentoria:['Trilha e materiais','As aulas e os materiais da mentoria, liberados etapa por etapa.'],crm:['Seu CRM','Seus clientes num lugar só: quem compra, quanto e quando voltou.']};
 /* Em breve só para os clientes: a Sete Nove (MASTER) e o consultor continuam vendo. Para bloquear outro menu, é só pôr a chave aqui. */
 const EMBREVE={caixa:['Caixa do dia','A equipe lança as saídas do caixa e você aprova com um toque. Estamos preparando junto com o Financeiro.'],estcmv:['CMV real da operação','O custo da mercadoria pelo estoque do começo, compras e o que sobrou. Estamos acertando os últimos detalhes para você.'],treino:['Treinamento (RH)','Trilhas de treinamento por função para a sua equipe. Estamos terminando com carinho.'],financeiro:['Financeiro e DRE','Seus gastos, o fluxo de caixa e o DRE do restaurante. Estamos preparando essa parte com calma, porque ela é importante.'],fichasifood:['Preço no iFood (fichas técnicas)','Quanto cobrar em cada produto no iFood, já tirando as taxas. Estamos deixando essa parte redondinha para você.'],dia:['Processos','O passo a passo de cada tarefa do restaurante e os checklists da equipe. Estamos deixando tudo redondinho para você.'],pessoas:['Gestão de pessoas','Escala, ponto, vagas e treinamento da sua equipe. Estamos terminando os últimos ajustes.'],gerente:['Acompanhar a equipe','Ver o que cada pessoa da equipe fez no portal. Estamos terminando os últimos ajustes.'],acessos:['Acesso da equipe','Códigos de acesso para o seu gerente e a sua equipe. Logo, logo fica pronto.'],whats:['WhatsApp da equipe','Avisos e lembretes para a equipe direto no WhatsApp. Logo, logo fica pronto.']};
@@ -4113,7 +4138,7 @@ function route(){
   document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+(h==='fornecedores'?'cotacao':h)));
   if(BSK.includes(h)&&user)user.c=null;
   if(user&&user.c&&!user.cons&&!user.ger){const S=LS.get('c79-seen',{});S[user.c.cnpj]=Date.now();LS.set('c79-seen',S)}
-  nav();({whats:()=>{waD=null;waNew=false;whats()},empresa,estoque,cotacao:()=>{coFv=false;cotacao()},fornecedores:()=>{coFv=true;coNew=null;cotacao()},gag,geq,gfic,gcomp,ghoje,gdem,gfala,gia,gcpf,gerente,inicio,compras,fichas,faturamento,avaliacoes,financeiro,caixa,desp:dpView,assistente,mentoria,consultor,acessos,cpf,painel,clientes,agendac,materiais,mapa,bsfin,viagens,paginas,parceiros,palestras,concorrentes,uso,pedidos,dia,pessoas})[h]?.();
+  nav();({whats:()=>{waD=null;waNew=false;whats()},empresa,estoque,cotacao:()=>{coFv=false;cotacao()},fornecedores:()=>{coFv=true;coNew=null;cotacao()},gag,geq,gfic,gcomp,ghoje,gdem,gfala,gia,gcpf,gerente,config,inicio,compras,fichas,faturamento,avaliacoes,financeiro,caixa,desp:dpView,assistente,mentoria,consultor,acessos,cpf,painel,clientes,agendac,materiais,mapa,bsfin,viagens,paginas,parceiros,palestras,concorrentes,uso,pedidos,dia,pessoas})[h]?.();
   document.querySelectorAll('.titob').forEach(x=>x.remove());if(TITO[h]&&user&&user.c&&!user.cons&&!user.ger){document.body.insertAdjacentHTML('beforeend',titoBtn(h));/* 15/12, pedido do Ademar: no celular e no tablet o botão flutuante parava no meio da tela. Lá ele fica fixo na barra de cima */const sr=$('#sair');if(sr)sr.insertAdjacentHTML('beforebegin',titoBtn(h).replace('class="titob"','class="titob titoh" aria-label="Peça ajuda ao Tito"').replace('Peça ajuda ao Tito</button>','<em>Tito</em></button>'))}
   scrollTo(0,0);if(typeof refShow==='function')refShow();
   if(user&&user.ger&&user.c&&!VA){try{atvRoute(h)}catch(e){}}try{usoRoute()}catch(e){}
@@ -5107,29 +5132,93 @@ document.addEventListener('change',e=>{if(location.hash!=='#estoque'||!user||!us
 let ifdQ='',ifdF='todos',ifdCb=null,ifdAsG=false,ifdTx=false;
 const IFPL={basico:['Plano Básico','Você faz a entrega',12],entrega:['Plano Entrega','O iFood faz a entrega',23],outro:['Outro acordo','Digite a sua comissão',null]};
 function ifdS(c){const T=taxS(c);if(!T.ifd)T.ifd={pl:'entrega',com:23,pg:3.2,cup:0,mg:25,mens:150,mb:0,P:{}};if(!T.ifd.P)T.ifd.P={};return T.ifd}
-const ifdF0=T=>(+T.com||0)+(+T.pg||0)+(+T.imp||0)+(+T.cup||0);
+/* ===== 18/12, pedido do Ademar: a taxa do marketplace não é fixa da plataforma. Cada loja digita a do seu contrato em Configurações > Marketplace,
+   e esse número vale ao mesmo tempo em Fichas, Preço no iFood, Financeiro (iFood e apps), DRE, Início e Faturamento.
+   Base de tudo: preço do cardápio menos o cupom da loja (o cupom do iFood entra na base e no repasse). Loja principal guarda em tax.ifd (como antes);
+   as outras em tax.ifdL[id]. ok = o dono conferiu o contrato. ===== */
+const MKPRE={propria:['Entrega própria','Você entrega. A taxa de entrega que o cliente paga vem para você.',{com:12,pg:3.2,mens:150,teC:0,teI:1,teR:1},'basico'],
+  ifood:['Entrega pelo iFood','O entregador é do iFood. A taxa de entrega fica com ele.',{com:23,pg:3.2,mens:150,teC:0,teI:0,teR:0},'entrega'],
+  global:['Taxa global','Um número só, já com o pagamento online dentro.',{com:15,pg:0,mens:0,teC:0,teI:0,teR:0},'outro']};
+const MKCF=[['com','Comissão','%','Sobre a base (preço menos o cupom da loja)'],['pg','Pagamento online','%','Zero se o contrato é taxa global'],['mens','Mensalidade','R$/mês','Zero se não paga'],['imp','Imposto','%','Sua alíquota sobre a venda'],['cup','Cupom médio da loja','%','Desconto que você banca, em % das vendas']];
+function mkPri(c){const L=mkLojas(c);if(!L.length||L.some(z=>String(z[0])==='p'))return 'p';return String(L[0][0])}
+function mktCfg(c,lj){const T=taxS(c),I=ifdS(c),P=mkPri(c),pri=lj==null||lj===''||String(lj)===P,o=pri?I:((T.ifdL||{})[lj]||null),b=o||I;
+  return {lj:pri?P:String(lj),pri,com:+b.com||0,pg:+b.pg||0,mens:+b.mens||0,cup:+b.cup||0,imp:pri||!o||o.imp==null?+T.imp||0:+o.imp,teC:!!b.teC,teI:!!b.teI,teR:b.teR==null?I.pl==='basico':!!b.teR,ok:!!(o&&o.ok),okAt:o&&+o.ok||0,pre:b.pre||'',nm:mktLjNm(c,pri?P:lj)||(pri?c.nome:'')}}
+function mktSet(c,lj,k,v){const T=taxS(c),I=ifdS(c),pri=lj==null||lj===''||String(lj)===mkPri(c);let o;
+  if(pri)o=I;else{T.ifdL=T.ifdL||{};o=T.ifdL[lj];if(!o){const b=mktCfg(c,null);o=T.ifdL[lj]={com:b.com,pg:b.pg,mens:b.mens,cup:b.cup,imp:b.imp,teC:b.teC?1:0,teI:b.teI?1:0,teR:b.teR?1:0}}}
+  if(k==='pre'){const P=MKPRE[v];if(!P)return;Object.assign(o,P[2]);o.pre=v;if(pri)I.pl=P[3]}
+  else if(k==='imp'&&pri)T.imp=+v;else if(k==='teC'||k==='teI'||k==='teR')o[k]=v?1:0;else o[k]=+v;
+  if(k!=='pre'&&k!=='ok'&&MKPRE[o.pre]&&MKPRE[o.pre][2][k]!=null&&+MKPRE[o.pre][2][k]!==+o[k])o.pre='';
+  o.ok=Date.now();if(pri)T.app=+((+I.com||0)+(+I.pg||0)).toFixed(2)}
+// a conta de um pedido, igual em todas as telas
+function mktConta(K,o){const p=+o.p||0,cl=Math.min(p,+o.cl||0),ci=+o.ci||0,te=+o.te||0,ct=+o.ct||0,ent=+o.ent||0,base=Math.max(0,p-cl),bc=base+(K.teC?te:0),com=bc*K.com/100,pg=bc*K.pg/100,tx=com+pg,
+  imp=(base+(K.teI?te:0))*K.imp/100,rep=base+(K.teR?te:0)-tx,sob=rep-imp-ct-ent;return {p,cl,ci,pago:Math.max(0,p-cl-ci),te,base,bc,com,pg,tx,imp,rep,ct,ent,sob,pc:p?sob/p*100:0}}
+// preço mínimo para sobrar mg% do preço, com cupom da loja e entrega em R$
+function mktMin(K,ct,mg,cl,ent){const f=(K.com+K.pg+K.imp)/100,d=(1-f)-(+mg||0)/100;return d>0.02?((+cl||0)*(1-f)+(+ct||0)+(+ent||0))/d:Infinity}
+// mistura das lojas pelo que cada uma vendeu no iFood no período (para telas do restaurante todo)
+function mktMix(c,a,e){const L={};(c.vrows||[]).forEach(r=>{if(r.canal!=='ifood'||r.status==='canceled'||r.status==='canceling')return;const t=new Date(r.criado_em).getTime();if(t<a||t>=e)return;const k=r.loja||'p',o=L[k]=L[k]||{b:0,ped:0};o.b+=(+r.total||0)+(+r.desc_ifood||0);o.ped++});
+  const ks=Object.keys(L),P0=mktCfg(c,null);if(!ks.length)return Object.assign({},P0,{L:[{K:P0,b:0,ped:0}],mix:0});
+  const tot=ks.reduce((s,k)=>s+L[k].b,0)||1,R=ks.map(k=>({K:mktCfg(c,k),b:L[k].b,ped:L[k].ped})),w=f=>R.reduce((s,x)=>s+x.K[f]*x.b,0)/tot;
+  return {com:w('com'),pg:w('pg'),imp:w('imp'),cup:w('cup'),mens:R.reduce((s,x)=>s+x.K.mens,0),teC:R.every(x=>x.K.teC),teI:R.every(x=>x.K.teI),teR:R.every(x=>x.K.teR),ok:R.every(x=>x.K.ok),L:R,mix:R.length>1}}
+// taxa real da planilha do iFood x taxa configurada
+function mktReal(c){const F=fzS(c);return (F.mkt||[]).filter(m=>m.R&&m.R.vendas>0).map(m=>{const R=m.R,b=R.vendas-Math.abs(R.cuploja||0),tx=Math.abs(R.comissao||0)+Math.abs(R.taxapag||0),K=mktCfg(c,m.lj||null),re=b>0?tx/b*100:null,cf=K.com+K.pg;return {m,K,re,cf,dif:re==null?0:re-cf}}).filter(x=>x.re!=null&&tx0(x)).sort((a,b)=>(b.m.fim||'').localeCompare(a.m.fim||''))}
+const tx0=x=>Math.abs(x.m.R.comissao||0)+Math.abs(x.m.R.taxapag||0)>0;
+function mktDifL(c){const S={},o=[];mktReal(c).forEach(x=>{if(S[x.K.lj])return;S[x.K.lj]=1;if(Math.abs(x.dif)>=1)o.push(x)});return o}
+const mktPc=v=>String(+(+v).toFixed(2)).replace('.',',')+'%';
+// aviso: taxa não configurada (uma loja ou todas) e taxa diferente da planilha
+function mktAvH(c,lj){if(!user||!user.c)return '';const all=lj==='*',L=all?(mkLojas(c).length?mkLojas(c).map(z=>String(z[0])):[mkPri(c)]):[lj==null?mkPri(c):String(lj)],N=L.map(k=>mktCfg(c,k)).filter(K=>!K.ok);let h='';
+  if(N.length){const K=N[0];h+=`<div class="mkav" role="status"><div><b>Configure a taxa do seu contrato${N.length>1||all&&L.length>1?' ('+N.map(x=>esc(x.nm||'loja')).join(', ')+')':''}.</b><span>Cada loja tem um contrato com o iFood. Enquanto você não confere, a conta usa ${mktPc(K.com)} de comissão${K.pg?' + '+mktPc(K.pg)+' de pagamento online':''}, que ninguém conferiu.</span></div>${user.ger?'':'<a class="btn sm" href="#config">Configurar a taxa</a>'}</div>`}
+  mktDifL(c).filter(x=>L.includes(x.K.lj)).forEach(x=>{h+=`<div class="mkav dif" role="status"><div><b>A planilha do iFood mostra outra taxa${x.K.nm&&L.length>1?' ('+esc(x.K.nm)+')':''}.</b><span>De ${dBR(x.m.ini)} a ${dBR(x.m.fim)} o iFood cobrou ${mktPc(x.re)} (comissão e pagamento online). Na sua configuração está ${mktPc(x.cf)}. Confira o seu contrato.</span></div>${user.ger?'':'<a class="btn sm ghost" href="#config">Conferir</a>'}</div>`});
+  return h}
+let cfgLj=null;
+function cfgMktH(c){const L=mkLojas(c).length?mkLojas(c).map(z=>[String(z[0]),z[1]]):[[mkPri(c),c.nome]];if(!cfgLj||!L.some(z=>z[0]===cfgLj))cfgLj=L[0][0];
+  const K=mktCfg(c,cfgLj),ex=mktConta(K,{p:25,cl:5,ci:15}),own=!user.ger&&!user.cons,dis=own?'':' disabled',dif=mktDifL(c).filter(x=>x.K.lj===K.lj);
+  return `<div class="panel gan cfmk" style="--d:0"><h2>Marketplace (iFood e outros apps)</h2><p class="sub">Digite a taxa do contrato da sua loja. Vale para todas as telas ao mesmo tempo: Fichas técnicas, Preço no iFood, Financeiro, DRE, Início e Faturamento. Mudou aqui, muda em todas.</p>
+   ${L.length>1?`<div class="esby cflj" role="tablist" aria-label="Loja"><span>Loja</span>${L.map(([id,nm])=>{const k=mktCfg(c,id);return `<button type="button" role="tab" data-cflj="${esc(id)}" aria-selected="${id===cfgLj}">${esc(nm)}${k.ok?'':' <em class="cfno">a configurar</em>'}</button>`}).join('')}</div>`:''}
+   ${K.ok?`<p class="cfok">✓ Taxa conferida em ${new Date(K.okAt).toLocaleDateString('pt-BR')}.</p>`:`<div class="mkav"><div><b>Esta loja ainda não configurou a taxa do contrato.</b><span>Os números abaixo são só um ponto de partida. Confira no Portal do Parceiro do iFood, em Financeiro, e ajuste.</span></div></div>`}
+   ${dif.map(x=>`<div class="mkav dif"><div><b>A planilha do iFood mostra ${mktPc(x.re)}.</b><span>De ${dBR(x.m.ini)} a ${dBR(x.m.fim)}, comissão e pagamento online somaram ${mktPc(x.re)} da base. Aqui está ${mktPc(x.cf)}. Confira o contrato.</span></div></div>`).join('')}
+   <h3>Comece por um modelo</h3><p class="note">É só um ponto de partida. Depois você muda qualquer número.</p>
+   <div class="cfpre">${Object.entries(MKPRE).map(([k,[t,d,v]])=>`<button type="button" data-cfpre="${k}" aria-pressed="${K.pre===k}"${dis}><b>${t}</b><small>${d}</small><em>${mktPc(v.com)}${v.pg?' + '+mktPc(v.pg):''}${v.mens?' + '+brl(v.mens)+'/mês':''}</em></button>`).join('')}</div>
+   <h3>A taxa do seu contrato</h3><div class="cff">${MKCF.map(([k,t,u,d])=>`<label><span><b>${t}</b><small>${d}</small></span><span class="nw"><input data-cfk="${k}" inputmode="decimal" value="${nf(+K[k]||0)}" aria-label="${t}"${dis}><i>${u}</i></span></label>`).join('')}</div>
+   <h3>Taxa de entrega que o cliente paga</h3><p class="note">Ela aparece separada. Escolha como o seu contrato trata essa taxa.</p>
+   <div class="cfyn">${[['teR','A taxa de entrega vem para você?'],['teC','O iFood cobra comissão sobre ela?'],['teI','Você paga imposto sobre ela?']].map(([k,t])=>`<div><span>${t}</span><span class="yn" role="group" aria-label="${t}"><button type="button" data-cfyn="${k}" data-v="1" aria-pressed="${!!K[k]}"${dis}>Sim</button><button type="button" data-cfyn="${k}" data-v="0" aria-pressed="${!K[k]}"${dis}>Não</button></span></div>`).join('')}</div>
+   ${own&&!K.ok?`<button type="button" class="btn big" data-cfok>Conferi, a taxa está certa</button>`:''}
+   <div class="cfex"><h3>Veja a conta de um pedido</h3><p class="note">Produto de R$ 25, cupom da loja de R$ 5, o cliente pagou R$ 5 e o iFood deu cupom de R$ 15.</p>
+    <div class="mcr"><span>Preço do cardápio</span><b>${brl2(ex.p)}</b></div><div class="mcr"><span>− Cupom da loja (sai do seu bolso)</span><b>− ${brl2(ex.cl)}</b></div>
+    <div class="mcr sub"><span>= Base da comissão <small>(o cliente pagou ${brl2(ex.pago)} + cupom do iFood ${brl2(ex.ci)})</small></span><b>${brl2(ex.base)}</b></div>
+    <div class="mcr"><span>− Taxa do marketplace (${mktPc(K.com+K.pg)})</span><b>− ${brl2(ex.tx)}</b></div><div class="mcr tot"><span>= Repasse do iFood</span><b>${brl2(ex.rep)}</b></div>
+    <div class="mcr"><span>− Imposto (${mktPc(K.imp)} sobre a base)</span><b>− ${brl2(ex.imp)}</b></div><p class="note">Depois disso ainda sai o CMV da ficha técnica e a entrega, se for sua.</p></div></div>`}
+function config(){const c=user.c,b=$('#cfgB');if(!b)return;b.innerHTML=`<h1 class="pg">Configurações</h1><p class="sub">Números do seu contrato que valem para o portal inteiro.</p>${cfgMktH(c)}`}
+document.addEventListener('click',e=>{const b=e.target.closest('#cfgB [data-cflj],#cfgB [data-cfpre],#cfgB [data-cfyn],#cfgB [data-cfok]');if(!b||!user||!user.c)return;const c=user.c;
+  if(b.dataset.cflj!=null){cfgLj=b.dataset.cflj;config();return}if(user.ger||user.cons)return;
+  if(b.dataset.cfpre){mktSet(c,cfgLj,'pre',b.dataset.cfpre);save(c);config();miniOk('Modelo aplicado. Confira os números do seu contrato.');return}
+  if(b.dataset.cfyn){mktSet(c,cfgLj,b.dataset.cfyn,b.dataset.v==='1');save(c);config();return}
+  if(b.dataset.cfok!=null){mktSet(c,cfgLj,'ok',1);save(c);config();miniOk('Pronto. Todas as telas usam esta taxa.')}});
+document.addEventListener('change',e=>{const t=e.target;if(!t.matches||!t.matches('#cfgB [data-cfk]')||!user||!user.c||user.ger||user.cons)return;const v=num(t.value),k=t.dataset.cfk,mx=k==='mens'?99999:k==='imp'||k==='cup'?50:60;
+  if(!isFinite(v)||v<0||v>mx){miniOk('Confira o número.');config();return}mktSet(user.c,cfgLj,k,v);save(user.c);config()});
+const ifdF0=T=>100*(1-(1-(+T.cup||0)/100)*(1-((+T.com||0)+(+T.pg||0)+(+T.imp||0))/100));
+let ifdLj=null;
 const ifdMin=(ct,mg,F)=>{const d=1-(F+(+mg||0))/100;return d>0.02?ct/d:Infinity};
 const ifdR90=v=>!isFinite(v)?v:Math.max(.9,Math.ceil(v-.9-1e-9)+.9);
-function ifdModel(c){const s=st(c),I=ifdS(c),T=taxS(c),hasMkt=(s.pratos||[]).some(p=>p.cn==='mkt'),P=[];
+function ifdModel(c){const s=st(c),I=ifdS(c),K=mktCfg(c,ifdLj),hasMkt=(s.pratos||[]).some(p=>p.cn==='mkt'),P=[];
   (s.pratos||[]).forEach(p=>{if(p.cn&&p.cn!=='mkt')return;if(!p.cn&&hasMkt&&s.pratos.some(q=>q!==p&&q.cn==='mkt'&&q.tw&&q.tw===p.tw))return;const o=I.P[p.n]||{};
     P.push({k:p.n,n:p.n,ct:+custo(p).toFixed(4),mg:o.mg!=null?+o.mg:null,pi:p.cn==='mkt'?+p.p||0:(o.pi!=null?+o.pi:+p.p||0),grp:'p'})});
   Object.values(insS(c)).filter(i=>insCat(c,i)==='Bebidas').sort((a,b)=>a.n.localeCompare(b.n,'pt-BR')).forEach(i=>{const o=I.P[i.n]||{};P.push({k:i.n,n:i.n,ct:+insCost(i).toFixed(4),mg:o.mg!=null?+o.mg:null,pi:o.pi!=null?+o.pi:0,grp:'b'})});
-  const K=cbS(c).filter(k=>k.ifd).map(k=>({id:k.id,n:k.n,p:+k.p||0,it:k.it.map(x=>({n:x.n,q:+x.q||1})),by:k.by||''}));
-  return {nome:c.nome,T:{pl:I.pl,com:+I.com,pg:+I.pg,imp:+T.imp||0,cup:+I.cup||0,mg:+I.mg||0,mens:+I.mens||0,mb:+I.mb||0},P,K}}
+  const cbK=cbS(c).filter(k=>k.ifd).map(k=>({id:k.id,n:k.n,p:+k.p||0,it:k.it.map(x=>({n:x.n,q:+x.q||1})),by:k.by||''}));
+  return {nome:c.nome,T:{pl:I.pl,com:K.com,pg:K.pg,imp:K.imp,cup:K.cup,mg:+I.mg||0,mens:K.mens,mb:+I.mb||0,ok:K.ok,lj:K.lj,nm:K.nm,teR:K.teR},P,K:cbK}}
 function ifdCalc(M){const F=ifdF0(M.T),by={};M.P.forEach(o=>{const mg=o.mg!=null?o.mg:M.T.mg,mn=ifdMin(o.ct,mg,F),sob=o.pi*(1-F/100)-o.ct;by[o.k]=Object.assign(o,{mgE:mg,mn,sob,pc:o.pi?sob/o.pi*100:0,ok:o.pi>0&&o.pi>=mn-.005})});return {F,by}}
 function ifdCbCalc(M,C,k){let ct=0,mn=0,soma=0,miss=0;k.it.forEach(x=>{const o=C.by[x.n];if(!o){miss++;return}ct+=o.ct*x.q;mn+=o.mn*x.q;soma+=(o.pi||o.mn)*x.q});const p=+k.p||0,sob=p*(1-C.F/100)-ct;return {ct,mn,soma,sob,pc:p?sob/p*100:0,ok:p>0&&p>=mn-.005,desc:soma>0&&p>0?(1-p/soma)*100:0,miss}}
 const IFLK='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
-function ifdH(M,own,o){o=o||{};const C=ifdCalc(M),F=C.F,T=M.T,cem=v=>brl2(v).replace(/,00$/,''),ifo=+T.com+ +T.pg;
+function ifdH(M,own,o){o=o||{};const C=ifdCalc(M),F=C.F,T0=M.T,ku=1-(+T0.cup||0)/100,T=Object.assign({},T0,{imp:(+T0.imp||0)*ku}),cem=v=>brl2(v).replace(/,00$/,''),ifo=((+T0.com||0)+(+T0.pg||0))*ku;
   const L=M.P.filter(p=>(ifdF==='bebidas'?p.grp==='b':ifdF==='abaixo'?!p.ok:p.grp==='p'||p.pi>0)&&nrm(p.n).includes(nrm(ifdQ))).sort((a,b)=>(a.ok-b.ok)||a.n.localeCompare(b.n,'pt-BR'));
   const nBad=M.P.filter(p=>p.grp==='p'&&!p.ok).length;
   let h=`<div class="ifhero gan" style="--d:0"><div><span class="lb">De cada R$ 100 vendidos no iFood</span><div class="ifbar" role="img" aria-label="Para onde vão os R$ 100">${[['ifo',ifo,'iFood (comissão e pagamento)'],['imp',+T.imp,'Imposto'],['cup',+T.cup,'Cupons que você banca'],['rest',Math.max(0,100-F),'Fica para pagar o produto e o seu lucro']].filter(x=>x[1]>0).map(([k,v,t])=>`<i class="f-${k}" style="width:${Math.min(100,v)}%" title="${t}: R$ ${nf(+v.toFixed(2))}"></i>`).join('')}</div>
     <div class="ifleg"><span><i class="f-ifo"></i>${brl2(ifo)} ficam com o iFood</span>${+T.imp?`<span><i class="f-imp"></i>${brl2(+T.imp)} de imposto</span>`:''}${+T.cup?`<span><i class="f-cup"></i>${brl2(+T.cup)} de cupom</span>`:''}<span><i class="f-rest"></i><b>${brl2(100-F)} para o produto e o seu lucro</b></span></div></div>
     <p class="note">${own?'Você trava a margem mínima de cada produto. ':'O dono travou a margem mínima de cada produto. '}O preço mínimo já cobre o custo da ficha técnica, as taxas do iFood, o imposto e essa margem.</p></div>`;
-  h+=`<div class="panel iftx gan" style="--d:1"><button type="button" class="iftxh" data-iftx aria-expanded="${ifdTx}"><span><b>Taxas do seu iFood</b><small>${esc(IFPL[T.pl]?IFPL[T.pl][0]:'Plano')} · comissão ${pct(T.com)} · pagamento online ${pct(T.pg)} · imposto ${pct(T.imp)}${+T.cup?' · cupom '+pct(T.cup):''} · margem mínima ${pct(T.mg)}</small></span><svg class="chv" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
-    ${ifdTx?`<div class="iftxb">${own?`<div class="yn ifpl" role="group" aria-label="Plano do iFood">${Object.entries(IFPL).map(([k,[t,d,v]])=>`<button type="button" data-ifpl="${k}" aria-pressed="${T.pl===k}"><b>${t}</b><small>${d}${v!=null?' · '+v+'%':''}</small></button>`).join('')}</div>
-      <div class="iffs">${[['com','Comissão do iFood','%'],['pg','Pagamento online','%'],['imp','Imposto sobre a venda','%'],['cup','Cupons e promoções que você banca','% das vendas'],['mg','Margem mínima padrão','% que sobra'],['mens','Mensalidade do iFood','R$ por mês']].concat(T.pl==='basico'?[['mb','Motoboy por entrega','R$']]:[]).map(([k,t,u])=>`<label><span>${t}</span><span class="nw"><input data-iff="${k}" inputmode="decimal" value="${nf(+T[k]||0)}" aria-label="${t}">${u}</span></label>`).join('')}</div>`
+  h+=`${own&&mkLojas(user.c).length>1?`<div class="esby iflj" role="tablist" aria-label="Loja"><span>Loja</span>${mkLojas(user.c).map(([id,nm])=>`<button type="button" role="tab" data-iflj="${esc(String(id))}" aria-selected="${String(id)===String(T0.lj)}">${esc(nm)}</button>`).join('')}</div>`:''}${own?mktAvH(user.c,T0.lj):''}<div class="panel iftx gan" style="--d:1"><button type="button" class="iftxh" data-iftx aria-expanded="${ifdTx}"><span><b>Taxas do seu iFood${T0.nm&&own&&mkLojas(user.c).length>1?' · '+esc(T0.nm):''}</b><small>comissão ${mktPc(T0.com)} · pagamento online ${mktPc(T0.pg)} · imposto ${mktPc(T0.imp)}${+T0.cup?' · cupom da loja '+mktPc(T0.cup):''} · margem mínima ${pct(T0.mg)}</small></span><svg class="chv" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+    ${ifdTx?`<div class="iftxb">${own?`<p class="note">A comissão, o pagamento online, a mensalidade, o imposto e o cupom médio vêm do contrato da loja, em <a href="#config">Configurações › Marketplace</a>. É o mesmo número do Financeiro, da DRE e do Início. Aqui você trava só a margem.</p><a class="btn sm ghost" href="#config">Mudar a taxa do contrato</a>
+      <div class="iffs">${[['mg','Margem mínima padrão','% que sobra']].concat(T0.teR?[['mb','Motoboy por entrega','R$']]:[]).map(([k,t,u])=>`<label><span>${t}</span><span class="nw"><input data-iff="${k}" inputmode="decimal" value="${nf(+T0[k]||0)}" aria-label="${t}">${u}</span></label>`).join('')}</div>`
       :`<p class="note">As taxas e a margem mínima são definidas pelo dono do restaurante.</p>`}
-      <details class="fzhow"><summary>Como o iFood cobra</summary><ul><li><b>Comissão:</b> uma porcentagem sobre o valor dos itens. No Plano Básico (você entrega) costuma ser 12%. No Plano Entrega (o entregador é do iFood) costuma ser 23%.</li><li><b>Pagamento online:</b> mais uma taxa (por volta de 3,2%) sobre o que o cliente paga pelo app.</li><li><b>Mensalidade:</b> cobrada nos meses em que a loja vende acima do limite do plano.</li><li><b>Cupons:</b> o que a loja banca sai do seu repasse. O que o iFood banca não sai do seu bolso.</li><li><b>Repasse:</b> o iFood junta as vendas e paga depois, descontando tudo isso.</li><li>Os números mudam por contrato e por cidade. Confira os seus no Portal do Parceiro, em Financeiro, e ajuste aqui.</li></ul></details></div>`:''}</div>`;
+      <details class="fzhow"><summary>Como o iFood cobra</summary><ul><li><b>Comissão:</b> uma porcentagem sobre o valor dos itens. No Plano Básico (você entrega) costuma ser 12%. No Plano Entrega (o entregador é do iFood) costuma ser 23%.</li><li><b>Pagamento online:</b> mais uma taxa (por volta de 3,2%) sobre o que o cliente paga pelo app.</li><li><b>Mensalidade:</b> cobrada nos meses em que a loja vende acima do limite do plano.</li><li><b>Cupons:</b> o que a loja banca sai do seu repasse. O que o iFood banca não sai do seu bolso.</li><li><b>Repasse:</b> o iFood junta as vendas e paga depois, descontando tudo isso.</li><li>Os números mudam por contrato e por cidade. Confira os seus no Portal do Parceiro, em Financeiro, e ajuste em Configurações › Marketplace.</li></ul></details></div>`:''}</div>`;
   h+=`<div class="panel gan" style="--d:2"><div class="eschh"><h2>Preço de cada produto</h2><span class="note">${nBad?`${nBad} produto${nBad!==1?'s':''} abaixo da margem`:'Todos os produtos acima da margem'}</span></div>
     <div class="ifsr"><input type="search" id="ifQ" placeholder="Buscar produto" aria-label="Buscar produto" value="${esc(ifdQ)}"><div class="esby" role="tablist">${[['todos','Produtos'],['abaixo','Abaixo da margem'],['bebidas','Bebidas']].map(([k,t])=>`<button type="button" role="tab" data-iffl="${k}" aria-selected="${ifdF===k}">${t}</button>`).join('')}</div></div>
     <div class="ifl">${L.map(p=>`<div class="ifr ${p.pi>0?(p.ok?'ok':'bad'):'nop'}"><span class="nm"><b>${esc(p.n)}</b><small>Custo ${brl2(p.ct)}${p.grp==='p'?' pela ficha':''}</small></span>
@@ -5216,6 +5305,7 @@ function ifdOp(X,op){if(X.g&&op.op==='pi'){const C=ifdCalc(X.g===1?giM:ifdModel(
   if(ifdApplyS(c,op,X.g===2)){save(c)}fichas()}
 document.addEventListener('click',async e=>{const X=ifdCtx();if(!X)return;const t=e.target,own=X.g===0;
   if(t.closest('[data-iftx]')){ifdTx=!ifdTx;ifdRe(X);return}
+  const ilj=t.closest('[data-iflj]');if(ilj&&own){ifdLj=ilj.dataset.iflj;ifdRe(X);return}
   const fl=t.closest('[data-iffl]');if(fl){ifdF=fl.dataset.iffl;ifdRe(X);return}
   const pl=t.closest('[data-ifpl]');if(pl&&own){ifdOp(X,{op:'tx',f:'pl',v:pl.dataset.ifpl});return}
   const sg=t.closest('[data-ifsug]');if(sg){const M=X.g===1?giM:ifdModel(X.c),C=ifdCalc(M),o=C.by[sg.dataset.ifsug];if(o&&isFinite(o.mn))ifdOp(X,{op:'pi',k:o.k,v:ifdR90(o.mn)});return}
@@ -5270,30 +5360,31 @@ function bkCalc(c,R){const E=estS(c),L=eLinks(c,E),s=st(c),I=ifdS(c),T=taxS(c),m
   (c.vpc||[]).forEach(r=>{const t=fromIso(String(r.dia).slice(0,10)).getTime();if(t<R.a||t>=R.e)return;const o=O[r.c];if(!o)return;const v=+r.v||0,q=+r.q||0;o.V+=v;
     const lk=L(r.n),u=!lk?null:lk[0]==='p'?custo(lk[1]):lk[0]==='k'?cbCusto(c,lk[1]):eP(lk[1]);if(u!=null&&isFinite(u)){o.cmv+=u*q}else{o.est+=v*meta;o.cmv+=v*meta}});
   (c.vrc||[]).forEach(r=>{const t=fromIso(String(r.dia).slice(0,10)).getTime();if(t<R.a||t>=R.e)return;const o=O[r.c];if(!o)return;o.ped+=+r.ped||0;o.tot+=+r.total||0;o.ent+=+r.entrega||0;o.di+=+r.desc_ifood||0;o.dl+=+r.desc_loja||0});
-  const m=O.mkt,bas=I.pl==='basico',base=Math.max(0,m.V-m.dl),dias=R.dias||7;
-  m.com=base*(+I.com||0)/100;m.pg=(base+(bas?m.ent:0))*(+I.pg||0)/100;m.mens=m.V>0?(+I.mens||0)*Math.min(1,dias/30):0;
-  m.rep=base+(bas?m.ent:0)-m.com-m.pg-m.mens;m.imp=base*(+T.imp||0)/100;m.mb=bas?(+I.mb>0?I.mb*m.ped:m.ent):0;m.sob=m.rep-m.cmv-m.imp-m.mb;
+  // 18/12: mesma conta de todas as telas (mktConta), com a taxa do contrato de cada loja (misturada pelo que cada uma vendeu)
+  const m=O.mkt,K=mktMix(c,R.a,R.e),dias=R.dias||7,q=mktConta(K,{p:m.V,cl:m.dl,te:m.ent});m.K=K;m.base=q.base;
+  m.com=q.com;m.pg=q.pg;m.mens=m.V>0?K.mens*Math.min(1,dias/30):0;m.rep=q.rep-m.mens;m.imp=q.imp;m.mb=K.teR?(+I.mb>0?I.mb*m.ped:m.ent):0;m.sob=m.rep-m.cmv-m.imp-m.mb;
   ['del','sal'].forEach(k=>{const o=O[k],b=Math.max(0,o.V-o.dl);o.imp=b*(+T.imp||0)/100;o.maq=o.tot*(+T.maq||0)/100;o.sob=b-o.cmv-o.imp-o.maq});
   return O}
-function bkH(c){const R=hbPerOf(bkP),O=bkCalc(c,R),m=O.mkt,I=ifdS(c),bas=I.pl==='basico',fd=t=>new Date(t).toLocaleDateString('pt-BR'),p100=o=>o.V>0?o.sob/o.V*100:null;
+function bkH(c){const R=hbPerOf(bkP),O=bkCalc(c,R),m=O.mkt,I=ifdS(c),K=m.K||mktCfg(c,null),bas=K.teR,fd=t=>new Date(t).toLocaleDateString('pt-BR'),p100=o=>o.V>0?o.sob/o.V*100:null;
   const per=`<div class="esby" role="tablist" aria-label="Período"><span>Ver</span>${[['semana','Semana'],['mes','Mês']].map(([k,t])=>`<button type="button" role="tab" data-bkt="${k}" aria-selected="${bkP.t===k}">${t}</button>`).join('')}</div>
     <div class="escper"><button type="button" class="escpn" data-bko="-1" aria-label="Período anterior"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button><div><b>${esc(R.lb)}</b><small>${fd(R.a)} a ${fd(R.b)}${R.cur?' · até hoje':''}</small></div><button type="button" class="escpn" data-bko="1" aria-label="Próximo período"${R.o>=0?' disabled':''}><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button></div>`;
   if(!c.vpc)return `<div class="panel bk gan" style="--d:0"><h2>Quanto sobra no seu bolso com o iFood</h2><p class="note">Aparece no portal de verdade, com as vendas do Cardápio Web ligadas. Enquanto isso, mande a planilha do iFood abaixo para ver o repasse de uma semana.</p></div>`;
   if(!m.V)return `<div class="panel bk gan" style="--d:0"><h2>Quanto sobra no seu bolso com o iFood</h2>${per}<p class="gempty">Nenhuma venda do iFood nesse período.</p></div>`;
   const row=(t,d,v,k)=>`<div class="bkr ${k||''}"><span><b>${t}</b>${d?`<small>${d}</small>`:''}</span><em>${v<0?'− ':k==='add'?'+ ':''}${brl2(Math.abs(v))}</em></div>`;
   const pc=p100(m),cents=v=>brl2(v);
-  return `<div class="panel bk gan" style="--d:0"><div class="eschh"><h2>Quanto sobra no seu bolso com o iFood</h2><span class="note">Antes das contas fixas</span></div>${per}
+  return `<div class="panel bk gan" style="--d:0"><div class="eschh"><h2>Quanto sobra no seu bolso com o iFood</h2><span class="note">Antes das contas fixas</span></div>${per}${mktAvH(c,'*')}
     <div class="bkhero"><div><span>Sobrou no seu bolso</span><b class="${m.sob<0?'neg':''}">${brl2(m.sob)}</b><small>de ${brl2(m.V)} vendidos em ${nf(m.ped)} pedidos${m.ped?' · '+brl2(m.sob/m.ped)+' por pedido':''}</small></div><div class="bk100"><span>De cada R$ 100 vendidos</span><b>${cents(Math.max(0,pc))}</b><small>ficam com você</small></div></div>
     <div class="bkw">
       ${row('Vendido no iFood','Preço do cardápio, somando todos os itens',m.V,'top')}
       ${m.dl?row('Promoções e cupons que você bancou','Descontos pagos pela loja',-m.dl):''}
-      ${bas&&m.ent?row('Taxa de entrega que você recebe','No Plano Básico a entrega é sua',m.ent,'add'):''}
-      ${row(`Comissão do iFood (${pct(I.com)})`,'Sobre o valor dos itens, já com os seus descontos',-m.com)}
-      ${row(`Pagamento online (${pct(I.pg)})`,'Taxa sobre o que o cliente pagou pelo app',-m.pg)}
+      ${row('= Base da comissão','Preço do cardápio menos o cupom da loja. O cupom do iFood fica dentro',m.base,'sub')}
+      ${bas&&m.ent?row('Taxa de entrega que você recebe','A entrega é sua, pelo seu contrato',m.ent,'add'):''}
+      ${row(`Comissão do iFood (${mktPc(K.com)})`,`Sobre a base${K.teC?' e a taxa de entrega':''}${K.mix?' · taxa de cada loja pelo contrato dela':''}`,-m.com)}
+      ${m.pg||K.pg?row(`Pagamento online (${mktPc(K.pg)})`,'Do contrato da loja, sobre a mesma base',-m.pg):''}
       ${m.mens?row('Mensalidade do iFood','A parte deste período',-m.mens):''}
       ${row('Cai na sua conta (repasse)','O que o iFood te paga, mais ou menos',m.rep,'sub')}
       ${row('Custo dos produtos e embalagens',m.est>0.5?`Pelas fichas técnicas. ${brl2(m.est)} é estimativa, de produtos ainda sem ficha ligada.`:'Pelas fichas técnicas',-m.cmv)}
-      ${row(`Imposto (${pct(taxS(c).imp||0)})`,'Sobre a venda',-m.imp)}
+      ${row(`Imposto (${mktPc(K.imp)})`,'Sobre a mesma base',-m.imp)}
       ${m.mb?row('Motoboy',+I.mb>0?nf(m.ped)+' entregas × '+brl2(+I.mb):'Considerei igual à taxa de entrega',-m.mb):''}
       ${row('Sobra no seu bolso','Antes do aluguel, da equipe, da luz e das outras contas fixas',m.sob,'end')}
     </div>
@@ -7828,7 +7919,23 @@ document.addEventListener('click',e=>{const b=e.target.closest('.pick button');i
   else{g[0]=nomeOk(inp.value).v;save(c);pickHide();fichas();document.querySelector(`#fEdit [data-cvj="${j}"]`)?.click()}},true);
 function taxS(c){const s=st(c);if(!s.tax)s.tax={imp:6,maq:3.5};return s.tax}
 function mcCalc(c,preco,ct,ch,eg,cp){const T=taxS(c),imp=preco*T.imp/100,maq=ch==='mkt'&&T.ifd?0:preco*T.maq/100,app=ch==='mkt'?preco*(+T.app||0)/100:0,ent=(ch==='mkt'||ch==='delivery')&&eg>0?+eg:0,cup=ch==='mkt'&&cp>0?+cp:0,sob=preco-imp-maq-app-ent-cup-ct;return {imp,maq,app,ent,cup,ct,sob,pc:preco?sob/preco*100:0}}
-function mcHTML(c,preco,ct,lbl,ch,P){const T=taxS(c),dlv=ch==='mkt'||ch==='delivery',egOn=dlv&&P&&P.egOn,cpOn=ch==='mkt'&&P&&P.cpOn,m=mcCalc(c,preco,ct,ch,egOn?+P.egv||0:0,cpOn?+P.cpv||0:0),ok=m.sob>0,o=lbl==='combo'?'Este combo':'Este produto';
+function mcLj(c,P){const L=P&&P.lj;return L&&L.length===1?L[0]:(typeof fLj!=='undefined'&&fLj?fLj:null)}
+function mcMktH(c,preco,ct,lbl,P){P=P||{};const K=mktCfg(c,mcLj(c,P)),I=ifdS(c),cpOn=!!P.cpOn,egOn=!!P.egOn,m=mktConta(K,{p:preco,cl:cpOn?+P.cpv||0:0,ci:+P.civ||0,ct,ent:egOn?+P.egv||0:0}),ok=m.sob>0,o=lbl==='combo'?'Este combo':'Este produto',
+    pp=v=>preco?`<i class="mcp">${pct(v/preco*100)}</i>`:'',mn=mktMin(K,ct,+I.mg||0,m.cl,m.ent),yn=(k,on,t)=>`<span class="yn mcegy" role="group" aria-label="${t}"><button type="button" data-${k}="1" aria-pressed="${on}">Sim</button><button type="button" data-${k}="0" aria-pressed="${!on}">Não</button></span>`;
+  return `<div class="mc mcmk"><h3>Quanto sobra de cada venda no iFood</h3>${mktAvH(c,K.lj)}
+  <div class="mcr"><span>Preço do cardápio</span><b>${brl2(preco)}${pp(preco)}</b></div>
+  <div class="mcr mceg"><span>Cupom da loja? ${yn('fcp',cpOn,'Cupom pago pela loja')}${cpOn?` <span class="nw">R$ <input id="fCpv" inputmode="decimal" value="${(+P.cpv||0).toFixed(2).replace('.',',')}" aria-label="Valor do cupom pago pela loja"></span>`:''}</span><b>${cpOn?'− '+brl2(m.cl):'—'}${cpOn?pp(m.cl):''}</b></div>
+  <div class="mcr mceg"><span>Cupom do iFood <span class="nw">R$ <input id="fCiv" inputmode="decimal" value="${(+P.civ||0).toFixed(2).replace('.',',')}" aria-label="Valor do cupom pago pelo iFood"></span></span><b class="mcz">${m.ci?brl2(m.ci):'—'}</b></div>
+  <p class="note mcegn">O cupom do iFood não sai do seu bolso: o iFood devolve no repasse. Ele fica dentro da base.${m.ci||m.cl?` O cliente pagou ${brl2(m.pago)}.`:''}</p>
+  <div class="mcr sub"><span>= Base (preço menos o cupom da loja)</span><b>${brl2(m.base)}${pp(m.base)}</b></div>
+  <div class="mcr"><span>− Taxa do marketplace <small>(${mktPc(K.com)}${K.pg?' + '+mktPc(K.pg):''} do contrato)</small></span><b>− ${brl2(m.tx)}${pp(m.tx)}</b></div>
+  <div class="mcr"><span>− Imposto <small>(${mktPc(K.imp)} sobre a base)</small></span><b>− ${brl2(m.imp)}${pp(m.imp)}</b></div>
+  <div class="mcr"><span>− CMV da ficha</span><b>− ${brl2(ct)}${pp(ct)}</b></div>
+  <div class="mcr mceg"><span>Entrega grátis ou custo de entrega? ${yn('feg',egOn,'Custo de entrega por pedido')}${egOn?` <span class="nw">R$ <input id="fEgv" inputmode="decimal" value="${(+P.egv||0).toFixed(2).replace('.',',')}" aria-label="Custo de entrega por pedido"></span>`:''}</span><b>${egOn?'− '+brl2(m.ent):'—'}${egOn?pp(m.ent):''}</b></div>
+  <div class="mcr tot"><span>= Sobra</span><b class="${ok?'up':'down'}">${brl2(m.sob)} <small>(${pct(m.pc)})</small></b></div>
+  <p class="mct ${ok?'':'bad'}">${ok?`${o} deixa <b>${brl2(m.sob)}</b> para os seus custos fixos e variáveis.`:`${o} não paga a taxa, o imposto, o CMV e a entrega. Cada venda tira ${brl2(-m.sob)} do caixa.`}</p>
+  <p class="note" style="margin:4px 0 0">Preço mínimo para sobrar ${pct(+I.mg||0)} (sua margem mínima): <b>${isFinite(mn)?brl2(mn):'não fecha com essa taxa'}</b>. A taxa vem de <a href="#config">Configurações › Marketplace</a>${K.nm&&mkLojas(c).length>1?' ('+esc(K.nm)+')':''}: é a mesma do Preço no iFood, do Financeiro, da DRE e do Início.</p></div>`}
+function mcHTML(c,preco,ct,lbl,ch,P){if(ch==='mkt')return mcMktH(c,preco,ct,lbl,P);const T=taxS(c),dlv=ch==='mkt'||ch==='delivery',egOn=dlv&&P&&P.egOn,cpOn=ch==='mkt'&&P&&P.cpOn,m=mcCalc(c,preco,ct,ch,egOn?+P.egv||0:0,cpOn?+P.cpv||0:0),ok=m.sob>0,o=lbl==='combo'?'Este combo':'Este produto';
   return `<div class="mc"><h3>Quanto sobra de cada venda</h3>
   <div class="mcr"><span>Venda</span><b>${brl2(preco)}</b></div>
   <div class="mcr"><span>Imposto <input data-tax="imp" inputmode="decimal" value="${nf(T.imp)}" aria-label="Imposto em porcentagem">%</span><b>− ${brl2(m.imp)}</b></div>
@@ -7850,9 +7957,12 @@ document.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.
 function prS(c){const s=st(c);if(!s.promos){const p=s.pratos[0],d=addD(10);s.promos=p?[{alvo:p.n,pp:+(r90(p.p*.85)).toFixed(2),ate:iso(d)}]:[]}return s.promos}
 function prAlvos(c){const s=st(c);return s.pratos.map(p=>({n:p.n,p:p.p,ct:custo(p)})).concat(cbS(c).map(k=>({n:'Combo: '+k.n,p:k.p,ct:cbCusto(c,k)})))}
 const NIV=[['Leve',36,39,'🙂'],['Média',40,43,'😎'],['Agressiva',44,48,'🔥']];
+/* 18/12: o "você ganha" da promoção desconta taxa do marketplace, imposto, cupom e entrega (não só o custo da ficha).
+   No iFood o desconto da promoção é cupom da loja: sai da base. Na loja (delivery próprio e salão) desconta imposto e maquininha. */
+function prSob(c,k,p,cl,ct){const ent=+k.ent||0;if(k.cn==='mkt')return mktConta(mktCfg(c,null),{p,cl,ct,ent}).sob;const T=taxS(c),v=p-cl;return v-v*((+T.imp||0)+(+T.maq||0))/100-ct-ent}
 function prCalc(c,k){const A=prAlvos(c),a=A.find(x=>x.n===k.alvo);if(!a)return null;
-  if(k.brinde){const g=A.find(x=>x.n===k.brinde);if(!g)return null;const ct=a.ct+g.ct,m0=a.p-a.ct,m1=a.p-ct;return {p0:a.p+g.p,pp:a.p,ct,cm:ct/a.p*100,m0,m1,x:m1>0?m0/m1:Infinity,desc:g.p/(a.p+g.p)*100}}
-  const m0=a.p-a.ct,m1=k.pp-a.ct;return {p0:a.p,pp:k.pp,ct:a.ct,cm:k.pp?a.ct/k.pp*100:0,m0,m1,x:m1>0?m0/m1:Infinity,desc:(1-k.pp/a.p)*100}}
+  if(k.brinde){const g=A.find(x=>x.n===k.brinde);if(!g)return null;const ct=a.ct+g.ct,m0=prSob(c,k,a.p,0,a.ct),m1=prSob(c,k,a.p,0,ct);return {p0:a.p+g.p,pp:a.p,ct,cm:ct/a.p*100,m0,m1,x:m1>0?m0/m1:Infinity,desc:g.p/(a.p+g.p)*100}}
+  const m0=prSob(c,k,a.p,0,a.ct),m1=prSob(c,k,a.p,Math.max(0,a.p-k.pp),a.ct);return {p0:a.p,pp:k.pp,ct:a.ct,cm:k.pp?a.ct/k.pp*100:0,m0,m1,x:m1>0?m0/m1:Infinity,desc:(1-k.pp/a.p)*100}}
 function prIdeias(c,nv){const [,lo,hi]=NIV[nv],mid=(lo+hi)/2,A=prAlvos(c).filter(a=>!a.n.startsWith('Combo:')),R=[];
   A.forEach(a=>{const pp=r90(a.ct/(mid/100));const cm=a.ct/pp*100;if(pp<a.p&&pp>=a.p*.6&&cm>=lo-.5&&cm<=hi+.5)R.push({k:{alvo:a.n,pp},t:`<b>${esc(a.n)}</b> de ${brl2(a.p)} por <b>${brl2(pp)}</b>`,cm})});
   A.forEach(a=>A.forEach(g=>{if(a===g||g.p>a.p)return;const cm=(a.ct+g.ct)/a.p*100;if(cm>=lo&&cm<=hi)R.push({k:{alvo:a.n,brinde:g.n,pp:a.p},t:`Peça <b>${esc(a.n)}</b> e ganhe <b>${esc(g.n)}</b> de graça`,cm})}));
@@ -7860,7 +7970,7 @@ function prIdeias(c,nv){const [,lo,hi]=NIV[nv],mid=(lo+hi)/2,A=prAlvos(c).filter
 function fogoBurst(el){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const r=el.getBoundingClientRect();for(let i=0;i<12;i++){const f=document.createElement('span');f.className='fogo';f.textContent='🔥';f.style.cssText=`left:${r.left+Math.random()*r.width}px;top:${r.top+r.height/2}px;--x:${(Math.random()-.5)*120}px;--d:${.7+Math.random()*.6}s;font-size:${16+Math.random()*16}px`;document.body.appendChild(f);setTimeout(()=>f.remove(),1500)}}
 function prDrw(){const c=user.c,s=st(c),k=prS(c)[curPr];if(!k){fecharFicha();return}const r=prCalc(c,k),A=prAlvos(c),nv=k.nv==null?1:k.nv,N=NIV[nv],I=prIdeias(c,nv);
   const verd=!r?'':r.m1<=0?`<div class="fx-fix"><h3><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 9v4M12 17h.01M10.3 3.9 2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg> Essa promoção dá prejuízo</h3><p style="margin:0">Custa ${brl2(r.ct)} e sai por ${brl2(r.pp)}. Cada venda perde ${brl2(-r.m1)}.</p></div>`
-   :`<div class="${r.cm>48.5?'fx-fix':'fx-ok'}" style="font-weight:500"><b>${(()=>{const L=NIV.find(x=>r.cm<=x[2]+.5);return r.cm<NIV[0][1]-.5?'Promoção bem leve, ainda abaixo do nível Leve.':!L?'Mais forte que Agressiva: cuidado.':`Esta promoção está no nível ${L[0]}${L[0]===N[0]?'':`, não ${N[0]}`}.`})()}</b> Você ganha ${brl2(r.m1)} por venda (sem promoção, ${brl2(r.m0)}). ${r.x>1.01?`Para lucrar o mesmo, precisa vender <b>${nf(+r.x.toFixed(1))}× mais</b>: se vendia 10, precisa vender ${Math.ceil(10*r.x)}.`:''}</div>`;
+   :`<div class="${r.cm>48.5?'fx-fix':'fx-ok'}" style="font-weight:500"><b>${(()=>{const L=NIV.find(x=>r.cm<=x[2]+.5);return r.cm<NIV[0][1]-.5?'Promoção bem leve, ainda abaixo do nível Leve.':!L?'Mais forte que Agressiva: cuidado.':`Esta promoção está no nível ${L[0]}${L[0]===N[0]?'':`, não ${N[0]}`}.`})()}</b> Você ganha ${brl2(r.m1)} por venda, já sem taxa, imposto, cupom e entrega (sem promoção, ${brl2(r.m0)}). ${r.x>1.01?`Para lucrar o mesmo, precisa vender <b>${nf(+r.x.toFixed(1))}× mais</b>: se vendia 10, precisa vender ${Math.ceil(10*r.x)}.`:''}</div>`;
   $('#fEdit').innerHTML=`<h2 style="margin:0 40px 12px 0">Promoção</h2>
   <div class="niv${nv===2?' hot':''}"><div class="nh"><b>Quão forte vai ser?</b><span class="nl">${N[3]} ${N[0]}${nv===2?' 🔥🔥':''}</span></div>
    <input type="range" id="prNv" min="0" max="2" step="1" value="${nv}" aria-label="Força da promoção" aria-valuetext="${N[0]}">
@@ -7871,6 +7981,8 @@ function prDrw(){const c=user.c,s=st(c),k=prS(c)[curPr];if(!k){fecharFicha();ret
   <div class="field"><label for="prA">${k.brinde?'Cliente pede':'Produto ou combo'}</label><select id="prA" data-prf="alvo">${A.map(a=>`<option${a.n===k.alvo?' selected':''}>${esc(a.n)}</option>`).join('')}</select></div>
   ${k.brinde?`<div class="field"><label for="prB">E ganha de graça</label><select id="prB" data-prf="brinde">${A.map(a=>`<option${a.n===k.brinde?' selected':''}>${esc(a.n)}</option>`).join('')}</select></div>`:''}
   <div class="fx-h" style="margin-right:0">${k.brinde?'':`<div class="field" style="flex:1"><label for="prP">Preço na promoção (R$)</label><input id="prP" data-prf="pp" inputmode="decimal" value="${String(k.pp).replace('.',',')}"></div>`}<div class="field" style="flex:1"><label for="prD">Até quando</label><input id="prD" data-prf="ate" type="date" value="${k.ate}"></div></div>
+  <div class="field"><span class="lb">Onde vai a promoção</span><span class="yn" role="group" aria-label="Onde vai a promoção"><button type="button" data-prcn="mkt" aria-pressed="${k.cn==='mkt'}">No iFood</button><button type="button" data-prcn="loja" aria-pressed="${k.cn!=='mkt'}">Na loja (delivery próprio e salão)</button></span></div>
+  <div class="field"><label for="prE">Custo de entrega por pedido (R$)</label><input id="prE" data-prf="ent" inputmode="decimal" value="${String(+k.ent||0).replace('.',',')}"><p class="note" style="margin:4px 0 0">${k.cn==='mkt'?`Conta com a taxa do contrato (${mktPc(mktCfg(c,null).com+mktCfg(c,null).pg)}) e o imposto (${mktPc(mktCfg(c,null).imp)}) de <a href="#config">Configurações › Marketplace</a>. O desconto da promoção é cupom da loja.`:`Conta com o imposto (${mktPc(+taxS(c).imp||0)}) e a maquininha (${mktPc(+taxS(c).maq||0)}).`} Zero se o cliente paga a entrega.</p></div>
   ${r?`<div class="fx-st"><div><span>${k.brinde?'Valor normal':'Preço normal'}</span><b>${brl2(r.p0)}</b></div><div><span>Desconto</span><b>${pct(r.desc)}</b></div><div><span>CMV na promoção</span><b class="${r.cm<=s.meta?'up':'down'}">${pct(r.cm)}</b></div></div>${verd}`:''}
   <button class="btn ghost sm" data-pract="del" type="button">Excluir promoção</button>`;prDrw.I=I;try{fxWrapG(prVis(c,k),'Editar promoção','força, ideias, preço e prazo',false)}catch(e){console.error(e)}}
 function abrirPr(i){curPr=i;fxEdO=null;drwMode='promo';$('#fDrw').hidden=false;document.body.style.overflow='hidden';prDrw();setTimeout(()=>$('#fDrw .drw-x').focus(),50)}
@@ -8352,11 +8464,11 @@ $('#fichas').onclick=e=>{const b=e.target.closest('button');if(!b)return;const c
 $('#fDrw').addEventListener('click',e=>{if(e.target.closest('[data-close]'))fecharFicha()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#fDrw').hidden)fecharFicha()});
 $('#fEdit').addEventListener('input',e=>{if(e.target.id==='prNv'){const c=user.c,k=prS(c)[curPr],v=+e.target.value;if(k.nv===v)return;k.nv=v;save(c);prDrw();if(v===2)fogoBurst($('#fEdit .niv'))}});
-$('#fEdit').onchange=e=>{if(e.target.closest('.esqm')||e.target.id==='fMp')return;if(drwMode==='promo'){const c=user.c,k=prS(c)[curPr],t=e.target,f=t.dataset.prf;if(t.id==='prNv'){fichas();return}if(f==='alvo')k.alvo=t.value;else if(f==='brinde')k.brinde=t.value;else if(f==='pp'){const v=num(t.value);if(v>0)k.pp=v}else if(f==='ate'&&t.value)k.ate=t.value;save(c);fichas();return}
+$('#fEdit').onchange=e=>{if(e.target.closest('.esqm')||e.target.id==='fMp')return;if(drwMode==='promo'){const c=user.c,k=prS(c)[curPr],t=e.target,f=t.dataset.prf;if(t.id==='prNv'){fichas();return}if(f==='alvo')k.alvo=t.value;else if(f==='brinde')k.brinde=t.value;else if(f==='pp'){const v=num(t.value);if(v>0)k.pp=v}else if(f==='ent'){const v=num(t.value);if(v>=0)k.ent=v}else if(f==='ate'&&t.value)k.ate=t.value;save(c);fichas();return}
   if(drwMode==='combo'){const c=user.c,k=cbS(c)[curCb],t=e.target;if(t.dataset.cbf==='n')k.n=t.value.trim()||k.n;else if(t.dataset.cbf==='p'){const v=num(t.value);if(v>0)k.p=v}else if(t.dataset.cbf==='cm'){const v=num(t.value);if(v>=10&&v<=80)k.cm=v}else if(t.dataset.cbj!=null){const x=k.it[+t.dataset.cbj];if(t.dataset.cbk==='n')x.n=t.value;else{const v=Math.round(num(t.value));if(v>0)x.q=v}}save(c);fichas();return}
   if(e.target.id==='prdQ'||e.target.id==='prdU'){const c=user.c,p=prodS(c)[curProd];if(e.target.id==='prdQ'){const v=num(e.target.value);if(v>0)p.rq=v}else p.ru=e.target.value;save(c);fichas();return}
   if(e.target.closest('.conv')||(drwMode!=='ficha'&&drwMode!=='prod')){const b=e.target.closest('.conv');if(b)convCalc(b);return}const c=user.c,s=st(c),p=curRec(c),t=e.target;
-  if(t.id==='fEgv'||t.id==='fCpv'){const v=num(t.value);if(v>=0){if(t.id==='fEgv'){p.egv=v;taxS(c).egv=v}else{p.cpv=v;taxS(c).cpv=v}}save(c);fichas();return}
+  if(t.id==='fEgv'||t.id==='fCpv'||t.id==='fCiv'){const v=num(t.value);if(v>=0){if(t.id==='fEgv'){p.egv=v;taxS(c).egv=v}else if(t.id==='fCiv')p.civ=v;else{p.cpv=v;taxS(c).cpv=v}}save(c);fichas();return}
   if(t.dataset.eij!=null){const g=p.ei[+t.dataset.eij],i=insS(c)[t.value.toLowerCase()];if(!t.value||!i)return;g[0]=i.n;g[1]='un';g[3]=+insCost(i).toFixed(4);save(c);fichas();return}
   if(t.dataset.eiq!=null){const v=num(t.value);if(v>0)p.ei[+t.dataset.eiq][2]=v;save(c);fichas();return}
   if(t.id==='fN')p.n=t.value.trim()||p.n;else if(t.id==='fP'){const v=num(t.value);if(v>0)p.p=v}
@@ -8390,7 +8502,7 @@ $('#fEdit').onclick=e=>{const c=user.c,s=st(c),p=curRec(c);
   if(e.target.closest('[data-newcat]')){const box=e.target.closest('.catp');if(box.querySelector('input'))return;box.insertAdjacentHTML('beforeend','<span class="ncw"><input id="ncI" placeholder="Ex.: Bebidas" aria-label="Nova categoria" maxlength="24"><button type="button" class="btn sm" data-ncok="1">Salvar</button></span>');$('#ncI').focus();return}
   if(e.target.closest('[data-ncok]')){const v=nomeOk($('#ncI').value).v;if(!v)return;const L=catsS(c);if(!L.some(x=>x.toLowerCase()===v.toLowerCase()))L.push(v);const I=insS(c)[drwIns.toLowerCase()];if(I)I.cat=v;else insDrw.cat=v;save(c);fichas();if(!I)insDrw(drwIns);miniOk('Categoria '+v+' cadastrada.');return}
   if(e.target.id==='insDel'){{const i0=insS(c)[drwIns.toLowerCase()];if(i0&&i0.eid&&eUni(c)){const E0=estS(c);E0.it=E0.it.filter(x=>x.id!==i0.eid)}}delete insS(c)[drwIns.toLowerCase()];save(c);fecharFicha();fichas();return}
-  if(drwMode==='promo'){const idb=e.target.closest('[data-idea]');if(idb){const x=prDrw.I[+idb.dataset.idea],k=prS(c)[curPr];k.alvo=x.k.alvo;k.pp=x.k.pp;if(x.k.brinde)k.brinde=x.k.brinde;else delete k.brinde;save(c);fichas();miniOk('Promoção montada!');return}
+  if(drwMode==='promo'){const pcn=e.target.closest('[data-prcn]');if(pcn){const k=prS(c)[curPr];k.cn=pcn.dataset.prcn;save(c);fichas();return}const idb=e.target.closest('[data-idea]');if(idb){const x=prDrw.I[+idb.dataset.idea],k=prS(c)[curPr];k.alvo=x.k.alvo;k.pp=x.k.pp;if(x.k.brinde)k.brinde=x.k.brinde;else delete k.brinde;save(c);fichas();miniOk('Promoção montada!');return}
     if(e.target.closest('[data-pract=del]')){prS(c).splice(curPr,1);save(c);fecharFicha();fichas()}return}
   if(drwMode==='combo'){const k=cbS(c)[curCb],a=e.target.closest('[data-cbact]'),x=e.target.closest('[data-cbx]');
     if(x){k.it.splice(+x.dataset.cbx,1);save(c);fichas();return}if(!a)return;
@@ -8527,9 +8639,9 @@ function drCfg(c){const T=taxS(c),I=ifdS(c);if(!T.cart){const m=+T.maq||0;T.cart
 function mkLojas(c){let L=[];try{L=(ftCwList(c)||[]).map(w=>[w.loja,w.nome])}catch(e){}if(!L.length&&ljOn(c))L=ljVen(c).map(x=>[x.id,ljNm(x)]);return L}
 const mkCov=(F,lj,day)=>(F.mkt||[]).some(m=>m.dre&&m.ini&&m.ini<=day&&day<=m.fim&&(!m.lj||lj==='*'||m.lj===lj));
 // vendas do mês por canal e forma de pagamento: tabela vendas (mês atual e passado) ou resumo por canal (até 4 meses)
-function drVendas(c,key,F,C){const [y,m]=key.split('-').map(Number),a=new Date(y,m-1,1).getTime(),e=new Date(y,m,1).getTime(),mk=()=>({v:0,ci:0,dl:0,ped:0,car:0,sem:0}),O={src:'',V:0,CI:0,DL:0,I:{v:0,ci:0,ped:0,bu:0},Ov:0,P:{},semPg:0,ped:0,ch:{mkt:mk(),del:mk(),sal:mk()},d0:'',d1:''};
+function drVendas(c,key,F,C){const [y,m]=key.split('-').map(Number),a=new Date(y,m-1,1).getTime(),e=new Date(y,m,1).getTime(),mk=()=>({v:0,ci:0,dl:0,ped:0,car:0,sem:0}),O={src:'',V:0,CI:0,DL:0,I:{v:0,ci:0,ped:0,bu:0,L:{}},Ov:0,P:{},semPg:0,ped:0,ch:{mkt:mk(),del:mk(),sal:mk()},d0:'',d1:''};
   const add=(k,v,ci,dl,ped,day,lj,P)=>{const o=O.ch[k];o.v+=v;o.ci+=ci;o.dl+=dl;o.ped+=ped;O.V+=v;O.CI+=ci;O.DL+=dl;O.ped+=ped;if(!O.d0||day<O.d0)O.d0=day;if(day>O.d1)O.d1=day;
-    if(k==='mkt'){O.I.v+=v;O.I.ci+=ci;O.I.ped+=ped;if(!mkCov(F,lj,day))O.I.bu+=v+ci;return}O.Ov+=v;
+    if(k==='mkt'){O.I.v+=v;O.I.ci+=ci;O.I.ped+=ped;const kl=lj&&lj!=='*'?String(lj):'',X=O.I.L[kl]=O.I.L[kl]||{v:0,ci:0,ped:0,bu:0};X.v+=v;X.ci+=ci;X.ped+=ped;if(!mkCov(F,lj,day)){O.I.bu+=v+ci;X.bu+=v+ci}return}O.Ov+=v;
     if(P&&P.length)P.forEach(x=>{const md=drMod(cwPgNm(x)),w=+x.v||0;O.P[md]=(O.P[md]||0)+w;o.car+=w*(+C[md]||0)/100});else{O.semPg+=v;o.sem+=v;o.car+=v*(+C.cred||0)/100}};
   const R=c.vrows;if(R&&R.length&&key>=fzAdd(fzKey(0),-1)){O.src='rows';R.forEach(r=>{if(r.status==='canceled'||r.status==='canceling')return;const t=new Date(r.criado_em).getTime();if(t<a||t>=e)return;
       add(r.canal==='ifood'?'mkt':(r.tipo==='onsite'||r.tipo==='closed_table')?'sal':'del',+r.total||0,+r.desc_ifood||0,+r.desc_loja||0,1,iso(new Date(t)),r.loja||'p',Array.isArray(r.pagamentos)?r.pagamentos:null)});return O}
@@ -8571,15 +8683,17 @@ function fzDre(c,key){key=key||fzKey(0);const F=fzS(c),Fa=fzFat(c,key),M=fzCmv(c
   const nl=L=>`${L.length} lançamento${L.length!==1?'s':''}`;
   const line=(id,lb,v,src,sub,o)=>Object.assign({id,lb,v,src,sub:sub||[]},o||{});
   // imposto
-  const impE=fat*(+TX.imp||0)/100,impM=sm(G.imp),imp=impM>0?impM:impE;
+  const impAj=Object.entries(Vd.I.L||{}).reduce((t,[k,x])=>t+(x.v+x.ci)*(mktCfg(c,k||null).imp-(+TX.imp||0))/100,0),impE=fat*(+TX.imp||0)/100+(Fa.src==='cw'&&Vd.src?impAj:0),impM=sm(G.imp),imp=impM>0?impM:impE;
   const LImp=line('imp','Imposto sobre a venda',imp,impM>0?`Lançado por você (${nl(G.imp)}), no mês da venda. A estimativa com ${pct(+TX.imp||0)} seria ${brl2(impE)}: diferença de ${impM-impE>=0?'+':'−'} ${brl2(Math.abs(impM-impE))}.`:`Automático: ${pct(+TX.imp||0)} sobre o faturamento${per} (sua alíquota). Imposto conta no mês da venda: quando pagar o DAS, lance em Simples Nacional (DAS) e escolha o mês da venda. O valor real troca a estimativa.`,impM>0?lst(G.imp):[],{auto:!(impM>0),est:!(impM>0)});
   // taxas de venda: planilha do iFood vale para os dias que ela cobre; o resto é estimado pelo plano
   const mkG=G.ifd.filter(x=>x.mk),manG=G.ifd.filter(x=>!x.mk),ifR=sm(mkG),mkMes=(F.mkt||[]).some(z=>z.dre&&z.ini&&z.ini.slice(0,7)<=key&&z.fim.slice(0,7)>=key);
-  const com=Vd.I.bu*(+I.com||0)/100,pgo=Vd.I.bu*(+I.pg||0)/100,mens=Vd.I.ped>0&&!mkMes?(+I.mens||0)*Math.min(1,dN/dim):0,ifE=com+pgo+mens,ifEf=(Vd.I.v+Vd.I.ci)*((+I.com||0)+(+I.pg||0))/100+(Vd.I.ped>0?(+I.mens||0)*Math.min(1,dN/dim):0);
+  // 18/12: taxa do contrato de cada loja (Configurações › Marketplace), sobre a base = preço menos cupom da loja (vendas + cupom do iFood)
+  const IL=Object.entries(Vd.I.L||{}).map(([k,x])=>({x,K:mktCfg(c,k||null)})),pr=Math.min(1,dN/dim);let com=0,pgo=0,mens=0,ifEf=0;IL.forEach(({x,K})=>{const q=mktConta(K,{p:x.bu}),qa=mktConta(K,{p:x.v+x.ci});com+=q.com;pgo+=q.pg;if(x.ped>0){if(!mkMes)mens+=K.mens*pr;ifEf+=qa.tx+K.mens*pr}});
+  const ifE=com+pgo+mens,Kp=IL.length===1?IL[0].K:mktCfg(c,null),tx1=IL.length>1?' (taxa de cada loja pelo contrato dela)':'';
   const TL=[];let ifV=0;
   if(manG.length){ifV=sm(manG)+ifR;TL.push(line('t-ifd','iFood: comissão, pagamento online e mensalidade',ifV,`Lançado por você (${nl(manG)})${ifR?' e pela planilha do iFood':''}. A estimativa pelo seu plano seria ${brl2(ifEf)}.`,lst(G.ifd)))}
-  else if(ifR>0||ifE>0){ifV=ifR+ifE;TL.push(line('t-ifd','iFood: comissão, pagamento online e mensalidade',ifV,ifR>0&&ifE>0?`Automático: planilha do iFood (${brl2(ifR)}) e, nos dias sem planilha, estimativa pelo seu plano (${brl2(ifE)}).`:ifR>0?`Automático: planilha financeira do iFood que você importou.`:`Estimado: ${Vd.I.ped} pedido${Vd.I.ped!==1?'s':''} do iFood no Cardápio Web${per} (${brl2(Vd.I.v+Vd.I.ci)}, com o cupom pago pelo iFood) e as taxas do seu plano. Importe a planilha do iFood (aba iFood e apps) para ter o valor real.`,
-    lst(mkG).concat(ifE>0?[[`Comissão estimada (${pct(+I.com||0)})`,com],[`Pagamento online estimado (${pct(+I.pg||0)})`,pgo],[`Mensalidade estimada${cur?' (proporcional aos dias)':''}`,mens]].filter(z=>z[1]>0):[]),{auto:1,est:ifE>0}))}
+  else if(ifR>0||ifE>0){ifV=ifR+ifE;TL.push(line('t-ifd','iFood: comissão, pagamento online e mensalidade',ifV,ifR>0&&ifE>0?`Automático: planilha do iFood (${brl2(ifR)}) e, nos dias sem planilha, estimativa pelo seu plano (${brl2(ifE)}).`:ifR>0?`Automático: planilha financeira do iFood que você importou.`:`Estimado: ${Vd.I.ped} pedido${Vd.I.ped!==1?'s':''} do iFood no Cardápio Web${per} (${brl2(Vd.I.v+Vd.I.ci)}, com o cupom pago pelo iFood) e a taxa do contrato de Configurações › Marketplace${tx1}. Importe a planilha do iFood (aba iFood e apps) para ter o valor real.`,
+    lst(mkG).concat(ifE>0?[[`Comissão estimada (${IL.length>1?'contrato de cada loja':mktPc(Kp.com)})`,com],[`Pagamento online estimado (${IL.length>1?'contrato de cada loja':mktPc(Kp.pg)})`,pgo],[`Mensalidade estimada${cur?' (proporcional aos dias)':''}`,mens]].filter(z=>z[1]>0):[]),{auto:1,est:ifE>0}))}
   const cE=DRMOD.map(([k,nm])=>[`${nm}: ${pct(+C[k]||0)} de ${brl2(Vd.P[k]||0)}`,(Vd.P[k]||0)*(+C[k]||0)/100]).filter(z=>z[1]>0),semE=Vd.semPg*(+C.cred||0)/100,carE=cE.reduce((t,z)=>t+z[1],0)+semE,carM=sm(G.car);
   if(semE>0)cE.push([`Sem a forma de pagamento: ${brl2(Vd.semPg)} estimados como crédito (${pct(+C.cred||0)})`,semE]);
   const carV=carM>0?carM:carE;
@@ -8611,7 +8725,7 @@ function fzDre(c,key){key=key||fzKey(0);const F=fzS(c),Fa=fzFat(c,key),M=fzCmv(c
   const fixo=FL.reduce((t,x)=>t+x.v,0),vari=VL.reduce((t,x)=>t+x.v,0),fora=sm(G.x);
   const sobra=fat-imp-tax,mc=sobra-cmv,luc=mc-fixo-vari;
   const falta=[];if(!(fat>0))falta.push('faturamento do mês');if(!TX.ok)falta.push('conferir a alíquota do imposto e as taxas (logo abaixo, em "Imposto e taxas")');else if(fat>0&&!(imp>0))falta.push('imposto');
-  if(fat>0&&!(tax>0))falta.push('taxas de venda');{const cp=cxPend(c,key).length;if(cp)falta.push(`${cp} saída${cp>1?'s':''} do caixa esperando a sua aprovação (Caixa do dia)`)}if(!(fixo>0))falta.push('custo fixo (aluguel, folha, energia, contador)');else if(!rhOn&&!(pesV>0))falta.push('folha da equipe (cadastre os salários em Pessoas › Custo da equipe ou lance a folha em Salários)');if(M.parc)falta.push('inventário do dia 1º (o CMV está parcial, desde '+dBR(iso(new Date(M.parc.de)))+')');else if(M.est)falta.push(M.ok?(cur?'contagem do último dia do mês (o mês ainda não fechou; hoje uso o estoque de agora no CMV)':'contagem do último dia do mês (CMV)'):'contagem do primeiro dia do mês (sem ela o CMV é só as compras)');if(!(vari>0))falta.push('custo variável (entrega, marketing, manutenção)');
+  if(fat>0&&!(tax>0))falta.push('taxas de venda');{const nk=Object.entries(Vd.I.L||{}).filter(([k,x])=>x.ped>0&&x.bu>0&&!mktCfg(c,k||null).ok).map(([k])=>mktCfg(c,k||null).nm);if(nk.length)falta.push(`taxa do contrato do iFood${nk.length>1||mkLojas(c).length>1?' ('+nk.join(', ')+')':''} em Configurações › Marketplace`)}{const cp=cxPend(c,key).length;if(cp)falta.push(`${cp} saída${cp>1?'s':''} do caixa esperando a sua aprovação (Caixa do dia)`)}if(!(fixo>0))falta.push('custo fixo (aluguel, folha, energia, contador)');else if(!rhOn&&!(pesV>0))falta.push('folha da equipe (cadastre os salários em Pessoas › Custo da equipe ou lance a folha em Salários)');if(M.parc)falta.push('inventário do dia 1º (o CMV está parcial, desde '+dBR(iso(new Date(M.parc.de)))+')');else if(M.est)falta.push(M.ok?(cur?'contagem do último dia do mês (o mês ainda não fechou; hoje uso o estoque de agora no CMV)':'contagem do último dia do mês (CMV)'):'contagem do primeiro dia do mês (sem ela o CMV é só as compras)');if(!(vari>0))falta.push('custo variável (entrega, marketing, manutenção)');
   const mC=cmvMeta(c),mO=+F.alvo||35,mL=+F.mLuc||10,P=v=>fat>0?v/fat*100:null,mcp=fat>0?(fat-imp-tax-cmv-vari)/fat:0;
   const DP=typeof dpMes==='function'?dpMes(c,key):{v:0,n:0,top:[]};
   return {DP,key,Fa,M,fat,base,ci,cur,dN,dim,Vd,desc,per,LImp,TL,LCmv,FL,VL,imp,tax,cmv,fixo,vari,fora,sobra,mc,luc,falta,n,pend,G,chM,
@@ -8633,7 +8747,7 @@ function fzDreH(c,key){const F=fzS(c),D=fzDre(c,key),k1=fzAdd(key,-1),D1=fzDre(c
   const fo=fzOpenG.fat,fsrc=D.Fa.src==='cw'?`Automático: Cardápio Web, ${D.Vd.ped} pedido${D.Vd.ped!==1?'s':''}${D.per}${ljOn(c)?', somando todas as lojas':''}${c._syncAt&&D.cur?`, atualizado em ${dtHM(c._syncAt)}`:''}. É o que você vendeu, não o repasse do iFood.`:D.Fa.src==='man'?'Digitado por você no Resumo.':'Sem vendas neste mês.',fv=fat-D1.fat;
   let h=`<div class="panel fzdre gan" style="--d:0"><div class="fzdh"><h2>DRE de ${fzMes(key)}</h2><button type="button" class="btn ghost sm" data-fzdexp>Exportar</button></div>
    ${D.cur?`<p class="fzate">Até hoje: dia ${D.dN} de ${D.dim}. Faltam ${D.dim-D.dN} dia${D.dim-D.dN!==1?'s':''} para fechar o mês, então não compare com um mês fechado.</p>`:''}
-   ${D.falta.length?`<div class="fzinc"><b>DRE incompleta.</b> Falta: ${D.falta.map(esc).join('; ')}. O lucro abaixo ainda não é o final.</div>`:''}
+   ${mktAvH(c,'*')}${D.falta.length?`<div class="fzinc"><b>DRE incompleta.</b> Falta: ${D.falta.map(esc).join('; ')}. O lucro abaixo ainda não é o final.</div>`:''}
    ${D.M.parc?`<div class="fzinc y"><b>CMV parcial:</b> a contagem inicial é de ${dBR(iso(new Date(D.M.parc.de)))}, não do dia 1º. O CMV vale de lá em diante.</div>`:D.M.est?`<div class="fzinc y"><b>CMV estimado, falta contagem:</b> ${D.M.ok?'falta a contagem do último dia do mês (hoje uso o estoque de agora).':'falta a contagem do primeiro dia do mês'+(D.cur?'':' ou do último')+'.'}</div>`:''}
    <div class="fzdl fzdc"><span></span><b>Valor</b><small>% fat.</small><em>${fzMesC(k1)}</em></div>
    ${D.desc>0?info('Vendas a preço cheio, antes do cupom da loja',fat+D.desc)+info('(−) Cupom da loja: sai do seu bolso e reduz a venda',D.desc):''}
@@ -8662,7 +8776,7 @@ function fzDreH(c,key){const F=fzS(c),D=fzDre(c,key),k1=fzAdd(key,-1),D1=fzDre(c
   h+=`<details class="panel fzcfg gan" style="--d:2"${TX.ok?'':' open'}><summary><b>Imposto e taxas</b><span>${TX.ok?'Cadastrado. Toque para mudar.':'Confira uma vez para a DRE calcular sozinha.'}</span></summary>
    <h3>Imposto sobre a venda</h3><div class="fzcfg2">${inp('imp','Alíquota (ex.: Simples 6%)',TX.imp)}</div>
    <h3>Taxa do cartão e Pix (salão e delivery próprio)</h3><div class="fzcfg2">${DRMOD.map(([k,n])=>inp('c:'+k,n,C[k])).join('')}</div>
-   <h3>Seu plano do iFood</h3><div class="fzcfg2">${inp('i:com','Comissão',I.com)}${inp('i:pg','Pagamento online',I.pg)}${inp('i:mens','Mensalidade',I.mens,'R$')}</div><p class="note">São os mesmos números da tela Preço no iFood: mudou aqui, muda lá. Com a planilha do iFood importada, vale o valor real dela nos dias que ela cobre.</p>
+   <h3>Taxa do iFood</h3>${(()=>{const K=mktCfg(c,null);return `<p class="note">Vem do contrato de cada loja, em <a href="#config">Configurações › Marketplace</a> (agora: ${mktPc(K.com)} de comissão${K.pg?' + '+mktPc(K.pg)+' de pagamento online':''}${K.mens?' + '+brl(K.mens)+' por mês':''}${K.ok?'':', ainda não conferido'}). É o mesmo número das Fichas, do Preço no iFood e do Início. Com a planilha do iFood importada, vale o valor real dela nos dias que ela cobre.</p>`})()}
    <h3>Metas</h3><div class="fzcfg2"><p class="note" style="grid-column:1/-1;margin:0">CMV até <b>${D.mC}%</b>: é a mesma meta das fichas técnicas, do Início e da classificação. Para mudar, vá em <a href="#fichas">Fichas técnicas</a>.</p>${inp('m:op','Fixo + variável até',D.mO)}${inp('m:luc','Lucro acima de',D.mL)}</div>
    <div class="fzbt"><button type="button" class="btn" data-drsv>Salvar</button></div></details>`;
   return h}
@@ -11314,7 +11428,7 @@ function tickets(c){const el=$('#iTix');
   if(vCarr(c)){el.innerHTML='<h2>Seus canais</h2><p class="sub ldg">carregando…</p>';return}
   if(c.novo){el.innerHTML='<h2>Ticket médio real</h2><p class="sub">Aparece quando o Cardápio Web estiver conectado.</p>';return}
   const IC2={'Mesa':'<path d="M4 10h16M6 10v9M18 10v9M8 6h8"/><path d="M12 6V3"/>','Delivery próprio':'<circle cx="6" cy="17" r="3"/><circle cx="18" cy="17" r="3"/><path d="M6 17h6l3-7h3M9 10h4"/><path d="M15 6h3l1 4"/>','Marketplace':'<path d="M4 9l1-5h14l1 5M4 9h16v11H4zM4 9c0 2 4 2 4 0 0 2 4 2 4 0 0 2 4 2 4 0 0 2 4 2 4 0"/>'};
-  const s3=st(c),IF0=ifdS(c),COM=((+IF0.com||0)+(+IF0.pg||0))/100,m=mtdData(c);
+  const s3=st(c),T0=new Date(),IF0=mktMix(c,new Date(T0.getFullYear(),T0.getMonth(),1).getTime(),Infinity),COM=(IF0.com+IF0.pg)/100,m=mtdData(c);
   const L=['Mesa','Delivery próprio','Marketplace'].map(n=>c.canais.find(x=>x.n===n)).filter(Boolean);
   // participação no mês: parecida com 30 dias, com 2º e 3º lugares disputados
   const sh=L.map(x=>x.v/c.fat30),ord=sh.map((v,i)=>i).sort((a,b)=>sh[b]-sh[a]);if(ord.length>2){const a2=ord[1],a3=ord[2],av=(sh[a2]+sh[a3])/2;sh[a2]=av+.002;sh[a3]=av-.002}
@@ -11323,7 +11437,7 @@ function tickets(c){const el=$('#iTix');
     <span class="tb"><span class="tl"><span class="tn"><svg viewBox="0 0 24 24" aria-hidden="true">${IC2[x.n]}</svg><b>${x.n}</b></span><b class="v sh">0%</b></span>
     <span class="bar"><i></i></span>
     <span class="tg1">${x.ci>0?'Ticket sem o cupom iFood':'Ticket'} <b${x.ci>0?' class="tkno"':''}>${brl2(x.tk)}</b><span class="tsep">·</span><b class="pd">${(x.ped||0).toLocaleString('pt-BR')}</b> <span class="pdl">pedidos</span><span class="fv" hidden></span></span>${x.ci>0&&x.ped?`<span class="tcup">Com o cupom iFood <b>${brl2((x.v+x.ci)/x.ped)}</b> <small>(+${brl2(x.ci/x.ped)} por pedido, entra no repasse)</small></span>`:''}
-    ${x.n==='Marketplace'?`<span class="mkt"><label for="comIn">Comissão do iFood</label><span class="pctin"><input id="comIn" inputmode="decimal" value="${String(+(+IF0.com||0).toFixed(1)).replace('.',',')}" aria-describedby="comLiq"${user.ger||user.cons?' disabled':''}><i>%</i></span><small>+ ${String(+(+IF0.pg||0).toFixed(1)).replace('.',',')}% do pagamento online. É o mesmo número da DRE e do Preço no iFood.</small><span id="comLiq">Líquido <b>${brl2(x.tk*(1-COM))}</b></span></span>`:''}</span></div>`).join('')}</div>`;
+    ${x.n==='Marketplace'?(()=>{const bp=x.ped?(x.v+(x.ci||0))/x.ped:x.tk,q=mktConta(IF0,{p:bp});return `<span class="mkt"><span class="mklb">Taxa do iFood <b>${mktPc(IF0.com+IF0.pg)}</b>${IF0.mix?' <small>(média das lojas)</small>':''}</span><small>${IF0.ok?'Do contrato, em':'Ainda não conferida. Configure em'} ${user.ger||user.cons?'Configurações › Marketplace':'<a href="#config">Configurações › Marketplace</a>'}. É o mesmo número das Fichas, do Financeiro e da DRE.</small><span id="comLiq">Repasse por pedido <b>${brl2(q.rep)}</b> <small>(base ${brl2(q.base)}, já com o cupom do iFood)</small></span></span>`})():''}</span></div>`).join('')}</div>`;
   updTix(c,0,true)}
 function updTix(c,amt,first){const box=$('#tixL');if(!box||!c._ch)return;
   if(amt){const rk=c._ch.slice().sort((a,b)=>b.v-a.v),tv=rk.reduce((a,y)=>a+y.v,0),W=rk.map(y=>y.v/tv),tw=1;if(W.length>2){const m2=(W[1]+W[2])/2;W[1]=W[2]=m2};let r=Math.random()*tw,x=rk[0];for(let i=0;i<rk.length;i++){r-=W[i];if(r<=0){x=rk[i];break}}x.v+=amt;x.ped++}
@@ -12172,7 +12286,7 @@ document.addEventListener('click',e=>{const t=e.target;
 addEventListener('keydown',e=>{if(e.key==='Escape'&&document.querySelector('.camo'))camClose()});
 addEventListener('hashchange',()=>{if(document.querySelector('.camo'))camClose()});
 /* aviso de versão nova: compara com /version.json (sem cache) */
-const C79_BUILD='20261218022919';
+const C79_BUILD='20261218023958';
 /* 17/12: no iPad (app na tela inicial) a página fica viva por dias e o focus não dispara. Ao abrir ou voltar para o portal, se tem versão nova e a pessoa não está digitando, atualiza sozinho. */
 const verBusy=()=>{const a=document.activeElement;return !!(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&a.value)||!!document.querySelector('dialog[open],.camo')};
 async function verUp(){try{if(navigator.serviceWorker){const R=await navigator.serviceWorker.getRegistrations();await Promise.all(R.map(x=>x.update().catch(()=>{})))}if(window.caches){const K=await caches.keys();await Promise.all(K.map(k=>caches.delete(k)))}}catch(er){}location.reload()}
@@ -12386,7 +12500,7 @@ async function rtRefresh(){if(typeof SB==='undefined'||!SB||!user||!user.real)re
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-ref]');if(!b||!user)return;if(document.querySelector('.drw:not([hidden]) input:focus'))return;
   document.querySelectorAll('[data-ref]').forEach(x=>x.classList.add('on'));const y=scrollY;
   try{await rtRefresh()}catch(err){}
-  const h=location.hash.slice(1);const F={whats,empresa,estoque,cotacao,fornecedores:cotacao,gag,geq,gfic,gcomp,ghoje,gdem,gfala,gia,gcpf,gerente,inicio,compras,fichas,faturamento,avaliacoes,financeiro,caixa,desp:dpView,assistente,mentoria,consultor,acessos,cpf,painel,clientes,agendac,materiais,mapa,bsfin,pedidos,dia}[h];
+  const h=location.hash.slice(1);const F={whats,empresa,estoque,cotacao,fornecedores:cotacao,gag,geq,gfic,gcomp,ghoje,gdem,gfala,gia,gcpf,gerente,config,inicio,compras,fichas,faturamento,avaliacoes,financeiro,caixa,desp:dpView,assistente,mentoria,consultor,acessos,cpf,painel,clientes,agendac,materiais,mapa,bsfin,pedidos,dia}[h];
   try{if(F)F();nav()}catch(err){route()}
   requestAnimationFrame(()=>scrollTo(0,y));setTimeout(()=>{document.querySelectorAll('[data-ref]').forEach(x=>x.classList.remove('on'));miniOk('Tela atualizada.')},350)});
 /* ===== Atualiza sozinho (17/12): o que o dono ou a equipe mudam aparece na tela do outro sem recarregar ===== */
@@ -12396,7 +12510,7 @@ let syLast=0,syBusy=false,syUi=0;
 const syMexendo=()=>{const a=document.activeElement;if(a&&a.matches&&a.matches('input,textarea,select,[contenteditable]'))return true;
   if([...document.querySelectorAll('[aria-modal="true"],[role=dialog],.camo,.instm,.scano,.esminp,.dcpo,.esprev')].some(x=>x.offsetParent||getComputedStyle(x).position==='fixed'&&!x.hidden&&getComputedStyle(x).display!=='none'))return true;
   const V=document.querySelector('.view.on,.view.active')||document;return [...V.querySelectorAll('input:not([type=checkbox]):not([type=radio]):not([type=file]),textarea')].some(x=>x.offsetParent&&x.value!==x.defaultValue)};
-function syRedraw(){const h=location.hash.slice(1),y=scrollY;const F={whats,empresa,estoque,cotacao,fornecedores:cotacao,gag,geq,gfic,gcomp,ghoje,gdem,gfala,gia,gcpf,gerente,inicio,compras,fichas,faturamento,avaliacoes,financeiro,caixa,desp:dpView,assistente,mentoria,consultor,acessos,cpf,dia}[h];
+function syRedraw(){const h=location.hash.slice(1),y=scrollY;const F={whats,empresa,estoque,cotacao,fornecedores:cotacao,gag,geq,gfic,gcomp,ghoje,gdem,gfala,gia,gcpf,gerente,config,inicio,compras,fichas,faturamento,avaliacoes,financeiro,caixa,desp:dpView,assistente,mentoria,consultor,acessos,cpf,dia}[h];
   try{if(F)F();else return;nav()}catch(e){try{route()}catch(er){}}requestAnimationFrame(()=>scrollTo(0,y))}
 async function gerSt(c){if(!SB||!user||user.ger||user.cons)return false;const G=(ACC[c.cnpj]||{}).ger||[];if(!G.length)return false;const {data:P,error}=await SB.from('perfis').select('socio,ativo').eq('cnpj',c.cnpj).eq('papel','gerente');if(error||!P)return false;
   let ch=false;G.forEach(g=>{const p=P.find(x=>+x.socio===+g.n&&x.ativo);if(p&&!g.senha){g.senha=true;ch=true}});if(ch)saveAcc();return ch}
