@@ -12523,7 +12523,7 @@ document.addEventListener('click',e=>{const t=e.target;
 addEventListener('keydown',e=>{if(e.key==='Escape'&&document.querySelector('.camo'))camClose()});
 addEventListener('hashchange',()=>{if(document.querySelector('.camo'))camClose()});
 /* aviso de versão nova: compara com /version.json (sem cache) */
-const C79_BUILD='20261218221453';
+const C79_BUILD='20261218222245';
 /* 17/12: no iPad (app na tela inicial) a página fica viva por dias e o focus não dispara. Ao abrir ou voltar para o portal, se tem versão nova e a pessoa não está digitando, atualiza sozinho. */
 const verBusy=()=>{const a=document.activeElement;let cnt=false;try{cnt=!!(esCnt&&Object.keys(esCnt).length)||pushFail||!!rtTimer||Object.keys(cliT).length>0}catch(e){}return cnt||!!(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&a.value)||!!document.querySelector('dialog[open],.camo,.drw:not([hidden])')};
 async function verUp(){try{if(navigator.serviceWorker){const R=await navigator.serviceWorker.getRegistrations();await Promise.all(R.map(x=>x.update().catch(()=>{})))}if(window.caches){const K=await caches.keys();await Promise.all(K.map(k=>caches.delete(k)))}}catch(er){}location.reload()}
@@ -12750,8 +12750,44 @@ if(REAL){
   const upd=()=>{const b=document.getElementById('vtb');if(b)b.hidden=!user||home()};
   const track=()=>{const h=location.hash;if(ST.length>1&&ST[ST.length-2]===h)ST.pop();else if(ST[ST.length-1]!==h)ST.push(h);if(ST.length>60)ST.splice(0,ST.length-60);upd()};
   addEventListener('hashchange',track);track();setInterval(upd,1500);
-  document.addEventListener('click',e=>{if(!e.target.closest('#vtb'))return;if(ST.length>1)history.back();else location.hash=user&&user.ger?'ghoje':'inicio'})})();
+  document.addEventListener('click',e=>{if(!e.target.closest('#vtb'))return;if(typeof vhBack==='function'&&vhBack())return;if(ST.length>1)history.back();else location.hash=user&&user.ger?'ghoje':'inicio'})})();
 addEventListener('hashchange',route);
+/* 18/12, pedido do Ademar: o Voltar levava para o Início quando a pessoa estava numa parte de dentro da página (item do estoque, contagem, aba de Pessoas, ficha aberta...). Essas partes não mudavam o endereço, então o histórico só conhecia a página. Agora cada troca de parte vira um passo no histórico: o Voltar do portal, o do navegador e o do celular voltam um passo por vez, para a tela de antes, na mesma rolagem. */
+const vhR=(f,d)=>{try{return f()}catch(e){return d}};
+const VHK=[
+ ['esV',()=>esV,v=>esV=v],['esOpen',()=>['item','prodx'].includes(esV)?esOpen:null,v=>{if(v!=null)esOpen=v}],['esSpG',()=>esSpG,v=>esSpG=v],['esCnt',()=>!!esCnt,v=>{if(!v)esCnt=null},1],
+ ['psV',()=>psV,v=>psV=v],['diaV',()=>diaV,v=>diaV=v],['ckV',()=>ckV,v=>ckV=v],['fTab',()=>fTab,v=>fTab=v],['fzV',()=>fzV,v=>fzV=v],
+ ['coTab',()=>coTab,v=>coTab=v],['coSel',()=>coSel,v=>coSel=v],['coNew',()=>!!coNew,v=>{if(!v)coNew=null},1],['pvTab',()=>pvTab,v=>pvTab=v],
+ ['dpV',()=>dpV,v=>dpV=v],['gdTab',()=>gdTab,v=>gdTab=v],['gfTab',()=>gfTab,v=>gfTab=v],['goTab',()=>goTab,v=>goTab=v],['goV',()=>goV,v=>goV=v],
+ ['gcV',()=>gcV,v=>gcV=v],['pgV',()=>pgV,v=>pgV=v],['vgTab',()=>vgTab,v=>vgTab=v],['ccTab',()=>ccTab,v=>ccTab=v],['pcTab',()=>pcTab,v=>pcTab=v],['plTab',()=>plTab,v=>plTab=v],
+ ['fDrw',()=>{const d=document.getElementById('fDrw');return !!d&&!d.hidden},v=>{if(!v&&typeof fecharFicha==='function'&&document.getElementById('fDrw')&&!document.getElementById('fDrw').hidden)fecharFicha()},1],
+ ['bDrw',()=>{const d=document.getElementById('bDrw');return !!d&&!d.hidden},v=>{if(!v&&typeof bClose==='function'&&document.getElementById('bDrw')&&!document.getElementById('bDrw').hidden)bClose()},1]];
+const vhSnap=()=>{const o={};VHK.forEach(([k,g])=>{const v=vhR(g,undefined);if(v===undefined||v===null||['string','number','boolean'].includes(typeof v))o[k]=v===undefined?null:v});return o};
+const vhSig=o=>JSON.stringify(o);
+/* volta os valores de um passo; o que era um objeto (contagem aberta, cotação nova) só é fechado, nunca reaberto */
+const vhPut=o=>{if(!o)return;VHK.forEach(([k,,s,fl])=>{if(!(k in o))return;if(fl){vhR(()=>s(o[k]));return}if(vhR(VHK.find(x=>x[0]===k)[1],undefined)!==o[k])vhR(()=>s(o[k]))})};
+let vhPos=0,vhPend=null,vhSkip=0;const VHS=[];
+const vhSt=(i,h,o)=>({c79:1,i,h,vs:o});
+const vhInit=()=>{const s=history.state;vhPos=s&&s.c79?s.i:0;const o=vhSnap();VHS[vhPos]={h:location.hash,sig:vhSig(o),y:scrollY};try{history.replaceState(vhSt(vhPos,location.hash,o),'',location.hash||location.pathname)}catch(e){}};
+vhInit();
+/* route() redesenha e às vezes acerta as partes sozinho (permissões, primeira aba): o passo atual passa a guardar o que ficou na tela, sem criar passo novo */
+const vhBase=()=>{const x=VHS[vhPos],h=location.hash;if(!x||x.h!==h||vhPend!=null)return;const o=vhSnap();x.sig=vhSig(o);try{history.replaceState(vhSt(vhPos,h,o),'',h)}catch(e){}};
+{const _rt=route;route=function(){const r=_rt.apply(this,arguments);vhBase();return r}}
+addEventListener('popstate',e=>{const s=e.state;if(!s||!s.c79){vhPend=null;return}const from=(VHS[vhPos]||{}).h;vhPend=s.i;vhPos=s.i;
+  if(vhSkip){vhSkip--;return}
+  vhPut(s.vs);const y=(VHS[s.i]||{}).y;VHS[s.i]=Object.assign(VHS[s.i]||{},{h:s.h,sig:vhSig(s.vs||{})});
+  /* mesma página: não vem hashchange, então desenha aqui */
+  if(s.h===location.hash&&from===location.hash&&user){vhPend=null;route();if(y>0)setTimeout(()=>scrollTo(0,y),90)}});
+addEventListener('hashchange',()=>{const o=vhSnap(),h=location.hash;
+  if(vhPend!=null){const i=vhPend;vhPend=null;const y=(VHS[i]||{}).y;VHS[i]=Object.assign(VHS[i]||{},{h,sig:vhSig(o)});try{history.replaceState(vhSt(i,h,o),'',h)}catch(e){}if(y>0)setTimeout(()=>{if(location.hash===h)scrollTo(0,y)},120);return}
+  const i=vhPos+1;vhPos=i;VHS.length=i;VHS[i]={h,sig:vhSig(o),y:0};try{history.replaceState(vhSt(i,h,o),'',h)}catch(e){}});
+addEventListener('scroll',()=>{const x=VHS[vhPos];if(x&&x.h===location.hash)x.y=scrollY},{passive:true});
+/* depois de cada toque: se a parte da página mudou, vira um passo novo. Se ficou igual ao passo de antes (botão "Voltar" de dentro da tela), volta no histórico em vez de empilhar */
+const vhChk=()=>{if(!user)return;const h=location.hash,cur=VHS[vhPos];if(!cur||cur.h!==h||vhPend!=null)return;const o=vhSnap(),sg=vhSig(o);if(cur.sig===sg)return;
+  const pv=VHS[vhPos-1];if(pv&&pv.h===h&&pv.sig===sg){vhSkip++;vhPos--;history.back();return}
+  const i=vhPos+1;vhPos=i;VHS.length=i;VHS[i]={h,sig:sg,y:0};try{history.pushState(vhSt(i,h,o),'',h)}catch(e){}};
+['click','change'].forEach(t=>document.addEventListener(t,()=>{setTimeout(vhChk,0);setTimeout(vhChk,350)}));
+const vhBack=()=>{const s=history.state;if(s&&s.c79&&s.i>0){history.back();return true}return false};
 /* ===== Atualizar sem sair da tela (pedido do Ademar, 08/12) ===== */
 document.body.insertAdjacentHTML('beforeend','<button type="button" class="reft" data-ref hidden aria-label="Atualizar esta tela"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg><span>Atualizar dados</span></button>');
 function refShow(){const b=document.querySelector('.reft');if(b)b.hidden=!user||['#entrar','#cadastro',''].includes(location.hash)||location.hash.startsWith('#forn/')||location.hash.startsWith('#wa/')||location.hash.startsWith('#gi/')||location.hash.startsWith('#vagas/')||location.hash.startsWith('#ponto/')}
