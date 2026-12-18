@@ -37,27 +37,23 @@ require('fs').mkdirSync(OUT, { recursive: true });
     await p.locator('#iAgz').screenshot({ path: `${OUT}/6-inicio-resumo-${nome}.png` });
     t(`${nome}: resumo no Início com custo da semana`, (await p.textContent('#iAgz')).includes('custo da semana'));
     if (nome === 'computador') {
-      // DRE: semana passada entra uma vez só
-      const r = await ev(`(()=>{const c=user.c,F=fzS(c),sem=mtAdd(mtSeg(iso(new Date())),-7),sem2=mtAdd(sem,-7);location.hash='#financeiro';route();fzV='moto';financeiro();
-        const out={};out.botao=!!document.querySelector('[data-agzdre="'+sem+'"]');
-        agzDreAdd(c,sem);agzDreAdd(c,sem);out.lanc=F.gas.filter(x=>x.sem===sem).length;out.v=F.gas.filter(x=>x.sem===sem).reduce((t,x)=>t+x.v,0);
-        const K=agzCalc(c,mtDt(sem),new Date(+mtDt(mtAdd(sem,7))-1));out.custoAgz=+K.custo.toFixed(2);
-        const key=mtMes(sem),D=fzDre(c,key);out.mesDre=key;out.dreMoto=F.gas.filter(x=>x.ok&&x.sem&&fzMoto(F,x.cat)&&fzMk(F,x)===key).reduce((t,x)=>t+x.v,0);
-        // empresa de motoboys (Hashtag) lançada à mão na mesma semana: avisa antes de somar
-        fzOpen(c,null,{cat:F.gas.find(x=>x.sem===sem).cat});document.querySelector('#fzVi').value='1500';const ss=document.querySelector('#fzSem');ss.value=sem;document.querySelector('#fzCo').value='160';document.querySelector('#fzDi').value='Hashtag Entrega';
-        fzSave(c);out.aviso=document.querySelector('#fzErr').textContent;out.lancDepoisAviso=F.gas.filter(x=>x.sem===sem).length;
-        fzSave(c,2);out.lancTroca=F.gas.filter(x=>x.sem===sem).map(x=>x.o+':'+x.v);
-        // semana com Hashtag já lançada: a Agilizone não oferece somar
-        F.gas.push({id:'gh2',d:mtAdd(sem2,6),v:1400,cat:F.gas.find(x=>x.sem===sem).cat,desc:'Hashtag Entrega',pg:true,ok:true,o:'man',sem:sem2,co:150,at:Date.now()});save(c);
-        agzDreAdd(c,sem2);out.sem2=F.gas.filter(x=>x.sem===sem2).map(x=>x.o+':'+x.v);
-        fzV='moto';financeiro();out.txtSem2=[...document.querySelectorAll('.agzmol>div')].map(d=>d.textContent).find(x=>x.includes('Lançado pela empresa'))||'';return out})()`);
+      // DRE: a Agilizone não lança nada; a cobrança da empresa de motoboys (Hashtag) entra uma vez só e o custo por corrida usa as entregas da Agilizone
+      const r = await ev(`(()=>{const c=user.c,F=fzS(c),sem=mtAdd(mtSeg(iso(new Date())),-7),antes=F.gas.length;location.hash='#financeiro';route();fzV='moto';financeiro();
+        const out={};out.semBotaoLancarAgz=!document.querySelector('[data-agzdre]');out.gasAntes=F.gas.length-antes;
+        const b=document.querySelector('[data-agzmt="'+sem+'"]');out.botao=!!b;b.click();out.coPre=document.querySelector('#fzCo').value;
+        document.querySelector('#fzVi').value='2.000,00';document.querySelector('#fzDi').value='Hashtag Entrega';fzSave(c);
+        out.lanc=F.gas.filter(x=>x.sem===sem).map(x=>x.o+':'+x.v);
+        const K=agzCalc(c,mtDt(sem),new Date(+mtDt(mtAdd(sem,7))-1));out.entregas=K.ok.length;
+        const key=mtMes(sem);out.dreMoto=F.gas.filter(x=>x.ok&&x.sem&&fzMoto(F,x.cat)&&fzMk(F,x)===key).reduce((t,x)=>t+x.v,0);
+        const D=fzDre(c,key);out.dreTxt=(D.VL||[]).reduce((t,l)=>t+(l.sub||[]).filter(x=>String(x[0]).includes('Hashtag Entrega')).length,0);
+        agz.at=Date.now();location.hash='#entregas';route();agzPer='semana';entregas();out.cpcTela=(document.querySelector('.agzcpc b')||{}).textContent;out.cpcConta=(2000/K.ok.length);
+        out.pagaTxt=(document.querySelector('.agzpgl')||{}).textContent||'';location.hash='#financeiro';route();fzV='moto';financeiro();return out})()`);
       console.log(JSON.stringify(r, null, 1));
-      t('DRE: botão "Lançar na DRE" aparece para a semana sem lançamento', r.botao);
-      t('DRE: tocar duas vezes lança uma vez só', r.lanc === 1 && Math.abs(r.v - r.custoAgz) < .01);
-      t('DRE: a linha de motoboys do mês tem o custo da semana uma vez só', Math.abs(r.dreMoto - r.custoAgz) < .01 || r.dreMoto >= r.custoAgz);
-      t('DRE: lançamento da empresa de motoboys na mesma semana avisa antes de somar', r.aviso.includes('Agilizone') && r.lancDepoisAviso === 1);
-      t('DRE: "Trocar" deixa só o da empresa de motoboys', r.lancTroca.length === 1 && r.lancTroca[0] === 'man:1500');
-      t('DRE: semana com a Hashtag lançada não recebe a Agilizone', r.sem2.length === 1 && r.sem2[0] === 'man:1400' && r.txtSem2.includes('não soma'));
+      t('DRE: a Agilizone não cria lançamento nem oferece "Lançar na DRE"', r.semBotaoLancarAgz && r.gasAntes === 0);
+      t('DRE: semana sem lançamento abre o lançamento manual com as corridas da Agilizone', r.botao && +r.coPre === r.entregas);
+      t('DRE: a cobrança da Hashtag entrou uma vez só', r.lanc.length === 1 && r.lanc[0] === 'man:2000' && r.dreMoto === 2000 && r.dreTxt === 1);
+      t('Entregas: custo por corrida = Hashtag ÷ entregas da Agilizone', r.cpcTela === 'R$ ' + r.cpcConta.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
+      t('Entregas: "se paga" usa o cobrado pela empresa', r.pagaTxt.includes('2.000,00'));
       await ev(`document.querySelectorAll('[role=dialog],.modal,.ovl,.pop').forEach(x=>{if(!x.closest('.view'))x.remove()});1`);
       await p.locator('.agzmo').screenshot({ path: `${OUT}/7-financeiro-motoboys-${nome}.png` });
       await ev(`fzV='dre';financeiro();1`); await shot('8-dre');

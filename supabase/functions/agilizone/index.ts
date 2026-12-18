@@ -20,7 +20,7 @@ const json = (b: unknown, s = 200) =>
   new Response(JSON.stringify(b), { status: s, headers: { ...cors, "Content-Type": "application/json" } });
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const BASE = { prod: "https://api.agilizone.com/agilizone/v3", teste: "https://api.test.agilizone.com/agilizone/v3" } as const;
-const ESC = ["ORDER_FEE_AND_VALUES", "DELIVERYMAN_FEES", "HISTORY"];
+const ESC = ["ORDER_FEE_AND_VALUES", "HISTORY"]; // custo NÃO vem da Agilizone (vale o lançamento da empresa de motoboys)
 
 class AgzErro extends Error {
   constructor(public tipo: "auth" | "limite" | "fora" | "outro", msg: string) { super(msg); }
