@@ -2943,7 +2943,6 @@ span.foto.fxv-ph{cursor:default}
 .dpbx{margin:8px 0 0;font-size:12.5px;color:var(--mut)}.dpsfb{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center}.dprot .cxdup{margin-top:4px}
 .dpdre span{font-style:italic}
 @media(max-width:640px){.dpkp{grid-template-columns:1fr}.dpkp button{flex-direction:row;flex-wrap:wrap;align-items:baseline;column-gap:10px}.dpkp small{flex-basis:100%}.dp2{grid-template-columns:1fr}.dpgrid{grid-template-columns:1fr 1fr}.dpit{font-size:14.5px}}
-<<<<<<< HEAD
 
 /* 18/12: contagem por setor */
 #v-estoque .spl{display:flex;flex-direction:column;gap:10px;margin-top:14px}
@@ -2993,7 +2992,6 @@ span.foto.fxv-ph{cursor:default}
 #v-estoque .esssp .essg>div span{font-size:12.5px;color:#5b6b7a}#v-estoque .esssp .essg>div b{font:700 18px Sora,sans-serif}
 #v-estoque .esssp .essg>div.t{background:#2F4156;color:#fff}#v-estoque .esssp .essg>div.t span{color:#C8D9E6}
 #v-estoque .essl{display:block;font-size:11.5px;color:#5b6b7a;font-weight:500;line-height:1.3;margin-top:2px}
-=======
 .mkav{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;background:#fff5e6;border:1px solid #f0d3a6;color:#7a4a08;border-radius:12px;padding:12px 14px;margin:8px 0 12px;font-size:14px}
 .mkav>div{flex:1 1 240px}.mkav b{display:block;font-size:15px;margin-bottom:2px}.mkav span{display:block}.mkav .btn{min-height:44px}
 .mkav.dif{background:#eef4fb;border-color:#c5d8ec;color:#23466b}
@@ -3017,7 +3015,6 @@ span.foto.fxv-ph{cursor:default}
 .mcmk input{min-height:40px}
 .mkt .mklb{display:block}.mkt .mklb b{font-size:16px}
 @media (max-width:640px){.cff input{width:84px}.cfpre{grid-template-columns:1fr}}
->>>>>>> origin/claude/project-thread-yzqse6
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -3438,7 +3435,7 @@ const CLIENTES=[
 ];
 const csL=()=>CLIENTES.filter(c=>c.pl!=='plataforma'),csM=f=>CLIENTES.map(f).filter((_,i)=>CLIENTES[i].pl!=='plataforma'),MASTER='59139633000128',swGet=()=>{try{return JSON.parse(localStorage.getItem('c79-sw')||'{}')||{}}catch(e){return {}}},swBtnH=()=>{if(!REAL||!user||!user.real||user.ger)return '';const ico='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4 3 8l4 4"/><path d="M3 8h13"/><path d="m17 20 4-4-4-4"/><path d="M21 16H8"/></svg>';if(user.cons)return swGet().dono?`<button type="button" class="swb" data-sw="dono" title="Voltar para a conta da ${esc((CLIENTES.find(x=>x.cnpj===MASTER)||{}).nome||'sua loja')}">${ico}<span>Minha loja</span></button>`:'';if(ehMaster()&&(!user.socio||user.socio.n===1))return `<button type="button" class="swb" data-sw="cons" title="Ir para a área do consultor">${ico}<span>Consultor</span></button>`;return ''},ehMaster=()=>!!(user&&user.c&&user.c.cnpj===MASTER&&!user.ger&&!user.cons);let verMent=(()=>{try{return sessionStorage.getItem('c79-vm')==='1'}catch(e){return false}})();const soPlat=c=>!!c&&c.pl==='plataforma'&&!(verMent&&c.cnpj===MASTER);
 function vmBar(){let b=document.querySelector('.vmbar');const on=ehMaster()&&verMent&&!['#entrar','#cadastro',''].includes(location.hash);if(!on){if(b)b.remove();return}if(!b){document.body.insertAdjacentHTML('beforeend','<div class="vmbar" role="status"><span>Visão de mentorado</span><button type="button" data-vm="0">Voltar</button></div>')}}
-function faleVazioH(c){if(!c||!user||user.ger||user.cons||user.demo||!eqOk(c.cnpj)||!libOk('acessos'))return '';return `<div class="pedcard"><div class="pedh"><div><b>Fale com seu time</b><span>Dê acesso para a sua equipe e mande pedidos que chegam na hora no celular de cada um.</span></div><a class="btn" href="#acessos">Dar acesso à equipe</a></div></div>`}
+function faleVazioH(c){if(!c||!user||user.ger||user.cons||user.demo||!eqOk(c.cnpj)||!libOk('acessos')||!rtAbre('acessos'))return '';return `<div class="pedcard"><div class="pedh"><div><b>Fale com seu time</b><span>Dê acesso para a sua equipe e mande pedidos que chegam na hora no celular de cada um.</span></div><a class="btn" href="#acessos">Dar acesso à equipe</a></div></div>`}
 /* 17/12 (pedido do Ademar): "Fale com seu time" com andamento no cartão e pedido novo num pop-up (ideias rápidas, pessoa, prazo com hora, urgente, foto de referência, pedir foto ao terminar, avisar no WhatsApp) */
 const PDMOD=['Conferir a validade da câmara fria e tirar o que venceu','Limpar e organizar a câmara fria','Repor o salão antes de abrir','Organizar o estoque seco','Conferir o gás e avisar se estiver acabando','Limpeza pesada da cozinha','Conferir o troco do caixa','Contar as embalagens do delivery'];
 let pdS=null;
@@ -3447,7 +3444,7 @@ const pdNm=(c,x)=>{if(!x.para)return 'Toda a equipe';const g=pdTeam(c).find(y=>g
 const pdCor=k=>['#567C8D','#2F7D78','#B07A2A','#7A5C9E','#B9483E','#3D6A9E'][[...String(k)].reduce((a,ch)=>a+ch.charCodeAt(0),0)%6];
 const pdAv=(nm,k)=>`<span class="pdav" style="background:${k==null?'#1F2D3D':pdCor(k)}">${k==null?'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="9" r="3.2"/><circle cx="16.5" cy="10" r="2.6"/><path d="M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5M14.5 14.6c2.6-.4 4.9 1 5.6 4.4"/></svg>':esc((nm||'?').trim()[0].toUpperCase())}</span>`;
 function pdQuando(x){const td=iso(addD(0)),st=demSt(x);if(x.feito)return 'Feito '+relT(x.feito);if(st==='late')return 'Atrasado';const h=x.h?' até '+x.h:'';if(x.q==='hoje')return (x.d>td?(x.d===iso(addD(1))?'Amanhã':dBR(x.d)):'Hoje')+h;return 'Esta semana'}
-function faleVazioH(c){if(!c||!user||user.ger||user.cons||user.demo||!eqOk(c.cnpj)||!libOk('acessos'))return '';return `<div class="pedcard"><div class="pedh"><div><b>Fale com seu time</b><span>Dê acesso para a sua equipe e mande pedidos que chegam na hora no celular de cada um.</span></div><a class="btn" href="#acessos">Dar acesso à equipe</a></div></div>`}
+function faleVazioH(c){if(!c||!user||user.ger||user.cons||user.demo||!eqOk(c.cnpj)||!libOk('acessos')||!rtAbre('acessos'))return '';return `<div class="pedcard"><div class="pedh"><div><b>Fale com seu time</b><span>Dê acesso para a sua equipe e mande pedidos que chegam na hora no celular de cada um.</span></div><a class="btn" href="#acessos">Dar acesso à equipe</a></div></div>`}
 function pedCardH(c){if(!c||!user||user.ger||user.cons||user.demo||!eqOk(c.cnpj))return '';const G=pdTeam(c);if(!G.length)return '';const D=(st(c).gx||{dem:[]}).dem||[],td=iso(addD(0)),P=D.filter(x=>!x.feito),L=P.filter(x=>demSt(x)==='late'),Fh=D.filter(x=>x.feito&&iso(new Date(x.feito))===td);
   const ord=P.slice().sort((a,b)=>((demSt(a)==='late'?0:2)+(a.u?0:1))-((demSt(b)==='late'?0:2)+(b.u?0:1))||a.at-b.at).slice(0,3);
   return `<div class="pedcard pdc2"><div class="pdtop"><div><b>Fale com seu time</b><span>${P.length?`${P.length} pedido${P.length>1?'s':''} com a equipe${L.length?`, <em class="pdlate">${L.length} atrasado${L.length>1?'s':''}</em>`:''}.`:'Mande um pedido e ele chega na hora no celular da pessoa.'}</span></div><button type="button" class="btn pdnew" data-pdo><span aria-hidden="true">+</span> Novo pedido</button></div>
@@ -3566,6 +3563,8 @@ document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest
 window.addEventListener('hashchange',()=>{NVX={est:null,sem:null,pes:null,dia:null}});
 document.addEventListener('click',e=>{const a=e.target.closest('#nav [data-nvest]');if(a&&e.target.closest('.chv')){e.preventDefault();if(location.hash==='#estoque'){navEsC=!navEsC;nav()}else{navEsC=false;location.hash='estoque'}return}if(a&&location.hash!=='#estoque'&&!e.target.closest('.chv')){esV='';esCnt=null;esOpen=null;uiSY['#estoque']=0}if(a&&location.hash==='#estoque'){e.preventDefault();if(navEsC){navEsC=false;nav()}if(esV||esCnt||esOpen){const wc=esV==='comprar'&&!esCnt;esV='';esCnt=null;esOpen=null;if(wc)nav();estoque();window.scrollTo(0,0)}return}const f=e.target.closest('#nav a[href="#fichas"]');if(f)fTab='insumos'});
 window.addEventListener('hashchange',()=>{if(location.hash!=='#estoque')navEsC=false});
+/* 18/12, pedido do Ademar: o menu Fichas técnicas abre as fichas dos produtos, não os insumos */
+document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('#nav a[href="#fichas"]');if(a)fTab='pratos'},true);
 const navOp=o=>{document.body.classList.toggle('navop',o);const b=$('#mnb');if(b){b.setAttribute('aria-expanded',o);b.setAttribute('aria-label',o?'Fechar o menu':'Abrir o menu')}};
 document.addEventListener('click',e=>{const t=e.target;if(t.closest('#mnb')){navOp(!document.body.classList.contains('navop'));return}
   if(t.closest('#mnbg')){navOp(false);return}
@@ -4159,6 +4158,22 @@ $('#pdB').addEventListener('click',async e=>{const pn=e.target.closest('[data-pd
   if(no){const id=no.dataset.pdno;if(user&&user.real){const x=pdReal.find(y=>String(y.id)===id);if(!x)return;x.status='recusado';pedidos();undoToast(`Pedido de ${x.nome} recusado.`,()=>{x.status='pendente';pedidos()},()=>SB.rpc('recusar_acesso',{p_id:+id}).then(()=>pdLoad()));return}
     const L=pedS(),x=L.find(y=>String(y.id)===id);if(!x)return;x.status='recusado';pedSave(L);pedidos();nav()}});
 
+/* 18/12, auditoria das ligações: para onde a pessoa vai de verdade ao abrir #h (mesma regra do route). Usado no route, nos cartões do Início e no clique de qualquer link, para nunca levar a uma tela que volta para o Início sem explicar. */
+function rtDest(h,semTrava){const lk=!semTrava&&user&&user.c&&!user.ger&&!user.cons&&invLock(user.c);
+  if((SOON[h]||emBreve(h))&&user&&user.c&&!user.cons)h='inicio';
+  if(!user)h='entrar';
+  else if(h==='entrar'||h==='consultor')h=user.cons?'painel':'inicio';
+  else if(BSK.includes(h)&&!user.cons)h='inicio';
+  else if(!BSK.includes(h)&&!user.c)h='painel';
+  else if(!can(h)||(h==='acessos'&&(user.ger||user.cons||!socVer(h)))||(h==='cpf'&&(user.ger||!libOk('cpf')||(user.cons&&!st(user.c).cpfShare)))||(h==='acessos'&&!libOk(h)))h='inicio';
+  if(user&&user.c&&!user.ger&&!user.cons&&lk&&h!=='estoque')h='estoque';
+  if(user&&user.ger&&(h==='inicio'||h==='gerente'))h=user.ger.cg==='caixa'&&can('caixa')?'caixa':user.ger.cg==='desperdicio'&&can('desp')?'desp':'ghoje';if(user&&user.ger){if(user.ger.cg==='desperdicio'&&can('desp')&&h!=='desp')h='desp';if(h==='fichas')h='gfic';if(h==='gcomp')h='compras';if((h==='gfic'&&!gPm(user.ger).includes('fichas'))||(h==='compras'&&!gPm(user.ger).includes('compras')))h='ghoje'}if(user&&!user.ger&&GK.includes(h))h=user.c?'inicio':'painel';
+  return h}
+/* abre de verdade? (sem a trava do inventário, que já explica sozinha) */
+const rtAbre=h=>{if(!user)return false;const d=rtDest(h,1);return d===h||(h==='fichas'&&d==='gfic')||(h==='gcomp'&&d==='compras')||((h==='inicio'||h==='gerente')&&!!user.ger)};
+const rtMsg=h=>{const x=SOON[h]||EMBREVE[h];return x?`${x[0]}, em breve: ${x[1]}`:'Essa parte ainda não está liberada para o seu acesso. Se precisar, fale com o dono.'};
+/* 18/12: link para uma tela que a pessoa não pode abrir não leva mais de volta ao Início sem explicar: fica onde está e mostra o porquê */
+document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href^="#"]');if(!a||!user||a.closest('#nav'))return;const t=a.getAttribute('href').slice(1);if(!t||t.includes('/')||t.includes('?')||!TABS.some(x=>x[0]===t)&&!GK.includes(t)&&t!=='gerente'&&t!=='acessos'&&t!=='semana')return;if(rtAbre(t))return;e.preventDefault();e.stopPropagation();miniOk(rtMsg(t))},true);
 function route(){
   if(location.hash==='#assistente'&&user&&!user.cons){history.replaceState(null,'','#inicio')}
   if(location.hash==='#demo'){setTimeout(()=>{if(location.hash==='#demo')demoStart()},0);return}
@@ -4177,14 +4192,10 @@ function route(){
   if(location.hash.startsWith('#palestra/')){palestraView(location.hash.slice(10).split('?')[0].replace(/[^a-z0-9]/g,''));return}else pkClose();
   if(location.hash==='#cadastro'){document.documentElement.dataset.theme='dark';document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-cadastro'));$('#app').classList.add('out');document.querySelectorAll('.titob').forEach(x=>x.remove());cadastroView();scrollTo(0,0);return}
   let h=location.hash.slice(1)||'entrar';const ok=['entrar','consultor','acessos','gerente',...GK,...BSK,...TABS.map(t=>t[0])];if(!ok.includes(h))h='entrar';
-  if((SOON[h]||emBreve(h))&&user&&user.c&&!user.cons)h='inicio';
-  if(!user)h='entrar';
-  else if(h==='entrar'||h==='consultor')h=user.cons?'painel':'inicio';
-  else if(BSK.includes(h)&&!user.cons)h='inicio';
-  else if(!BSK.includes(h)&&!user.c)h='painel';
-  else if(!can(h)||(h==='acessos'&&(user.ger||user.cons||!socVer(h)))||(h==='cpf'&&(user.ger||!libOk('cpf')||(user.cons&&!st(user.c).cpfShare)))||(h==='acessos'&&!libOk(h)))h='inicio';
-  if(user&&user.c&&!user.cons)envSyncAll(user.c);if(user&&user.c&&!user.ger&&!user.cons){donoDia(user.c);const lk=invLock(user.c);document.documentElement.classList.toggle('invlock',!!lk);if(lk&&h!=='estoque')h='estoque'}else document.documentElement.classList.remove('invlock');
-  if(user&&user.ger&&(h==='inicio'||h==='gerente'))h=user.ger.cg==='caixa'&&can('caixa')?'caixa':user.ger.cg==='desperdicio'&&can('desp')?'desp':'ghoje';if(user&&user.ger){if(user.ger.cg==='desperdicio'&&can('desp')&&h!=='desp')h='desp';if(h==='fichas')h='gfic';if(h==='gcomp')h='compras';if((h==='gfic'&&!gPm(user.ger).includes('fichas'))||(h==='compras'&&!gPm(user.ger).includes('compras')))h='ghoje'}if(user&&!user.ger&&GK.includes(h))h=user.c?'inicio':'painel';
+  if(user&&user.c&&!user.cons)envSyncAll(user.c);if(user&&user.c&&!user.ger&&!user.cons){donoDia(user.c);document.documentElement.classList.toggle('invlock',!!invLock(user.c))}else document.documentElement.classList.remove('invlock');
+  h=rtDest(h);
+  /* 18/12: preço do insumo no estoque muda o custo das fichas em todas as telas (Início, iFood, Desperdício), não só quando a pessoa abre Fichas técnicas */
+  if(user&&user.c&&!VA&&!demoOn()){try{eInsSync(user.c)}catch(e){}}
   clearT();if($('#fDrw'))fecharFicha();if($('#bDrw')&&!$('#bDrw').hidden)bClose();
   if(h==='entrar')document.documentElement.dataset.theme='dark';else delete document.documentElement.dataset.theme;
   if(location.hash.slice(1)!==h)history.replaceState(null,'','#'+h);
@@ -4800,10 +4811,12 @@ document.addEventListener('click',async e=>{if(!$('#ivV')||!ivI)return;const t=e
 function eCntItens(E,k){const M=E.mov.filter(m=>m.t==='cnt'&&m.at===k.at);if(!M.length)return null;const pc={};E.mov.forEach(m=>{if(m.t==='cnt'&&m.at<k.at&&(!pc[m.id]||m.at>pc[m.id]))pc[m.id]=m.at});
   return M.map(m=>{const x=E.it.find(y=>y.id===m.id),p=m.p!=null?+m.p:x?eP(x):0;let esp=m.esp!=null?+m.esp:+m.de||0;if(m.zr==null){const z=E.mov.filter(r=>r.t==='zr'&&r.id===m.id&&r.at<k.at&&r.at>(pc[m.id]||0)).reduce((a,r)=>a+(+r.de>0?+r.de:0),0);if(z>0)esp+=z}const q=+m.q||0;return {m,x,q,esp,p,dq:q-esp,dv:(q-esp)*p}})}
 function eCntDv(E,k){const R=eCntItens(E,k);return R?R.reduce((a,r)=>a+r.dv,0):(+k.dv||0)}
+/* 18/12: toda contagem guarda quem contou de verdade (antes a do dono ficava sem nome e a do gerente era trocada pelo responsável do grupo) */
+const quemSou=()=>!user?'':user.ger?(user.ger.nome||'Gerente'):user.cons?(user.nm||'Consultor'):(user.socio&&user.socio.nome)||(user.c&&user.c.dono)||'Dono';
 function esCntApply(c,E,cnt,g,ex){ex=ex||{};const ids=Object.keys(cnt).filter(id=>E.it.some(y=>y.id===id)),at=ex.at||Date.now();let dv=0,SS=null;try{SS=eSysAll(c,E)}catch(er){}
   /* 17/12: se o estoque foi zerado depois da última contagem, o esperado volta a ser o saldo de antes do zerar (o "Zerar" não é contagem) */
   const lcA={},zA={};E.mov.forEach(m=>{if(m.t==='cnt'&&m.at<at&&(!lcA[m.id]||m.at>lcA[m.id]))lcA[m.id]=m.at});E.mov.forEach(m=>{if(m.t==='zr'&&m.at<at&&m.at>(lcA[m.id]||0)&&+m.de>0)zA[m.id]=(zA[m.id]||0)+(+m.de)});
-  ids.forEach(id=>{const x=E.it.find(y=>y.id===id),esp=Math.max(0,(SS&&SS.M[id]?SS.M[id].q:x.q)+(zA[id]||0)),pp=eP(x),q=+cnt[id];dv+=(q-esp)*pp;const m={id,t:'cnt',q,at,de:+(+x.q).toFixed(4),esp:+(+esp).toFixed(4),p:+pp.toFixed(4)};if(zA[id])m.zr=+zA[id].toFixed(4);{const B=EMBB['es:'+id];if(!ex.quem&&B&&embTot(x,B)===+q){const t=embTxt(x,B);if(t)m.emb=t}}if(ex.quem)m.quem=ex.quem;if(ex.ss&&ex.ss[id])m.ss=ex.ss[id];E.mov.push(m);x.q=q;SYSO.set(x,0)});c._sys=null;
+  ids.forEach(id=>{const x=E.it.find(y=>y.id===id),esp=Math.max(0,(SS&&SS.M[id]?SS.M[id].q:x.q)+(zA[id]||0)),pp=eP(x),q=+cnt[id];dv+=(q-esp)*pp;const m={id,t:'cnt',q,at,de:+(+x.q).toFixed(4),esp:+(+esp).toFixed(4),p:+pp.toFixed(4)};if(zA[id])m.zr=+zA[id].toFixed(4);{const B=EMBB['es:'+id];if(!ex.lnk&&B&&embTot(x,B)===+q){const t=embTxt(x,B);if(t)m.emb=t}}if(ex.quem)m.quem=ex.quem;if(ex.ss&&ex.ss[id])m.ss=ex.ss[id];E.mov.push(m);x.q=q;SYSO.set(x,0)});c._sys=null;
   const r={at,n:ids.length,dv,v:+E.it.reduce((a,x)=>a+eV(x),0).toFixed(2),vc:+E.it.filter(eCmvOn).reduce((a,x)=>a+eV(x),0).toFixed(2),g:g||''};if(ex.quem)r.r=ex.quem;E.cont.push(r);if(g==='inv'){eInv(E).last=Math.max(eInv(E).last||0,at);try{autoCot(c,E)}catch(er){console.error(er)}}return {n:ids.length,dv}}
 /* 18/12: o que a equipe e os fornecedores mandam pelos links (recebimento, inventário, cadastro) entra na hora, no aparelho do dono OU do gerente que estiver aberto.
    Antes só entrava quando o dono abria o portal (chegou a levar 2 h). Quem pega a linha primeiro marca aplicado_em na mesma gravação, então nunca entra duas vezes. */
@@ -4811,7 +4824,7 @@ async function envClaim(tb,cn,cols){try{const {data,error}=await SB.from(tb).upd
 function envSyncAll(c){if(!c||!user||user.cons||VA)return;invEnvSync(c);recEnvSync(c);fcadSync(c)}
 async function invEnvSync(c){if(!c||!user||user.cons||Date.now()-invSyncAt<20000)return;invSyncAt=Date.now();let A=[];
   try{if(REAL){A=await envClaim('inv_envios',c.cnpj,'id,nome,q,n,at');if(!A)return}else A=LS.get('c79-invenv-'+c.cnpj,[])}catch(e){return}
-  if(!A.length)return;const E=estS(c);let msg=[];for(const r of A){const x=esCntApply(c,E,r.q||{},'inv',{quem:r.nome||'Funcionário',at:new Date(r.at).getTime()});msg.push(`${r.nome||'Funcionário'} mandou o inventário: ${x.n} itens. ${Math.abs(x.dv)<1?'Bateu com o sistema.':x.dv<0?`Faltou ${brl2(-x.dv)} em mercadoria.`:`Sobrou ${brl2(x.dv)} em mercadoria.`}`)}
+  if(!A.length)return;const E=estS(c);let msg=[];for(const r of A){const x=esCntApply(c,E,r.q||{},'inv',{lnk:1,quem:r.nome||'Funcionário',at:new Date(r.at).getTime()});msg.push(`${r.nome||'Funcionário'} mandou o inventário: ${x.n} itens. ${Math.abs(x.dv)<1?'Bateu com o sistema.':x.dv<0?`Faltou ${brl2(-x.dv)} em mercadoria.`:`Sobrou ${brl2(x.dv)} em mercadoria.`}`)}
   save(c);if(!REAL)LS.set('c79-invenv-'+c.cnpj,[]);
   document.documentElement.classList.remove('invlock');route();setTimeout(()=>fogos(msg.join(' ')),300)}
 
@@ -5956,8 +5969,14 @@ function pvMake(c,f,L,wa,o,rid,ex){ex=ex||{};const s=st(c);L=L.filter(z=>z.pk>0)
 function pedDIn(c,pd){const E=estS(c),at=Date.now();let n=0,dif=0;
   pd.L.forEach((o,i)=>{const x=E.it.find(z=>z.id===o.id),qi=document.querySelector(`[data-cpq="${i}"]`);if(!x||!qi)return;const q=pNum(qi.value),pr=pNum(document.querySelector(`[data-cpp="${i}"]`).value);if(!(q>0))return;
     if(pr>0){ePriceUp(E,x,pr,pd.f);const base=Math.max(0,x.q);x.pm=base>0&&eP(x)?(base*eP(x)+q*pr)/(base+q):pr;x.pr=+pr.toFixed(4);if(o.p>0&&Math.abs(pr/o.p-1)>=.01)dif++}
-    x.q=+(Math.max(0,x.q)+q).toFixed(4);if(!x.f)x.f=pd.f;const m={id:x.id,t:'in',q:+q.toFixed(4),at,p:pr>0?+pr.toFixed(4):eP(x),f:pd.f,o:pd.rid?'Compra recorrente':'Pedido direto'},vv=document.querySelector(`[data-cpv="${i}"]`)?.value;if(vv)m.val=vv;E.mov.push(m);n++});
-  if(!n){miniOk('Coloque a quantidade de pelo menos um item.');return 0}pd.chg={at,n,dif};return n}
+    x.q=+(Math.max(0,x.q)+q).toFixed(4);if(!x.f)x.f=pd.f;const m={id:x.id,t:'in',q:+q.toFixed(4),at,p:pr>0?+pr.toFixed(4):eP(x),f:pd.f,o:pd.rid?'Compra recorrente':'Pedido direto',quem:quemSou()},vv=document.querySelector(`[data-cpv="${i}"]`)?.value;if(vv)m.val=vv;E.mov.push(m);n++});
+  if(!n){miniOk('Coloque a quantidade de pelo menos um item.');return 0}pd.chg={at,n,dif,por:quemSou()};
+  /* 18/12: item do pedido que ficou em branco ou 0 não some mais. Antes o pedido fechava inteiro (caso real: Ambev de 15/12, 6 de 15 itens ficaram de fora e viraram "sobra" na contagem).
+     Agora o que não chegou continua em "Pedidos para receber", num pedido com o resto, do mesmo fornecedor. */
+  try{const F=pd.L.filter((o,i)=>{const qi=document.querySelector(`[data-cpq="${i}"]`);return qi&&E.it.some(z=>z.id===o.id)&&!(pNum(qi.value)>0)});
+    if(F.length){const s=st(c),r={...pd,id:'r'+Date.now().toString(36),L:F.map(o=>({...o})),t:+F.reduce((a,o)=>a+(+o.q||0)*(+o.p||0),0).toFixed(2),resto:pd.id};delete r.chg;delete r.rec;delete r.fz;s.pedD.push(r);pd.falta=F.length;
+      setTimeout(()=>miniOk(`${F.length} ite${F.length>1?'ns não chegaram':'m não chegou'}. Ficou esperando em Pedidos para receber.`),2700)}}catch(e){console.error(e)}
+  return n}
 function pvConfH(c,pd){const E=estS(c);return `<div class="cpin">${pd.L.map((o,i)=>{const y=E.it.find(z=>z.id===o.id);if(!y)return '';return `<div><span class="nm"><b>${esc(y.n)}</b><small>Pedido: ${eQ(o.q,y.u)} ${esc(uP(o.q,y.u))}${pkEq(y,o.q)}</small></span><label><i>Chegou (${esc(uN(y.u))})</i><input data-cpq="${i}" inputmode="decimal" value="${nf(o.q)}"></label><label><i>Preço por ${esc(uN(y.u))}</i><input data-cpp="${i}" data-ok="${o.p}" inputmode="decimal" value="${o.p?String(+o.p.toFixed(2)).replace('.',','):''}" placeholder="0,00"></label><label class="cpvl"><i>Validade</i><input data-cpv="${i}" type="date"></label><em class="cpdv" data-cpdv="${i}" hidden></em></div>`}).join('')}</div>
   <div class="esreca"><button type="button" class="btn" data-pvok="${pd.id}">Dar entrada no estoque</button><button type="button" class="btn ghost" data-pvchg="">Voltar</button></div>`}
 /* 17/12, unidade de compra: preço mais de 30% longe do combinado pede "Confere a unidade?" antes de dar entrada */
@@ -6133,7 +6152,7 @@ function pvOkL(c){const lim=Date.now()-15*864e5,L=[];cotS(c).forEach(Q=>Object.v
 function pvOkH(c){const L=pvOkL(c);if(!L.length)return `<div class="panel"><p class="gempty">Nada recebido nos últimos 15 dias. Quando um pedido chegar e entrar no estoque, ele aparece aqui.</p></div>`;
   const E=estS(c);return (user&&!user.ger?'':`<p class="note pvlead">O que chegou e já entrou no estoque nos últimos 15 dias. Toque numa entrada para ver o que veio.</p>`)+L.map(({pd,o},i)=>{const g=pd.chg,M=(E.mov||[]).filter(m=>m.t==='in'&&m.at===g.at),rid=(M.find(m=>m.rid)||{}).rid,arq=rid?recArq(c,rid):'',via=g.via?(/^link/.test(g.via)?'pelo ':'pela ')+esc(g.via):'',tot=M.reduce((t,m)=>t+(+m.q||0)*(+m.p||0),0);
     const dono=user&&!user.ger;const rows=M.map(m=>{const x=E.it.find(z=>z.id===m.id)||{},od=(pd.L||[]).find(z=>z.id===m.id),dp=od&&od.p>0&&m.p>0&&Math.abs(m.p/od.p-1)>=.01,mi=E.mov.indexOf(m);return `<div class="${dp?'pvdif '+(m.p>od.p?'up':'dn'):''}"><span><b>${esc(x.n||'Item apagado')}</b>${dono&&x.id&&pvCor!==mi?`<button type="button" class="pvcorb" data-pvcor="${mi}" data-at="${g.at}">Corrigir</button>`:''}${od&&od.q&&Math.abs(od.q-m.q)>1e-6?`<small>Pedido: ${eQ(od.q,x.u)} ${esc(uP(od.q,x.u))}${pkEq(x,od.q)}</small>`:''}${dp?`<small>Combinado ${brl2(od.p)} · veio ${brl2(m.p)} (${m.p>od.p?'+':''}${pct((m.p/od.p-1)*100)})</small>`:''}</span><span>${eQ(m.q,x.u)} ${esc(uP(m.q,x.u))}</span><span>${m.p>0?brl2(m.p)+'<small>cada</small>':'—'}</span><span>${m.p>0?brl2(m.q*m.p):''}</span></div>${pvCor===mi&&x.id?pvCorH(m,x):''}`}).join('');
-    return `<details class="panel gan pvc pvokd" data-pvok="${g.at}" style="--d:${Math.min(i,5)}"${pvOkO===g.at?' open':''}><summary class="pvh"><span><span class="pvkind">${o}</span><b>${esc(pd.f||'Fornecedor')}</b><small>Entrou no estoque ${dtHM(g.at)}${via?' · '+via:''} · ${g.n||(pd.L||[]).length} ite${(g.n||(pd.L||[]).length)!==1?'ns':'m'}${tot?' · '+brl2(tot):''}</small>${pd.rcb?`<small>Quem recebeu: ${esc(pvP1(pd.rcb))}</small>`:''}</span><span class="pvokr">${(()=>{let nu=0,nd=0;M.forEach(m=>{const od=(pd.L||[]).find(z=>z.id===m.id);if(od&&od.p>0&&m.p>0&&Math.abs(m.p/od.p-1)>=.01){if(m.p>od.p)nu++;else nd++}});/* 17/12, pedido do Ademar: mais caro em vermelho, mais barato em verde */return nu||nd?(nu?`<span class="ctag pvat">${nu} mais caro${nu>1?'s':''}</span>`:'')+(nd?`<span class="ctag ok">${nd} mais barato${nd>1?'s':''}</span>`:''):g.dif?`<span class="ctag pvat">${g.dif} com preço diferente</span>`:'<span class="ctag ok">Preço combinado</span>'})()}<span class="pvokc" aria-hidden="true">›</span></span></summary>
+    return `<details class="panel gan pvc pvokd" data-pvok="${g.at}" style="--d:${Math.min(i,5)}"${pvOkO===g.at?' open':''}><summary class="pvh"><span><span class="pvkind">${o}</span><b>${esc(pd.f||'Fornecedor')}</b><small>Entrou no estoque ${dtHM(g.at)}${via?' · '+via:''} · ${g.n||(pd.L||[]).length} ite${(g.n||(pd.L||[]).length)!==1?'ns':'m'}${tot?' · '+brl2(tot):''}</small>${g.por||pd.rcb?`<small>Quem recebeu: ${esc(g.por||pvP1(pd.rcb))}</small>`:''}</span><span class="pvokr">${(()=>{let nu=0,nd=0;M.forEach(m=>{const od=(pd.L||[]).find(z=>z.id===m.id);if(od&&od.p>0&&m.p>0&&Math.abs(m.p/od.p-1)>=.01){if(m.p>od.p)nu++;else nd++}});/* 17/12, pedido do Ademar: mais caro em vermelho, mais barato em verde */return nu||nd?(nu?`<span class="ctag pvat">${nu} mais caro${nu>1?'s':''}</span>`:'')+(nd?`<span class="ctag ok">${nd} mais barato${nd>1?'s':''}</span>`:''):g.dif?`<span class="ctag pvat">${g.dif} com preço diferente</span>`:'<span class="ctag ok">Preço combinado</span>'})()}<span class="pvokc" aria-hidden="true">›</span></span></summary>
     <div class="pvokb">${rows?`<div class="pvokl"><div class="pvokhd"><span>Item</span><span>Chegou</span><span>Preço</span><span>Total</span></div>${rows}</div>`:'<p class="note">Não achei os itens desta entrada nas movimentações do estoque.</p>'}${arq?`<div class="cpnt"><button type="button" class="btn ghost sm" data-recver="${rid}">${arq==='foto'?'Ver a foto da nota':'Baixar a nota (XML)'}</button></div>`:''}</div></details>`}).join('')}
 /* 17/12, pedido do Ademar: o dono corrige uma entrada que sabe que está errada (quantidade e preço). Ajusta o estoque e o preço, com Desfazer. */
 let pvCor=null,pvOkO=null;
@@ -6696,6 +6715,8 @@ function nivel(c){const s=st(c),E=estS(c),T=Date.now(),D=864e5,k=iso(new Date())
   const Q=cotS(c),qr=Q.some(q=>q.at>T-30*D);R.push(['Cotação nos últimos 30 dias',qr?'Feita':'Nenhuma',qr?1:0,10,'cotacao']);
   const cp=cpfS(c),ci=cp.cur&&cp.cur.w===wk(now);R.push(['Check-in do Seu CPF',ci?'Feito nesta semana':'Pendente nesta semana',ci?1:0,10,'cpf']);
   const G=s.ger,pend=G?(G.dif||[]).filter(x=>!x.resp&&T-x.at>2*D).length+(G.ide||[]).filter(x=>x.st==='nova'&&T-x.at>2*D).length:0;if(G&&((G.dif||[]).length||(G.ide||[]).length||(G.dem||[]).length))R.push(['Responder o gerente',pend?`${pend} sem resposta há mais de 2 dias`:'Tudo respondido',pend?0:1,10,'gerente']);
+  /* 18/12: item que leva a uma tela fechada para este cliente (ex.: Financeiro em breve) não conta no nível nem aparece */
+  if(user&&user.c===c){for(let i=R.length-1;i>=0;i--)if(!rtAbre(R[i][4]))R.splice(i,1)}
   const tot=R.reduce((a,r)=>a+r[3],0),pts=R.reduce((a,r)=>a+r[2]*r[3],0),sc=Math.round(pts/tot*100);
   const L=sc>=90?['Dono de verdade','ok','Você está fazendo a sua parte. É assim que o restaurante vira empresa.']:sc>=70?['Dono em evolução','ok','Bom ritmo. Feche o que falta e o resultado aparece.']:sc>=40?['No caminho, mas devagar','warn','Está pela metade. O resultado da consultoria depende do que você faz aqui.']:['Precisa acordar','bad','Do jeito que está, o negócio não evolui. A consultoria mostra o caminho, mas quem anda é você.'];
   return {sc,R,L}}
@@ -6848,18 +6869,13 @@ function estCntHub(c,E){const G=eGrp(E),L=E.it,H=E.cont.slice().reverse().slice(
   ${abcSugH(E)}
   ${setEdH(c,E)}
   <div class="esgsh gan" style="--d:1"><h2>Grupos de contagem</h2><button type="button" class="btn esgnew" data-esgnew><span>+</span> Criar grupo de contagem</button></div>
-<<<<<<< HEAD
-  ${G.length?`<div class="esgg gan" style="--d:0">${ord.map(g=>{const d=gDue(g),I=g.it.map(id=>L.find(x=>x.id===id)).filter(Boolean);return `<div class="esgc${d.due?' due':''} gsit-${gSit(g,E).k}"><div class="gh"><b>${esc(g.n)}</b><span class="gs">${esc(gSit(g,E).t)}</span></div>
-    <p class="gm">${esc((GFR.find(f=>f[0]===g.fr)||GFR[4])[1])}${g.fr==='sem'?': '+(g.dias||[1]).map(i=>WDN[i]).join(', '):''}${g.resp?' · '+esc(g.resp):''}</p>${gSS(g)?(()=>{const R=gSpCur(E,g);return `<div class="gss" aria-label="Setores">${gSetL(E,g).map(s=>`<span class="${R[s.id]?'ok':''}">${R[s.id]?'✓ ':''}${esc(s.n)}</span>`).join('')}</div>`})():''}${g.pend?gPendH(g,L):''}
-=======
   ${G.length?`<div class="esgg gan" style="--d:0">${ord.map(g=>{const d=gDue(g),I=g.it.map(id=>L.find(x=>x.id===id)).filter(Boolean);return `<div class="esgc${d.due?' due':''} gsit-${gSit(g,E).k}"><div class="gh"><b>${esc(g.n)}</b><span class="gs">${esc(gSit(g,E).t)}</span></div>${g.resp&&gRespZ(c,g)&&!gNaEq(c,gRespZ(c,g))?`<p class="note" style="color:#8a5a1c;margin:4px 0">${esc(g.resp.split(" ")[0])} conta este grupo e tem acesso, mas não está na lista da equipe (Pessoas).</p>`:""}
-    <p class="gm">${esc((GFR.find(f=>f[0]===g.fr)||GFR[4])[1])}${g.fr==='sem'?': '+(g.dias||[1]).map(i=>WDN[i]).join(', '):''}${g.resp?' · '+esc(g.resp):''}</p>${g.pend?gPendH(g,L):''}
->>>>>>> origin/claude/project-thread-yzqse6
+    <p class="gm">${esc((GFR.find(f=>f[0]===g.fr)||GFR[4])[1])}${g.fr==='sem'?': '+(g.dias||[1]).map(i=>WDN[i]).join(', '):''}${g.resp?' · '+esc(g.resp):''}</p>${gSS(g)?(()=>{const R=gSpCur(E,g);return `<div class="gss" aria-label="Setores">${gSetL(E,g).map(s=>`<span class="${R[s.id]?'ok':''}">${R[s.id]?'✓ ':''}${esc(s.n)}</span>`).join('')}</div>`})():''}${g.pend?gPendH(g,L):''}
     <ul>${I.slice(0,5).map(x=>`<li>${esc(x.n)}</li>`).join('')}${I.length>5?`<li class="more">e mais ${I.length-5}</li>`:''}${I.length?'':'<li class="more">Nenhum item escolhido</li>'}</ul>
     <div class="ga">${user.ger?`<button type="button" class="btn sm" data-escntg="${g.id}" ${I.length?'':'disabled'}>${gSS(g)?'Contar por setor':`Contar agora (${I.length})`}</button>`:gSit(g,E).k==='ok'?'':gLembH(c,g)}${!user.ger&&gSS(g)&&I.length?`<button type="button" class="btn sm" data-spopen="${g.id}">Ver setores</button>`:''}<button type="button" class="btn ghost sm" data-esged="${g.id}">Editar</button>${user.ger||!I.length?'':`<button type="button" class="gmore" data-escntp="${g.id}">Ver como o funcionário vê</button>`}${user.ger?'':`<button type="button" class="gmore esdel" data-esgdelc="${g.id}">Excluir</button>`}</div></div>`}).join('')}</div>`
   :`<div class="panel gan esgst" style="--d:0"><h2>Comece pelos grupos</h2><p class="note">Um grupo é um conjunto de itens que alguém conta junto, no mesmo lugar e no mesmo dia. Ex.: "Bebidas da geladeira do salão, todo dia" ou "Descartáveis, 2 vezes por semana".</p><div class="bsbt"><button type="button" class="btn" data-esgauto>Criar um grupo por categoria</button><button type="button" class="btn ghost" data-esgnew>Montar do meu jeito</button></div></div>`}
   <h2 class="essh gan" style="--d:2">Histórico de contagens</h2>
-  <div class="panel gan" style="--d:2">${H.length?`<div class="esch">${H.map(k=>{const g=G.find(x=>x.id===k.g);return `<div class="eschb" role="button" tabindex="0" data-escho="${k.at}" aria-label="Abrir a contagem item por item"><span class="nm"><b>${esc(g?g.n:k.g==='inv'?'Inventário':k.g==null?'Contagem':'Contagem completa')}</b><small>${dBR(iso(new Date(k.at)))} · ${relT(k.at)}${k.r?' · '+esc(k.r):''}</small><em class="eschgo">Ver item por item ›</em></span><span><i>Itens</i><b>${k.n}</b></span>${user.ger&&k.ss?'<span></span>':(()=>{const dv=eCntDv(E,k);return `<span><i>Diferença</i><b class="${Math.abs(dv)<1?'':dv<0?'neg':'pos'}">${Math.abs(dv)<1?'Bateu':(dv<0?'−':'+')+brl2(Math.abs(dv))}</b></span>`})()}${k.v!=null&&!(user.ger&&k.ss)?`<span><i>Estoque</i><b>${brl(k.v)}</b></span>`:'<span></span>'}</div>`}).join('')}</div>`:'<p class="gempty">Nenhuma contagem ainda. A primeira aparece aqui assim que você salvar.</p>'}</div>`}
+  <div class="panel gan" style="--d:2">${H.length?`<div class="esch">${H.map(k=>{const g=G.find(x=>x.id===k.g);return `<div class="eschb" role="button" tabindex="0" data-escho="${k.at}" aria-label="Abrir a contagem item por item"><span class="nm"><b>${esc(g?g.n:k.g==='inv'?'Inventário':k.g==null?'Contagem':'Contagem completa')}</b><small>${dBR(iso(new Date(k.at)))} às ${new Date(k.at).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})} · ${relT(k.at)}${k.r?' · '+esc(k.r):''}</small><em class="eschgo">Ver item por item ›</em></span><span><i>Itens</i><b>${k.n}</b></span>${user.ger&&k.ss?'<span></span>':(()=>{const dv=eCntDv(E,k);return `<span><i>Diferença</i><b class="${Math.abs(dv)<1?'':dv<0?'neg':'pos'}">${Math.abs(dv)<1?'Bateu':(dv<0?'−':'+')+brl2(Math.abs(dv))}</b></span>`})()}${k.v!=null&&!(user.ger&&k.ss)?`<span><i>Estoque</i><b>${brl(k.v)}</b></span>`:'<span></span>'}</div>`}).join('')}</div>`:'<p class="gempty">Nenhuma contagem ainda. A primeira aparece aqui assim que você salvar.</p>'}</div>`}
 function estGrpEd(c,E){const g=esGEd,L=E.it,cats=eCats(E).filter(k=>L.some(x=>x.cat===k)),sel=new Set(g.it);
   /* 17/12, pedido do Ademar: mostrar em que outro grupo o item já está, e filtrar os que não estão em nenhum */
   const GI={},frT=k=>(GFR.find(f=>f[0]===k)||[,''])[1];eGrp(E).forEach(o=>{if(o.id&&o.id===g.id)return;(o.it||[]).forEach(id=>(GI[id]=GI[id]||[]).push(o))});const nFree=L.filter(x=>!GI[x.id]).length;
@@ -7012,7 +7028,7 @@ document.addEventListener('click',e=>{if(!user||!user.c||(user.ger&&!can('estoqu
   const stp=t.closest('[data-esstep]');if(stp&&esCnt){const x=E.it.find(y=>y.id===stp.dataset.id);if(!x)return;const st=/^(kg|litro|L)$/.test(x.u)?.5:1,nv=Math.max(0,+(((esCnt[x.id]??0)+st*(+stp.dataset.esstep)).toFixed(3)));esCnt[x.id]=nv;const y0=window.scrollY;estoque();window.scrollTo(0,y0);return}
   const sm=t.closest('[data-escsame]');if(sm){const x=E.it.find(y=>y.id===sm.dataset.escsame);esCnt[x.id]=x.q;estoque();return}
   if(t.closest('[data-escsv]')&&esPrev&&esPrev===esCntG)return;
-  if(t.closest('[data-escsv]')){setTimeout(()=>{for(const k in EMBB)if(k.startsWith('es:'))delete EMBB[k];EMBO.clear()},0);const {n:nIds,dv}=esCntApply(c,E,esCnt,esCntG||'',user.ger?{quem:user.ger.nome||'Gerente'}:{}),ids={length:nIds};{if(esCntG==='inv'){esInvI=0;try{eAbc(E,true)}catch(er){console.error(er)}}const gg=eGrp(E).find(x=>x.id===esCntG);if(gg){gg.last=Date.now();if(gg.resp)E.cont[E.cont.length-1].r=gg.resp}}esCnt=null;esV='cnt';save(c);estoque();fogos(`Contagem salva: ${ids.length} itens. ${Math.abs(dv)<1?'Bateu com o sistema.':dv<0?`Faltou ${brl2(-dv)} em mercadoria.`:`Sobrou ${brl2(dv)} em mercadoria.`}`)}});
+  if(t.closest('[data-escsv]')){setTimeout(()=>{for(const k in EMBB)if(k.startsWith('es:'))delete EMBB[k];EMBO.clear()},0);const {n:nIds,dv}=esCntApply(c,E,esCnt,esCntG||'',{quem:quemSou()}),ids={length:nIds};{if(esCntG==='inv'){esInvI=0;try{eAbc(E,true)}catch(er){console.error(er)}}const gg=eGrp(E).find(x=>x.id===esCntG);if(gg){gg.last=Date.now()}}esCnt=null;esV='cnt';save(c);estoque();fogos(`Contagem salva: ${ids.length} itens. ${Math.abs(dv)<1?'Bateu com o sistema.':dv<0?`Faltou ${brl2(-dv)} em mercadoria.`:`Sobrou ${brl2(dv)} em mercadoria.`}`)}});
 document.addEventListener('change',e=>{if(location.hash!=='#estoque'||!user||!user.c)return;const t=e.target,c=user.c,E=estS(c);
   if(esGEd){if(t.id==='esGc'){esGCat=t.value;estoque();return}if(t.id==='esGf'){esGEd.fr=t.value;esGEd.n=$('#esGn').value;esGEd.resp=$('#esGr').value;if($('#esGh'))esGEd.hr=$('#esGh').value;estoque();return}if(t.id==='esGn'){esGEd.n=t.value;return}if(t.id==='esGh'){esGEd.hr=t.value;return}if(t.id==='esGr'){esGEd.resp=t.value;return}if(t.dataset.esgi){const S=new Set(esGEd.it);t.checked?S.add(t.dataset.esgi):S.delete(t.dataset.esgi);esGEd.it=[...S];t.closest('label').classList.toggle('on',t.checked);const nn=document.querySelector('#esB .eschh .note');if(nn)nn.textContent=`${S.size} escolhido${S.size!==1?'s':''}`;return}}
   if(t.value==='__nova'&&(t.id==='esSc'||t.id==='esNc'||t.dataset.esf2==='cat')){esNewCat=t.id==='esSc'?'filt':t.id==='esNc'?'add':'edit';if(t.id==='esSc'){t.value=esCat}else if(t.dataset.esf2==='cat'){estoque()}else{t.value=eCats(E)[0]}const nn=$('#esB .esnc');if(!nn){const sv=['esNn','esNq','esNm','esNp'].map(id=>$('#'+id)?.value);estoque();['esNn','esNq','esNm','esNp'].forEach((id,i)=>{if($('#'+id)&&sv[i]!=null)$('#'+id).value=sv[i]})}$('#esCn')?.focus();return}if(t.id==='esSc'){esCat=t.value;esOpen=null;estoque();return}if(t.id==='esSf'){esFo=t.value;esOpen=null;estoque();return}if(t.id==='esSa'){esF=t.value;esOpen=null;estoque();return}
@@ -7637,8 +7653,8 @@ document.addEventListener('click',e=>{if(!user||!user.c||(user.ger&&!can('cotaca
     if(pd.f){E.forn=E.forn||[];if(!eFornAll(c,E).includes(pd.f))E.forn.push(pd.f)}
     pd.L.forEach((o,i)=>{const x=o.id&&E.it.find(z=>z.id===o.id),qi=document.querySelector(`[data-cpq="${i}"]`);if(!x||!qi)return;const q=pNum(qi.value),pr=pNum(document.querySelector(`[data-cpp="${i}"]`).value);if(!(q>0))return;
       if(pr>0){ePriceUp(E,x,pr,pd.f||x.f);const base=Math.max(0,x.q);x.pm=base>0&&eP(x)?(base*eP(x)+q*pr)/(base+q):pr;x.pr=+pr.toFixed(4);if(pedDif(pd,x.id,pr))dif++}
-      x.q=+(Math.max(0,x.q)+q).toFixed(4);if(pd.f&&!x.f)x.f=pd.f;{const mm={id:x.id,t:'in',q:+q.toFixed(4),at,p:pr>0?+pr.toFixed(4):eP(x),f:pd.f||'',o:(Q.direto?'Pedido direto':'Cotação: '+Q.t)},vv=document.querySelector(`[data-cpv="${i}"]`)?.value;if(vv)mm.val=vv;E.mov.push(mm)}n++});
-    if(!n){miniOk('Coloque a quantidade de pelo menos um item.');return}pd.chg={at,n,dif};coChg=null;save(c);kp();miniOk(`Entrada feita em ${n} ite${n!==1?'ns':'m'} do estoque.`);return}
+      x.q=+(Math.max(0,x.q)+q).toFixed(4);if(pd.f&&!x.f)x.f=pd.f;{const mm={id:x.id,t:'in',q:+q.toFixed(4),at,p:pr>0?+pr.toFixed(4):eP(x),f:pd.f||'',o:(Q.direto?'Pedido direto':'Cotação: '+Q.t),quem:quemSou()},vv=document.querySelector(`[data-cpv="${i}"]`)?.value;if(vv)mm.val=vv;E.mov.push(mm)}n++});
+    if(!n){miniOk('Coloque a quantidade de pelo menos um item.');return}pd.chg={at,n,dif,por:quemSou()};coChg=null;save(c);kp();miniOk(`Entrada feita em ${n} ite${n!==1?'ns':'m'} do estoque.`);return}
   const pgb=t.closest('[data-copg]');if(pgb&&Q){Q.pg=Q.pg||{};Q.pg[pgb.dataset.copg]=pgb.dataset.v;save(c);const y0=window.scrollY;cotacao();window.scrollTo(0,y0);return}
   if(t.closest('[data-cocp]')){const v=$('#coLk').value;(navigator.clipboard?navigator.clipboard.writeText(v):Promise.reject()).then(()=>miniOk('Link copiado. Cole no WhatsApp do fornecedor.'),()=>{$('#coLk').select();miniOk('Link selecionado. Copie e mande.')});return}
   const ra=t.closest('[data-coreab]');if(ra){const k=ra.dataset.coreab,old=Q.lim,n=Date.now();let L=k==='2h'?n+2*36e5:k==='1d'?n+864e5:new Date(new Date().setHours(23,0,0,0)).getTime();if(L<n+36e5)L=n+2*36e5;Q.lim=L;save(c);coTab='rec';cotacao();undoToast(`Cotação reaberta até ${dtHM(L)}. Mande o link de novo para quem faltou.`,()=>{Q.lim=old;save(c);cotacao()});return}
@@ -8062,7 +8078,7 @@ document.addEventListener('change',e=>{const t=e.target;if(!user||!user.c||!t.ma
   if(t.matches('[data-catsel]')){fCat=t.value;fichas();return}
   if(t.matches('[data-fpcatsel]')){fPCat=t.value;try{uiSave()}catch(_){}fichas();return}
   if(t.matches('[data-setcatsel]')){const I=insS(c)[drwIns.toLowerCase()];if(I){I.cat=t.value;save(c);fichas()}else insDrw.cat=t.value;return}});
-let fPCat='',fCnF='',fSel=null,fSelV=[];let fIns='',fFil='todos',fTab='insumos',drwMode='ficha',drwIns='';
+let fPCat='',fCnF='',fSel=null,fSelV=[];let fIns='',fFil='todos',fTab='pratos',drwMode='ficha',drwIns='';
 const UF={kg:['kg',1],g:['kg',.001],L:['L',1],ml:['L',.001],un:['un',1],fatia:['fatia',1]},fam=u=>(UF[u]||['un'])[0],nf=v=>String(+(+v).toFixed(3)).replace('.',',');
 function insS(c){const s=st(c);if(!s.insumos){const I={};s.pratos.forEach(p=>p.ing.forEach(g=>{const k=g[0].toLowerCase();if(!I[k])I[k]={n:g[0],cq:1,cu:g[1]==='L'?'L':g[1]==='un'?'un':'kg',pr:g[3],rd:100}}));
   const X=(n,o)=>{const k=n.toLowerCase();if(I[k]||o.add)I[k]={n,...o}};X('Pescada amarela',{cq:1,cu:'kg',pr:37.2,rd:60});X('Camarão médio limpo',{cq:2,cu:'kg',pr:110.4,rd:60});
@@ -12458,7 +12474,7 @@ document.addEventListener('click',e=>{const t=e.target;
 addEventListener('keydown',e=>{if(e.key==='Escape'&&document.querySelector('.camo'))camClose()});
 addEventListener('hashchange',()=>{if(document.querySelector('.camo'))camClose()});
 /* aviso de versão nova: compara com /version.json (sem cache) */
-const C79_BUILD='20261218023958';
+const C79_BUILD='20261218030309';
 /* 17/12: no iPad (app na tela inicial) a página fica viva por dias e o focus não dispara. Ao abrir ou voltar para o portal, se tem versão nova e a pessoa não está digitando, atualiza sozinho. */
 const verBusy=()=>{const a=document.activeElement;return !!(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&a.value)||!!document.querySelector('dialog[open],.camo')};
 async function verUp(){try{if(navigator.serviceWorker){const R=await navigator.serviceWorker.getRegistrations();await Promise.all(R.map(x=>x.update().catch(()=>{})))}if(window.caches){const K=await caches.keys();await Promise.all(K.map(k=>caches.delete(k)))}}catch(er){}location.reload()}
