@@ -35,17 +35,19 @@ const G = `https://graph.facebook.com/${VER}`;
 const SITE = "portalcodigo79.com.br";
 const configurado = () => !!(TOKEN && PHONE && WABA);
 
+// 19/12 (pedido do Ademar): textos no tom caloroso e "do restaurante [nome]" no lugar de "da/na [nome]", que não serve para todo nome.
+// Nome com _v2 porque a Meta não deixa editar um modelo em análise nem reaproveitar o nome de um apagado.
 const MODELOS: { name: string; text: string; ex: string[] }[] = [
-  { name: "c79_teste", text: "Olá, {{1}}! Este é um teste do WhatsApp do Portal Código 79 para a {{2}}. A partir de agora você recebe por aqui os avisos combinados com a sua equipe.", ex: ["Maria", "Burgueria Sete Nove"] },
-  { name: "c79_recado", text: "Olá, {{1}}! Recado da {{2}}, enviado pelo Portal Código 79: {{3}}. Qualquer dúvida, fale direto com a sua equipe.", ex: ["Maria", "Burgueria Sete Nove", "a contagem do estoque de hoje fica para as 15h"] },
-  { name: "c79_contagem", text: "Olá, {{1}}! Hoje é dia de contar o estoque da {{2}}: {{3}}. Faça a contagem pelo portal em " + SITE + ".", ex: ["Maria", "Burgueria Sete Nove", "Curva A e Bebidas"] },
-  { name: "c79_zerados", text: "Olá, {{1}}! Na {{2}}, {{3}} itens do estoque estão zerados e {{4}} estão abaixo do mínimo. Veja o que comprar em " + SITE + ".", ex: ["Maria", "Burgueria Sete Nove", "5", "12"] },
+  { name: "c79_teste_v2", text: "Oi, {{1}}, tudo bem? Aqui é o WhatsApp do Portal Código 79, em nome do restaurante {{2}}. Este é só um teste: a partir de agora, os avisos da equipe vão chegar por aqui. Obrigado!", ex: ["Maria", "Burgueria Sete Nove"] },
+  { name: "c79_recado_v2", text: "Oi, {{1}}, tudo bem? Tem um recado do restaurante {{2}} para você: {{3}}. Qualquer dúvida, por favor, fale com a equipe. Obrigado!", ex: ["Maria", "Burgueria Sete Nove", "a contagem do estoque de hoje fica para as 15h"] },
+  { name: "c79_contagem_v2", text: "Oi, {{1}}, tudo bem? Hoje é dia de contar o estoque do restaurante {{2}}: {{3}}. É com a contagem em dia que a gente sabe o que comprar e o custo real dos pratos. Por favor, faça pelo portal em " + SITE + ". Muito obrigado!", ex: ["Maria", "Burgueria Sete Nove", "Curva A e Bebidas"] },
+  { name: "c79_zerados_v2", text: "Oi, {{1}}, tudo bem? No estoque do restaurante {{2}}, {{3}} itens estão zerados e {{4}} estão abaixo do mínimo. Por favor, confira no portal em " + SITE + " o que precisa comprar, para não faltar nada. Obrigado!", ex: ["Maria", "Burgueria Sete Nove", "5", "12"] },
   // Véspera do inventário do dia 1º (17/12, pedido do Ademar): vai no último dia do mês para quem recebe avisos de contagem
-  { name: "c79_inv_mes", text: "Oi, {{1}}, tudo bem? Amanhã é dia 1º e você precisa fazer o inventário da {{2}} para começar o mês. É com ele que o CMV e o resultado do mês fecham certinho. Por favor, reserve um tempinho amanhã e faça a contagem pelo portal em " + SITE + ". Muito obrigado!", ex: ["Davi", "Burgueria Sete Nove"] },
+  { name: "c79_inv_mes_v2", text: "Oi, {{1}}, tudo bem? Amanhã é dia 1º e é dia de fazer o inventário do restaurante {{2}} para começar o mês. É com ele que o CMV e o resultado do mês fecham certinho. Por favor, reserve um tempinho amanhã e faça a contagem pelo portal em " + SITE + ". Muito obrigado!", ex: ["Davi", "Burgueria Sete Nove"] },
   // Alerta de nota baixa do NPS da Sete9 Cozinhas (enviado pela função nps para quem cuida do salão ou da cozinha)
-  { name: "c79_nps_alerta", text: "Olá, {{1}}! Chegou uma avaliação baixa na {{2}}, canal {{3}}: nota {{4}}, motivo {{5}}. O cliente escreveu: {{6}}. Entre em contato com ele e registre o que foi feito na plataforma, na aba Clientes.", ex: ["Marcos", "Burgueria 79", "Delivery próprio", "3", "Temperatura", "chegou frio e demorou"] },
+  { name: "c79_nps_alerta_v2", text: "Oi, {{1}}, tudo bem? Chegou uma avaliação baixa no restaurante {{2}}, canal {{3}}: nota {{4}}, motivo {{5}}. O cliente escreveu: {{6}}. Por favor, entre em contato com ele e registre o que foi feito na plataforma, na aba Clientes. Obrigado!", ex: ["Marcos", "Burgueria 79", "Delivery próprio", "3", "Temperatura", "chegou frio e demorou"] },
 ];
-const TIPO_MODELO: Record<string, string> = { teste: "c79_teste", recado: "c79_recado", contagem: "c79_contagem", zerados: "c79_zerados", inv_mes: "c79_inv_mes", nps: "c79_nps_alerta" };
+const TIPO_MODELO: Record<string, string> = { teste: "c79_teste_v2", recado: "c79_recado_v2", contagem: "c79_contagem_v2", zerados: "c79_zerados_v2", inv_mes: "c79_inv_mes_v2", nps: "c79_nps_alerta_v2" };
 
 const limpa = (s: unknown, n = 400) => String(s ?? "").replace(/[\r\n\t]+/g, " ").replace(/ {4,}/g, "   ").trim().slice(0, n);
 
@@ -58,7 +60,7 @@ async function graph(path: string, init?: RequestInit) {
 async function modelos(criar: boolean) {
   const { ok, j } = await graph(`/${WABA}/message_templates?fields=name,status,language,category&limit=200`);
   if (!ok) return { erro: (j as { error?: { message?: string } })?.error?.message || "Não consegui ler os modelos.", lista: [] as unknown[] };
-  const lista = ((j as { data?: { name: string; status: string; language: string }[] }).data || []).filter((m) => m.name.startsWith("c79_"));
+  const lista = ((j as { data?: { name: string; status: string; language: string }[] }).data || []).filter((m) => MODELOS.some((x) => x.name === m.name));
   if (criar) {
     for (const m of MODELOS) {
       if (lista.some((x) => x.name === m.name)) continue;
