@@ -73,8 +73,15 @@ async function modelos(criar: boolean) {
 }
 
 type Sb = ReturnType<typeof createClient>;
+// Pacotes de mensagens (19/12): sem saldo, não envia (decisão do Ademar: parar na hora).
+const SEM_SALDO = "O saldo de mensagens do WhatsApp acabou. Compre um pacote em WhatsApp da equipe para voltar a enviar.";
+async function temSaldo(sb: Sb, cnpj: string, n = 1) {
+  const { data, error } = await sb.rpc("wa_pode", { p_cnpj: cnpj, p_n: n });
+  return !error && data === true;
+}
 async function enviar(sb: Sb, cnpj: string, ct: { id: string; telefone: string }, tipo: string, params: string[], chave?: string) {
   const name = TIPO_MODELO[tipo];
+  if (!(await temSaldo(sb, cnpj))) return { ok: false, semSaldo: true, erro: SEM_SALDO };
   const texto = params.join(" | ");
   if (chave) {
     const { error } = await sb.from("wa_envios").insert({ cnpj, contato_id: ct.id, tipo, chave, status: "enviando", texto });
@@ -126,8 +133,9 @@ async function lembretes(sb: Sb) {
   const { data: cts } = await sb.from("wa_contatos").select("id,cnpj,nome,telefone,tipos,hora").not("aceite_em", "is", null).is("recusa_em", null).lte("hora", h.hora).gte("hora", h.hora - 2);
   const porCnpj: Record<string, typeof cts> = {};
   (cts || []).forEach((c) => { (porCnpj[c.cnpj] ||= []).push(c); });
-  let env = 0, err = 0;
+  let env = 0, err = 0, semSaldo = 0;
   for (const cnpj of Object.keys(porCnpj)) {
+    if (!(await temSaldo(sb, cnpj))) { semSaldo++; continue; }
     const { data: est } = await sb.from("estado").select("dados").eq("cnpj", cnpj).maybeSingle();
     const E = (est?.dados as { est?: { it?: { q?: number; min?: number }[]; grp?: Grp[]; inv?: Inv } })?.est;
     if (!E) continue;
@@ -142,19 +150,19 @@ async function lembretes(sb: Sb) {
       const nome = String(c.nome).split(" ")[0];
       if (c.tipos.includes("contagem") && grupos.length) {
         const r = await enviar(sb, cnpj, c, "contagem", [nome, rest, lista(grupos.slice(0, 6))], `${c.id}:contagem:${h.ymd}`);
-        if (r.ok) env++; else if (!("pulado" in r)) err++;
+        if (r.ok) env++; else if ("semSaldo" in r) semSaldo++; else if (!("pulado" in r)) err++;
       }
       if (c.tipos.includes("contagem") && h.dia === h.fimMes && it.length) {
         const r = await enviar(sb, cnpj, c, "inv_mes", [nome, rest], `${c.id}:inv_mes:${h.ymd}`);
-        if (r.ok) env++; else if (!("pulado" in r)) err++;
+        if (r.ok) env++; else if ("semSaldo" in r) semSaldo++; else if (!("pulado" in r)) err++;
       }
       if (c.tipos.includes("zerados") && (zer || bx)) {
         const r = await enviar(sb, cnpj, c, "zerados", [nome, rest, String(zer), String(bx)], `${c.id}:zerados:${h.ymd}`);
-        if (r.ok) env++; else if (!("pulado" in r)) err++;
+        if (r.ok) env++; else if ("semSaldo" in r) semSaldo++; else if (!("pulado" in r)) err++;
       }
     }
   }
-  return { ok: true, enviados: env, erros: err };
+  return { ok: true, enviados: env, erros: err, sem_saldo: semSaldo };
 }
 
 Deno.serve(async (req) => {
@@ -231,13 +239,14 @@ Deno.serve(async (req) => {
     const desde = new Date(Date.now() - 864e5).toISOString();
     const { count } = await sb.from("wa_envios").select("id", { count: "exact", head: true }).eq("cnpj", cnpj).in("tipo", ["teste", "recado"]).gte("criado_em", desde);
     if ((count || 0) + ok.length > 60) return json({ erro: "Limite de 60 mensagens por dia atingido." }, 429);
+    if (!(await temSaldo(sb, String(cnpj), ok.length))) return json({ erro: ok.length > 1 ? `O saldo de mensagens não dá para ${ok.length} pessoas. Compre um pacote para continuar.` : SEM_SALDO, sem_saldo: true }, 402);
     const { data: cli } = await sb.from("clientes").select("nome").eq("cnpj", cnpj).maybeSingle();
     const rest = cli?.nome || "sua empresa";
     let env = 0; const erros: string[] = [];
     for (const c of ok) {
       const nome = String(c.nome).split(" ")[0];
       const r = await enviar(sb, String(cnpj), c, tipo, tipo === "recado" ? [nome, rest, texto] : [nome, rest]);
-      if (r.ok) env++; else erros.push(`${c.nome}: ${r.erro}`);
+      if (r.ok) env++; else { erros.push(`${c.nome}: ${r.erro}`); if ("semSaldo" in r) break; }
     }
     return json({ ok: true, enviados: env, erros, pulados: (cts || []).length - ok.length });
   }
