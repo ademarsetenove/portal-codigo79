@@ -95,7 +95,7 @@ async function alertar(sb: Sb, r: Resp) {
       headers: { Authorization: `Bearer ${WA.token}`, "Content-Type": "application/json" },
       body: JSON.stringify({
         messaging_product: "whatsapp", to: c.telefone, type: "template",
-        template: { name: "c79_nps_alerta", language: { code: "pt_BR" }, components: [{ type: "body", parameters: params.map((t) => ({ type: "text", text: limpa(t) || "-" })) }] },
+        template: { name: "c79_nps_alerta_v2", language: { code: "pt_BR" }, components: [{ type: "body", parameters: params.map((t) => ({ type: "text", text: limpa(t) || "-" })) }] },
       }),
     });
     const j = await res.json().catch(() => ({})) as { error?: { message?: string }; messages?: { id: string }[] };
