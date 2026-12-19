@@ -3605,21 +3605,24 @@ function nav(){
 /* WhatsApp da equipe */
 const WAT=[['contagem','Lembrete de contagem do estoque','No dia de cada contagem, no horário escolhido'],['zerados','Itens zerados e abaixo do mínimo','Um resumo por dia, no horário escolhido'],['recado','Recados do dono','Quando você mandar'],['gastos','Lançar gastos pelo WhatsApp','Manda a foto do comprovante e o gasto entra no DRE. Só para quem cuida das contas']];
 const WAF=['Gerente','Cozinha','Salão','Estoque','Compras','Dono','Outro'];
-let waD=null,waLoad=false,waNew=false;
+let waD=null,waLoad=false,waNew=false,waStC=null;
 const waTel=v=>{let d=String(v||'').replace(/\D/g,'');if(d.length===10||d.length===11)d='55'+d;return d};
 const waFmt=d=>{const m=/^55(\d{2})(\d{4,5})(\d{4})$/.exec(d||'');return m?`(${m[1]}) ${m[2]}-${m[3]}`:'+'+d};
 const WAH=[...Array(18)].map((_,i)=>i+5),waHs=(v,at)=>`<select ${at}>${WAH.map(h=>`<option value="${h}"${h===(v??8)?' selected':''}>${String(h).padStart(2,'0')}:00</option>`).join('')}</select>`;
 const waLink=t=>location.origin+location.pathname+'#wa/'+t;
 async function waFetch(c){const cn=c.cnpj.replace(/\D/g,'');
   if(!REAL){const s=st(c);s.wa=s.wa||[];waD={cfg:false,mod:[],ct:s.wa,env:s.waEnv||[],proto:true};return}
-  const [a,b,f]=await Promise.all([SB.from('wa_contatos').select('*').eq('cnpj',cn).order('criado_em'),SB.from('wa_envios').select('tipo,status,erro,criado_em,contato_id').eq('cnpj',cn).order('criado_em',{ascending:false}).limit(30),SB.functions.invoke('whatsapp',{body:{acao:'status'}}).catch(()=>({data:null}))]);
-  waD={cfg:!!(f.data&&f.data.configurado),mod:(f.data&&f.data.modelos)||[],ct:a.data||[],env:b.data||[],err:(a.error&&a.error.message)||(f.data&&f.data.erro)||''}}
+  /* 19/12: a tela esperava a Meta responder (até 9 s) antes de mostrar a equipe. Agora a equipe aparece na hora; a situação da Meta chega logo depois (e fica guardada 10 min) */
+  const fP=SB.functions.invoke('whatsapp',{body:{acao:'status'}}).catch(()=>({data:null})).then(f=>{const S={at:Date.now(),cfg:!!(f.data&&f.data.configurado),mod:(f.data&&f.data.modelos)||[],err:(f.data&&f.data.erro)||''};if(f.data)waStC=S;return S});
+  const [a,b]=await Promise.all([SB.from('wa_contatos').select('*').eq('cnpj',cn).order('criado_em'),SB.from('wa_envios').select('tipo,status,erro,criado_em,contato_id').eq('cnpj',cn).order('criado_em',{ascending:false}).limit(30)]);
+  const C=waStC&&Date.now()-waStC.at<6e5?waStC:null,D={cfg:C?C.cfg:false,mod:C?C.mod:[],ct:a.data||[],env:b.data||[],err:(a.error&&a.error.message)||(C&&C.err)||'',ld:!C,aerr:(a.error&&a.error.message)||''};waD=D;
+  fP.then(S=>{if(waD!==D)return;D.cfg=S.cfg;D.mod=S.mod;D.err=D.aerr||S.err;const ch=D.ld;D.ld=false;if(location.hash==='#whats'&&(ch||!C||JSON.stringify(C.mod)!==JSON.stringify(S.mod))&&!syMexendo())whats()})}
 function whats(){const c=user.c;if(!waD&&!waLoad){waLoad=true;$('#waB').innerHTML='<div class="head"><div><h1>WhatsApp da equipe</h1><p>Carregando...</p></div></div>';waFetch(c).then(()=>{waLoad=false;if(location.hash==='#whats')whats()});return}if(!waD)return;
   const D=waD,ok=D.ct.filter(x=>x.aceite_em&&!x.recusa_em),mst=k=>{const m=D.mod.find(x=>x.name===k);return m?m.status:''},apr=D.mod.filter(m=>m.status==='APPROVED').length;
   const stPill=x=>x.recusa_em?'<span class="wqp no">Não quis receber</span>':x.aceite_em?'<span class="wqp ok">Aceitou</span>':'<span class="wqp wait">Esperando o aceite</span>';
   const tl=k=>(WAT.find(t=>t[0]===k)||[,k])[1],nm=id=>(D.ct.find(x=>x.id===id)||{}).nome||'Pessoa removida';
   $('#waB').innerHTML=`<div class="head"><div><h1>WhatsApp da equipe</h1><p>O WhatsApp do Código 79 manda os avisos do restaurante para a sua equipe. Cada pessoa aceita receber pelo link que você manda para ela.</p></div></div>
-  <div class="wqst ${D.cfg?(apr?'on':'mid'):'off'} gan" style="--d:0"><span class="dot"></span><div><b>${D.cfg?(apr?'WhatsApp do Código 79 ligado':'Mensagens em análise pela Meta'):'O WhatsApp do Código 79 está sendo ligado'}</b><small>${D.cfg?(apr?`${apr} de ${D.mod.length} modelos de mensagem aprovados.`:'O WhatsApp aprova cada modelo de mensagem antes do primeiro envio. Costuma levar de minutos a 1 dia.'):D.proto?'No protótipo nada é enviado. No portal de verdade as mensagens saem do número do Código 79.':'Já dá para cadastrar a equipe e mandar os convites. As mensagens começam a sair quando o número estiver pronto.'}</small></div></div>
+  <div class="wqst ${D.ld?'mid':D.cfg?(apr?'on':'mid'):'off'} gan" style="--d:0"><span class="dot"></span><div>${D.ld?'<b>Conferindo o WhatsApp do Código 79...</b><small>Só um instante.</small></div></div>':''}${D.ld?'':`<b>${D.cfg?(apr?'WhatsApp do Código 79 ligado':'Mensagens em análise pela Meta'):'O WhatsApp do Código 79 está sendo ligado'}</b><small>${D.cfg?(apr?`${apr} de ${D.mod.length} modelos de mensagem aprovados.`:'O WhatsApp aprova cada modelo de mensagem antes do primeiro envio. Costuma levar de minutos a 1 dia.'):D.proto?'No protótipo nada é enviado. No portal de verdade as mensagens saem do número do Código 79.':'Já dá para cadastrar a equipe e mandar os convites. As mensagens começam a sair quando o número estiver pronto.'}</small></div></div>`}
   <div id="wpB"></div>
   <div class="panel gan" style="--d:1"><div class="eschh"><h2>Sua equipe no WhatsApp</h2><span class="note">${D.ct.length} pessoa${D.ct.length!==1?'s':''} · ${ok.length} aceit${ok.length!==1?'aram':'ou'}</span></div>
     ${waNew||!D.ct.length?`<div class="wqnew"><div class="wqg"><label>Nome<input id="wqN" placeholder="Ex.: Maria"></label><label>Função<select id="wqF">${WAF.map(f=>`<option>${f}</option>`).join('')}</select></label><label>WhatsApp<input id="wqT" inputmode="tel" placeholder="(85) 99999-9999"></label><label>Horário dos avisos${waHs(8,'id="wqH"')}</label></div>
@@ -3658,6 +3661,7 @@ async function waAct(t){const c=user.c,cn=c.cnpj.replace(/\D/g,''),D=waD;if(!D)r
   const ts=t.closest('[data-wqtest]');if(ts){await waSend(c,[ts.dataset.wqtest],'teste','');return}
   if(t.closest('[data-wqsend]')){const tx=$('#wqR').value.trim(),ids=[...document.querySelectorAll('[data-wqr]:checked')].map(x=>x.dataset.wqr);if(tx.length<3){miniOk('Escreva o recado.');$('#wqR').focus();return}if(!ids.length){miniOk('Marque quem recebe.');return}await waSend(c,ids,'recado',tx);return}}
 async function waSend(c,ids,tipo,texto){if(waD.proto){miniOk('No protótipo nada é enviado. No portal de verdade a mensagem sai do WhatsApp do Código 79.');return}
+  if(waD.ld){miniOk('Só um instante: estou conferindo o WhatsApp do Código 79. Toque de novo em seguida.');return}
   if(!waD.cfg){miniOk('O WhatsApp do Código 79 ainda está sendo ligado.');return}
   const {data,error}=await SB.functions.invoke('whatsapp',{body:{acao:'enviar',ids,tipo,texto}});let j=data;if(error){try{j=await error.context.json()}catch(e){j={erro:'Não consegui enviar.'}}}
   if(j&&j.ok){miniOk(j.enviados?`Enviado para ${j.enviados} pessoa${j.enviados>1?'s':''}.`:'Nada enviado.'+(j.erros&&j.erros[0]?' '+j.erros[0]:''));if(tipo==='recado'&&$('#wqR'))$('#wqR').value=''}else miniOk((j&&j.erro)||'Não consegui enviar.');
@@ -5766,8 +5770,8 @@ const ptHr=m=>{const h=Math.floor(m/60),x=Math.round(m%60);return h+'h'+(x?Strin
 function ptLocal(c){return LS.get('c79-ponto-'+ptCn(c),[])}
 function ptTrmLocal(c){return LS.get('c79-trm-'+ptCn(c),{})}
 /* marcas do período: no portal de verdade vêm da tabela ponto */
-function ptGet(c,a,e){if(!REAL)return ptLocal(c).filter(m=>m.at>=a&&m.at<e);const k=a+'_'+e;if(c._pt&&c._pt.k===k)return c._pt.L;if(!c._ptL||c._ptL!==k){c._ptL=k;ptLoad(c,a,e,k)}return c._pt&&c._pt.L||[]}
-async function ptLoad(c,a,e,k){try{const {data,error}=await SB.from('ponto').select('id,pid,nome,tipo,at,dist,por').eq('cnpj',c.cnpj).gte('at',new Date(a).toISOString()).lt('at',new Date(e).toISOString()).order('at').limit(5000);if(error)return;c._pt={k,L:(data||[]).map(m=>({...m,at:new Date(m.at).getTime()}))};if(location.hash==='#pessoas'&&(psV==='ponto'||psV==='custo'))pessoas()}catch(er){}}
+function ptGet(c,a,e){if(!REAL)return ptLocal(c).filter(m=>m.at>=a&&m.at<e);const k=a+'_'+e;if(c._pt&&c._pt.k===k){if(REAL&&!c._ptR&&Date.now()-(c._pt.t||0)>45e3){c._ptR=1;ptLoad(c,a,e,k).finally(()=>{c._ptR=0})}return c._pt.L}if(!c._ptL||c._ptL!==k){c._ptL=k;ptLoad(c,a,e,k)}return c._pt&&c._pt.L||[]}
+async function ptLoad(c,a,e,k){try{const {data,error}=await SB.from('ponto').select('id,pid,nome,tipo,at,dist,por').eq('cnpj',c.cnpj).gte('at',new Date(a).toISOString()).lt('at',new Date(e).toISOString()).order('at').limit(5000);if(error)return;c._pt={k,t:Date.now(),L:(data||[]).map(m=>({...m,at:new Date(m.at).getTime()}))};if(location.hash==='#pessoas'&&(psV==='ponto'||psV==='custo'))pessoas()}catch(er){}}
 async function trmLoad(c){if(!REAL||c._trmT&&Date.now()-c._trmT<6e4)return;c._trmT=Date.now();try{const {data,error}=await SB.from('treino_marcas').select('pid,step');if(error)return;const M={};(data||[]).forEach(r=>(M[r.pid]=M[r.pid]||[]).push(r.step));c._trm=M;if(location.hash==='#pessoas'&&psV==='treino')pessoas()}catch(er){}}
 const trmOf=c=>REAL?(c._trm||{}):ptTrmLocal(c);
 /* junta entrada e saída de cada pessoa por dia */
@@ -11705,7 +11709,7 @@ let cwSmAll=false;
 document.addEventListener('click',e=>{if(e.target.closest('[data-cwsm]')&&user&&user.c){cwSmAll=true;faturamento()}});
 /* Avaliações do Cardápio Web (Vendas e financeiro > Avaliações; antes ficava no Dia a dia) */
 function avaliacoes(){const c=user.c,b=$('#v-avaliacoes');if(!b||!c)return;b.innerHTML=ddAval(c)}
-async function cwAvLoad(c){if(!(REAL&&SB&&c&&c.real)||c._avLd)return;c._avLd=1;try{const {data,error}=await SB.from('cw_avaliacoes').select('nota,comentario,criado_em,loja').eq('cnpj',c.cnpj).order('criado_em',{ascending:false}).limit(200);if(!error&&data){c.cwav=data;if(location.hash==='#avaliacoes')avaliacoes()}}catch(e){}}
+async function cwAvLoad(c){if(!(REAL&&SB&&c&&c.real)||c._avLd&&Date.now()-c._avLd<3e5)return;c._avLd=Date.now();try{const {data,error}=await SB.from('cw_avaliacoes').select('nota,comentario,criado_em,loja').eq('cnpj',c.cnpj).order('criado_em',{ascending:false}).limit(200);if(!error&&data){c.cwav=data;if(location.hash==='#avaliacoes')avaliacoes()}}catch(e){}}
 function cwAvH(c){cwAvLoad(c);const A=(c.cwav||[]).filter(x=>x.nota!=null);if(!A.length)return '';const m=A.reduce((a,x)=>a+(+x.nota||0),0)/A.length,C=A.filter(x=>x.comentario).slice(0,6);
   return `<div class="panel gan cwav"><div class="cwavh"><div><h2>Avaliações do Cardápio Web</h2><p class="sub">${A.length} avaliações nos últimos 30 dias.</p></div><div class="cwavn"><b>${m.toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:1})}</b><span>${'★'.repeat(Math.round(m))}${'☆'.repeat(5-Math.round(m))}</span></div></div>${C.length?`<ul class="cwavl">${C.map(x=>`<li class="${+x.nota<=3?'bad':''}"><em>${'★'.repeat(Math.round(+x.nota))}</em><span>${esc(x.comentario)}</span><small>${relT(new Date(x.criado_em).getTime())}</small></li>`).join('')}</ul>`:''}</div>`}
 function fdExtraH(d){const mx=Math.max(1,d.semPg||0,...d.pg.map(x=>x[1]));return `<div class="fdg"><div class="fdc"><h3>Formas de pagamento</h3>${d.pg.length?d.pg.map(([n,v])=>`<div class="fdpg"><span class="k">${esc(n)}</span><span class="tr"><span style="width:${v/mx*100}%"></span></span><b>${brl2(v)}</b></div>`).join(''):''}${d.semPg>0?`<div class="fdpg fdpw"><span class="k">Ainda carregando</span><span class="tr"><span style="width:${Math.min(100,d.semPg/mx*100)}%"></span></span><b>${brl2(d.semPg)}</b></div><p class="note">${d.semN} pedido${d.semN>1?'s':''} de mesa, balcão e delivery ainda sem a forma de pagamento. O portal está buscando no Cardápio Web; em algumas horas fica completo.</p>`:''}${!d.pg.length&&!d.semPg?`<p class="note">${d.temPg?'Nada recebido.':'As formas de pagamento aparecem assim que o Cardápio Web mandar os próximos pedidos.'}</p>`:''}</div>
@@ -12912,21 +12916,31 @@ async function rtRefresh(){if(typeof SB==='undefined'||!SB||!user||!user.real)re
   const {data:est,error}=await SB.from('estado').select('dados,atualizado_em').eq('cnpj',c.cnpj).maybeSingle();if(error||!est||!est.dados)return;
   const cur=JSON.stringify(c._s||{});if(JSON.stringify(est.dados)!==cur){rtLoading=true;LS.set('c79-'+c.cnpj,est.dados);c._s=null;st(c);rtLoading=false}c._base=JSON.stringify(est.dados);c._at=est.atualizado_em||c._at;
   if(user.ger){const ng=(st(c).gers||[]).find(x=>+x.n===+user.ger.n);if(ng){gerUpd(ng);st(c).gers[st(c).gers.indexOf(ng)]=user.ger}}else{ACC[c.cnpj]=Object.assign(ACC[c.cnpj]||{},{ger:st(c).gers||[]});try{await gerSt(c)}catch(e){}}
-  try{await rtMergeResp(c)}catch(e){}try{await rtVendas(c)}catch(e){}}
+  try{await rtMergeResp(c)}catch(e){}try{await rtVendas(c)}catch(e){}
+  /* 19/12, varredura: o Atualizar não trazia o que a equipe mandou pelos links (recebimento, inventário, cadastro de fornecedor), o ponto batido hoje, as avaliações, os checklists, os currículos e os gastos pelo WhatsApp. Agora zera as esperas e busca tudo de novo. */
+  try{invSyncAt=0;recSyncAt=0;fcadAt=0;fzWaAt=0}catch(e){}c._pt=null;c._ptL=null;c._avLd=0;c._ckxT=0;c._candT=0;c._esT=0;c._trmT=0;if(location.hash==='#whats')waD=null;
+  try{await Promise.all([invEnvSync(c),recEnvSync(c),fcadSync(c)])}catch(e){}if(!user.ger)try{await fzWaSync(c)}catch(e){}}
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-ref]');if(!b||!user)return;if(document.querySelector('.drw:not([hidden]) input:focus'))return;
   document.querySelectorAll('[data-ref]').forEach(x=>x.classList.add('on'));const y=scrollY;
   try{await rtRefresh()}catch(err){}
-  const h=location.hash.slice(1);const F={whats,empresa,estoque,cotacao,fornecedores:cotacao,gag,geq,gfic,gcomp,ghoje,gdem,gfala,gia,gcpf,gerente,config,inicio,compras,fichas,faturamento,avaliacoes,financeiro,caixa,desp:dpView,assistente,mentoria,consultor,acessos,cpf,painel,clientes,agendac,materiais,mapa,bsfin,pedidos,dia}[h];
+  const h=location.hash.slice(1);const F=viewFn(h);
   try{if(F)F();nav()}catch(err){route()}
   requestAnimationFrame(()=>scrollTo(0,y));setTimeout(()=>{document.querySelectorAll('[data-ref]').forEach(x=>x.classList.remove('on'));miniOk('Tela atualizada.')},350)});
 /* ===== Atualiza sozinho (17/12): o que o dono ou a equipe mudam aparece na tela do outro sem recarregar ===== */
 /* A cada 20 s (e ao voltar para o app) confere só a hora da última gravação; se mudou, traz o estado e junta com o que está na tela, sem perder o que a pessoa está mexendo. */
 let syLast=0,syBusy=false,syUi=0;
 ['pointerdown','keydown','input'].forEach(ev=>addEventListener(ev,()=>{syUi=Date.now()},true));
+/* 19/12, varredura: antes bastava um campo preenchido pelo próprio portal (ex.: a meta de CMV em Fichas técnicas) para o portal achar que a pessoa estava digitando e parar de atualizar para sempre naquela tela.
+   E um aviso aberto e esquecido (Lembrete do inventário, Dica do consultor) parava tudo. Agora só conta o campo em que a pessoa digitou de verdade; os avisos (.dcpo) só seguram se ela digitou neles. */
+const syDig=new WeakSet();addEventListener('input',e=>{if(e.target&&e.target.matches&&e.target.matches('input,textarea,[contenteditable]'))syDig.add(e.target)},true);
+const syVis=x=>!!(x.offsetParent||getComputedStyle(x).position==='fixed'&&!x.hidden&&getComputedStyle(x).display!=='none');
 const syMexendo=()=>{const a=document.activeElement;if(a&&a.matches&&a.matches('input,textarea,select,[contenteditable]'))return true;
-  if([...document.querySelectorAll('[aria-modal="true"],[role=dialog],.camo,.instm,.scano,.esminp,.dcpo,.esprev')].some(x=>x.offsetParent||getComputedStyle(x).position==='fixed'&&!x.hidden&&getComputedStyle(x).display!=='none'))return true;
-  const V=document.querySelector('.view.on,.view.active')||document;return [...V.querySelectorAll('input:not([type=checkbox]):not([type=radio]):not([type=file]),textarea')].some(x=>x.offsetParent&&x.value!==x.defaultValue)};
-function syRedraw(){const h=location.hash.slice(1),y=scrollY;const F={whats,empresa,estoque,cotacao,fornecedores:cotacao,gag,geq,gfic,gcomp,ghoje,gdem,gfala,gia,gcpf,gerente,config,inicio,compras,fichas,faturamento,avaliacoes,financeiro,caixa,desp:dpView,assistente,mentoria,consultor,acessos,cpf,dia}[h];
+  if([...document.querySelectorAll('[aria-modal="true"],[role=dialog],.camo,.instm,.scano,.esminp,.dcpo,.esprev')].some(x=>{if(!syVis(x))return false;const P=x.closest('.dcpo');return !P||[...P.querySelectorAll('input,textarea')].some(i=>syDig.has(i)&&i.value!==i.defaultValue)}))return true;
+  const V=document.querySelector('.view.on,.view.active')||document;return [...V.querySelectorAll('input:not([type=checkbox]):not([type=radio]):not([type=file]),textarea')].some(x=>x.offsetParent&&syDig.has(x)&&x.value!==x.defaultValue)};
+/* 19/12: uma lista só das telas que se redesenham sem sair do lugar (atualização automática e botão Atualizar). Antes Pessoas e outras ficavam de fora e mostravam o dado velho. */
+const viewFn=h=>({whats,empresa,estoque,cotacao,fornecedores:cotacao,gag,geq,gfic,gcomp,ghoje,gdem,gfala,gia,gcpf,gerente,config,inicio,compras,fichas,faturamento,avaliacoes,financeiro,caixa,desp:dpView,assistente,mentoria,consultor,acessos,cpf,dia,pessoas,painel,clientes,agendac,materiais,mapa,bsfin,pedidos,viagens,paginas,parceiros,palestras,concorrentes,uso})[h];
+let syPend=false;addEventListener('hashchange',()=>{syPend=false});
+function syRedraw(){syPend=false;const h=location.hash.slice(1),y=scrollY;const F=viewFn(h);
   try{if(F)F();else return;nav()}catch(e){try{route()}catch(er){}}requestAnimationFrame(()=>scrollTo(0,y))}
 async function gerSt(c){if(!SB||!user||user.ger||user.cons)return false;const G=(ACC[c.cnpj]||{}).ger||[];if(!G.length)return false;const {data:P,error}=await SB.from('perfis').select('socio,ativo').eq('cnpj',c.cnpj).eq('papel','gerente');if(error||!P)return false;
   let ch=false;G.forEach(g=>{const p=P.find(x=>+x.socio===+g.n&&x.ativo);if(p&&!g.senha){g.senha=true;ch=true}});if(ch)saveAcc();return ch}
@@ -12940,9 +12954,9 @@ async function rtSync(force){if(!REAL||!SB||!user||!user.real||!user.c||VA||syBu
         c._base=JSON.stringify(D);c._at=e.atualizado_em;rtLoading=true;LS.set('c79-'+cn,loc);rtLoading=false;
         if(user.ger){const ng=(loc.gers||[]).find(x=>+x.n===+user.ger.n);if(ng&&ng!==user.ger){gerUpd(ng);loc.gers[loc.gers.indexOf(ng)]=user.ger;c._base=JSON.stringify(Object.assign(JSON.parse(c._base),{gers:loc.gers}))}}
         else if(loc.gers){ACC[cn]=Object.assign(ACC[cn]||{},{ger:loc.gers})}}}
-    if(mud&&!syMexendo())syRedraw()}
+    if(mud){if(!syMexendo())syRedraw();else syPend=true}}
   catch(e){}finally{rtLoading=false;syBusy=false}}
-if(REAL){setInterval(()=>{rtSync(false);if(user&&user.c&&!document.hidden&&!syMexendo())envSyncAll(user.c)},20000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(()=>rtSync(true),600)});addEventListener('focus',()=>setTimeout(()=>rtSync(true),600))}
+if(REAL){setInterval(()=>{if(syPend&&user&&user.c&&!document.hidden&&Date.now()-syUi>=8000&&!syMexendo())syRedraw();rtSync(false);if(user&&user.c&&!document.hidden&&!syMexendo()){envSyncAll(user.c);/* 19/12: resposta de fornecedor entra sozinha em Cotações, sem precisar sair e voltar */if(!user.ger&&!user.cons&&['#cotacao','#fornecedores','#inicio'].includes(location.hash))rtMergeResp(user.c).catch(()=>{})}},20000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(()=>rtSync(true),600)});addEventListener('focus',()=>setTimeout(()=>rtSync(true),600))}
 /* F5 também volta para a mesma aba e sub-aba */
 /* voltar onde estava (pedido do Ademar, 11/12): guarda a tela, os filtros e a rolagem de cada aba, também se o app for fechado */
 const uiSY={};let uiH=location.hash;addEventListener('scroll',()=>{uiSY[location.hash]=scrollY},{passive:true});
