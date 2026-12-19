@@ -3676,7 +3676,7 @@ document.addEventListener('change',async e=>{const t=e.target;if(t.dataset&&t.da
    O cliente compra pacotes antecipados (R$ 0,08 por mensagem), paga por PIX na conta separada e o consultor dá baixa à mão no Backstage.
    Saldo = compradas - enviadas. Sem saldo, para na hora (decisão dele). A cada 50 mensagens usadas, o dono vê um aviso no Início.
    Dados: portal_cfg k='wa_pacotes' (valores, PIX, WhatsApp do consultor), wa_creditos (pagamentos), rpc wa_saldo e wa_resumo_cons. */
-const WPK0={pacotes:[{m:100,v:8},{m:500,v:40},{m:1000,v:80}],folga:0,aviso:50,custo:0.035,pix:'setenovecodigo@gmail.com',wcons:'5583987757979',isentos:[MASTER]};
+const WPK0={pacotes:[{m:100,v:8},{m:500,v:40},{m:1000,v:80}],folga:0,aviso:50,custo:0.035,pix:'setenovecodigo@gmail.com',wcons:'',isentos:[MASTER]};
 let wpCfg=null,wpBuy=null,wpPay=null,wpPk=0,wpR=null,wpEd=null;
 const wpReal=()=>!!(REAL&&SB&&user&&user.real);
 const wpPS=()=>{const o=consS();o.wpk=o.wpk||{cfg:{},cred:[]};return o.wpk};

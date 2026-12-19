@@ -4,7 +4,7 @@
 -- Saldo = mensagens compradas - modelos enviados (wa_envios com status 'enviado'). As respostas do
 -- lançamento de gastos (janela de 24 h) não entram: ficam na cota grátis da Meta.
 -- Regras e valores em portal_cfg k='wa_pacotes' (editável pelo consultor):
---   {"pacotes":[{"m":100,"v":8},...],"folga":0,"aviso":50,"custo":0.035,"pix":"setenovecodigo@gmail.com","wcons":"5583987757979","isentos":["59139633000128"]}
+--   {"pacotes":[{"m":100,"v":8},...],"folga":0,"aviso":50,"custo":0.035,"pix":"setenovecodigo@gmail.com","isentos":["59139633000128"]}
 --   aviso: a cada 50 mensagens usadas o dono vê um aviso com o saldo (pedido do Ademar, 19/12).
 create table if not exists public.wa_creditos(
   id uuid primary key default gen_random_uuid(),
@@ -29,7 +29,7 @@ revoke all on public.wa_creditos from anon;
 grant select, insert, update on public.wa_creditos to authenticated;
 
 insert into public.portal_cfg(k, dados) values ('wa_pacotes',
-  '{"pacotes":[{"m":100,"v":8},{"m":500,"v":40},{"m":1000,"v":80}],"folga":0,"aviso":50,"custo":0.035,"pix":"setenovecodigo@gmail.com","wcons":"5583987757979","isentos":["59139633000128"]}'::jsonb)
+  '{"pacotes":[{"m":100,"v":8},{"m":500,"v":40},{"m":1000,"v":80}],"folga":0,"aviso":50,"custo":0.035,"pix":"setenovecodigo@gmail.com","isentos":["59139633000128"]}'::jsonb)
 on conflict (k) do nothing;
 
 -- Saldo de um CNPJ. A interna não confere quem pede (só as funções usam); a pública confere.
