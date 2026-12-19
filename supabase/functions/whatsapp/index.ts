@@ -38,7 +38,8 @@ const configurado = () => !!(TOKEN && PHONE && WABA);
 // 19/12 (pedido do Ademar): textos no tom caloroso e "do restaurante [nome]" no lugar de "da/na [nome]", que não serve para todo nome.
 // Nome com _v2 porque a Meta não deixa editar um modelo em análise nem reaproveitar o nome de um apagado.
 const MODELOS: { name: string; text: string; ex: string[] }[] = [
-  { name: "c79_teste_v2", text: "Oi, {{1}}, tudo bem? Aqui é o WhatsApp do Portal Código 79, em nome do restaurante {{2}}. Este é só um teste: a partir de agora, os avisos da equipe vão chegar por aqui. Obrigado!", ex: ["Maria", "Burgueria Sete Nove"] },
+  // 19/12: a Meta recusou o "teste" puro (sem finalidade de utilidade); virou a confirmação do cadastro.
+  { name: "c79_cadastro", text: "Oi, {{1}}, tudo bem? Seu cadastro para receber os avisos do restaurante {{2}} por este WhatsApp está confirmado. Por aqui chegam os lembretes de contagem do estoque e os recados da equipe. Se não quiser mais receber, é só avisar o responsável. Obrigado!", ex: ["Maria", "Burgueria Sete Nove"] },
   { name: "c79_recado_v2", text: "Oi, {{1}}, tudo bem? Tem um recado do restaurante {{2}} para você: {{3}}. Qualquer dúvida, por favor, fale com a equipe. Obrigado!", ex: ["Maria", "Burgueria Sete Nove", "a contagem do estoque de hoje fica para as 15h"] },
   { name: "c79_contagem_v2", text: "Oi, {{1}}, tudo bem? Hoje é dia de contar o estoque do restaurante {{2}}: {{3}}. É com a contagem em dia que a gente sabe o que comprar e o custo real dos pratos. Por favor, faça pelo portal em " + SITE + ". Muito obrigado!", ex: ["Maria", "Burgueria Sete Nove", "Curva A e Bebidas"] },
   { name: "c79_zerados_v2", text: "Oi, {{1}}, tudo bem? No estoque do restaurante {{2}}, {{3}} itens estão zerados e {{4}} estão abaixo do mínimo. Por favor, confira no portal em " + SITE + " o que precisa comprar, para não faltar nada. Obrigado!", ex: ["Maria", "Burgueria Sete Nove", "5", "12"] },
@@ -47,7 +48,7 @@ const MODELOS: { name: string; text: string; ex: string[] }[] = [
   // Alerta de nota baixa do NPS da Sete9 Cozinhas (enviado pela função nps para quem cuida do salão ou da cozinha)
   { name: "c79_nps_alerta_v2", text: "Oi, {{1}}, tudo bem? Chegou uma avaliação baixa no restaurante {{2}}, canal {{3}}: nota {{4}}, motivo {{5}}. O cliente escreveu: {{6}}. Por favor, entre em contato com ele e registre o que foi feito na plataforma, na aba Clientes. Obrigado!", ex: ["Marcos", "Burgueria 79", "Delivery próprio", "3", "Temperatura", "chegou frio e demorou"] },
 ];
-const TIPO_MODELO: Record<string, string> = { teste: "c79_teste_v2", recado: "c79_recado_v2", contagem: "c79_contagem_v2", zerados: "c79_zerados_v2", inv_mes: "c79_inv_mes_v2", nps: "c79_nps_alerta_v2" };
+const TIPO_MODELO: Record<string, string> = { teste: "c79_cadastro", recado: "c79_recado_v2", contagem: "c79_contagem_v2", zerados: "c79_zerados_v2", inv_mes: "c79_inv_mes_v2", nps: "c79_nps_alerta_v2" };
 
 const limpa = (s: unknown, n = 400) => String(s ?? "").replace(/[\r\n\t]+/g, " ").replace(/ {4,}/g, "   ").trim().slice(0, n);
 
