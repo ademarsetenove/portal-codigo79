@@ -133,9 +133,14 @@ const lista = (a: string[]) => a.length <= 1 ? (a[0] || "") : a.slice(0, -1).joi
 async function lembretes(sb: Sb) {
   if (!configurado()) return { ok: false, erro: "WhatsApp não configurado" };
   const h = hojeFor();
-  const { data: cts } = await sb.from("wa_contatos").select("id,cnpj,nome,telefone,tipos,hora").not("aceite_em", "is", null).is("recusa_em", null).lte("hora", h.hora).gte("hora", h.hora - 2);
+  // 20/12 (pedido do Ademar): cada aviso tem o seu horário (horas = {"contagem": 7, "zerados": 17}); sem valor, vale a coluna hora.
+  // Manda na hora marcada; se uma rodada falhar, as 2 horas seguintes ainda mandam (a chave do dia evita repetir).
+  const { data: todos } = await sb.from("wa_contatos").select("id,cnpj,nome,telefone,tipos,hora,horas").not("aceite_em", "is", null).is("recusa_em", null);
+  const hr = (c: { hora: number; horas?: Record<string, number> | null }, t: string) => { const v = Number(c.horas?.[t]); return v >= 5 && v <= 22 ? v : c.hora; };
+  const naHora = (c: { hora: number; horas?: Record<string, number> | null }, t: string) => { const x = hr(c, t); return x <= h.hora && x >= h.hora - 2; };
+  const cts = (todos || []).filter((c) => naHora(c, "contagem") || naHora(c, "zerados"));
   const porCnpj: Record<string, typeof cts> = {};
-  (cts || []).forEach((c) => { (porCnpj[c.cnpj] ||= []).push(c); });
+  cts.forEach((c) => { (porCnpj[c.cnpj] ||= []).push(c); });
   let env = 0, err = 0, semSaldo = 0;
   for (const cnpj of Object.keys(porCnpj)) {
     if (!(await temSaldo(sb, cnpj))) { semSaldo++; continue; }
@@ -151,15 +156,15 @@ async function lembretes(sb: Sb) {
     const zer = it.filter((x) => !((x.q || 0) > 0)).length, bx = it.filter((x) => (x.q || 0) > 0 && (x.min || 0) > 0 && (x.q || 0) < (x.min || 0)).length;
     for (const c of porCnpj[cnpj]!) {
       const nome = String(c.nome).split(" ")[0];
-      if (c.tipos.includes("contagem") && grupos.length) {
+      if (c.tipos.includes("contagem") && naHora(c, "contagem") && grupos.length) {
         const r = await enviar(sb, cnpj, c, "contagem", [nome, rest, lista(grupos.slice(0, 6))], `${c.id}:contagem:${h.ymd}`);
         if (r.ok) env++; else if ("semSaldo" in r) semSaldo++; else if (!("pulado" in r)) err++;
       }
-      if (c.tipos.includes("contagem") && h.dia === h.fimMes && it.length) {
+      if (c.tipos.includes("contagem") && naHora(c, "contagem") && h.dia === h.fimMes && it.length) {
         const r = await enviar(sb, cnpj, c, "inv_mes", [nome, rest], `${c.id}:inv_mes:${h.ymd}`);
         if (r.ok) env++; else if ("semSaldo" in r) semSaldo++; else if (!("pulado" in r)) err++;
       }
-      if (c.tipos.includes("zerados") && (zer || bx)) {
+      if (c.tipos.includes("zerados") && naHora(c, "zerados") && (zer || bx)) {
         const r = await enviar(sb, cnpj, c, "zerados", [nome, rest, String(zer), String(bx)], `${c.id}:zerados:${h.ymd}`);
         if (r.ok) env++; else if ("semSaldo" in r) semSaldo++; else if (!("pulado" in r)) err++;
       }
