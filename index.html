@@ -6248,7 +6248,7 @@ function pvFornIts(c,f,sel){const k=nrm(f||'').trim();if(!k)return [];return est
 function pvTrocaF(c,L,old,nw){const k=nrm(old||'').trim();if(!nrm(nw||'').trim()||k===nrm(nw||'').trim())return 0;const n=L.length;L.splice(0,n);return n}
 function pvTrocaMsg(n,m,old,nw,undo){const it=q=>`${q} ite${q>1?'ns':'m'}`;if(n){undoToast(`Troquei para ${nw.trim()}: ${m?`entraram ${it(m)} dele`:'ele não tem itens no estoque'} e saíram ${it(n)}${old.trim()?` de ${old.trim()}`:''}.`,undo,()=>{})}else if(m)miniOk(`Puxei ${it(m)} de ${nw.trim()} do estoque. Confira as quantidades, por favor.`)}
 let pvEfOld=null;
-function pvPullM(c){if(!pvMan)return 0;const F=pvFornIts(c,pvMan.f,pvMan.L);F.forEach(x=>pvMan.L.push({id:x.id,pk:Math.max(1,ePedQ(x).pk)}));return F.length}
+function pvPullM(c){if(!pvMan)return 0;const F=pvFornIts(c,pvMan.f,pvMan.L);F.forEach(x=>pvMan.L.push({id:x.id,pk:eNeed(x)>0?Math.max(1,ePedQ(x).pk):0/* 20/12, decisão do Ademar: o que não precisa comprar entra com 0 */}));return F.length}
 function pvPull(c){if(!pvEd)return 0;const F=pvFornIts(c,pvEd.f,pvEd.its);F.forEach(x=>pvEd.its.push({id:x.id,q:Math.max(1,ePedQ(x).pk),p:+(eP(x)*pvCf(x).cf).toFixed(2)}));return F.length}
 function pvQuemOp(c,cur){const s=st(c),N=[];const add=(n,f)=>{n=String(n||'').trim();if(n&&!N.some(z=>nrm(z.n)===nrm(n)))N.push({n,f})};
   (s.gers||[]).forEach(g=>add(g.nome,'Gerente'));((s.gx&&s.gx.eq)||[]).forEach(p=>add(p.n,p.f));
@@ -8279,11 +8279,14 @@ function cbCusto(c,k){return k.it.reduce((a,x)=>a+cbItCusto(c,x.n)*x.q,0)}
 const cbOpts=(c,sel)=>{const s=st(c),B=Object.values(insS(c)).filter(i=>insCat(c,i)==='Bebidas').sort((a,b)=>a.n.localeCompare(b.n));return `<optgroup label="Produtos prontos">${s.pratos.map(y=>`<option${y.n===sel?' selected':''}>${esc(y.n)}</option>`).join('')}</optgroup>${B.length?`<optgroup label="Bebidas">${B.map(i=>`<option${i.n===sel?' selected':''}>${esc(i.n)}</option>`).join('')}</optgroup>`:''}`};
 let curCb=0,curPr=0;
 /* seletor de insumos */
-function pickShow(inp,all){pickHide();const c=user.c,q=inp.value.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').trim(),I=Object.values(insS(c)).sort((a,b)=>a.n.localeCompare(b.n));
+function pickShow(inp,all){pickHide();const c=user.c,q=inp.value.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').trim(),I=Object.values(insS(c)).filter(i=>!pickFora(c,i)).sort((a,b)=>a.n.localeCompare(b.n));
   const ex=I.some(i=>i.n.toLowerCase()===inp.value.trim().toLowerCase()),L=I.filter(i=>all||!q||ex||i.n.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').includes(q)).slice(0,40);
   const d=document.createElement('div');d.className='pick';d.setAttribute('role','listbox');
   d.innerHTML=(L.map(i=>`<button type="button" role="option" data-pn="${esc(i.n)}"><b>${esc(i.n)}</b><span>${brl2(insCost(i))}/${fam(i.cu)}</span></button>`).join('')||'<p class="note" style="margin:8px 10px">Nenhum insumo com esse nome.</p>')+(inp.value.trim()&&!ex?`<button type="button" class="pnew" data-pnew="1">+ Cadastrar "${esc(nomeOk(inp.value).v)}" como novo insumo</button>`:'');
   (inp.closest('.nmw')||inp.closest('.r')).appendChild(d);d._inp=inp;requestAnimationFrame(()=>d.scrollIntoView({block:'nearest'}))}
+/* 20/12, decisão do Ademar: produtos de limpeza e de consumo interno (e o que está marcado "não entra na ficha") não aparecem na escolha de insumo */
+const PICKFORA=['Material de limpeza','Consumo interno'];
+function pickFora(c,i){try{if(PICKFORA.includes(i.cat))return true;if(!eUni(c))return false;const E=estS(c),x=(i.eid&&E.it.find(y=>y.id===i.eid))||E.it.find(y=>nrm(y.n)===nrm(i.n));return !!(x&&(x.nf||PICKFORA.includes(x.cat)))}catch(e){return false}}
 function pickHide(){document.querySelectorAll('.pick').forEach(x=>x.remove())}
 document.addEventListener('focusin',e=>{const t=e.target;if(t.matches&&t.matches('#fEdit input.nm'))pickShow(t);else if(!e.target.closest('.pick'))pickHide()});
 document.addEventListener('input',e=>{if(e.target.matches&&e.target.matches('#fEdit input.nm'))pickShow(e.target)});

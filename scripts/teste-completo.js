@@ -46,5 +46,11 @@ await p.evaluate(()=>[...document.querySelectorAll('[data-t="pratos"]')].find(x=
 await clickTxt('^\\+ Cadastre o produto');await p.evaluate(()=>document.querySelector('#fDrw [data-close]').click());await p.waitForTimeout(400);t('9. abrir e fechar "+ Cadastre o produto" não deixa "Novo produto" sobrando',(await ev('st(user.c).pratos.length'))===0);
 await clickTxt('^\\+ Cadastre o produto');await fill('#fN','X-Burger');await p.evaluate(()=>document.querySelector('#saveF').click());await p.waitForTimeout(400);t('10. nome "X-Burger" fica como foi digitado',(await ev('st(user.c).pratos.map(p=>p.n).join()'))==='X-Burger',await ev('st(user.c).pratos.map(p=>p.n).join()'));
 await ev(`location.hash='desp';route()`);await p.waitForTimeout(400);b=await T('main');t('12. Desperdício sem nenhum lançamento não diz "a rotina está em dia"',!/A rotina está em dia/.test(b)&&/A rotina começa com o primeiro lançamento/.test(b),b.match(/Rotina da equipe.{0,200}/s));
+// 13 pedido manual: o que não precisa comprar entra com 0 (decisão de 20/12)
+{const r=await ev(`(()=>{const c=user.c,E=estS(c),f=(E.it.find(x=>x.f&&pvFornIts(c,x.f,[]).length>1)||{}).f;if(!f)return null;pvMan={f,L:[]};pvPullM(c);const L=pvMan.L.map(o=>({o,x:E.it.find(y=>y.id===o.id)}));const r={f,n:L.length,zeroOk:L.every(({o,x})=>eNeed(x)>0?o.pk>=1:o.pk===0),temZero:L.some(({o})=>o.pk===0)};pvMan=null;return r})()`);
+console.log('   ',JSON.stringify(r));t('13. pedido manual: itens que não precisam de compra entram com 0',r&&r.n>0&&r.zeroOk,r);}
+// 14 ficha: escolha de insumo sem limpeza e consumo interno (decisão de 20/12)
+{const r=await ev(`(()=>{const c=user.c,E=estS(c);const fora=E.it.filter(x=>PICKFORA.includes(x.cat)).map(x=>x.n);const i=document.createElement('input');const w=document.createElement('div');w.className='nmw';w.appendChild(i);document.body.appendChild(w);pickShow(i,true);const nomes=[...document.querySelectorAll('.pick [data-pn]')].map(b=>b.dataset.pn);pickHide();w.remove();return {fora:fora.length,lista:nomes.length,vaza:nomes.filter(n=>fora.some(f=>nrm(f)===nrm(n)))}})()`);
+console.log('   ',JSON.stringify(r));t('14. escolha de insumo da ficha esconde limpeza e consumo interno',r.lista>0&&r.vaza.length===0,r);}
   t('11. sem erro de JavaScript',!H.errs.length,H.errs);
 console.log(R.filter(Boolean).length+' de '+R.length+' passaram.');await H.b.close()})();
