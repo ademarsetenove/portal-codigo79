@@ -8855,7 +8855,7 @@ const FZG=[['Pessoal','f',['Salários','Pró-labore','Encargos (INSS, FGTS)','Va
  ['Impostos','v',['Simples Nacional (DAS)','Outros impostos']],
  ['Administrativo','f',['Contador','Sistemas','Banco e tarifas','Material de escritório']],
  ['Manutenção','f',['Conserto de equipamentos','Manutenção predial','Dedetização']],
- ['Veículos e deslocamento','v',['Combustível','Manutenção do veículo','Estacionamento e pedágio']],
+ ['Veículos e deslocamento','v',['Combustível','Manutenção do veículo','Estacionamento e pedágio','Uber']],
  ['Marketing','v',['Tráfego pago','Agência ou social media','Brindes e ações']],
  ['Limpeza e uniformes','v',['Material de limpeza','Uniformes']],
  ['Fora do resultado','x',['Dívidas antigas','Empréstimos (parcela)','Investimentos (equipamento, reforma)','Retirada dos sócios']],
@@ -8865,7 +8865,7 @@ const FZFIX=['Compras (CMV)','Dívidas antigas'];
 const FZT={f:'Fixo',v:'Variável',x:'Fora do resultado',c:'Vai para o CMV'};
 const FZK=[[/energ|enel|cemig|coelba|neoenergia|cosern|celpe|equatorial|light s|copel|cpfl|eletropaulo|energisa/,'Energia'],[/cagepa|sabesp|cagece|compesa|embasa|caern|saneag|copasa|deso|agua|saneamento/,'Água'],[/ultragaz|liquigas|supergasbras|copergas|nacional gas|\bgas\b|botij/,'Gás'],
  [/vivo|claro|\btim\b|\boi\b|internet|telefon|fibra|brisanet/,'Internet e telefone'],[/aluguel|imobili/,'Aluguel'],[/condomin/,'Condomínio'],[/iptu/,'IPTU'],[/contab|contador/,'Contador'],[/\bdas\b|simples nac|pgdas/,'Simples Nacional (DAS)'],[/darf|receita fed|icms|iss\b|sefaz|dae\b/,'Outros impostos'],
- [/ifood|rappi|99food|aiqfome|keeta/,'Taxas do iFood e apps'],[/stone|cielo|\brede\b|getnet|pagseguro|pagbank|sumup|mercado ?pago|safrapay|ton\b|infinitepay/,'Taxas de cartão e Pix'],[/lalamove|loggi|uber flash|borzo|entregador terc/,'Entregas terceirizadas'],
+ [/ifood|rappi|99food|aiqfome|keeta/,'Taxas do iFood e apps'],[/stone|cielo|\brede\b|getnet|pagseguro|pagbank|sumup|mercado ?pago|safrapay|ton\b|infinitepay/,'Taxas de cartão e Pix'],[/lalamove|loggi|uber flash|borzo|entregador terc/,'Entregas terceirizadas'],[/\buber\b(?! ?(flash|eats))/,'Uber'],
  [/tarifa|pacote serv|manut.*conta|\biof\b|juros|cesta serv/,'Banco e tarifas'],[/fgts|inss|\bgps\b|esocial|grf/,'Encargos (INSS, FGTS)'],[/pro.?labore/,'Pró-labore'],[/salari|folha|adiant.*sal/,'Salários'],[/vale.?transp|\bvt\b/,'Vale-transporte'],
  [/diari|freela|extra\b/,'Diaristas e freelancers'],[/motoboy|motoqueiro/,'Motoboys próprios'],[/facebk|facebook|meta ads|instagram|google ads|google \*ads|tiktok ads/,'Tráfego pago'],[/agencia|social media/,'Agência ou social media'],
  [/cardapio ?web|saipos|consumer|anota ?ai|goomer|\bpdv\b|software|sistema/,'Sistemas'],[/dedetiz|desinset/,'Dedetização'],[/emprest|financiam|parcela.*cred|pronampe/,'Empréstimos (parcela)'],[/limpeza|detergent|desinfet/,'Material de limpeza'],[/uniform/,'Uniformes']];
@@ -8896,6 +8896,8 @@ function fzS(c){const s=st(c);if(!s.fz){s.fz={cats:[],gas:[],apr:{},meta:{},fat:
     if(!F.cats.some(x=>x.n==='Dívidas antigas')){const i=F.cats.findIndex(x=>x.g==='Fora do resultado');F.cats.splice(i<0?F.cats.length:i,0,{n:'Dívidas antigas',g:'Fora do resultado',t:'x'})}}
   // 17/12, pedido do Ademar: motoboys por corrida. Categoria para empresa de entrega (ex.: Hashtag Entrega), custo variável. Nada é apagado.
   if(s.fz.cv<4){s.fz.cv=4;const F=s.fz;if(!F.cats.some(x=>x.n==='Empresa de motoboys')){const i=F.cats.findIndex(x=>x.n==='Motoboys próprios');F.cats.splice(i<0?F.cats.length:i+1,0,{n:'Empresa de motoboys',g:i<0?'Pessoal extra':F.cats[i].g,t:'v'})}}
+  // 20/12, pedido do Ademar: Uber em Veículos e deslocamento (logo depois do último item do grupo). Nada é apagado.
+  if(s.fz.cv<5){s.fz.cv=5;const F=s.fz;if(!F.cats.some(x=>x.n==='Uber')){let i=-1;F.cats.forEach((x,j)=>{if(x.g==='Veículos e deslocamento')i=j});F.cats.splice(i<0?F.cats.length:i+1,0,{n:'Uber',g:'Veículos e deslocamento',t:'v'})}}
   return s.fz}
 // gastos que chegaram pelo WhatsApp (foto do comprovante lida pelo Tito)
 let fzWaAt=0;async function fzWaSync(c){if(!(typeof SB!=='undefined'&&SB&&user&&user.real&&!user.ger)||Date.now()-fzWaAt<20000)return;fzWaAt=Date.now();
@@ -12649,7 +12651,7 @@ document.addEventListener('click',e=>{const t=e.target;
 addEventListener('keydown',e=>{if(e.key==='Escape'&&document.querySelector('.camo'))camClose()});
 addEventListener('hashchange',()=>{if(document.querySelector('.camo'))camClose()});
 /* aviso de versão nova: compara com /version.json (sem cache) */
-const C79_BUILD='20261220003624';
+const C79_BUILD='20261220004659';
 /* 17/12: no iPad (app na tela inicial) a página fica viva por dias e o focus não dispara. Ao abrir ou voltar para o portal, se tem versão nova e a pessoa não está digitando, atualiza sozinho. */
 const verBusy=()=>{const a=document.activeElement;let cnt=false;try{cnt=!!(esCnt&&Object.keys(esCnt).length)||pushFail||!!rtTimer||Object.keys(cliT).length>0}catch(e){}return cnt||!!(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&a.value)||!!document.querySelector('dialog[open],.camo,.drw:not([hidden])')};
 async function verUp(){try{if(navigator.serviceWorker){const R=await navigator.serviceWorker.getRegistrations();await Promise.all(R.map(x=>x.update().catch(()=>{})))}if(window.caches){const K=await caches.keys();await Promise.all(K.map(k=>caches.delete(k)))}}catch(er){}location.reload()}
