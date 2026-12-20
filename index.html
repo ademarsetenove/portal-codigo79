@@ -12014,11 +12014,11 @@ function pendTake(cn){try{if(!localStorage.getItem(PENDK(cn)))return null;const 
 function pendApply(c,PL){try{localStorage.removeItem(PENDK(c.cnpj));localStorage.removeItem(PENDK(c.cnpj)+'-b')}catch(e){}if(!PL)return;try{const S=c._s||st(c);let n=0;
   new Set([...Object.keys(PL.l),...Object.keys(PL.b)]).forEach(k=>{if(k==='atv')return;const jl=JSON.stringify(PL.l[k]);if(jl===JSON.stringify(PL.b[k]))return;const v=m3(PL.b[k],PL.l[k],S[k],k,1);if(JSON.stringify(v)===JSON.stringify(S[k]))return;if(v===undefined)delete S[k];else S[k]=v;n++});
   if(n){save(c);setTimeout(()=>rtStatus('Enviando o que tinha ficado guardado neste aparelho.'),600)}}catch(e){console.error(e)}}
-function pendBar(){let b=document.querySelector('.pendbar');if(!pushFail||!user||!user.c){if(b)b.remove();return}if(!b)document.body.insertAdjacentHTML('beforeend','<div class="pendbar" role="alert"><span>Sem internet agora. O que você salvou está guardado neste aparelho e vai sozinho para o sistema quando a conexão voltar.</span><button type="button" data-pendgo>Tentar agora</button></div>')}
-const pushOk=()=>{pushFail=false;pendBar()},pushErr=()=>{pushFail=true;pendBar()};
+function pendBar(){let b=document.querySelector('.pendbar');if(!pushFail||!user||!user.c){if(b)b.remove();return}const au=typeof sbAuthLost!=='undefined'&&sbAuthLost;if(b&&b.dataset.au!==String(au)){b.remove();b=null}if(!b)document.body.insertAdjacentHTML('beforeend',au?'<div class="pendbar" role="alert" data-au="true"><span>Sua sessão expirou. O que você fez está guardado neste aparelho e vai para o sistema assim que você entrar de novo.</span><button type="button" data-pendlogin>Entrar de novo</button></div>':'<div class="pendbar" role="alert" data-au="false"><span>Sem internet agora. O que você salvou está guardado neste aparelho e vai sozinho para o sistema quando a conexão voltar.</span><button type="button" data-pendgo>Tentar agora</button></div>')}
+const pushOk=()=>{pushFail=false;try{sbAuthLost=false}catch(e){}pendBar()},pushErr=()=>{pushFail=true;pendBar()};
 function pushNow(c){if(!REAL||!user||!c||user.c!==c)return Promise.resolve(true);clearTimeout(rtTimer);rtTimer=null;clearTimeout(cliT[c.cnpj]);delete cliT[c.cnpj];return Promise.resolve(rtPush()).catch(()=>false)}
 function cntSent(c,msg,mini){const show=()=>mini?miniOk(msg):fogos(msg);if(!REAL){show();return}miniOk('Enviando a contagem…');pushNow(c).then(ok=>{if(ok!==false)show();else pendBar()})}
-document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-pendgo]')&&user&&user.c){miniOk('Tentando enviar…');pushNow(user.c)}});
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-pendlogin]')){/* sessão expirou: volta para o login; o que não foi salvo continua guardado neste aparelho (pendTake ao entrar) */pushFail=false;try{sbAuthLost=false}catch(er){}pendBar();const sr=$('#sair');if(sr)sr.click();else{user=null;location.hash='entrar'}return}if(e.target.closest&&e.target.closest('[data-pendgo]')&&user&&user.c){miniOk('Tentando enviar…');pushNow(user.c)}});
 addEventListener('online',()=>{if(pushFail&&user&&user.c)pushNow(user.c)});
 /* registro das contagens para o dono: quem abriu, quem salvou e o que não chegou */
 function cntLogH(c,E){const now=Date.now(),L=(E.clog||[]).filter(z=>now-z.at<7*864e5);if(!L.length)return '';const G=eGrp(E),S=eSet(E),hm=t=>new Date(t).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}),pn=n=>String(n||'Alguém').split(' ').slice(0,2).join(' ');
@@ -12653,14 +12653,19 @@ setTimeout(()=>verCheck(true),2500);setInterval(verCheck,5*60*1000);addEventList
 {let hidAt=0;document.addEventListener('visibilitychange',()=>{if(document.hidden){hidAt=Date.now();return}verCheck(hidAt&&Date.now()-hidAt>15000)});addEventListener('pageshow',e=>{if(e.persisted)verCheck(true)})}
 if(REAL&&'serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));
 const SB=REAL?window.supabase.createClient(SB_URL,SB_KEY):null;
+/* 20/12 (teste completo, pelos registros do servidor): em 19/12 às 18h16 a sessão de um Mac expirou (a renovação foi recusada) e o portal ficou 2 minutos tentando salvar sem login, com o aviso "Sem internet". Nada daquilo foi para o sistema. Agora o portal percebe que a sessão caiu, tenta renovar e, se não der, pede para entrar de novo. O que foi feito fica guardado neste aparelho e vai depois do login. */
+let sbAuthLost=false;
+async function sbSessOk(){if(!SB)return true;try{const {data}=await SB.auth.getSession();if(data&&data.session&&(!data.session.expires_at||data.session.expires_at*1000>Date.now()+15e3))return true;const r=await SB.auth.refreshSession();return !!(r&&r.data&&r.data.session)}catch(e){return false}}
+const sbAuthErr=x=>!!x&&(x.auth||x.status===401||x.code==='PGRST301'||/jwt|not authenticated/i.test(String(x.message||'')));
+function sbAuthFail(){sbAuthLost=true;pushFail=true;pendBar()}
 async function abLoad(){if(!REAL||!SB)return;try{const {data,error}=await SB.from('portal_cfg').select('dados').eq('k','abertos').maybeSingle();if(error)return;const L=data&&data.dados&&Array.isArray(data.dados.abertos)?data.dados.abertos:[];if(JSON.stringify(L)===JSON.stringify(ABERTOS))return;ABERTOS=L;try{localStorage.setItem('c79-abertos',JSON.stringify(L))}catch(e){}if(user){try{nav();route()}catch(e){}}}catch(e){}}
 abLoad();
 const emailDe=(cn,n)=>cn+(n>1?'-s'+n:'')+'@clientes.codigo79.app';
 let rtTimer=null,rtBusy=false,rtAgain=false,pubTimer=null,rtLoading=false,pubSched=()=>{};
 const rtStatus=t=>{let e=document.getElementById('rtSt');if(!e){e=document.createElement('div');e.id='rtSt';e.className='rtst';document.body.appendChild(e)}e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),t.startsWith('Não')?6000:1600)};
 async function rtPush(){if(VA)return false;if(!SB||!user||!user.real||!user.c)return false;if(user.ger||user.c._base!=null)return cliPush(user.c.cnpj);if(rtBusy){rtAgain=true;return}rtBusy=true;const c=user.c,d0=pendN;let ok=false;
-  try{const AT=new Date().toISOString();const {error}=await SB.from('estado').upsert({cnpj:c.cnpj,dados:c._s||st(c),atualizado_em:AT});if(error)throw error;c._at=AT;rtStatus('Salvo');ok=true;pendAfter(c,d0);pushOk()}
-  catch(e){pushErr();rtStatus('Não foi possível salvar agora. Confira a internet; vamos tentar de novo.');setTimeout(rtSched,8000)}
+  try{if(!(await sbSessOk()))throw {auth:1};const AT=new Date().toISOString();const {error}=await SB.from('estado').upsert({cnpj:c.cnpj,dados:c._s||st(c),atualizado_em:AT});if(error)throw error;c._at=AT;rtStatus('Salvo');ok=true;pendAfter(c,d0);pushOk()}
+  catch(e){if(sbAuthErr(e)){sbAuthFail();rtStatus('Sua sessão expirou. Entre de novo para salvar.')}else{pushErr();rtStatus('Não foi possível salvar agora. Confira a internet; vamos tentar de novo.');setTimeout(rtSched,8000)}}
   rtBusy=false;if(rtAgain){rtAgain=false;rtSched()}return ok}
 const rtSched=()=>{clearTimeout(rtTimer);rtTimer=setTimeout(()=>{rtTimer=null;rtPush()},1200)};
 if(REAL){const _set=LS.set.bind(LS);LS.set=(k,v)=>{_set(k,v);if(rtLoading)return;if(user&&user.real&&user.cons){if(k==='c79-cons'||k==='c79-mats')cdSched(k==='c79-cons'?'cons':'mats');else{const m=/^c79-(\d{14})$/.exec(k);if(m)cliSched(m[1])}return}if(user&&user.real&&user.c&&k==='c79-'+user.c.cnpj){pendMark(user.c);if(user.ger)cliSched(user.c.cnpj);else rtSched()}else if(k==='c79-pub')pubSched()};
@@ -12695,7 +12700,7 @@ function cliPush(cn){const p=(cliQ[cn]||Promise.resolve()).catch(()=>{}).then(()
 async function cliPush0(cn){if(VA)return false;const c=CLIENTES.find(x=>x.cnpj===cn);if(!c||!c.real)return false;const d0=pendN,cur=c._s||st(c),base=c._base?JSON.parse(c._base):{};
   const own=user&&user.c===c,WL=['encC','enc','encPed','tasks','agenda','chat'],ks=[...new Set([...Object.keys(cur),...Object.keys(base)])].filter(k=>(own||WL.includes(k))&&JSON.stringify(cur[k])!==JSON.stringify(base[k]));if(!ks.length){if(own){pendAfter(c,d0);pushOk()}return true}
   const snap={};ks.forEach(k=>{snap[k]=cur[k]===undefined?undefined:JSON.parse(JSON.stringify(cur[k]))});
-  try{let P,AT,D,ok=false;for(let t=0;t<4&&!ok;t++){const {data:e,error:e1}=await SB.from('estado').select('dados,atualizado_em').eq('cnpj',cn).maybeSingle();if(e1)throw e1;D=(e&&e.dados)||{};
+  try{if(!(await sbSessOk()))throw {auth:1};let P,AT,D,ok=false;for(let t=0;t<4&&!ok;t++){const {data:e,error:e1}=await SB.from('estado').select('dados,atualizado_em').eq('cnpj',cn).maybeSingle();if(e1)throw e1;D=(e&&e.dados)||{};
     ks.forEach(k=>{if(k==='atv'&&own&&user.ger){const pk=gPk(user.ger);D.atv=Object.assign({},D.atv||{},{[pk]:(cur.atv||{})[pk]||[]});return}const v=m3(base[k],snap[k],D[k],k);if(v===undefined)delete D[k];else D[k]=v});
     P=JSON.stringify(D);AT=new Date().toISOString();
     /* grava só se ninguém salvou entre a leitura e a gravação; se salvou, lê de novo e junta outra vez */
@@ -12708,7 +12713,7 @@ async function cliPush0(cn){if(VA)return false;const c=CLIENTES.find(x=>x.cnpj==
     Object.keys(N).forEach(k=>{if(k==='atv'&&ks.includes(k))return;if(ks.includes(k)){const jl=JSON.stringify(loc[k]);if(jl===JSON.stringify(N[k]))return;loc[k]=jl===JSON.stringify(snap[k])?N[k]:m3(snap[k],loc[k],N[k],k);return}if(JSON.stringify(loc[k])!==JSON.stringify(N[k]))loc[k]=N[k]});
     Object.keys(loc).forEach(k=>{if(!(k in N)&&!ks.includes(k)&&base[k]!==undefined)delete loc[k]});
     rtLoading=true;LS.set('c79-'+cn,loc);rtLoading=false;rtStatus('Salvo');if(own){pendAfter(c,d0);pushOk()}return true}
-  catch(x){rtLoading=false;if(own)pushErr();rtStatus('Não foi possível salvar agora. Confira a internet; vamos tentar de novo.');setTimeout(()=>cliSched(cn),8000);return false}}
+  catch(x){rtLoading=false;if(sbAuthErr(x)){if(own)sbAuthFail();rtStatus('Sua sessão expirou. Entre de novo para salvar.');return false}if(own)pushErr();rtStatus('Não foi possível salvar agora. Confira a internet; vamos tentar de novo.');setTimeout(()=>cliSched(cn),8000);return false}}
 async function consLoadReal(){if(!SB)return;const [a,b,d,lb]=await Promise.all([SB.rpc('consultor_clientes'),SB.rpc('consultor_planos'),SB.from('consultor_dados').select('k,dados'),SB.rpc('consultor_libs')]);if(a.error)throw a.error;const LB={};((lb&&lb.data)||[]).forEach(r=>LB[r.cnpj]=Array.isArray(r.lib)?r.lib:null);
   const PM={};(b.data||[]).forEach(r=>PM[r.cnpj]=r.plano);const CD={};(d.data||[]).forEach(r=>CD[r.k]=r.dados);
   const C=CD.cons&&typeof CD.cons==='object'&&!Array.isArray(CD.cons)?CD.cons:{};C.disp=C.disp||{1:[9,10,11,14,15,16],2:[9,10,11,14,15,16],3:[9,10,11,14,15,16],4:[9,10,11,14,15,16],5:[9,10,11,14,15],6:[9,10]};C.notas=C.notas||{};C.et=C.et||{};C.ctr=C.ctr||{};C.enc=C.enc||{};consS.o=C;
@@ -12952,6 +12957,7 @@ async function rtSync(force){if(!REAL||!SB||!user||!user.real||!user.c||VA||syBu
   if(!force&&Date.now()-syUi<8000)return;if(rtTimer||cliT[cn]||rtBusy||syMexendo())return;syBusy=true;
   try{let mud=false;if(!user.ger&&['#acessos','#gerente','#inicio',''].includes(location.hash))mud=await gerSt(c).catch(()=>false);
     const {data:r,error}=await SB.from('estado').select('atualizado_em').eq('cnpj',cn).maybeSingle();
+    /* 20/12: sem a linha do estado quase sempre é a sessão que caiu (sem login o banco não mostra nada) */if(!error&&!r&&!(await sbSessOk())){sbAuthFail();return}
     if(!error&&r&&r.atualizado_em&&r.atualizado_em!==c._at){const {data:e,error:e2}=await SB.from('estado').select('dados,atualizado_em').eq('cnpj',cn).maybeSingle();
       if(!e2&&e&&e.dados&&user&&user.c===c&&!rtTimer&&!cliT[cn]){const D=e.dados,loc=c._s||st(c),base=c._base?JSON.parse(c._base):{};
         [...new Set([...Object.keys(D),...Object.keys(loc)])].forEach(k=>{const lj=JSON.stringify(loc[k]),dj=JSON.stringify(D[k]);if(lj===dj)return;if(lj!==JSON.stringify(base[k])){if(dj===JSON.stringify(base[k]))return;const v=m3(base[k],loc[k],D[k],k);if(v===undefined)delete loc[k];else loc[k]=v;mud=true;return}if(D[k]===undefined)delete loc[k];else loc[k]=D[k];mud=true});
