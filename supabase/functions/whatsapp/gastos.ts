@@ -21,14 +21,14 @@ const PADRAO: { n: string; g: string; t: string }[] = [
   ["Impostos", "v", ["Simples Nacional (DAS)", "Outros impostos"]],
   ["Administrativo", "f", ["Contador", "Sistemas", "Banco e tarifas", "Material de escritório"]],
   ["Manutenção", "f", ["Conserto de equipamentos", "Manutenção predial", "Dedetização"]],
-  ["Veículos e deslocamento", "v", ["Combustível", "Manutenção do veículo", "Estacionamento e pedágio"]],
+  ["Veículos e deslocamento", "v", ["Combustível", "Manutenção do veículo", "Estacionamento e pedágio", "Uber"]],
   ["Marketing", "v", ["Tráfego pago", "Agência ou social media", "Brindes e ações"]],
   ["Limpeza e uniformes", "v", ["Material de limpeza", "Uniformes"]],
   ["Fora do resultado", "x", ["Empréstimos (parcela)", "Investimentos (equipamento, reforma)", "Retirada dos sócios"]],
   ["Insumos (vão para o CMV)", "c", ["Fornecedores de insumos"]],
 ].flatMap(([g, t, L]) => (L as string[]).map((n) => ({ n, g: g as string, t: t as string })));
 
-const norm = (s: string) => String(s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").trim();
+const norm = (s: string) => String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
 const brl = (v: number) => "R$ " + v.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const dBR = (d: string) => d.split("-").reverse().slice(0, 2).join("/");
 const hoje = () => new Date(Date.now() - 3 * 3600e3).toISOString().slice(0, 10);
@@ -79,7 +79,7 @@ async function categorias(sb: Sb, cnpj: string) {
   const { data: est } = await sb.from("estado").select("dados").eq("cnpj", cnpj).maybeSingle();
   const fz = (est?.dados as { fz?: { cats?: { n: string; g: string; t: string }[]; gas?: { cat: string }[] } })?.fz;
   const cats = fz?.cats?.length ? fz.cats.slice() : PADRAO.slice();
-  if (!cats.some((c) => c.n === "Combustível")) PADRAO.filter((c) => c.g === "Veículos e deslocamento").forEach((c) => cats.push(c));
+  PADRAO.filter((c) => c.g === "Veículos e deslocamento").forEach((c) => { if (!cats.some((x) => x.n === c.n)) cats.push(c); });
   const cnt: Record<string, number> = {};
   (fz?.gas || []).forEach((x) => { cnt[x.cat] = (cnt[x.cat] || 0) + 1; });
   return { cats, cnt };
