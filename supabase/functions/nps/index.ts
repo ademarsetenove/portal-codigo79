@@ -85,6 +85,9 @@ async function alertar(sb: Sb, r: Resp) {
     const chave = `nps:${r.id}:${c.id}`;
     const params = [String(c.nome).split(" ")[0], r.loja || "loja", CANAL[r.canal] || r.canal, String(r.nota), motivo,
       r.comentario ? limpa(r.comentario, 250) : "sem comentário"];
+    // Pacotes de mensagens (19/12): sem saldo, não envia; o próximo ciclo tenta de novo.
+    const { data: pode } = await sb.rpc("wa_pode", { p_cnpj: r.cnpj, p_n: 1 });
+    if (pode !== true) return false;
     const { error } = await sb.from("wa_envios").insert({ cnpj: r.cnpj, contato_id: c.id, tipo: "nps", chave, status: "enviando", texto: params.join(" | ") });
     if (error) continue; // já enviado antes
     const res = await fetch(`https://graph.facebook.com/${WA.ver}/${WA.phone}/messages`, {
