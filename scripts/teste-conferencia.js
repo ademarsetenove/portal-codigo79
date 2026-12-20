@@ -136,7 +136,7 @@ const URL = process.env.URL || 'http://127.0.0.1:8079/index.html';
     t('9. previsão do mês é uma só (Faturamento = Financeiro = Início) e usa o dia da semana', R.fat.prev === R.fat.prevFin && R.fat.prev === R.fat.prevIni && Math.abs(R.fat.prev - R.prevEsperada) <= 1, [R.fat, R.prevEsperada]);
     t('10. código da equipe escondido ao abrir a tela; aparece só depois de "Mostrar código"', !has(R.accAntes, 'G79-AB12') && has(R.accAntes, 'Mostrar código') && has(R.accDepois, 'G79-AB12'), [R.accAntes.slice(0, 200)]);
     t('11. quem tem acesso e não está na equipe: a tela avisa', has(R.accAntes, 'Bruno tem acesso, mas não está na lista da equipe'));
-    t('11. contagem aberta não convive com "Em dia" no Início', R.nivelInv && R.nivelInv !== 'Em dia' && /contage(m|ns) aberta/i.test(R.nivelInv), R.nivelInv);
+    t('11. contagem aberta não convive com "Em dia" no Início', R.nivelInv && R.nivelInv !== 'Em dia' && /contage(m|ns) aberta|^É hoje$|^Atrasado$/i.test(R.nivelInv) /* 20/12: no dia do inventário o Início diz "É hoje", que também não é "Em dia" */, R.nivelInv);
     t('12. curva ABC dentro das faixas: só a carne (92% do consumo) é A; o resto não passa para a A', R.abc.h === 'A' && ['pm', 'b1', 'pa'].every(k => R.abc[k] !== 'A'), R.abc);
     t('12. a tela da curva mostra a parte real de cada faixa', has(R.abcTxt, '92,0% do consumo'), R.abcTxt.slice(0, 300));
     t('13. as 3 lojas conectadas aparecem no faturamento por loja, mesmo a que não vendeu', has(R.lojasTxt, 'Burger de rua') && has(R.lojasTxt, 'conectada, sem venda no mês'), R.lojasTxt.slice(0, 200));
