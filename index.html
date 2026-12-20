@@ -6176,6 +6176,10 @@ let pvBackF=false;
 const pvFL=c=>`<datalist id="pvFL">${cfvAll(c).map(F=>`<option value="${esc(F.n)}">`).join('')}</datalist>`;
 /* 14/12, pedido dele: puxar os itens que já têm o fornecedor no estoque; "Quem faz" escolhe na equipe cadastrada */
 function pvFornIts(c,f,sel){const k=nrm(f||'').trim();if(!k)return [];return estS(c).it.filter(x=>x.cat!==EPROD&&x.f&&nrm(x.f).trim()===k&&!(sel||[]).some(o=>o.id===x.id))}
+/* 20/12, pedido do Ademar: ao TROCAR o fornecedor do pedido, os itens do fornecedor anterior saem e entram os do novo (antes só puxava com a lista vazia). Itens de outros fornecedores que a pessoa pôs à mão ficam. */
+function pvTrocaF(c,L,old,nw){const k=nrm(old||'').trim();if(!k||!nrm(nw||'').trim()||k===nrm(nw||'').trim())return 0;const E=estS(c);let n=0;for(let i=L.length-1;i>=0;i--){const x=E.it.find(y=>y.id===L[i].id);if(x&&x.f&&nrm(x.f).trim()===k){L.splice(i,1);n++}}return n}
+function pvTrocaMsg(n,m,old,nw,undo){const it=q=>`${q} ite${q>1?'ns':'m'}`;if(n){undoToast(`Troquei para ${nw.trim()}: ${m?`entraram ${it(m)} dele`:'ele não tem itens no estoque'} e saíram ${it(n)} de ${old.trim()}.`,undo,()=>{})}else if(m)miniOk(`Puxei ${it(m)} de ${nw.trim()} do estoque. Confira as quantidades, por favor.`)}
+let pvEfOld=null;
 function pvPullM(c){if(!pvMan)return 0;const F=pvFornIts(c,pvMan.f,pvMan.L);F.forEach(x=>pvMan.L.push({id:x.id,pk:Math.max(1,ePedQ(x).pk)}));return F.length}
 function pvPull(c){if(!pvEd)return 0;const F=pvFornIts(c,pvEd.f,pvEd.its);F.forEach(x=>pvEd.its.push({id:x.id,q:Math.max(1,ePedQ(x).pk),p:+(eP(x)*pvCf(x).cf).toFixed(2)}));return F.length}
 function pvQuemOp(c,cur){const s=st(c),N=[];const add=(n,f)=>{n=String(n||'').trim();if(n&&!N.some(z=>nrm(z.n)===nrm(n)))N.push({n,f})};
@@ -6407,11 +6411,12 @@ document.addEventListener('input',e=>{if(!pvHere()||!pvCan())return;const t=e.ta
   if(d.pvrq!=null){const v=pNum(t.value);if(v==null||v<0)return;(pvRq[d.pvrq]=pvRq[d.pvrq]||{})[d.i]=v;return}
   if(d.pvq!=null){const v=pNum(t.value);if(v==null||v<0)return;if(pvEd){const o=pvEd.its.find(z=>z.id===d.pvq);if(o)o.q=v}else if(pvMan){const o=pvMan.L.find(z=>z.id===d.pvq);if(o){o.pk=v;const x=estS(user.c).it.find(y=>y.id===d.pvq),dd=document.querySelector(`[data-pvdd="${d.pvq}"]`),tt=document.querySelector(`[data-pvtt="${d.pvq}"]`);if(x&&dd)dd.innerHTML=pvDiasTx(pvDura(x,v));if(x&&tt){const pr=o.pu||eP(x)*pvCf(x).cf;tt.textContent=pr>0&&v>0?brl2(pr*v):'—'}const vm=document.querySelector(`[data-pvvm="${d.pvq}"]`);if(x&&vm){const m=pvCf(x);vm.textContent=`${nf(v)} ${uP(v,m.uc)}${m.cf>1?` (${nf(v*m.cf)} ${uP(v*m.cf,x.u)})`:''}`}}}return}
   if(d.pvp!=null&&pvEd){const v=pNum(t.value);const o=pvEd.its.find(z=>z.id===d.pvp);if(o)o.p=v>0?v:0;return}
-  if(t.id==='pvF'&&pvMan){if(t.value!=='__new')pvMan.f=t.value;return}
+  if(t.id==='pvF')return;
   if(/^pv(E[fwerh]|Eeh|M[wre]|Mad|Mat|Meh)$/.test(t.id)){pvEdRead();return}
   if(t.id==='pvMq'){pvMq=t.value;const p=t.selectionStart;clearTimeout(pvH.tm);pvH.tm=setTimeout(()=>{const y=scrollY;pvRe();scrollTo(0,y);const n=$('#pvMq');if(n){n.focus();try{n.setSelectionRange(p,p)}catch(er){}}},200);return}});
-document.addEventListener('change',e=>{if(e.target.id!=='pvF'||!pvMan||!user||!user.c)return;const c=user.c;if(e.target.value==='__new'){/* 15/12, pedido do Ademar: fornecedor novo vai direto para o cadastro e volta para o pedido já escolhido */try{pvEdRead()}catch(er){}pvBackF=true;cfvEd='+';location.hash='fornecedores';setTimeout(()=>{scrollTo(0,0);$('#cfvN')?.focus()},250);return}pvMan.f=e.target.value;const y=scrollY;let n=0;if(!pvMan.L.length)n=pvPullM(c);pvRe();scrollTo(0,y);if(n)miniOk(`Puxei ${n} ite${n>1?'ns':'m'} de ${pvMan.f.trim()} do estoque. Confira as quantidades, por favor.`)});
-document.addEventListener('change',e=>{if(e.target.id!=='pvEf'||!pvEd||!user||!user.c)return;const c=user.c;pvEd.f=e.target.value;const y=scrollY;let n=0;if(!pvEd.its.length)n=pvPull(c);pvRe();scrollTo(0,y);if(n)miniOk(`Puxei ${n} ite${n>1?'ns':'m'} de ${pvEd.f.trim()} do estoque. Confira as quantidades e os preços, por favor.`)});
+document.addEventListener('change',e=>{if(e.target.id!=='pvF'||!pvMan||!user||!user.c)return;const c=user.c;if(e.target.value==='__new'){/* 15/12, pedido do Ademar: fornecedor novo vai direto para o cadastro e volta para o pedido já escolhido */try{pvEdRead()}catch(er){}pvBackF=true;cfvEd='+';location.hash='fornecedores';setTimeout(()=>{scrollTo(0,0);$('#cfvN')?.focus()},250);return}const M=pvMan,old=M.f||'',L0=M.L.map(o=>({...o})),nw=e.target.value;M.f=nw;const y=scrollY;const out=pvTrocaF(c,M.L,old,nw);let n=0;if(!M.L.length||out)n=pvPullM(c);pvRe();scrollTo(0,y);pvTrocaMsg(out,n,old,nw,()=>{if(pvMan!==M)return;M.f=old;M.L.splice(0,M.L.length,...L0);const y2=scrollY;pvRe();scrollTo(0,y2)})});
+document.addEventListener('change',e=>{if(e.target.id!=='pvEf'||!pvEd||!user||!user.c)return;const c=user.c,R=pvEd,old=pvEfOld!=null?pvEfOld:'',its0=R.its.map(o=>({...o})),nw=e.target.value;R.f=nw;pvEfOld=nw;const y=scrollY;const out=pvTrocaF(c,R.its,old,nw);let n=0;if(!R.its.length||out)n=pvPull(c);pvRe();scrollTo(0,y);pvTrocaMsg(out,n,old,nw,()=>{if(pvEd!==R)return;R.f=old;pvEfOld=old;R.its.splice(0,R.its.length,...its0);const y2=scrollY;pvRe();scrollTo(0,y2)})});
+document.addEventListener('focusin',e=>{if(e.target.id==='pvEf'&&pvEd)pvEfOld=pvEd.f||''});
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('[data-cotenvf]');if(!a||!user||!user.c||user.cons)return;const c=user.c,S=st(c),k=a.dataset.cotenvf;if(!k)return;S.cotEnvF=S.cotEnvF||{};S.cotEnvF[k]=(S.cotEnvF[k]||0)+1;save(c)});
 /* ===== Pedido direto ao fornecedor ===== */
 const ePedOf=(c,x)=>(st(c).pedD||[]).some(p=>!p.chg&&!p.fz&&p.L.some(o=>o.id===x.id));
@@ -12639,7 +12644,7 @@ document.addEventListener('click',e=>{const t=e.target;
 addEventListener('keydown',e=>{if(e.key==='Escape'&&document.querySelector('.camo'))camClose()});
 addEventListener('hashchange',()=>{if(document.querySelector('.camo'))camClose()});
 /* aviso de versão nova: compara com /version.json (sem cache) */
-const C79_BUILD='20261219171322';
+const C79_BUILD='20261220002145';
 /* 17/12: no iPad (app na tela inicial) a página fica viva por dias e o focus não dispara. Ao abrir ou voltar para o portal, se tem versão nova e a pessoa não está digitando, atualiza sozinho. */
 const verBusy=()=>{const a=document.activeElement;let cnt=false;try{cnt=!!(esCnt&&Object.keys(esCnt).length)||pushFail||!!rtTimer||Object.keys(cliT).length>0}catch(e){}return cnt||!!(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&a.value)||!!document.querySelector('dialog[open],.camo,.drw:not([hidden])')};
 async function verUp(){try{if(navigator.serviceWorker){const R=await navigator.serviceWorker.getRegistrations();await Promise.all(R.map(x=>x.update().catch(()=>{})))}if(window.caches){const K=await caches.keys();await Promise.all(K.map(k=>caches.delete(k)))}}catch(er){}location.reload()}
