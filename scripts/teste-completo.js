@@ -45,5 +45,6 @@ await p.evaluate(()=>document.querySelector('#fExp').click());await p.waitForTim
 await p.evaluate(()=>[...document.querySelectorAll('[data-t="pratos"]')].find(x=>!x.closest('#nav,.navg')).click());await p.waitForTimeout(300);b=await T('main');t('8. lista vazia não diz "Nada encontrado com esse nome"',!/Nada encontrado com esse nome/.test(b),b.slice(0,300));
 await clickTxt('^\\+ Cadastre o produto');await p.evaluate(()=>document.querySelector('#fDrw [data-close]').click());await p.waitForTimeout(400);t('9. abrir e fechar "+ Cadastre o produto" não deixa "Novo produto" sobrando',(await ev('st(user.c).pratos.length'))===0);
 await clickTxt('^\\+ Cadastre o produto');await fill('#fN','X-Burger');await p.evaluate(()=>document.querySelector('#saveF').click());await p.waitForTimeout(400);t('10. nome "X-Burger" fica como foi digitado',(await ev('st(user.c).pratos.map(p=>p.n).join()'))==='X-Burger',await ev('st(user.c).pratos.map(p=>p.n).join()'));
-t('11. sem erro de JavaScript',!H.errs.length,H.errs);
+await ev(`location.hash='desp';route()`);await p.waitForTimeout(400);b=await T('main');t('12. Desperdício sem nenhum lançamento não diz "a rotina está em dia"',!/A rotina está em dia/.test(b)&&/A rotina começa com o primeiro lançamento/.test(b),b.match(/Rotina da equipe.{0,200}/s));
+  t('11. sem erro de JavaScript',!H.errs.length,H.errs);
 console.log(R.filter(Boolean).length+' de '+R.length+' passaram.');await H.b.close()})();
