@@ -47,8 +47,14 @@ const MODELOS: { name: string; text: string; ex: string[] }[] = [
   { name: "c79_inv_mes_v2", text: "Oi, {{1}}, tudo bem? Amanhã é dia 1º e é dia de fazer o inventário do restaurante {{2}} para começar o mês. É com ele que o CMV e o resultado do mês fecham certinho. Por favor, reserve um tempinho amanhã e faça a contagem pelo portal em " + SITE + ". Muito obrigado!", ex: ["Davi", "Burgueria Sete Nove"] },
   // Alerta de nota baixa do NPS da Sete9 Cozinhas (enviado pela função nps para quem cuida do salão ou da cozinha)
   { name: "c79_nps_alerta_v2", text: "Oi, {{1}}, tudo bem? Chegou uma avaliação baixa no restaurante {{2}}, canal {{3}}: nota {{4}}, motivo {{5}}. O cliente escreveu: {{6}}. Por favor, entre em contato com ele e registre o que foi feito na plataforma, na aba Clientes. Obrigado!", ex: ["Marcos", "Burgueria 79", "Delivery próprio", "3", "Temperatura", "chegou frio e demorou"] },
+  // 20/12 (pedido do Ademar): avisos ligados em cada página pelo dono ("Avisar no WhatsApp?"), sempre desligados até ele ligar.
+  { name: "c79_pedido", text: "Oi, {{1}}, tudo bem? Hoje chega o pedido de {{2}} no restaurante {{3}}. Por favor, confira e dê entrada no portal em " + SITE + ". Obrigado!", ex: ["Davi", "Distribuidora Litoral", "Burgueria Sete Nove"] },
+  { name: "c79_checklist", text: "Oi, {{1}}, tudo bem? Hoje tem o checklist {{2}} no restaurante {{3}}, até {{4}}. Por favor, faça pelo portal em " + SITE + ". Obrigado!", ex: ["Clara", "Abertura da cozinha", "Burgueria Sete Nove", "10h"] },
+  { name: "c79_escala", text: "Oi, {{1}}, tudo bem? Sua escala da semana no restaurante {{2}} está pronta: {{3}}. Qualquer dúvida, fale com o responsável. Obrigado!", ex: ["Rita", "Burgueria Sete Nove", "seg manhã, ter folga, qua noite"] },
+  { name: "c79_caixa", text: "Oi, {{1}}, tudo bem? Ainda falta a foto do fechamento do caixa de hoje no restaurante {{2}}. Por favor, mande pelo portal em " + SITE + ". Obrigado!", ex: ["Rita", "Burgueria Sete Nove"] },
+  { name: "c79_desperdicio", text: "Oi, {{1}}, tudo bem? Ainda não tem o desperdício de hoje no restaurante {{2}}. Por favor, lance pelo portal em " + SITE + ", ou toque em \"Não teve\". Obrigado!", ex: ["Rita", "Burgueria Sete Nove"] },
 ];
-const TIPO_MODELO: Record<string, string> = { teste: "c79_cadastro", recado: "c79_recado_v2", contagem: "c79_contagem_v2", zerados: "c79_zerados_v2", inv_mes: "c79_inv_mes_v2", nps: "c79_nps_alerta_v2" };
+const TIPO_MODELO: Record<string, string> = { teste: "c79_cadastro", recado: "c79_recado_v2", contagem: "c79_contagem_v2", zerados: "c79_zerados_v2", inv_mes: "c79_inv_mes_v2", nps: "c79_nps_alerta_v2", pedido: "c79_pedido", checklist: "c79_checklist", escala: "c79_escala", caixa: "c79_caixa", desperdicio: "c79_desperdicio" };
 
 const limpa = (s: unknown, n = 400) => String(s ?? "").replace(/[\r\n\t]+/g, " ").replace(/ {4,}/g, "   ").trim().slice(0, n);
 
@@ -130,44 +136,91 @@ function invDevido(v: Inv | undefined, h: ReturnType<typeof hojeFor>) {
 }
 const lista = (a: string[]) => a.length <= 1 ? (a[0] || "") : a.slice(0, -1).join(", ") + " e " + a[a.length - 1];
 
+// 20/12 (pedido do Ademar): cada aviso é ligado pelo dono na página dele (estado.dados.wav) e começa DESLIGADO.
+// wav = { contagem: {on, ids, hr}, zerados: {on, ids, hr}, pedido: {on, ids, hr}, checklist: {on, ids, hr}, escala: {on, ids, hr, dia} }
+// ids = contatos que recebem (quando a página não tem a pessoa certa). Pedido e checklist vão para quem recebe / o responsável, se essa pessoa estiver no WhatsApp.
+type Av = { on?: boolean; ids?: string[]; hr?: number; dia?: number };
+type Ct = { id: string; cnpj: string; nome: string; telefone: string; tipos: string[] };
+const DS = ["seg", "ter", "qua", "qui", "sex", "sáb", "dom"];
+const TN: Record<string, string> = { F: "folga", M: "manhã", T: "tarde", N: "noite", D: "dobra" };
+const nrm = (s: unknown) => String(s ?? "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
+const mesmo = (a: unknown, b: unknown) => { const x = nrm(a), y = nrm(b); return !!x && !!y && (x === y || x.split(" ")[0] === y.split(" ")[0]); };
+const tel8 = (t: unknown) => String(t ?? "").replace(/\D/g, "").slice(-8);
+
 async function lembretes(sb: Sb) {
   if (!configurado()) return { ok: false, erro: "WhatsApp não configurado" };
   const h = hojeFor();
-  // 20/12 (pedido do Ademar): cada aviso tem o seu horário (horas = {"contagem": 7, "zerados": 17}); sem valor, vale a coluna hora.
-  // Manda na hora marcada; se uma rodada falhar, as 2 horas seguintes ainda mandam (a chave do dia evita repetir).
-  const { data: todos } = await sb.from("wa_contatos").select("id,cnpj,nome,telefone,tipos,hora,horas").not("aceite_em", "is", null).is("recusa_em", null);
-  const hr = (c: { hora: number; horas?: Record<string, number> | null }, t: string) => { const v = Number(c.horas?.[t]); return v >= 5 && v <= 22 ? v : c.hora; };
-  const naHora = (c: { hora: number; horas?: Record<string, number> | null }, t: string) => { const x = hr(c, t); return x <= h.hora && x >= h.hora - 2; };
-  const cts = (todos || []).filter((c) => naHora(c, "contagem") || naHora(c, "zerados"));
-  const porCnpj: Record<string, typeof cts> = {};
-  cts.forEach((c) => { (porCnpj[c.cnpj] ||= []).push(c); });
+  const hrOk = (a?: Av) => { const x = Number(a?.hr ?? 8); return !!a?.on && x <= h.hora && x >= h.hora - 2; };
+  const { data: todos } = await sb.from("wa_contatos").select("id,cnpj,nome,telefone,tipos").not("aceite_em", "is", null).is("recusa_em", null);
+  const porCnpj: Record<string, Ct[]> = {};
+  (todos || []).forEach((c) => { (porCnpj[c.cnpj] ||= []).push(c as Ct); });
   let env = 0, err = 0, semSaldo = 0;
+  const conta = (r: { ok: boolean }) => { if (r.ok) env++; else if ("semSaldo" in r) semSaldo++; else if (!("pulado" in r)) err++; };
   for (const cnpj of Object.keys(porCnpj)) {
-    if (!(await temSaldo(sb, cnpj))) { semSaldo++; continue; }
+    const cts = porCnpj[cnpj]!;
     const { data: est } = await sb.from("estado").select("dados").eq("cnpj", cnpj).maybeSingle();
-    const E = (est?.dados as { est?: { it?: { q?: number; min?: number }[]; grp?: Grp[]; inv?: Inv } })?.est;
-    if (!E) continue;
+    const D = (est?.dados || {}) as Record<string, unknown>;
+    const W = (D.wav || {}) as Record<string, Av>;
+    if (!Object.keys(W).some((k) => hrOk(W[k]))) continue;
+    if (!(await temSaldo(sb, cnpj))) { semSaldo++; continue; }
     const { data: cli } = await sb.from("clientes").select("nome").eq("cnpj", cnpj).maybeSingle();
     const rest = cli?.nome || "sua empresa";
-    // Inventário do dia 1º: fixo para todos os clientes, conta como feito qualquer inventário completo no dia
-    const dia1 = h.dia === 1 && ((E.inv?.last || 0) < h.t0);
-    const grupos = [...(dia1 ? ["Inventário do início do mês (todos os itens)"] : invDevido(E.inv, h) ? ["Inventário (todos os itens)"] : []), ...(E.grp || []).filter((g) => devida(g, h)).map((g) => g.n || "Contagem")];
-    const it = E.it || [];
-    const zer = it.filter((x) => !((x.q || 0) > 0)).length, bx = it.filter((x) => (x.q || 0) > 0 && (x.min || 0) > 0 && (x.q || 0) < (x.min || 0)).length;
-    for (const c of porCnpj[cnpj]!) {
-      const nome = String(c.nome).split(" ")[0];
-      if (c.tipos.includes("contagem") && naHora(c, "contagem") && grupos.length) {
-        const r = await enviar(sb, cnpj, c, "contagem", [nome, rest, lista(grupos.slice(0, 6))], `${c.id}:contagem:${h.ymd}`);
-        if (r.ok) env++; else if ("semSaldo" in r) semSaldo++; else if (!("pulado" in r)) err++;
+    const doPainel = (a?: Av) => cts.filter((c) => (a?.ids || []).includes(c.id));
+    const eq = (((D.gx as { eq?: { id: string; n: string; f?: string; tel?: string }[] })?.eq) || []);
+    const porPessoa = (p?: { n?: string; tel?: string }) => p ? cts.find((c) => (p.tel && tel8(c.telefone) === tel8(p.tel)) || mesmo(c.nome, p.n)) : undefined;
+    const pri = (c: Ct) => String(c.nome).split(" ")[0];
+
+    const E = (D.est || {}) as { it?: { q?: number; min?: number }[]; grp?: Grp[]; inv?: Inv };
+    if (hrOk(W.contagem)) {
+      const dia1 = h.dia === 1 && ((E.inv?.last || 0) < h.t0);
+      const grupos = [...(dia1 ? ["Inventário do início do mês (todos os itens)"] : invDevido(E.inv, h) ? ["Inventário (todos os itens)"] : []), ...(E.grp || []).filter((g) => devida(g, h)).map((g) => g.n || "Contagem")];
+      for (const c of doPainel(W.contagem)) {
+        if (grupos.length) conta(await enviar(sb, cnpj, c, "contagem", [pri(c), rest, lista(grupos.slice(0, 6))], `${c.id}:contagem:${h.ymd}`));
+        if (h.dia === h.fimMes && (E.it || []).length) conta(await enviar(sb, cnpj, c, "inv_mes", [pri(c), rest], `${c.id}:inv_mes:${h.ymd}`));
       }
-      if (c.tipos.includes("contagem") && naHora(c, "contagem") && h.dia === h.fimMes && it.length) {
-        const r = await enviar(sb, cnpj, c, "inv_mes", [nome, rest], `${c.id}:inv_mes:${h.ymd}`);
-        if (r.ok) env++; else if ("semSaldo" in r) semSaldo++; else if (!("pulado" in r)) err++;
+    }
+    if (hrOk(W.zerados)) {
+      const it = E.it || [];
+      const zer = it.filter((x) => !((x.q || 0) > 0)).length, bx = it.filter((x) => (x.q || 0) > 0 && (x.min || 0) > 0 && (x.q || 0) < (x.min || 0)).length;
+      if (zer || bx) for (const c of doPainel(W.zerados)) conta(await enviar(sb, cnpj, c, "zerados", [pri(c), rest, String(zer), String(bx)], `${c.id}:zerados:${h.ymd}`));
+    }
+    if (hrOk(W.pedido)) {
+      type Pd = { id?: string; f?: string; ent?: string; rcb?: string; chg?: unknown; fz?: unknown };
+      const peds: Pd[] = [...((D.pedD as Pd[]) || [])];
+      ((D.cot as { id?: string; ped?: Record<string, Pd> }[]) || []).forEach((Q) => Object.entries(Q.ped || {}).forEach(([k, pd]) => peds.push({ ...pd, id: pd.id || `${Q.id}-${k}` })));
+      for (const pd of peds.filter((x) => !x.chg && !x.fz && x.ent === h.ymd)) {
+        const quem = porPessoa(eq.find((p) => mesmo(p.n, pd.rcb)) || { n: pd.rcb });
+        for (const c of quem ? [quem] : doPainel(W.pedido)) conta(await enviar(sb, cnpj, c, "pedido", [pri(c), pd.f || "fornecedor", rest], `${c.id}:pedido:${pd.id || pd.f}:${h.ymd}`));
       }
-      if (c.tipos.includes("zerados") && naHora(c, "zerados") && (zer || bx)) {
-        const r = await enviar(sb, cnpj, c, "zerados", [nome, rest, String(zer), String(bx)], `${c.id}:zerados:${h.ymd}`);
-        if (r.ok) env++; else if ("semSaldo" in r) semSaldo++; else if (!("pulado" in r)) err++;
+    }
+    if (hrOk(W.checklist)) {
+      type Ck = { id: string; n?: string; hr?: string; dias?: number[]; resp?: string; on?: boolean };
+      const seg0 = (h.dow + 6) % 7;
+      for (const k of (((D.ckl as { L?: Ck[] })?.L) || []).filter((x) => x.on !== false && (x.dias || [0, 1, 2, 3, 4, 5, 6]).includes(seg0))) {
+        const r = String(k.resp || "");
+        const pes = r.startsWith("p:") ? eq.filter((p) => "p:" + p.id === r) : r ? eq.filter((p) => mesmo(p.f, r)) : [];
+        const alvo = pes.map(porPessoa).filter((c): c is Ct => !!c);
+        for (const c of alvo.length ? alvo : doPainel(W.checklist)) conta(await enviar(sb, cnpj, c, "checklist", [pri(c), k.n || "do dia", rest, k.hr ? k.hr.replace(":00", "h") : "o fim do turno"], `${c.id}:checklist:${k.id}:${h.ymd}`));
       }
+    }
+    if (hrOk(W.escala) && (W.escala!.dia ?? 6) === (h.dow + 6) % 7) {
+      // A semana que começa na próxima segunda (ou nesta, se hoje for segunda a quinta).
+      const d2 = new Date(h.t0 + 2 * 864e5 + 3 * 3600e3), m = new Date(d2.getTime() - ((d2.getUTCDay() + 6) % 7) * 864e5);
+      const Wk = m.toISOString().slice(0, 10);
+      const S = (((D.dia as { esc?: Record<string, Record<string, string[]>> })?.esc) || {})[Wk] || {};
+      for (const p of eq) {
+        const v = S[p.id]; const c = porPessoa(p);
+        if (!c || !Array.isArray(v) || !v.some(Boolean)) continue;
+        const dias = v.map((t, i) => `${DS[i]} ${TN[t] || "-"}`).join(", ");
+        conta(await enviar(sb, cnpj, c, "escala", [pri(c), rest, dias], `${c.id}:escala:${Wk}`));
+      }
+    }
+    // Fechamento de caixa e desperdício: só lembra se ainda não fizeram hoje.
+    if (hrOk(W.caixa) && !((((D.cxd as { f?: Record<string, unknown[]> })?.f) || {})[h.ymd] || []).length)
+      for (const c of doPainel(W.caixa)) conta(await enviar(sb, cnpj, c, "caixa", [pri(c), rest], `${c.id}:caixa:${h.ymd}`));
+    if (hrOk(W.desperdicio)) {
+      const fez = Object.keys(D).some((k) => k.startsWith("dsp:") && Array.isArray(D[k]) && (D[k] as { dia?: string }[]).some((x) => x.dia === h.ymd));
+      if (!fez) for (const c of doPainel(W.desperdicio)) conta(await enviar(sb, cnpj, c, "desperdicio", [pri(c), rest], `${c.id}:desperdicio:${h.ymd}`));
     }
   }
   return { ok: true, enviados: env, erros: err, sem_saldo: semSaldo };
