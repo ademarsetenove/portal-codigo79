@@ -28,7 +28,7 @@ const PADRAO: { n: string; g: string; t: string }[] = [
   ["Insumos (vão para o CMV)", "c", ["Fornecedores de insumos"]],
 ].flatMap(([g, t, L]) => (L as string[]).map((n) => ({ n, g: g as string, t: t as string })));
 
-const norm = (s: string) => String(s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").trim();
+const norm = (s: string) => String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
 const brl = (v: number) => "R$ " + v.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const dBR = (d: string) => d.split("-").reverse().slice(0, 2).join("/");
 const hoje = () => new Date(Date.now() - 3 * 3600e3).toISOString().slice(0, 10);

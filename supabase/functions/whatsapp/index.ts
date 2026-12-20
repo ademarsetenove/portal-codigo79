@@ -35,17 +35,20 @@ const G = `https://graph.facebook.com/${VER}`;
 const SITE = "portalcodigo79.com.br";
 const configurado = () => !!(TOKEN && PHONE && WABA);
 
+// 19/12 (pedido do Ademar): textos no tom caloroso e "do restaurante [nome]" no lugar de "da/na [nome]", que não serve para todo nome.
+// Nome com _v2 porque a Meta não deixa editar um modelo em análise nem reaproveitar o nome de um apagado.
 const MODELOS: { name: string; text: string; ex: string[] }[] = [
-  { name: "c79_teste", text: "Olá, {{1}}! Este é um teste do WhatsApp do Portal Código 79 para a {{2}}. A partir de agora você recebe por aqui os avisos combinados com a sua equipe.", ex: ["Maria", "Burgueria Sete Nove"] },
-  { name: "c79_recado", text: "Olá, {{1}}! Recado da {{2}}, enviado pelo Portal Código 79: {{3}}. Qualquer dúvida, fale direto com a sua equipe.", ex: ["Maria", "Burgueria Sete Nove", "a contagem do estoque de hoje fica para as 15h"] },
-  { name: "c79_contagem", text: "Olá, {{1}}! Hoje é dia de contar o estoque da {{2}}: {{3}}. Faça a contagem pelo portal em " + SITE + ".", ex: ["Maria", "Burgueria Sete Nove", "Curva A e Bebidas"] },
-  { name: "c79_zerados", text: "Olá, {{1}}! Na {{2}}, {{3}} itens do estoque estão zerados e {{4}} estão abaixo do mínimo. Veja o que comprar em " + SITE + ".", ex: ["Maria", "Burgueria Sete Nove", "5", "12"] },
+  // 19/12: a Meta recusou o "teste" puro (sem finalidade de utilidade); virou a confirmação do cadastro.
+  { name: "c79_cadastro", text: "Oi, {{1}}, tudo bem? Seu cadastro para receber os avisos do restaurante {{2}} por este WhatsApp está confirmado. Por aqui chegam os lembretes de contagem do estoque e os recados da equipe. Se não quiser mais receber, é só avisar o responsável. Obrigado!", ex: ["Maria", "Burgueria Sete Nove"] },
+  { name: "c79_recado_v2", text: "Oi, {{1}}, tudo bem? Tem um recado do restaurante {{2}} para você: {{3}}. Qualquer dúvida, por favor, fale com a equipe. Obrigado!", ex: ["Maria", "Burgueria Sete Nove", "a contagem do estoque de hoje fica para as 15h"] },
+  { name: "c79_contagem_v2", text: "Oi, {{1}}, tudo bem? Hoje é dia de contar o estoque do restaurante {{2}}: {{3}}. É com a contagem em dia que a gente sabe o que comprar e o custo real dos pratos. Por favor, faça pelo portal em " + SITE + ". Muito obrigado!", ex: ["Maria", "Burgueria Sete Nove", "Curva A e Bebidas"] },
+  { name: "c79_zerados_v2", text: "Oi, {{1}}, tudo bem? No estoque do restaurante {{2}}, {{3}} itens estão zerados e {{4}} estão abaixo do mínimo. Por favor, confira no portal em " + SITE + " o que precisa comprar, para não faltar nada. Obrigado!", ex: ["Maria", "Burgueria Sete Nove", "5", "12"] },
   // Véspera do inventário do dia 1º (17/12, pedido do Ademar): vai no último dia do mês para quem recebe avisos de contagem
-  { name: "c79_inv_mes", text: "Oi, {{1}}, tudo bem? Amanhã é dia 1º e você precisa fazer o inventário da {{2}} para começar o mês. É com ele que o CMV e o resultado do mês fecham certinho. Por favor, reserve um tempinho amanhã e faça a contagem pelo portal em " + SITE + ". Muito obrigado!", ex: ["Davi", "Burgueria Sete Nove"] },
+  { name: "c79_inv_mes_v2", text: "Oi, {{1}}, tudo bem? Amanhã é dia 1º e é dia de fazer o inventário do restaurante {{2}} para começar o mês. É com ele que o CMV e o resultado do mês fecham certinho. Por favor, reserve um tempinho amanhã e faça a contagem pelo portal em " + SITE + ". Muito obrigado!", ex: ["Davi", "Burgueria Sete Nove"] },
   // Alerta de nota baixa do NPS da Sete9 Cozinhas (enviado pela função nps para quem cuida do salão ou da cozinha)
-  { name: "c79_nps_alerta", text: "Olá, {{1}}! Chegou uma avaliação baixa na {{2}}, canal {{3}}: nota {{4}}, motivo {{5}}. O cliente escreveu: {{6}}. Entre em contato com ele e registre o que foi feito na plataforma, na aba Clientes.", ex: ["Marcos", "Burgueria 79", "Delivery próprio", "3", "Temperatura", "chegou frio e demorou"] },
+  { name: "c79_nps_alerta_v2", text: "Oi, {{1}}, tudo bem? Chegou uma avaliação baixa no restaurante {{2}}, canal {{3}}: nota {{4}}, motivo {{5}}. O cliente escreveu: {{6}}. Por favor, entre em contato com ele e registre o que foi feito na plataforma, na aba Clientes. Obrigado!", ex: ["Marcos", "Burgueria 79", "Delivery próprio", "3", "Temperatura", "chegou frio e demorou"] },
 ];
-const TIPO_MODELO: Record<string, string> = { teste: "c79_teste", recado: "c79_recado", contagem: "c79_contagem", zerados: "c79_zerados", inv_mes: "c79_inv_mes", nps: "c79_nps_alerta" };
+const TIPO_MODELO: Record<string, string> = { teste: "c79_cadastro", recado: "c79_recado_v2", contagem: "c79_contagem_v2", zerados: "c79_zerados_v2", inv_mes: "c79_inv_mes_v2", nps: "c79_nps_alerta_v2" };
 
 const limpa = (s: unknown, n = 400) => String(s ?? "").replace(/[\r\n\t]+/g, " ").replace(/ {4,}/g, "   ").trim().slice(0, n);
 
@@ -58,7 +61,7 @@ async function graph(path: string, init?: RequestInit) {
 async function modelos(criar: boolean) {
   const { ok, j } = await graph(`/${WABA}/message_templates?fields=name,status,language,category&limit=200`);
   if (!ok) return { erro: (j as { error?: { message?: string } })?.error?.message || "Não consegui ler os modelos.", lista: [] as unknown[] };
-  const lista = ((j as { data?: { name: string; status: string; language: string }[] }).data || []).filter((m) => m.name.startsWith("c79_"));
+  const lista = ((j as { data?: { name: string; status: string; language: string }[] }).data || []).filter((m) => MODELOS.some((x) => x.name === m.name));
   if (criar) {
     for (const m of MODELOS) {
       if (lista.some((x) => x.name === m.name)) continue;
@@ -73,8 +76,15 @@ async function modelos(criar: boolean) {
 }
 
 type Sb = ReturnType<typeof createClient>;
+// Pacotes de mensagens (19/12): sem saldo, não envia (decisão do Ademar: parar na hora).
+const SEM_SALDO = "O saldo de mensagens do WhatsApp acabou. Compre um pacote em WhatsApp da equipe para voltar a enviar.";
+async function temSaldo(sb: Sb, cnpj: string, n = 1) {
+  const { data, error } = await sb.rpc("wa_pode", { p_cnpj: cnpj, p_n: n });
+  return !error && data === true;
+}
 async function enviar(sb: Sb, cnpj: string, ct: { id: string; telefone: string }, tipo: string, params: string[], chave?: string) {
   const name = TIPO_MODELO[tipo];
+  if (!(await temSaldo(sb, cnpj))) return { ok: false, semSaldo: true, erro: SEM_SALDO };
   const texto = params.join(" | ");
   if (chave) {
     const { error } = await sb.from("wa_envios").insert({ cnpj, contato_id: ct.id, tipo, chave, status: "enviando", texto });
@@ -123,11 +133,17 @@ const lista = (a: string[]) => a.length <= 1 ? (a[0] || "") : a.slice(0, -1).joi
 async function lembretes(sb: Sb) {
   if (!configurado()) return { ok: false, erro: "WhatsApp não configurado" };
   const h = hojeFor();
-  const { data: cts } = await sb.from("wa_contatos").select("id,cnpj,nome,telefone,tipos,hora").not("aceite_em", "is", null).is("recusa_em", null).lte("hora", h.hora).gte("hora", h.hora - 2);
+  // 20/12 (pedido do Ademar): cada aviso tem o seu horário (horas = {"contagem": 7, "zerados": 17}); sem valor, vale a coluna hora.
+  // Manda na hora marcada; se uma rodada falhar, as 2 horas seguintes ainda mandam (a chave do dia evita repetir).
+  const { data: todos } = await sb.from("wa_contatos").select("id,cnpj,nome,telefone,tipos,hora,horas").not("aceite_em", "is", null).is("recusa_em", null);
+  const hr = (c: { hora: number; horas?: Record<string, number> | null }, t: string) => { const v = Number(c.horas?.[t]); return v >= 5 && v <= 22 ? v : c.hora; };
+  const naHora = (c: { hora: number; horas?: Record<string, number> | null }, t: string) => { const x = hr(c, t); return x <= h.hora && x >= h.hora - 2; };
+  const cts = (todos || []).filter((c) => naHora(c, "contagem") || naHora(c, "zerados"));
   const porCnpj: Record<string, typeof cts> = {};
-  (cts || []).forEach((c) => { (porCnpj[c.cnpj] ||= []).push(c); });
-  let env = 0, err = 0;
+  cts.forEach((c) => { (porCnpj[c.cnpj] ||= []).push(c); });
+  let env = 0, err = 0, semSaldo = 0;
   for (const cnpj of Object.keys(porCnpj)) {
+    if (!(await temSaldo(sb, cnpj))) { semSaldo++; continue; }
     const { data: est } = await sb.from("estado").select("dados").eq("cnpj", cnpj).maybeSingle();
     const E = (est?.dados as { est?: { it?: { q?: number; min?: number }[]; grp?: Grp[]; inv?: Inv } })?.est;
     if (!E) continue;
@@ -140,21 +156,21 @@ async function lembretes(sb: Sb) {
     const zer = it.filter((x) => !((x.q || 0) > 0)).length, bx = it.filter((x) => (x.q || 0) > 0 && (x.min || 0) > 0 && (x.q || 0) < (x.min || 0)).length;
     for (const c of porCnpj[cnpj]!) {
       const nome = String(c.nome).split(" ")[0];
-      if (c.tipos.includes("contagem") && grupos.length) {
+      if (c.tipos.includes("contagem") && naHora(c, "contagem") && grupos.length) {
         const r = await enviar(sb, cnpj, c, "contagem", [nome, rest, lista(grupos.slice(0, 6))], `${c.id}:contagem:${h.ymd}`);
-        if (r.ok) env++; else if (!("pulado" in r)) err++;
+        if (r.ok) env++; else if ("semSaldo" in r) semSaldo++; else if (!("pulado" in r)) err++;
       }
-      if (c.tipos.includes("contagem") && h.dia === h.fimMes && it.length) {
+      if (c.tipos.includes("contagem") && naHora(c, "contagem") && h.dia === h.fimMes && it.length) {
         const r = await enviar(sb, cnpj, c, "inv_mes", [nome, rest], `${c.id}:inv_mes:${h.ymd}`);
-        if (r.ok) env++; else if (!("pulado" in r)) err++;
+        if (r.ok) env++; else if ("semSaldo" in r) semSaldo++; else if (!("pulado" in r)) err++;
       }
-      if (c.tipos.includes("zerados") && (zer || bx)) {
+      if (c.tipos.includes("zerados") && naHora(c, "zerados") && (zer || bx)) {
         const r = await enviar(sb, cnpj, c, "zerados", [nome, rest, String(zer), String(bx)], `${c.id}:zerados:${h.ymd}`);
-        if (r.ok) env++; else if (!("pulado" in r)) err++;
+        if (r.ok) env++; else if ("semSaldo" in r) semSaldo++; else if (!("pulado" in r)) err++;
       }
     }
   }
-  return { ok: true, enviados: env, erros: err };
+  return { ok: true, enviados: env, erros: err, sem_saldo: semSaldo };
 }
 
 Deno.serve(async (req) => {
@@ -231,13 +247,14 @@ Deno.serve(async (req) => {
     const desde = new Date(Date.now() - 864e5).toISOString();
     const { count } = await sb.from("wa_envios").select("id", { count: "exact", head: true }).eq("cnpj", cnpj).in("tipo", ["teste", "recado"]).gte("criado_em", desde);
     if ((count || 0) + ok.length > 60) return json({ erro: "Limite de 60 mensagens por dia atingido." }, 429);
+    if (!(await temSaldo(sb, String(cnpj), ok.length))) return json({ erro: ok.length > 1 ? `O saldo de mensagens não dá para ${ok.length} pessoas. Compre um pacote para continuar.` : SEM_SALDO, sem_saldo: true }, 402);
     const { data: cli } = await sb.from("clientes").select("nome").eq("cnpj", cnpj).maybeSingle();
     const rest = cli?.nome || "sua empresa";
     let env = 0; const erros: string[] = [];
     for (const c of ok) {
       const nome = String(c.nome).split(" ")[0];
       const r = await enviar(sb, String(cnpj), c, tipo, tipo === "recado" ? [nome, rest, texto] : [nome, rest]);
-      if (r.ok) env++; else erros.push(`${c.nome}: ${r.erro}`);
+      if (r.ok) env++; else { erros.push(`${c.nome}: ${r.erro}`); if ("semSaldo" in r) break; }
     }
     return json({ ok: true, enviados: env, erros, pulados: (cts || []).length - ok.length });
   }
