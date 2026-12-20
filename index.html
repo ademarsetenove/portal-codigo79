@@ -3690,12 +3690,12 @@ document.addEventListener('change',async e=>{const t=e.target;if(t.dataset&&t.da
    pedido e checklist vão primeiro para quem recebe o pedido / o responsável; os marcados aqui são a reserva. escala vai para cada pessoa da escala.
    caixa e desperdício só saem se ainda não fizeram no dia. Só o dono (e sócio/consultor) vê o painel; aparece no fim da página. */
 const WAV={
-  contagem:{t:'Lembrete de contagem',d:'No dia de cada contagem, e na véspera do inventário do dia 1º, quem você marcar recebe um lembrete.',hr:8,ids:1},
+  contagem:{t:'Lembrete do inventário',d:'No dia do inventário, e na véspera do inventário do dia 1º, quem você marcar recebe um lembrete. Cada grupo de contagem tem o seu "Avisar no WhatsApp?" no próprio grupo, que vai para quem conta no horário da contagem.',hr:8,ids:1},
   zerados:{t:'Itens zerados e abaixo do mínimo',d:'Uma vez por dia, quem você marcar recebe quantos itens estão zerados e quantos estão abaixo do mínimo.',hr:17,ids:1},
   pedido:{t:'Pedido chegando hoje',d:'No dia da entrega, quem vai receber o pedido ganha um lembrete para conferir e dar entrada. Se o pedido não tiver quem recebe, vai para quem você marcar aqui.',hr:8,ids:1,quem:'Se o pedido não tiver quem recebe, vai para'},
   checklist:{t:'Checklist do dia',d:'No dia de cada checklist, o responsável recebe um lembrete. Se o checklist não tiver responsável com WhatsApp, vai para quem você marcar aqui.',hr:8,ids:1,quem:'Se não tiver responsável, vai para'},
   escala:{t:'Escala da semana',d:'No dia escolhido, cada pessoa da escala que aceitou o WhatsApp recebe os turnos dela da semana seguinte.',hr:18,dia:6},
-  caixa:{t:'Fechamento do caixa',d:'Se até o horário ainda não tiver a foto do fechamento do caixa do dia, quem você marcar recebe um lembrete.',hr:23,ids:1},
+  caixa:{t:'Fechamento do caixa',d:'No horário escolhido, se ainda não tiver a foto do fechamento do caixa do dia, quem você marcar recebe um lembrete para fechar o caixa e lançar todas as saídas.',hr:23,ids:1},
   desperdicio:{t:'Desperdício do dia',d:'Se até o horário ninguém lançou o desperdício do dia (nem tocou em "Não teve"), quem você marcar recebe um lembrete.',hr:22,ids:1}};
 const WAVP=[['Contagem do estoque','Estoque › Contagem'],['Itens zerados e abaixo do mínimo','Compras da semana › Preciso comprar'],['Pedido chegando hoje','Compras da semana › Receber'],['Checklists','Processos › Checklists › Montar'],['Escala da semana','RH › Escala'],['Fechamento do caixa','Caixa do dia'],['Desperdício do dia','Desperdício']];
 const WAVD=['segunda','terça','quarta','quinta','sexta','sábado','domingo'];
@@ -3708,7 +3708,7 @@ function wavEx(c,k){const r=c.nome||'Seu restaurante',S=' Por favor, ',P='portal
   pedido:`Oi, Davi, tudo bem? Hoje chega o pedido de Distribuidora Litoral no restaurante ${r}.${S}confira e dê entrada no portal em ${P}. Obrigado!`,
   checklist:`Oi, Clara, tudo bem? Hoje tem o checklist Abertura da cozinha no restaurante ${r}, até 10h.${S}faça pelo portal em ${P}. Obrigado!`,
   escala:`Oi, Rita, tudo bem? Sua escala da semana no restaurante ${r} está pronta: seg manhã, ter folga, qua noite... Qualquer dúvida, fale com o responsável. Obrigado!`,
-  caixa:`Oi, Rita, tudo bem? Ainda falta a foto do fechamento do caixa de hoje no restaurante ${r}.${S}mande pelo portal em ${P}. Obrigado!`,
+  caixa:`Oi, Rita, tudo bem? Não esqueça de fazer o fechamento do caixa de hoje no restaurante ${r}, lançando todas as saídas no portal em ${P}. Obrigado!`,
   desperdicio:`Oi, Rita, tudo bem? Ainda não tem o desperdício de hoje no restaurante ${r}.${S}lance pelo portal em ${P}, ou toque em "Não teve". Obrigado!`}[k]}
 function wavH(c,k){const M=WAV[k],A=wavS(c)[k]||{},on=!!A.on,hr=A.hr??M.hr,cn=wavCn(c),L=wavC&&wavC.cn===cn?wavC.L:null,ok=(L||[]).filter(x=>x.aceite_em&&!x.recusa_em),ids=(A.ids||[]).filter(id=>ok.some(x=>x.id===id)),pend=(L||[]).filter(x=>!x.aceite_em&&!x.recusa_em).length;
   const hs=[...Array(19)].map((_,i)=>i+5).map(h=>`<option value="${h}"${h===hr?' selected':''}>${String(h).padStart(2,'0')}:00</option>`).join('');
@@ -7071,6 +7071,7 @@ function estGrpEd(c,E){const g=esGEd,L=E.it,cats=eCats(E).filter(k=>L.some(x=>x.
   <div class="panel gan" style="--d:0"><div class="emg"><label class="w2">Nome do grupo<input id="esGn" value="${esc(g.n)}" placeholder="Ex.: Bebidas da geladeira do salão"></label><label>Quem conta${(()=>{const G=((ACC[user.c.cnpj]||{}).ger||[]).filter(z=>z&&z.nome),r=g.resp||'',N=G.map(z=>z.nome);return `<select id="esGr"><option value="">Escolha quem conta</option>${G.map(z=>`<option value="${esc(z.nome)}"${r===z.nome?' selected':''}>${esc(z.nome)} · ${esc(cgN(z))}</option>`).join('')}${r&&!N.includes(r)?`<option value="${esc(r)}" selected>${esc(r)}</option>`:''}</select>${G.length?'':'<small class="note">Cadastre a equipe em Acesso da equipe para escolher aqui.</small>'}`})()}</label>
     <label>Frequência<select id="esGf">${GFR.map(([k,t])=>`<option value="${k}"${g.fr===k?' selected':''}>${t}</option>`).join('')}</select></label>
     <label>Horário da contagem<input type="time" id="esGh" value="${esc(g.hr||'')}"></label></div>
+    ${emBreve('whats')?'':`<div class="esgss"><span class="lb">Avisar no WhatsApp?</span><span class="esyn" role="group" aria-label="Avisar no WhatsApp"><button type="button" data-esgwa="1" class="${g.wa?'on':''}">Sim</button><button type="button" data-esgwa="0" class="${g.wa?'':'on'}">Não</button></span><small class="note">${g.wa?(g.resp?`No dia da contagem, ${esc(g.resp.split(' ')[0])} recebe o lembrete no WhatsApp no horário da contagem${g.hr?'':' (sem horário, vai às 08:00)'}. Precisa ter aceitado em WhatsApp da equipe.`:'Escolha quem conta: é essa pessoa que recebe o lembrete.'):'Desligado: ninguém recebe mensagem deste grupo.'}</small></div>`}
     <div class="esgss"><span class="lb">Contar por setor?</span><span class="esyn" role="group" aria-label="Contar por setor"><button type="button" data-esgss="1" class="${gSS(g)?'on':''}">Sim</button><button type="button" data-esgss="0" class="${gSS(g)?'':'on'}">Não</button></span>${gSS(g)?`<div class="esgd"><span>Quais setores</span>${eSet(E).filter(s=>s.on).map(s=>`<button type="button" data-esgsst="${esc(s.id)}" aria-pressed="${g.ss.includes(s.id)}">${esc(s.n)}</button>`).join('')}</div><small class="note">Cada setor é contado separado, por quem você escolheu em Setores da loja. No fim o portal soma sozinho e lança o total no estoque.</small>`:`<small class="note">Ex.: Bebidas que ficam no Salão, no Delivery e na Câmara fria.</small>`}</div>
     ${g.fr==='sem'?`<div class="esgd"><span>Em quais dias</span>${WDN.map((d,i)=>`<button type="button" data-esgday="${i}" aria-pressed="${(g.dias||[]).includes(i)}">${d}</button>`).join('')}</div>`:''}</div>
   <div class="panel gan" style="--d:1"><div class="eschh"><h2>Itens do grupo</h2><span class="note">${sel.size} escolhido${sel.size!==1?'s':''}</span></div>
@@ -7245,6 +7246,7 @@ document.addEventListener('click',e=>{if(location.hash!=='#estoque'||!user||!use
   if(t.closest('[data-setadd]')){const i=$('#setNw'),v=cap1(((i&&i.value)||'').trim());if(!v){i&&i.focus();return}const S=eSet(E);if(S.some(s=>nrm(s.n)===nrm(v))){miniOk('Já existe um setor com esse nome.');return}S.push({id:'s'+Date.now().toString(36),n:v,on:1});save(c);estoque();miniOk('Setor '+v+' criado.');return}
   const so=t.closest('[data-seton]');if(so){const s=eSet(E).find(x=>x.id===so.dataset.seton);if(!s)return;s.on=s.on?0:1;save(c);estoque();miniOk(s.on?`${s.n} ativado.`:`${s.n} desativado. O histórico continua guardado.`);return}
   if(esGEd){const keep=()=>{esGEd.n=$('#esGn')?.value??esGEd.n;esGEd.resp=$('#esGr')?.value??esGEd.resp;if($('#esGh'))esGEd.hr=$('#esGh').value};
+    const wy=t.closest('[data-esgwa]');if(wy){keep();esGEd.wa=wy.dataset.esgwa==='1';const y=scrollY;estoque();scrollTo(0,y);return}
     const yn=t.closest('[data-esgss]');if(yn){keep();if(yn.dataset.esgss==='1'){if(!gSS(esGEd))esGEd.ss=eSet(E).filter(s=>s.on).map(s=>s.id)}else delete esGEd.ss;const y=scrollY;estoque();scrollTo(0,y);return}
     const ss=t.closest('[data-esgsst]');if(ss){keep();const id=ss.dataset.esgsst,A=esGEd.ss=esGEd.ss||[],j=A.indexOf(id);if(j<0)A.push(id);else A.splice(j,1);if(!A.length)delete esGEd.ss;const y=scrollY;estoque();scrollTo(0,y);return}}});
 document.addEventListener('change',e=>{if(location.hash!=='#estoque'||!user||!user.c||user.ger||user.cons)return;const t=e.target,c=user.c,E=estS(c);
@@ -12716,7 +12718,7 @@ document.addEventListener('click',e=>{const t=e.target;
 addEventListener('keydown',e=>{if(e.key==='Escape'&&document.querySelector('.camo'))camClose()});
 addEventListener('hashchange',()=>{if(document.querySelector('.camo'))camClose()});
 /* aviso de versão nova: compara com /version.json (sem cache) */
-const C79_BUILD='20261220005608';
+const C79_BUILD='20261220010103';
 /* 17/12: no iPad (app na tela inicial) a página fica viva por dias e o focus não dispara. Ao abrir ou voltar para o portal, se tem versão nova e a pessoa não está digitando, atualiza sozinho. */
 const verBusy=()=>{const a=document.activeElement;let cnt=false;try{cnt=!!(esCnt&&Object.keys(esCnt).length)||pushFail||!!rtTimer||Object.keys(cliT).length>0}catch(e){}return cnt||!!(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&a.value)||!!document.querySelector('dialog[open],.camo,.drw:not([hidden])')};
 async function verUp(){try{if(navigator.serviceWorker){const R=await navigator.serviceWorker.getRegistrations();await Promise.all(R.map(x=>x.update().catch(()=>{})))}if(window.caches){const K=await caches.keys();await Promise.all(K.map(k=>caches.delete(k)))}}catch(er){}location.reload()}
