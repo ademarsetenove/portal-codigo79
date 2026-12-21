@@ -25,7 +25,7 @@ const NAMES = ['$', 'esc', 'digits', 'mkCnpj', 'fmtCnpj', 'validCnpj', 'validCpf
   'brl2', 'nf', 'uP', 'pkTx', 'szParse', 'itSz', 'itLiq', 'pzL', 'CO_L4', 'coSus', 'cdParts', 'p2', 'cdH',
   'fvMoney', 'fvMoneyF', 'fvId', 'fvCheckL', 'fvWarnDom', 'fornView', 'fvKey', 'fvPrev', 'THUP', 'fvPreOf', 'fvPreR', 'fvUn', 'fvPreH',
   'fvFind', 'fvLk', 'fornRender', 'fvSave', ...(process.env.EXTRA ? process.env.EXTRA.split(',') : [])];
-const SKIP = new Set(['fvPk', 'fvCheck', 'coEstIt']); /* trocados abaixo: o fornecedor não tem o estoque do restaurante */
+const SKIP = new Set(['fvCheck', 'coEstIt']); /* trocados abaixo: o fornecedor não tem o estoque do restaurante; a embalagem de compra vem do servidor em x.pk */
 const STUB = new Set(['user', 'REAL', 'LS', 'st', 'cotS', 'save', 'rtStatus', 'miniOk', 'fogos', 'undoToast', 'cotacao', 'cotFindL', 'pubSched', 'pubTimer', 'SB_URL', 'SB_KEY']);
 /* nomes que um trecho usa de verdade (identificadores do código, não palavras de texto) */
 function usa(node) {
@@ -128,7 +128,7 @@ const LS={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v??d}c
 const st=c=>c._s,cotS=c=>c._s.cot;
 let rtT=null;const rtStatus=t=>{const e=document.getElementById('rtSt');if(!e)return;e.textContent=t;e.classList.add('on');clearTimeout(rtT);rtT=setTimeout(()=>e.classList.remove('on'),1800)};
 const miniOk=t=>rtStatus(t),fogos=t=>{if(t)rtStatus(t)},undoToast=t=>rtStatus(t),cotacao=()=>{};
-const fvPk=()=>null; /* sem estoque do restaurante no link do fornecedor */
+const coEstIt=()=>null; /* sem estoque do restaurante no link do fornecedor: fvPk usa x.pk mandado pelo servidor */
 let pubTimer=null,pubSched=()=>{};
 ${code}
 /* link público: busca a cotação e manda as respostas pela função cotacao-publica (o mesmo que o portal faz) */

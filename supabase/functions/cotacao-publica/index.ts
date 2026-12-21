@@ -48,7 +48,13 @@ async function achar(sb: ReturnType<typeof createClient>, l: string) {
   const cot = ((est?.dados as { cot?: Cot[] })?.cot || []).find((q) => q.id === qid);
   if (!cot) return null;
   const { data: cli } = await sb.from("clientes").select("nome,cidade").eq("cnpj", cnpj).maybeSingle();
-  return { cnpj, cot, cli };
+  // 21/12: embalagem de compra de cada item do estoque (ex.: fardo de 12 unidades), para travar a forma de cotar
+  const pk: Record<string, { uc: string; cf: number; u: string }> = {};
+  for (const y of ((est?.dados as { est?: { it?: { id?: unknown; u?: string; uc?: string; cf?: number }[] } })?.est?.it || [])) {
+    const cf = Number(y.cf);
+    if (y && y.uc && y.uc !== y.u && cf > 1) pk["e:" + String(y.id)] = { uc: String(y.uc), cf, u: String(y.u || "") };
+  }
+  return { cnpj, cot, cli, pk };
 }
 
 Deno.serve(async (req) => {
@@ -86,7 +92,10 @@ Deno.serve(async (req) => {
       q: {
         id: cot.id, t: cot.t, at: cot.at, lim: cot.lim, sq: !!cot.sq,
         ent: cot.ent ? { d: cot.ent.d, ds: (cot.ent.ds || []).filter((x) => /^\d{4}-\d{2}-\d{2}$/.test(String(x))).slice(0, 2), p: cot.ent.p, h1: cot.ent.h1, h2: cot.ent.h2 } : null,
-        it: cot.it.map((x) => ({ k: x.k, n: x.n, b: x.b, q: cot.sq ? 0 : x.q, cat: x.cat || "" })),
+        it: cot.it.map((x) => {
+          const q = a.pk[x.k], p = q && q.u === x.b ? { uc: q.uc, cf: q.cf } : null;
+          return { k: x.k, n: x.n, b: x.b, q: cot.sq ? 0 : x.q, cat: x.cat || "", ...(p ? { pk: p } : {}) };
+        }),
       },
     });
   }
