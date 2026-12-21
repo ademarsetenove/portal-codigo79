@@ -92,10 +92,10 @@ async function temSaldo(sb: Sb, cnpj: string, n = 1) {
   const { data, error } = await sb.rpc("wa_pode", { p_cnpj: cnpj, p_n: n });
   return !error && data === true;
 }
-async function enviar(sb: Sb, cnpj: string, ct: { id: string; telefone: string }, tipo: string, params: string[], chave?: string) {
+async function enviar(sb: Sb, cnpj: string, ct: { id: string | null; telefone: string }, tipo: string, params: string[], chave?: string, rotulo?: string) {
   const name = TIPO_MODELO[tipo];
   if (!(await temSaldo(sb, cnpj))) return { ok: false, semSaldo: true, erro: SEM_SALDO };
-  const texto = params.join(" | ");
+  const texto = rotulo || params.join(" | ");
   if (chave) {
     const { error } = await sb.from("wa_envios").insert({ cnpj, contato_id: ct.id, tipo, chave, status: "enviando", texto });
     if (error) return { ok: false, pulado: true };
@@ -238,6 +238,75 @@ async function lembretes(sb: Sb) {
   return { ok: true, enviados: env, erros: err, sem_saldo: semSaldo };
 }
 
+// 21/12 (pedido do Ademar): a cotação automática vai sozinha pelo número oficial.
+// Só quando o dono ligou "Mandar sozinho pelo WhatsApp da Código 79?" (est.inv.acwa = 1, desligado por padrão).
+// Convite: na hora marcada (Q.envAt), para quem respondeu a cotação anterior (Q.prev), cada um com o link dele (Q.rt), que já mostra os preços dele.
+// Lembrete: 3 horas antes do prazo, para quem recebeu e ainda não respondeu. Quem o dono já mandou à mão (Q.env) não recebe o convite de novo.
+type RespF = { f?: { n?: string; v?: string; tel?: string; cnpj?: string } };
+type CotQ = { id: string; t?: string; at?: number; lim?: number; auto?: number; envAt?: number; prev?: string; rt?: Record<string, string>; env?: Record<string, number>; resp?: RespF[] };
+const DSL = ["domingo", "segunda", "terça", "quarta", "quinta", "sexta", "sábado"];
+function quando(t: number) {
+  const d = new Date(t - 3 * 3600e3), h = d.getUTCHours(), m = d.getUTCMinutes();
+  const hj = hojeFor(), dd = Math.round((Date.parse(d.toISOString().slice(0, 10) + "T00:00:00-03:00") - hj.t0) / 864e5);
+  const hr = `${h}h${m ? String(m).padStart(2, "0") : ""}`;
+  if (dd === 0) return `hoje às ${hr}`;
+  if (dd === 1) return `amanhã às ${hr}`;
+  return `${DSL[d.getUTCDay()]}, ${String(d.getUTCDate()).padStart(2, "0")}/${String(d.getUTCMonth() + 1).padStart(2, "0")}, às ${hr}`;
+}
+const fone = (t: unknown) => { const d = String(t ?? "").replace(/\D/g, ""); return d.length >= 10 && d.length <= 11 ? "55" + d : d.length >= 12 ? d : ""; };
+// Modelo ainda em análise na Meta (#132001) ou sem saldo: apaga o registro para tentar de novo na próxima hora.
+async function solta(sb: Sb, chave: string, erro?: string | null) {
+  if (/132001|132000|saldo/i.test(String(erro || ""))) await sb.from("wa_envios").delete().eq("chave", chave);
+}
+async function cotacoes(sb: Sb) {
+  if (!configurado()) return { ok: false };
+  const { data: L } = await sb.from("estado").select("cnpj, cot:dados->cot, inv:dados->est->inv").eq("dados->est->inv->>acwa", "1");
+  let env = 0, err = 0, lem = 0;
+  const agora = Date.now();
+  for (const row of (L || []) as { cnpj: string; cot: CotQ[] | null; inv: { acot?: number } | null }[]) {
+    if (row.inv?.acot === 0) continue;
+    const cots = Array.isArray(row.cot) ? row.cot : [];
+    const abertas = cots.filter((Q) => Q.auto && Q.envAt && Q.envAt <= agora && (Q.lim || 0) > agora && agora - (Q.at || 0) < 8 * 864e5);
+    if (!abertas.length) continue;
+    const { data: cli } = await sb.from("clientes").select("nome").eq("cnpj", row.cnpj).maybeSingle();
+    const rest = cli?.nome || "sua empresa";
+    const doc = row.cnpj.replace(/\D/g, "");
+    for (const Q of abertas) {
+      const P = cots.find((q) => q.id === Q.prev);
+      if (!P) continue;
+      const vistos = new Set<string>();
+      const alvo = (P.resp || []).filter((r) => {
+        const cn = String(r.f?.cnpj || "").replace(/\D/g, "");
+        if (!cn || vistos.has(cn) || !fone(r.f?.tel)) return false;
+        vistos.add(cn); return true;
+      });
+      const lembrar = (Q.lim || 0) - agora <= 3 * 3600e3;
+      const { data: ja } = await sb.from("cot_resp").select("forn_cnpj").eq("cnpj", row.cnpj).eq("cot_id", Q.id);
+      const responderam = new Set((ja || []).map((x) => String(x.forn_cnpj).replace(/\D/g, "")));
+      for (const r of alvo) {
+        const f = r.f!, cn = String(f.cnpj).replace(/\D/g, "");
+        if (responderam.has(cn)) continue;
+        const tok = Object.keys(Q.rt || {}).find((k) => String(Q.rt![k]).replace(/\D/g, "") === cn);
+        const link = `https://${SITE}/fornecedor.html#forn/${doc}-${Q.id}${tok ? "/p/" + tok : ""}`;
+        const nome = String(f.v || f.n || "").trim().split(" ")[0] || "tudo certo";
+        const rot = `${f.n || "Fornecedor"} · ${Q.t || "Cotação"}`;
+        const tel = { id: null, telefone: fone(f.tel) };
+        const aMao = !!(Q.env || {})[nrm(f.n)];
+        let agoraFoi = false;
+        if (!aMao) {
+          const x = await enviar(sb, row.cnpj, tel, "cotacao", [nome, rest, Q.t || "da semana", quando(Q.lim || 0), link], `cot:${Q.id}:${cn}`, rot);
+          if (x.ok) { env++; agoraFoi = true; } else if (!("pulado" in x)) { err++; await solta(sb, `cot:${Q.id}:${cn}`, x.erro); }
+        }
+        if (lembrar && !agoraFoi && (Q.lim || 0) - (Q.envAt || 0) >= 5 * 3600e3) {
+          const x = await enviar(sb, row.cnpj, tel, "cotacao_lembrete", [nome, Q.t || "da semana", rest, quando(Q.lim || 0), link], `cotl:${Q.id}:${cn}`, rot);
+          if (x.ok) lem++; else if (!("pulado" in x)) { err++; await solta(sb, `cotl:${Q.id}:${cn}`, x.erro); }
+        }
+      }
+    }
+  }
+  return { ok: true, convites: env, lembretes: lem, erros: err };
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   const url = Deno.env.get("SUPABASE_URL")!;
@@ -284,7 +353,10 @@ Deno.serve(async (req) => {
     const k = req.headers.get("x-c79-cron") || "";
     const { data: ok } = await sb.rpc("wa_cron_ok", { p: k });
     if (!ok) return json({ erro: "Não autorizado." }, 401);
-    return json(await lembretes(sb));
+    const r = await lembretes(sb);
+    let cot: unknown = null;
+    try { cot = await cotacoes(sb); } catch (e) { console.error("cotacoes", e); cot = { erro: String(e) }; }
+    return json({ ...r, cotacoes: cot });
   }
 
   // Ações do dono: precisa do login.
