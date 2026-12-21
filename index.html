@@ -2,6 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
+<script>/* 21/12: link do fornecedor vai para a página leve (fornecedor.html), sem baixar o portal inteiro. O "Ver como fornecedor (teste)" continua aqui. */(function(){var h=location.hash;if(/^#forn\//.test(h)&&!/\/teste$/.test(decodeURIComponent(h)))location.replace('/fornecedor.html'+h)})()</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Portal Código 79</title>
 <link rel="manifest" href="/manifest.webmanifest">
@@ -7351,7 +7352,7 @@ function cotSeed(c){const I=Object.entries(insS(c)).map(([k,i])=>({k,n:i.n,b:bas
   return [q2,q1]}
 function cotS(c){const s=st(c);if(!s.cot){s.cot=c.real?[]:cotSeed(c);save(c)}return s.cot}
 function cotFind(id){for(const c of CLIENTES){const Q=cotS(c).find(q=>q.id===id||c.cnpj+'-'+q.id===id);if(Q)return {c,Q}}return null}
-const cotLink=(c,Q)=>location.href.split('#')[0]+'#forn/'+encodeURIComponent(c.cnpj.replace(/\D/g,'')+'-'+Q.id);
+const cotLink=(c,Q)=>location.origin+'/fornecedor.html#forn/'+encodeURIComponent(c.cnpj.replace(/\D/g,'')+'-'+Q.id);
 function cotFindL(id){const [cn,qid]=id.split('-');const c=CLIENTES.find(x=>x.cnpj.replace(/\D/g,'')===cn);if(!c)return null;const Q=cotS(c).find(q=>q.id===qid);return Q?{c,Q}:null}
 /* preços */
 const upb=r=>r.pr/(r.qv||1);
@@ -12734,7 +12735,7 @@ document.addEventListener('click',e=>{const t=e.target;
 addEventListener('keydown',e=>{if(e.key==='Escape'&&document.querySelector('.camo'))camClose()});
 addEventListener('hashchange',()=>{if(document.querySelector('.camo'))camClose()});
 /* aviso de versão nova: compara com /version.json (sem cache) */
-const C79_BUILD='20261221140152';
+const C79_BUILD='20261221140757';
 /* 17/12: no iPad (app na tela inicial) a página fica viva por dias e o focus não dispara. Ao abrir ou voltar para o portal, se tem versão nova e a pessoa não está digitando, atualiza sozinho. */
 const verBusy=()=>{const a=document.activeElement;let cnt=false;try{cnt=!!(esCnt&&Object.keys(esCnt).length)||pushFail||!!rtTimer||Object.keys(cliT).length>0}catch(e){}return cnt||!!(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&a.value)||!!document.querySelector('dialog[open],.camo,.drw:not([hidden])')};
 async function verUp(){try{if(navigator.serviceWorker){const R=await navigator.serviceWorker.getRegistrations();await Promise.all(R.map(x=>x.update().catch(()=>{})))}if(window.caches){const K=await caches.keys();await Promise.all(K.map(k=>caches.delete(k)))}}catch(er){}location.reload()}
