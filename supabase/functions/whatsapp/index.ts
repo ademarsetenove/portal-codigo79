@@ -54,8 +54,11 @@ const MODELOS: { name: string; text: string; ex: string[] }[] = [
   // 20/12: texto novo pedido pelo Ademar (o c79_caixa ficou em análise na Meta e não pode ser editado).
   { name: "c79_caixa_v2", text: "Oi, {{1}}, tudo bem? Não esqueça de fazer o fechamento do caixa de hoje no restaurante {{2}}, lançando todas as saídas no portal em " + SITE + ". Obrigado!", ex: ["Rita", "Burgueria Sete Nove"] },
   { name: "c79_desperdicio", text: "Oi, {{1}}, tudo bem? Ainda não tem o desperdício de hoje no restaurante {{2}}. Por favor, lance pelo portal em " + SITE + ", ou toque em \"Não teve\". Obrigado!", ex: ["Rita", "Burgueria Sete Nove"] },
+  // 21/12 (pedido do Ademar): convite e lembrete da cotação para os fornecedores, pelo número oficial.
+  { name: "c79_cotacao", text: "Oi, {{1}}, tudo bem? O restaurante {{2}} abriu uma nova cotação ({{3}}) e gostaria muito de receber os seus preços. Por favor, preencha até {{4}} pelo link {{5}} . É rapidinho e ajuda a gente a fechar as compras da semana. Obrigado!", ex: ["Henrique", "Burgueria Sete Nove", "Hortifruti da semana", "terça, 23/12, às 18h", "https://portalcodigo79.com.br/#forn/exemplo"] },
+  { name: "c79_cotacao_lembrete", text: "Oi, {{1}}, tudo bem? A cotação {{2}} do restaurante {{3}} fecha {{4}} e ainda não recebemos os seus preços. Se puder, por favor, preencha pelo link {{5}} . Obrigado!", ex: ["Henrique", "Hortifruti da semana", "Burgueria Sete Nove", "hoje às 18h", "https://portalcodigo79.com.br/#forn/exemplo"] },
 ];
-const TIPO_MODELO: Record<string, string> = { teste: "c79_cadastro", recado: "c79_recado_v2", contagem: "c79_contagem_v2", zerados: "c79_zerados_v2", inv_mes: "c79_inv_mes_v2", nps: "c79_nps_alerta_v2", pedido: "c79_pedido", checklist: "c79_checklist", escala: "c79_escala", caixa: "c79_caixa_v2", desperdicio: "c79_desperdicio" };
+const TIPO_MODELO: Record<string, string> = { teste: "c79_cadastro", recado: "c79_recado_v2", contagem: "c79_contagem_v2", zerados: "c79_zerados_v2", inv_mes: "c79_inv_mes_v2", nps: "c79_nps_alerta_v2", pedido: "c79_pedido", checklist: "c79_checklist", escala: "c79_escala", caixa: "c79_caixa_v2", desperdicio: "c79_desperdicio", cotacao: "c79_cotacao", cotacao_lembrete: "c79_cotacao_lembrete" };
 
 const limpa = (s: unknown, n = 400) => String(s ?? "").replace(/[\r\n\t]+/g, " ").replace(/ {4,}/g, "   ").trim().slice(0, n);
 
