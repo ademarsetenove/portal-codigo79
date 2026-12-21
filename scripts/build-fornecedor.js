@@ -60,7 +60,7 @@ const BASE = /^(html|body|\*|:root|h1|h2|h3|h4|p|a|b|i|em|small|strong|label|inp
 function keepSel(sel) {
   const s = sel.trim();
   if (!s || /\[data-theme|\.dark\b|#(?!fornV|fv)[\w-]/.test(s)) return false;
-  if (/#fornV|\.fornV|body\.fvon/.test(s)) return true;
+  if (/#fornV|#fv|\.fornV|body\.fvon/.test(s)) return true;
   const cls = [...s.matchAll(/\.([\w-]+)/g)].map(m => m[1]);
   if (cls.length) return cls.every(c => KEEP_CLS.test(c));
   return s.split(/[\s>+~]+/).every(p => BASE.test(p.replace(/(::?[\w-]+(\([^)]*\))?)+$/, '').replace(/\[[^\]]*\]/g, '') || '*'));
