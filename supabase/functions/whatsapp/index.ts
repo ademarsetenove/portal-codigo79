@@ -51,10 +51,14 @@ const MODELOS: { name: string; text: string; ex: string[] }[] = [
   { name: "c79_pedido", text: "Oi, {{1}}, tudo bem? Hoje chega o pedido de {{2}} no restaurante {{3}}. Por favor, confira e dê entrada no portal em " + SITE + ". Obrigado!", ex: ["Davi", "Distribuidora Litoral", "Burgueria Sete Nove"] },
   { name: "c79_checklist", text: "Oi, {{1}}, tudo bem? Hoje tem o checklist {{2}} no restaurante {{3}}, até {{4}}. Por favor, faça pelo portal em " + SITE + ". Obrigado!", ex: ["Clara", "Abertura da cozinha", "Burgueria Sete Nove", "10h"] },
   { name: "c79_escala", text: "Oi, {{1}}, tudo bem? Sua escala da semana no restaurante {{2}} está pronta: {{3}}. Qualquer dúvida, fale com o responsável. Obrigado!", ex: ["Rita", "Burgueria Sete Nove", "seg manhã, ter folga, qua noite"] },
-  { name: "c79_caixa", text: "Oi, {{1}}, tudo bem? Ainda falta a foto do fechamento do caixa de hoje no restaurante {{2}}. Por favor, mande pelo portal em " + SITE + ". Obrigado!", ex: ["Rita", "Burgueria Sete Nove"] },
+  // 20/12: texto novo pedido pelo Ademar (o c79_caixa ficou em análise na Meta e não pode ser editado).
+  { name: "c79_caixa_v2", text: "Oi, {{1}}, tudo bem? Não esqueça de fazer o fechamento do caixa de hoje no restaurante {{2}}, lançando todas as saídas no portal em " + SITE + ". Obrigado!", ex: ["Rita", "Burgueria Sete Nove"] },
   { name: "c79_desperdicio", text: "Oi, {{1}}, tudo bem? Ainda não tem o desperdício de hoje no restaurante {{2}}. Por favor, lance pelo portal em " + SITE + ", ou toque em \"Não teve\". Obrigado!", ex: ["Rita", "Burgueria Sete Nove"] },
+  // 21/12 (pedido do Ademar): convite e lembrete da cotação para os fornecedores, pelo número oficial.
+  { name: "c79_cotacao", text: "Oi, {{1}}, tudo bem? O restaurante {{2}} abriu uma nova cotação ({{3}}) e gostaria muito de receber os seus preços. Por favor, preencha até {{4}} pelo link {{5}} . É rapidinho e ajuda a gente a fechar as compras da semana. Obrigado!", ex: ["Henrique", "Burgueria Sete Nove", "Hortifruti da semana", "terça, 23/12, às 18h", "https://portalcodigo79.com.br/#forn/exemplo"] },
+  { name: "c79_cotacao_lembrete", text: "Oi, {{1}}, tudo bem? A cotação {{2}} do restaurante {{3}} fecha {{4}} e ainda não recebemos os seus preços. Se puder, por favor, preencha pelo link {{5}} . Obrigado!", ex: ["Henrique", "Hortifruti da semana", "Burgueria Sete Nove", "hoje às 18h", "https://portalcodigo79.com.br/#forn/exemplo"] },
 ];
-const TIPO_MODELO: Record<string, string> = { teste: "c79_cadastro", recado: "c79_recado_v2", contagem: "c79_contagem_v2", zerados: "c79_zerados_v2", inv_mes: "c79_inv_mes_v2", nps: "c79_nps_alerta_v2", pedido: "c79_pedido", checklist: "c79_checklist", escala: "c79_escala", caixa: "c79_caixa", desperdicio: "c79_desperdicio" };
+const TIPO_MODELO: Record<string, string> = { teste: "c79_cadastro", recado: "c79_recado_v2", contagem: "c79_contagem_v2", zerados: "c79_zerados_v2", inv_mes: "c79_inv_mes_v2", nps: "c79_nps_alerta_v2", pedido: "c79_pedido", checklist: "c79_checklist", escala: "c79_escala", caixa: "c79_caixa_v2", desperdicio: "c79_desperdicio", cotacao: "c79_cotacao", cotacao_lembrete: "c79_cotacao_lembrete" };
 
 const limpa = (s: unknown, n = 400) => String(s ?? "").replace(/[\r\n\t]+/g, " ").replace(/ {4,}/g, "   ").trim().slice(0, n);
 
@@ -88,10 +92,10 @@ async function temSaldo(sb: Sb, cnpj: string, n = 1) {
   const { data, error } = await sb.rpc("wa_pode", { p_cnpj: cnpj, p_n: n });
   return !error && data === true;
 }
-async function enviar(sb: Sb, cnpj: string, ct: { id: string; telefone: string }, tipo: string, params: string[], chave?: string) {
+async function enviar(sb: Sb, cnpj: string, ct: { id: string | null; telefone: string }, tipo: string, params: string[], chave?: string, rotulo?: string) {
   const name = TIPO_MODELO[tipo];
   if (!(await temSaldo(sb, cnpj))) return { ok: false, semSaldo: true, erro: SEM_SALDO };
-  const texto = params.join(" | ");
+  const texto = rotulo || params.join(" | ");
   if (chave) {
     const { error } = await sb.from("wa_envios").insert({ cnpj, contato_id: ct.id, tipo, chave, status: "enviando", texto });
     if (error) return { ok: false, pulado: true };
@@ -139,6 +143,7 @@ const lista = (a: string[]) => a.length <= 1 ? (a[0] || "") : a.slice(0, -1).joi
 // 20/12 (pedido do Ademar): cada aviso é ligado pelo dono na página dele (estado.dados.wav) e começa DESLIGADO.
 // wav = { contagem: {on, ids, hr}, zerados: {on, ids, hr}, pedido: {on, ids, hr}, checklist: {on, ids, hr}, escala: {on, ids, hr, dia} }
 // ids = contatos que recebem (quando a página não tem a pessoa certa). Pedido e checklist vão para quem recebe / o responsável, se essa pessoa estiver no WhatsApp.
+type GrpW = Grp & { id?: string; wa?: boolean; resp?: string; hr?: string };
 type Av = { on?: boolean; ids?: string[]; hr?: number; dia?: number };
 type Ct = { id: string; cnpj: string; nome: string; telefone: string; tipos: string[] };
 const DS = ["seg", "ter", "qua", "qui", "sex", "sáb", "dom"];
@@ -161,7 +166,11 @@ async function lembretes(sb: Sb) {
     const { data: est } = await sb.from("estado").select("dados").eq("cnpj", cnpj).maybeSingle();
     const D = (est?.dados || {}) as Record<string, unknown>;
     const W = (D.wav || {}) as Record<string, Av>;
-    if (!Object.keys(W).some((k) => hrOk(W[k]))) continue;
+    const E = (D.est || {}) as { it?: { q?: number; min?: number }[]; grp?: GrpW[]; inv?: Inv };
+    // 20/12 (pedido do Ademar): cada grupo de contagem tem o seu "Avisar no WhatsApp?" (g.wa), para quem conta (g.resp), no horário da contagem (g.hr).
+    const hrG = (g: GrpW) => { const x = parseInt(String(g.hr || "08"), 10); return isFinite(x) && x <= h.hora && x >= h.hora - 2; };
+    const gWa = (E.grp || []).filter((g) => g.wa && g.resp && devida(g, h) && hrG(g));
+    if (!gWa.length && !Object.keys(W).some((k) => hrOk(W[k]))) continue;
     if (!(await temSaldo(sb, cnpj))) { semSaldo++; continue; }
     const { data: cli } = await sb.from("clientes").select("nome").eq("cnpj", cnpj).maybeSingle();
     const rest = cli?.nome || "sua empresa";
@@ -170,10 +179,13 @@ async function lembretes(sb: Sb) {
     const porPessoa = (p?: { n?: string; tel?: string }) => p ? cts.find((c) => (p.tel && tel8(c.telefone) === tel8(p.tel)) || mesmo(c.nome, p.n)) : undefined;
     const pri = (c: Ct) => String(c.nome).split(" ")[0];
 
-    const E = (D.est || {}) as { it?: { q?: number; min?: number }[]; grp?: Grp[]; inv?: Inv };
+    for (const g of gWa) {
+      const c = porPessoa({ n: g.resp, tel: eq.find((p) => mesmo(p.n, g.resp))?.tel });
+      if (c) conta(await enviar(sb, cnpj, c, "contagem", [pri(c), rest, g.n || "Contagem"], `${c.id}:contagem:${g.id || g.n}:${h.ymd}`));
+    }
     if (hrOk(W.contagem)) {
       const dia1 = h.dia === 1 && ((E.inv?.last || 0) < h.t0);
-      const grupos = [...(dia1 ? ["Inventário do início do mês (todos os itens)"] : invDevido(E.inv, h) ? ["Inventário (todos os itens)"] : []), ...(E.grp || []).filter((g) => devida(g, h)).map((g) => g.n || "Contagem")];
+      const grupos = [...(dia1 ? ["Inventário do início do mês (todos os itens)"] : invDevido(E.inv, h) ? ["Inventário (todos os itens)"] : []), ...(E.grp || []).filter((g) => !g.wa && devida(g, h)).map((g) => g.n || "Contagem")];
       for (const c of doPainel(W.contagem)) {
         if (grupos.length) conta(await enviar(sb, cnpj, c, "contagem", [pri(c), rest, lista(grupos.slice(0, 6))], `${c.id}:contagem:${h.ymd}`));
         if (h.dia === h.fimMes && (E.it || []).length) conta(await enviar(sb, cnpj, c, "inv_mes", [pri(c), rest], `${c.id}:inv_mes:${h.ymd}`));
@@ -226,6 +238,75 @@ async function lembretes(sb: Sb) {
   return { ok: true, enviados: env, erros: err, sem_saldo: semSaldo };
 }
 
+// 21/12 (pedido do Ademar): a cotação automática vai sozinha pelo número oficial.
+// Só quando o dono ligou "Mandar sozinho pelo WhatsApp da Código 79?" (est.inv.acwa = 1, desligado por padrão).
+// Convite: na hora marcada (Q.envAt), para quem respondeu a cotação anterior (Q.prev), cada um com o link dele (Q.rt), que já mostra os preços dele.
+// Lembrete: 3 horas antes do prazo, para quem recebeu e ainda não respondeu. Quem o dono já mandou à mão (Q.env) não recebe o convite de novo.
+type RespF = { f?: { n?: string; v?: string; tel?: string; cnpj?: string } };
+type CotQ = { id: string; t?: string; at?: number; lim?: number; auto?: number; envAt?: number; prev?: string; rt?: Record<string, string>; env?: Record<string, number>; resp?: RespF[] };
+const DSL = ["domingo", "segunda", "terça", "quarta", "quinta", "sexta", "sábado"];
+function quando(t: number) {
+  const d = new Date(t - 3 * 3600e3), h = d.getUTCHours(), m = d.getUTCMinutes();
+  const hj = hojeFor(), dd = Math.round((Date.parse(d.toISOString().slice(0, 10) + "T00:00:00-03:00") - hj.t0) / 864e5);
+  const hr = `${h}h${m ? String(m).padStart(2, "0") : ""}`;
+  if (dd === 0) return `hoje às ${hr}`;
+  if (dd === 1) return `amanhã às ${hr}`;
+  return `${DSL[d.getUTCDay()]}, ${String(d.getUTCDate()).padStart(2, "0")}/${String(d.getUTCMonth() + 1).padStart(2, "0")}, às ${hr}`;
+}
+const fone = (t: unknown) => { const d = String(t ?? "").replace(/\D/g, ""); return d.length >= 10 && d.length <= 11 ? "55" + d : d.length >= 12 ? d : ""; };
+// Modelo ainda em análise na Meta (#132001) ou sem saldo: apaga o registro para tentar de novo na próxima hora.
+async function solta(sb: Sb, chave: string, erro?: string | null) {
+  if (/132001|132000|saldo/i.test(String(erro || ""))) await sb.from("wa_envios").delete().eq("chave", chave);
+}
+async function cotacoes(sb: Sb) {
+  if (!configurado()) return { ok: false };
+  const { data: L } = await sb.from("estado").select("cnpj, cot:dados->cot, inv:dados->est->inv").eq("dados->est->inv->>acwa", "1");
+  let env = 0, err = 0, lem = 0;
+  const agora = Date.now();
+  for (const row of (L || []) as { cnpj: string; cot: CotQ[] | null; inv: { acot?: number } | null }[]) {
+    if (row.inv?.acot === 0) continue;
+    const cots = Array.isArray(row.cot) ? row.cot : [];
+    const abertas = cots.filter((Q) => Q.auto && Q.envAt && Q.envAt <= agora && (Q.lim || 0) > agora && agora - (Q.at || 0) < 8 * 864e5);
+    if (!abertas.length) continue;
+    const { data: cli } = await sb.from("clientes").select("nome").eq("cnpj", row.cnpj).maybeSingle();
+    const rest = cli?.nome || "sua empresa";
+    const doc = row.cnpj.replace(/\D/g, "");
+    for (const Q of abertas) {
+      const P = cots.find((q) => q.id === Q.prev);
+      if (!P) continue;
+      const vistos = new Set<string>();
+      const alvo = (P.resp || []).filter((r) => {
+        const cn = String(r.f?.cnpj || "").replace(/\D/g, "");
+        if (!cn || vistos.has(cn) || !fone(r.f?.tel)) return false;
+        vistos.add(cn); return true;
+      });
+      const lembrar = (Q.lim || 0) - agora <= 3 * 3600e3;
+      const { data: ja } = await sb.from("cot_resp").select("forn_cnpj").eq("cnpj", row.cnpj).eq("cot_id", Q.id);
+      const responderam = new Set((ja || []).map((x) => String(x.forn_cnpj).replace(/\D/g, "")));
+      for (const r of alvo) {
+        const f = r.f!, cn = String(f.cnpj).replace(/\D/g, "");
+        if (responderam.has(cn)) continue;
+        const tok = Object.keys(Q.rt || {}).find((k) => String(Q.rt![k]).replace(/\D/g, "") === cn);
+        const link = `https://${SITE}/fornecedor.html#forn/${doc}-${Q.id}${tok ? "/p/" + tok : ""}`;
+        const nome = String(f.v || f.n || "").trim().split(" ")[0] || "tudo certo";
+        const rot = `${f.n || "Fornecedor"} · ${Q.t || "Cotação"}`;
+        const tel = { id: null, telefone: fone(f.tel) };
+        const aMao = !!(Q.env || {})[nrm(f.n)];
+        let agoraFoi = false;
+        if (!aMao) {
+          const x = await enviar(sb, row.cnpj, tel, "cotacao", [nome, rest, Q.t || "da semana", quando(Q.lim || 0), link], `cot:${Q.id}:${cn}`, rot);
+          if (x.ok) { env++; agoraFoi = true; } else if (!("pulado" in x)) { err++; await solta(sb, `cot:${Q.id}:${cn}`, x.erro); }
+        }
+        if (lembrar && !agoraFoi && (Q.lim || 0) - (Q.envAt || 0) >= 5 * 3600e3) {
+          const x = await enviar(sb, row.cnpj, tel, "cotacao_lembrete", [nome, Q.t || "da semana", rest, quando(Q.lim || 0), link], `cotl:${Q.id}:${cn}`, rot);
+          if (x.ok) lem++; else if (!("pulado" in x)) { err++; await solta(sb, `cotl:${Q.id}:${cn}`, x.erro); }
+        }
+      }
+    }
+  }
+  return { ok: true, convites: env, lembretes: lem, erros: err };
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   const url = Deno.env.get("SUPABASE_URL")!;
@@ -272,7 +353,10 @@ Deno.serve(async (req) => {
     const k = req.headers.get("x-c79-cron") || "";
     const { data: ok } = await sb.rpc("wa_cron_ok", { p: k });
     if (!ok) return json({ erro: "Não autorizado." }, 401);
-    return json(await lembretes(sb));
+    const r = await lembretes(sb);
+    let cot: unknown = null;
+    try { cot = await cotacoes(sb); } catch (e) { console.error("cotacoes", e); cot = { erro: String(e) }; }
+    return json({ ...r, cotacoes: cot });
   }
 
   // Ações do dono: precisa do login.
