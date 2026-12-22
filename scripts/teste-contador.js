@@ -26,7 +26,7 @@ const roda=async([nm,W])=>{const R=[],t=(n,ok,d)=>{R.push(!!ok);console.log(ok?'
  await p.evaluate(()=>{document.querySelectorAll('.dcpo').forEach(x=>x.remove());document.querySelector('#iCt').scrollIntoView({block:'center'})});await foto('1-inicio-dono');
  await p.evaluate(()=>document.querySelector('#iCt a').click());await p.waitForTimeout(400);
  t('abre a aba Contador',await ev('location.hash')==='#contador'&&await p.evaluate(()=>!!document.querySelector('#fCt')));
- t('menu do dono mostra Contador',await p.evaluate(()=>!!document.querySelector('#nav a[href="#contador"]')));
+ t('menu do dono mostra Contador (dentro do Financeiro)',await p.evaluate(()=>{const f=document.querySelector('#nav [data-nvbl="fin"][aria-expanded="false"]');if(f)f.click();return !!document.querySelector('#nav a[href="#contador"]')}));
  t('Equipe e salários começa desmarcado',await p.evaluate(()=>[...document.querySelectorAll('#fCt .ctck input')].filter(x=>!x.checked).map(x=>x.value).join())==='pessoas');
  await foto('2-aba-contador');let a=await aperto(p);t('aba Contador sem aperto',!a.length,a);
  await p.evaluate(()=>document.querySelector('#fCt button[type=submit]').click());t('pede o nome',/nome/.test(await p.innerText('#ctEr')));
