@@ -68,7 +68,7 @@ const URL = process.env.URL || 'http://127.0.0.1:8079/index.html';
     c.vrows = R; vendasApply(c, R); c.real = true; c.novo = false;
     user = { c }; document.getElementById('app') && document.getElementById('app').classList.remove('out');
     const go = h => { location.hash = h; route(); };
-    // ---------- 1. meta de CMV única ----------
+    // ---------- 1. meta de CMV: a geral e as próprias ----------
     out.meta = { fichas: metaOf(c, { cn: 'salao' }), loja: metaOf(c, { lj: ['p'] }), dre: fzDre(c, key).mC, cur: metaCur(c) };
     fTab = 'pratos'; fFil = 'todos'; go('fichas');
     out.fichasTxt = txt('#v-fichas');
@@ -118,7 +118,7 @@ const URL = process.env.URL || 'http://127.0.0.1:8079/index.html';
   const t = (nome, cond, info) => (cond ? ok : falhou).push(nome + (cond || info === undefined ? '' : ' → ' + JSON.stringify(info)));
   const has = (s, x) => String(s || '').includes(x);
   if (R.erro) falhou.push('erro: ' + R.erro); else {
-    t('1. meta única: fichas, loja, DRE e Início usam 36% (não 30% nem 35%)', R.meta.fichas === 36 && R.meta.loja === 36 && R.meta.dre === 36 && R.meta.cur === 36, R.meta);
+    t('1. meta geral de 36% na DRE e na barra; sem multilojas ligado, a meta guardada por loja não vale', R.meta.fichas === 36 && R.meta.loja === 36 && R.meta.dre === 36 && R.meta.cur === 36, R.meta);
     t('1. produto sem ficha não aparece "na meta": aparece "Sem ficha, falta cadastrar"', R.semFichaNaMeta === false && has(R.fichasTxt, 'Sem ficha, falta cadastrar') && has(R.fichasTxt, 'Na meta1') && has(R.fichasTxt, 'Sem ficha1'), R.fichasTxt.slice(0, 600));
     t('1. combo sem custo não entra como "na meta"', has(R.comboTxt, 'sem custo') && !has(R.comboTxt, 'na meta'), R.comboTxt.slice(0, 300));
     t('2. papel manteiga pedindo 2.992 pacotes = R$ 52.360 com estoque de R$ 40.879 vira aviso e sai do total', R.buy.estoque === 40879 && R.buy.papel === 52360 && R.buy.chk.length >= 2, R.buy);
