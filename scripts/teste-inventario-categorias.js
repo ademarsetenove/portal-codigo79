@@ -17,6 +17,8 @@ const SHOTS = process.env.SHOTS || '', W = +(process.env.W || 390);
   const shot = async (n, sel) => { if (!SHOTS) return; await p.waitForTimeout(2600); await p.evaluate(() => document.querySelectorAll('.dcpo').forEach(x => x.remove())); if (sel) await p.evaluate(s => { const e = document.querySelector(s); if (e) scrollTo(0, e.getBoundingClientRect().top + scrollY - 80) }, sel); await p.waitForTimeout(300); await p.screenshot({ path: `${SHOTS}/${n}-${W > 700 ? 'computador' : 'celular'}.png` }); };
   const R = [], ok = (n, v, x) => { R.push(!!v); console.log((v ? 'OK    ' : 'FALHOU') + ' ' + n + (x !== undefined ? ' · ' + JSON.stringify(x) : '')) };
 
+  // o lembrete do inventário não pode cobrir a tela nos prints
+  await p.addStyleTag({ content: '.dcpo{display:none!important}' });
   await ev(`(()=>{const E=estS(user.c),v=eInv(E);v.since=Date.now();v.last=Date.now()-6*864e5;delete v.fora;E.cont=[];E.grp=[];localStorage.removeItem('c79-cntop');save(user.c);location.hash='estoque'})()`);
   await p.waitForTimeout(400); await click('#nav [data-esnav="cnt"]');
   const tot = await ev(`estS(user.c).it.length`), beb = await ev(`estS(user.c).it.filter(x=>x.cat==='Bebidas').length`);

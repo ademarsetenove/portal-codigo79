@@ -2621,7 +2621,7 @@ html:has(.drw:not([hidden])) .titob{display:none!important}main{padding-bottom:9
 .invcs button i{flex:none;width:20px;height:20px;border-radius:6px;border:1.5px solid currentColor;display:grid;place-items:center;font:800 13px/1 sans-serif}.invcs button small{font-weight:600;opacity:.75}
 #v-estoque .esinv .invcs button[aria-pressed=false]{background:transparent;border-style:dashed;color:#C8D9E6}
 .invct>.note{display:block;margin-top:8px}.invfr{margin-top:12px;display:grid;gap:8px}.invfr>div{display:flex;flex-direction:column;align-items:flex-start;gap:4px;background:rgba(255,255,255,.08);border-radius:12px;padding:12px 14px;font-size:14px;color:#E3ECF3}.invfr b{color:#fff}.invfr u{text-decoration:none;font-weight:700;color:#fff}.invfr>div.al{box-shadow:inset 3px 0 0 #E8B04A}
-#v-estoque .esinv .invfr .btn{margin-top:6px;background:#fff;color:#1F2D3D;border-color:#fff;padding:9px 14px;font-size:13.5px}#v-estoque .esinv .invsem{color:#FFD58A}
+#v-estoque .esinv .dias.invct .invfr button.btn:not(.acsw){margin-top:6px;background:#fff;color:#1F2D3D;border-color:#fff;padding:9px 14px;font-size:13.5px}#v-estoque .esinv .invsem{color:#FFD58A}
 .cntg{font:inherit;font-size:13.5px;font-weight:700;display:inline-flex;align-items:center;gap:6px;padding:9px 14px;border-radius:12px;border:1px solid var(--line);background:#fff;color:#1F2D3D;cursor:pointer;white-space:nowrap}.cntg svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.4;transition:transform .2s}.cntg.on svg{transform:rotate(180deg)}
 #v-estoque .esinv .cntg{background:transparent;border-color:rgba(255,255,255,.45);color:#fff}
 #v-estoque .esinv.fech{padding-top:16px;padding-bottom:16px}#v-estoque .esinv.fech .cntop{display:none}#v-estoque .esinv.fech .t h2{margin:2px 0 0}#v-estoque .esinv .a.cnta{margin-top:12px}
@@ -13478,7 +13478,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.c
   if(REAL&&SB){const {error}=await SB.rpc('portal_cfg_set',{p_k:'agilizone',p_dados:nv});if(error){miniOk('Não consegui salvar agora. Tente de novo, por favor.');return}}
   AGZCFG=nv;localStorage.setItem('c79-agzcfg',JSON.stringify(nv));miniOk('Salvo. Os mentorados já veem o texto novo.')});
 setTimeout(()=>agzCfgLoad(),0);
-const C79_BUILD='20261222173342';
+const C79_BUILD='20261222173406';
 /* 17/12: no iPad (app na tela inicial) a página fica viva por dias e o focus não dispara. Ao abrir ou voltar para o portal, se tem versão nova e a pessoa não está digitando, atualiza sozinho. */
 const verBusy=()=>{const a=document.activeElement;let cnt=false;try{cnt=!!(esCnt&&Object.keys(esCnt).length)||pushFail||!!rtTimer||Object.keys(cliT).length>0}catch(e){}return cnt||!!(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&a.value)||!!document.querySelector('dialog[open],.camo,.drw:not([hidden])')};
 async function verUp(){try{if(navigator.serviceWorker){const R=await navigator.serviceWorker.getRegistrations();await Promise.all(R.map(x=>x.update().catch(()=>{})))}if(window.caches){const K=await caches.keys();await Promise.all(K.map(k=>caches.delete(k)))}}catch(er){}location.reload()}
