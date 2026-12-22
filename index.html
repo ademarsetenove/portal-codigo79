@@ -4567,7 +4567,9 @@ function estS(c){const s=st(c);if(!s.est){let it=[];if(c.cnpj==='59139633000128'
     s.est={it,mov:[],cont:[],cats:[],at:Date.now()};save(c)}
   const E=s.est;if(!E.v3){E.it.forEach(x=>{if(x.u==='garrafa'||x.u==='peça'||x.u==='fardo')x.u='un'});E.v3=1;save(c)}if(!E.v2){E.it.forEach(x=>{if(ECMAP[x.cat])x.cat=ECMAP[x.cat];if(x.f==null)x.f=(c.cnpj==='59139633000128'&&EF79[x.n])||''});E.cats=E.cats||[];E.v2=1;save(c)}return E}
 /* 17/12 (Alô Chefia): valor, situação e "Preciso comprar" usam o saldo pelo sistema (contagem + entradas − vendas pelas fichas) quando as vendas do Cardápio Web estão ligadas. SYSO guarda, por item, o que saiu pelas vendas desde a última contagem (preenchido em eSysAll). */
-const SYSO=new WeakMap(),eQs=x=>{const o=SYSO.get(x);return o>0?x.q-o:x.q};
+/* 22/12, pedido do Ademar: item da categoria Consumo interno não entra na contagem do sistema. As vendas não baixam nada dele, e na lista a caixa "Pelo sistema" mostra um tracinho. */
+const eSemSys=x=>x.cat==='Consumo interno';
+const SYSO=new WeakMap(),eQs=x=>{const o=eSemSys(x)?0:SYSO.get(x);return o>0?x.q-o:x.q};
 const eP=x=>x.pm||x.pr||0,eV=x=>Math.max(0,eQs(x))*eP(x);
 const eSt=x=>{const q=eQs(x);return q<=0?'zero':q<x.min?'low':'ok'};
 const eQ=(v,u)=>nf(+(+v).toFixed(u==='kg'||u==='litro'?3:2));
@@ -5152,7 +5154,7 @@ const quemSou=()=>!user?'':user.ger?(user.ger.nome||'Gerente'):user.cons||user.c
 function esCntApply(c,E,cnt,g,ex){ex=ex||{};const ids=Object.keys(cnt).filter(id=>E.it.some(y=>y.id===id)),at=ex.at||Date.now();let dv=0,SS=null;const dif=[];try{SS=eSysAll(c,E)}catch(er){}
   /* 17/12: se o estoque foi zerado depois da última contagem, o esperado volta a ser o saldo de antes do zerar (o "Zerar" não é contagem) */
   const lcA={},zA={};E.mov.forEach(m=>{if(m.t==='cnt'&&m.at<at&&(!lcA[m.id]||m.at>lcA[m.id]))lcA[m.id]=m.at});E.mov.forEach(m=>{if(m.t==='zr'&&m.at<at&&m.at>(lcA[m.id]||0)&&+m.de>0)zA[m.id]=(zA[m.id]||0)+(+m.de)});
-  ids.forEach(id=>{const x=E.it.find(y=>y.id===id),esp=Math.max(0,(SS&&SS.M[id]?SS.M[id].q:x.q)+(zA[id]||0)),pp=eP(x),q=+cnt[id];dv+=(q-esp)*pp;dif.push({x,d:(q-esp)*pp});const m={id,t:'cnt',q,at,de:+(+x.q).toFixed(4),esp:+(+esp).toFixed(4),p:+pp.toFixed(4)};if(zA[id])m.zr=+zA[id].toFixed(4);{const B=EMBB['es:'+id];if(!ex.lnk&&B&&embTot(x,B)===+q){const t=embTxt(x,B);if(t)m.emb=t}}if(ex.quem)m.quem=ex.quem;if(ex.ss&&ex.ss[id])m.ss=ex.ss[id];E.mov.push(m);x.q=q;SYSO.set(x,0)});c._sys=null;
+  ids.forEach(id=>{const x=E.it.find(y=>y.id===id),esp=Math.max(0,(SS&&SS.M[id]&&!eSemSys(x)?SS.M[id].q:x.q)+(zA[id]||0)),pp=eP(x),q=+cnt[id];dv+=(q-esp)*pp;dif.push({x,d:(q-esp)*pp});const m={id,t:'cnt',q,at,de:+(+x.q).toFixed(4),esp:+(+esp).toFixed(4),p:+pp.toFixed(4)};if(zA[id])m.zr=+zA[id].toFixed(4);{const B=EMBB['es:'+id];if(!ex.lnk&&B&&embTot(x,B)===+q){const t=embTxt(x,B);if(t)m.emb=t}}if(ex.quem)m.quem=ex.quem;if(ex.ss&&ex.ss[id])m.ss=ex.ss[id];E.mov.push(m);x.q=q;SYSO.set(x,0)});c._sys=null;
   const r={at,n:ids.length,dv,v:+E.it.reduce((a,x)=>a+eV(x),0).toFixed(2),vc:+E.it.filter(eCmvOn).reduce((a,x)=>a+eV(x),0).toFixed(2),g:g||''};if(ex.quem)r.r=ex.quem;if(g==='inv'){const F=invForaC(E);if(F.length)r.fora=F}else invForaAj(E,at,dif);E.cont.push(r);if(g==='inv'){eInv(E).last=Math.max(eInv(E).last||0,at);try{autoCot(c,E)}catch(er){console.error(er)}}return {n:ids.length,dv}}
 /* 18/12: o que a equipe e os fornecedores mandam pelos links (recebimento, inventário, cadastro) entra na hora, no aparelho do dono OU do gerente que estiver aberto.
    Antes só entrava quando o dono abria o portal (chegou a levar 2 h). Quem pega a linha primeiro marca aplicado_em na mesma gravação, então nunca entra duas vezes. */
@@ -6717,7 +6719,7 @@ function eSysAll(c,E){if(!c.vp)return null;if(c._sys&&c._sys.E===E&&Date.now()-c
   const days=Object.keys(D).sort(),M={};
   E.it.forEach(x=>{const b=lc[x.id]||E.tb,bdt=new Date(b);/* contagem depois das 15h: as vendas desse dia já tinham saído antes de contar */if(lc[x.id]&&bdt.getHours()>=15){bdt.setDate(bdt.getDate()+1)}const bd=iso(bdt);let o=0;days.forEach(d=>{if(d>=bd&&D[d][x.id])o+=D[d][x.id]});M[x.id]={q:+(x.q-o).toFixed(3),out:+o.toFixed(3),since:b,cnt:!!lc[x.id]};SYSO.set(x,o)});
   return c._sys={t:Date.now(),E,D,M,un,vt,vl,ct,L,days}}
-function eSysB(c,E,x){const S=eSysAll(c,E);if(!S)return '';const m=S.M[x.id];if(!m)return '';const dv=x.q-m.q,big=Math.abs(dv)>Math.max(.001,(x.min||x.q||1)*.15);
+function eSysB(c,E,x){const S=eSysAll(c,E);if(!S)return '';if(eSemSys(x))return `<span class="sys" title="Consumo interno não entra na contagem do sistema"><i>Pelo sistema</i><b>—</b></span>`;const m=S.M[x.id];if(!m)return '';const dv=x.q-m.q,big=Math.abs(dv)>Math.max(.001,(x.min||x.q||1)*.15);
   return `<span class="sys${big?' dv':''}"><i>Pelo sistema</i><b>${eQ(Math.max(0,m.q),x.u)} <small>${esc(uP(Math.max(0,m.q),x.u))}</small></b></span>`}
 function eCob(E){return E.cob>0?E.cob:4}
 /* 17/12 (Alô Chefia): mínimo = consumo por dia × (dias entre uma entrega e outra + prazo do fornecedor) + 20% de margem, arredondado para cima no múltiplo de compra.
@@ -13506,7 +13508,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.c
   if(REAL&&SB){const {error}=await SB.rpc('portal_cfg_set',{p_k:'agilizone',p_dados:nv});if(error){miniOk('Não consegui salvar agora. Tente de novo, por favor.');return}}
   AGZCFG=nv;localStorage.setItem('c79-agzcfg',JSON.stringify(nv));miniOk('Salvo. Os mentorados já veem o texto novo.')});
 setTimeout(()=>agzCfgLoad(),0);
-const C79_BUILD='20261222173603';
+const C79_BUILD='20261222174658';
 /* 17/12: no iPad (app na tela inicial) a página fica viva por dias e o focus não dispara. Ao abrir ou voltar para o portal, se tem versão nova e a pessoa não está digitando, atualiza sozinho. */
 const verBusy=()=>{const a=document.activeElement;let cnt=false;try{cnt=!!(esCnt&&Object.keys(esCnt).length)||pushFail||!!rtTimer||Object.keys(cliT).length>0}catch(e){}return cnt||!!(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&a.value)||!!document.querySelector('dialog[open],.camo,.drw:not([hidden])')};
 async function verUp(){try{if(navigator.serviceWorker){const R=await navigator.serviceWorker.getRegistrations();await Promise.all(R.map(x=>x.update().catch(()=>{})))}if(window.caches){const K=await caches.keys();await Promise.all(K.map(k=>caches.delete(k)))}}catch(er){}location.reload()}
