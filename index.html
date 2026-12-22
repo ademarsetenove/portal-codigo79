@@ -2813,10 +2813,13 @@ body.eqoff [data-invlk],body.eqoff [data-recnew],body.eqoff [data-recall],body.e
 .exfoto{position:fixed;top:0;right:0;bottom:0;width:58vw;z-index:-1;pointer-events:none}
 .exfoto img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 28%;-webkit-mask-image:linear-gradient(to left,#000 38%,transparent 100%);mask-image:linear-gradient(to left,#000 38%,transparent 100%)}
 .exfoto img+img{opacity:0;animation:exfx 20s ease-in-out infinite}
+/* 22/12: a primeira sai enquanto a segunda entra, para não ficar aparecendo por trás no degradê */
+.exfoto img:not(:last-child){animation:exfy 20s ease-in-out infinite}
+@keyframes exfy{0%,40%{opacity:1}50%,90%{opacity:0}100%{opacity:1}}
 @keyframes exfx{0%,40%{opacity:0}50%,90%{opacity:1}100%{opacity:0}}
 @media(min-width:1000px){.login{margin:0 auto 0 max(4vw,24px)!important}}
 @media(max-width:999px){.exfoto{left:0;bottom:auto;width:auto;height:74vh;opacity:.9}.exfoto::after{content:"";position:absolute;inset:0;background:linear-gradient(to bottom,rgba(20,32,46,0) 28%,rgba(20,32,46,.7) 52%,rgba(20,32,46,.85) 100%)}.exfoto img{object-position:center 22%;-webkit-mask-image:linear-gradient(to bottom,#000 45%,transparent 100%);mask-image:linear-gradient(to bottom,#000 45%,transparent 100%)}.exw{padding-top:min(34vh,300px)}.exw .exlg{position:absolute;top:6px;left:50%;transform:translateX(-50%);filter:drop-shadow(0 4px 14px rgba(0,0,0,.6))}.exw{position:relative}.exp{text-shadow:0 2px 14px rgba(0,0,0,.7)}}
-@media(prefers-reduced-motion:reduce){.exfoto img+img{display:none}}
+@media(prefers-reduced-motion:reduce){.exfoto img+img{display:none}.exfoto img:not(:last-child){animation:none}}
 /* 17/12: grupo "Coração do restaurante" no menu, com coração pulsando (pedido do Ademar) */
 .navg h4.nvhrt{display:flex!important;align-items:center;gap:8px;font-size:14px}.nvhrt b{font-weight:800;letter-spacing:.02em;color:#fff}
 .nvhrt .hrt{width:15px;height:15px;fill:#E0475B;flex:none;transform-origin:center;animation:hrtb 1.3s ease-in-out infinite;filter:drop-shadow(0 0 4px rgba(224,71,91,.55))}
@@ -3150,7 +3153,7 @@ span.foto.fxv-ph{cursor:default}
 <div class="tstav" id="tstAv" role="status" hidden></div>
 
 <section class="view" id="v-entrar">
-  <div class="exfoto" aria-hidden="true"><img src="/img/entrada-1.jpg" alt=""></div>
+  <div class="exfoto" aria-hidden="true"><img src="/img/entrada-1.jpg" alt=""><img src="/img/entrada-2.jpg" alt="" onerror="this.remove()"></div>
   <div class="login">
     <div class="exw" aria-label="Acesso exclusivo"><img class="exlg" alt="Código 79" src=""><span class="exey">Comunidade Código 79</span><h2 class="exh">Se você tem o acesso, está no caminho certo.</h2><p class="exp">Esta plataforma não está à venda. Ela é só de quem caminha junto com a gente: donos que decidiram sair do caos e comandar o restaurante como empresários. Seja bem-vindo à comunidade.</p></div>
     <div class="ticket" id="loginCard">
@@ -13722,7 +13725,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.c
   if(REAL&&SB){const {error}=await SB.rpc('portal_cfg_set',{p_k:'agilizone',p_dados:nv});if(error){miniOk('Não consegui salvar agora. Tente de novo, por favor.');return}}
   AGZCFG=nv;localStorage.setItem('c79-agzcfg',JSON.stringify(nv));miniOk('Salvo. Os mentorados já veem o texto novo.')});
 setTimeout(()=>agzCfgLoad(),0);
-const C79_BUILD='20261222212627';
+const C79_BUILD='20261222225319';
 /* 22/12, pedido do Ademar: a versão nova NUNCA recarrega a tela sozinha (atrapalhava quem estava no meio de algo). O portal só avisa; recarregar é sempre no toque em "Atualizar".
    "Depois" esconde o aviso por 1 hora. Antes de recarregar, o que ainda estava sendo salvo é enviado; se há algo digitado sem salvar, pergunta antes. */
 let verDep=0,verInd=false;
