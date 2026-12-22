@@ -37,7 +37,7 @@ const ok = (cond, msg) => { R.push([!!cond, msg]); };
   await click('[data-escntg="ghorti"]').catch(async () => { await ev(`user.ger={nome:'Maria Clara',perms:['estoque'],pv:1,cg:'estoquista',n:2}`); await ev('estoque()'); await click('[data-escntg="ghorti"]'); });
   await digita('th1', 7); await digita('th2', 5.5);
   ok(await ev(`Object.keys(cntDrAll(user.c)).includes('ghorti|')`), '1. o número digitado fica guardado no aparelho antes de salvar');
-  ok(await ev(`verBusy()`), '2. com contagem aberta a versão nova não recarrega a tela');
+  ok(await ev(`verDig()`), '2. com contagem aberta o portal pergunta antes de atualizar para a versão nova');
   await shot('1-contando');
 
   // a página recarrega no meio (aba fechada pelo celular, bateria, versão nova)
