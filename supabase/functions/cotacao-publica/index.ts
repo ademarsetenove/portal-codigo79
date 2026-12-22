@@ -40,6 +40,19 @@ const DOC = /^(\d{11}|\d{14})$/;
 type Ent = { d?: string; ds?: string[]; p?: string; h1?: string; h2?: string };
 type Cot = { id: string; t: string; at: number; lim: number; it: Item[]; ent?: Ent | null; sq?: boolean; prev?: string; rt?: Record<string, string> };
 
+// 22/12: "Cotar em" do cadastro do item (y.cot) ou, sem escolha, o "Compra em". Mesma regra do eCota no index.html.
+// A página já aberta do fornecedor (antes de 22/12) só usa a medida com cf > 1; as outras ela ignora.
+type EstIt = { id?: unknown; u?: string; uc?: string; cf?: number; cot?: { u?: string; f?: number } | null };
+type Medida = { uc: string; cf: number; ex?: number; n?: number; nu?: string };
+const EMB = ["pacote", "caixa", "fardo", "bandeja", "peça"];
+function medida(y: EstIt): Medida {
+  const u = String(y.u || ""), uc = String(y.uc || u), cf = y.uc && Number(y.cf) > 0 ? Number(y.cf) : 1, o = y.cot;
+  if (o && o.u && (o.u === u || Number(o.f) > 1)) return { uc: String(o.u), cf: o.u === u ? 1 : Number(o.f), ex: 1 };
+  if (uc !== u && cf > 1) return { uc, cf, ex: 1 };
+  if (uc !== u && cf < 1 && EMB.includes(u) && !EMB.includes(uc)) return { uc: u, cf: 1, n: +(1 / cf).toFixed(3), nu: uc };
+  return { uc: u, cf: 1 };
+}
+
 async function achar(sb: ReturnType<typeof createClient>, l: string) {
   const m = /^(\d{14})-([A-Za-z0-9]{1,40})$/.exec(l);
   if (!m) return null;
@@ -48,11 +61,10 @@ async function achar(sb: ReturnType<typeof createClient>, l: string) {
   const cot = ((est?.dados as { cot?: Cot[] })?.cot || []).find((q) => q.id === qid);
   if (!cot) return null;
   const { data: cli } = await sb.from("clientes").select("nome,cidade").eq("cnpj", cnpj).maybeSingle();
-  // 21/12: embalagem de compra de cada item do estoque (ex.: fardo de 12 unidades), para travar a forma de cotar
-  const pk: Record<string, { uc: string; cf: number; u: string }> = {};
-  for (const y of ((est?.dados as { est?: { it?: { id?: unknown; u?: string; uc?: string; cf?: number }[] } })?.est?.it || [])) {
-    const cf = Number(y.cf);
-    if (y && y.uc && y.uc !== y.u && cf > 1) pk["e:" + String(y.id)] = { uc: String(y.uc), cf, u: String(y.u || "") };
+  // 21/12 e 22/12: a medida em que o fornecedor informa o preço de cada item do estoque (ex.: fardo com 12 unidades)
+  const pk: Record<string, Medida & { u: string }> = {};
+  for (const y of ((est?.dados as { est?: { it?: EstIt[] } })?.est?.it || [])) {
+    if (y && y.u) pk["e:" + String(y.id)] = { ...medida(y), u: String(y.u) };
   }
   return { cnpj, cot, cli, pk };
 }
@@ -93,7 +105,7 @@ Deno.serve(async (req) => {
         id: cot.id, t: cot.t, at: cot.at, lim: cot.lim, sq: !!cot.sq,
         ent: cot.ent ? { d: cot.ent.d, ds: (cot.ent.ds || []).filter((x) => /^\d{4}-\d{2}-\d{2}$/.test(String(x))).slice(0, 2), p: cot.ent.p, h1: cot.ent.h1, h2: cot.ent.h2 } : null,
         it: cot.it.map((x) => {
-          const q = a.pk[x.k], p = q && q.u === x.b ? { uc: q.uc, cf: q.cf } : null;
+          const q = a.pk[x.k], p = q && q.u === x.b ? { uc: q.uc, cf: q.cf, ...(q.ex ? { ex: 1 } : {}), ...(q.n ? { n: q.n, nu: q.nu } : {}) } : null;
           return { k: x.k, n: x.n, b: x.b, q: cot.sq ? 0 : x.q, cat: x.cat || "", ...(p ? { pk: p } : {}) };
         }),
       },
