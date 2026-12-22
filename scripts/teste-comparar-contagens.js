@@ -61,6 +61,19 @@ const SHOTS = process.env.SHOTS || '', W = +(process.env.W || 1280), T = W <= 76
   const [dl] = await Promise.all([p.waitForEvent('download', { timeout: 5000 }).catch(() => null), click('[data-cmpx]')]);
   const csv = dl ? require('fs').readFileSync(await dl.path(), 'utf8') : '';
   ok('exporta', /Saída real no total/.test(csv) && csv.trim().split('\n').length === 7, csv.slice(0, 200));
+  /* imagem para mandar ao gerente (22/12): no computador baixa; no celular compartilha dentro do toque */
+  await p.evaluate(() => { window.__sh = null; navigator.canShare = () => true; navigator.share = async d => { window.__sh = { n: d.files[0].name, b: await new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result.split(',')[1]); f.readAsDataURL(d.files[0]) }) } } });
+  const imagem = async nome => {
+    await click('[data-cmpimg]'); await p.waitForSelector('[data-imok]'); let buf = null, n = '';
+    if (T) { await p.tap('[data-imok]'); await p.waitForFunction(() => window.__sh && window.__sh.b); const s = await p.evaluate(() => { const s = window.__sh; window.__sh = null; return s }); buf = Buffer.from(s.b, 'base64'); n = s.n }
+    else { const [d] = await Promise.all([p.waitForEvent('download', { timeout: 15000 }), p.click('[data-imok]')]); buf = require('fs').readFileSync(await d.path()); n = d.suggestedFilename() }
+    if (SHOTS && nome && !T) require('fs').writeFileSync(`${SHOTS}/${nome}.png`, buf);
+    return { n, w: buf.readUInt32BE(16), h: buf.readUInt32BE(20) } };
+  let im = await imagem('3-imagem-para-o-gerente');
+  ok('exporta a imagem do grupo', /^comparar-estoque-frio.*2026-12-14\.png$/.test(im.n) && im.w === 1080 && im.h > 1000, im);
+  await click('[data-cmpg="inv"]'); im = await imagem('');
+  ok('inventário inteiro cabe no limite do iPhone', im.w * im.h < 16.7e6 && im.h <= 14001, im);
+  await click('[data-cmpg="gA"]');
   /* só uma contagem na semana: puxa a anterior como ponto de partida */
   const u = await ev(`(()=>{const c=user.c,E=estS(c);esCntApply(c,E,{[E.it[0].id]:0},'gA',{at:new Date('2026-12-22T12:00:00-03:00').getTime()});const D=cmpData(E,'gA',0);return {b:D.K.map(k=>!!k.base),s:D.R.find(r=>r.x===E.it[0]).sai}})()`);
   ok('semana com uma só contagem usa a anterior', u.b.join() === 'true,false' && u.s === 1, u);
