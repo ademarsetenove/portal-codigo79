@@ -104,16 +104,15 @@ const CNPJ = '59139633000128';
   /* ---------- 2. pedido para hoje → Chega hoje → recebido → estoque ---------- */
   await ev(`(()=>{const c=user.c,s=st(c);s.pedD=(s.pedD||[]).filter(p=>p.id!=='pdteste');s.pedD.push({id:'pdteste',f:'Frigorífico Teste',at:Date.now()-3600e3,ent:pvT0(),eh:'',t:230,L:[{id:'tcarne',n:'Carne teste',q:5,p:40},{id:'tpao',n:'Pão teste',q:20,p:1.5}]});save(c);location.hash='compras';route()})()`);
   await p.waitForTimeout(300);
-  const sem = async k => { await ev(`(()=>{esCnt=null;esV='comprar';pvTab='${k}';pvMan=null;pvEd=null;pvChg=null;if(location.hash!=='#estoque')location.hash='estoque';else{nav();estoque()}})()`); await p.waitForTimeout(500) };
+  const sem = async k => { await ev(`(()=>{esCnt=null;esV='comprar';pvTab='${k}';pvMan=null;pvEd=null;pvRcvK=null;if(location.hash!=='#estoque')location.hash='estoque';else{nav();estoque()}})()`); await p.waitForTimeout(500) };
   await sem('receber');
   R.rec = await p.evaluate(() => document.querySelector('.view.on').innerText);
   t('2. pedido para hoje aparece em "Chega hoje"', /Chega hoje[\s\S]{0,400}Frigorífico Teste/.test(R.rec), R.rec.slice(0, 300));
   await shot('2a-chega-hoje');
   await click('[data-pvrcv="d:pdteste"]').catch(async () => { const k = await p.evaluate(() => (document.querySelector('[data-pvrcv]') || {}).dataset?.pvrcv); await click(`[data-pvrcv="${k}"]`) });
-  await click('[data-pvchg="pdteste"]');
   await val('[data-cpq="0"]', 5); await val('[data-cpp="0"]', 48); await val('[data-cpq="1"]', 0);
   await shot('2b-conferindo');
-  await click('[data-pvok="pdteste"]');
+  await click('[data-pvok="d:pdteste"]');
   await p.waitForTimeout(500);
   R.rcv = await ev(`(()=>{const c=user.c,E=estS(c),x=E.it.find(y=>y.id==='tcarne'),m=E.mov.filter(m=>m.id==='tcarne'&&m.t==='in').pop(),pd=(st(c).pedD||[]).find(p=>p.id==='pdteste');return {q:x.q,pm:+eP(x).toFixed(2),quem:m&&m.quem,pend:cpPend(c).some(r=>r.pd&&r.pd.id==='pdteste'),resto:cpPend(c).filter(r=>r.pd&&r.pd.resto==='pdteste').map(r=>r.pd.L.map(o=>o.n+' '+o.q).join(',')),okl:pvOkL(c).some(z=>z.pd.id==='pdteste'),por:pd&&pd.chg&&pd.chg.por}})()`);
   t('2. compra recebida entra no estoque (carne 6 + 5 = 11 kg)', R.rcv.q === 11, R.rcv);
