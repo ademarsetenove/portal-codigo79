@@ -5347,30 +5347,36 @@ document.addEventListener('click',async e=>{if(!user||!user.c||location.hash!=='
     clearInterval(ftPoll);let k=0;ftPoll=setInterval(()=>{if(++k>12||location.hash!=='#faturamento'){clearInterval(ftPoll);return}ftLoad(c,true)},10000)}});
 
 /* --- Multilojas --- */
-const LJTP={marca:'Outra marca (mesma cozinha)',unidade:'Outra unidade (outro endereço)',cd:'Centro de distribuição'},LJTS={marca:'Marca',unidade:'Unidade',cd:'Centro de distribuição'};
+/* 'cnpj' (22/12, pedido do Ademar): a mesma marca faturando também em outro CNPJ. Estoque e fichas são os mesmos; só o faturamento se separa */
+const LJTP={marca:'Outra marca (mesma cozinha)',cnpj:'Mesma marca, outro CNPJ',unidade:'Outra unidade (outro endereço)',cd:'Centro de distribuição'},LJTS={marca:'Marca',cnpj:'Mesma marca',unidade:'Unidade',cd:'Centro de distribuição'};
 function ljS(c){const s=st(c);if(!s.lojas)s.lojas={q:null,L:[]};const J=s.lojas;if(J.q==='sim'&&!J.L.some(x=>x.id==='p'))J.L.unshift({id:'p',n:c.nome,tp:'marca',cnpj:''});return J}
 const ljOn=c=>{const J=ljS(c);return J.q==='sim'&&J.L.length>1},ljVen=c=>ljS(c).L.filter(x=>x.tp!=='cd'),ljNm=x=>x.n||'Loja sem nome',
   ljCn=(c,x)=>String(x.cnpj||'').replace(/\D/g,'')||c.cnpj,ljTr=c=>ljOn(c)&&ljS(c).L.some(x=>x.tp==='unidade'||x.tp==='cd');
+/* a mesma marca costuma ter o mesmo nome: o final do CNPJ diferencia uma da outra nas listas */
+const ljFim=d=>' · CNPJ '+d.slice(8,12)+'-'+d.slice(12),
+  ljCnpjErr=(c,J,d,id)=>d.length!==14?'O CNPJ precisa ter 14 números.':d===c.cnpj?'Esse é o CNPJ desta conta. Escreva o outro CNPJ da marca.':J.L.some(y=>y.id!==id&&y.tp==='cnpj'&&y.cnpj===d)?'Esse CNPJ já está na lista.':'';
 let ljTf={dir:'env',lj:'',it:[],q:'',o:''},fLj='';
 function ljCsv(nm,rows){const q=v=>{v=String(v==null?'':v);return /[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};const b=new Blob(['﻿'+rows.map(r=>r.map(q).join(';')).join('\n')],{type:'text/csv;charset=utf-8'}),u=URL.createObjectURL(b),A=document.createElement('a');A.href=u;A.download=nm;A.click();setTimeout(()=>URL.revokeObjectURL(u),2000)}
 function ljDraw(){const c=user.c,b=$('#ljB');if(!b)return;const J=ljS(c);
   if(J.q!=='sim'){b.innerHTML=J.q==='nao'?`<h2>Lojas</h2><p class="note" style="margin:0 0 10px">Você disse que tem uma loja só.</p><button type="button" class="btn ghost sm" data-ljq="sim">Tenho mais de uma loja</button>`
-    :`<h2>Você tem mais de uma loja?</h2><p class="note" style="margin:0 0 12px">Por exemplo, outras marcas de delivery saindo da mesma cozinha, outra unidade ou um centro de distribuição. Com isso, o faturamento aparece por loja e somado, e cada ficha técnica diz em quais lojas o produto é vendido.</p><div class="soca"><button type="button" class="btn" data-ljq="sim">Sim, tenho mais de uma</button><button type="button" class="btn ghost" data-ljq="nao">Não, é uma só</button></div>`;return}
+    :`<h2>Você tem mais de uma loja?</h2><p class="note" style="margin:0 0 12px">Por exemplo, outras marcas de delivery saindo da mesma cozinha, a mesma marca com outro CNPJ, outra unidade ou um centro de distribuição. Com isso, o faturamento aparece por loja e somado, e cada ficha técnica diz em quais lojas o produto é vendido.</p><div class="soca"><button type="button" class="btn" data-ljq="sim">Sim, tenho mais de uma</button><button type="button" class="btn ghost" data-ljq="nao">Não, é uma só</button></div>`;return}
   b.innerHTML=`<h2>Suas lojas</h2><p class="note" style="margin:-4px 0 12px">Cada marca ou unidade com o seu nome. Se for de outro CNPJ, escreva o CNPJ dela: o portal mostra o faturamento separado por CNPJ e também somado.</p>
   <div class="ljl" data-dragl="lj">${J.L.map(x=>`<div class="ljr" data-dragi="${x.id}">${DRGI}<div class="ljf"><label>Nome${x.id==='p'?' (esta conta)':''}<input data-ljn="${x.id}" value="${esc(x.n||'')}" placeholder="Ex.: Smash da Vila"></label>
-    <label>O que é<select data-ljt="${x.id}">${Object.entries(LJTP).map(([k,t])=>`<option value="${k}"${x.tp===k?' selected':''}>${t}</option>`).join('')}</select></label>
-    <label>CNPJ<input data-ljc="${x.id}" inputmode="numeric" value="${esc(x.cnpj?fmtCnpj(String(x.cnpj).replace(/\D/g,'')):'')}" placeholder="${x.id==='p'?fmtCnpj(c.cnpj):'Vazio = mesmo CNPJ desta conta'}"${x.id==='p'?' disabled':''}></label></div>
+    <label>O que é<select data-ljt="${x.id}">${Object.entries(LJTP).filter(([k])=>k!=='cnpj'||x.id!=='p').map(([k,t])=>`<option value="${k}"${x.tp===k?' selected':''}>${t}</option>`).join('')}</select></label>
+    <label>CNPJ<input data-ljc="${x.id}" inputmode="numeric" value="${esc(x.cnpj?fmtCnpj(String(x.cnpj).replace(/\D/g,'')):'')}" placeholder="${x.id==='p'?fmtCnpj(c.cnpj):x.tp==='cnpj'?'Escreva o outro CNPJ':'Vazio = mesmo CNPJ desta conta'}"${x.id==='p'?' disabled':''}></label></div>
     ${x.id==='p'?'':`<button type="button" class="gmore" data-ljx="${x.id}" aria-label="Remover a loja ${esc(ljNm(x))}">Remover loja</button>`}</div>`).join('')}</div>
-  ${J.L.length<12?`<div class="socadd"><label>Nome da loja<input id="ljNm" placeholder="Ex.: Smash da Vila"></label><label>O que é<select id="ljTp">${Object.entries(LJTP).map(([k,t])=>`<option value="${k}">${t}</option>`).join('')}</select></label><button type="button" class="btn" id="ljAdd">+ Adicionar loja</button></div>`:''}
-  <p class="note" style="margin:12px 0 0">O estoque continua um só, contado junto. ${ljTr(c)?'Para mandar mercadoria para outra unidade ou receber do centro de distribuição, use Estoque, Transferências.':'Se tiver outra unidade ou um centro de distribuição, aparece em Estoque a tela de Transferências.'}</p>
+  ${J.L.length<12?`<div class="socadd"><label>Nome da loja<input id="ljNm" placeholder="Ex.: Smash da Vila"></label><label>O que é<select id="ljTp">${Object.entries(LJTP).map(([k,t])=>`<option value="${k}">${t}</option>`).join('')}</select></label><label id="ljCnL" style="display:none">CNPJ<input id="ljCnpj" inputmode="numeric" placeholder="O outro CNPJ"></label><button type="button" class="btn" id="ljAdd">+ Adicionar loja</button></div>`:''}
+  <p class="note" style="margin:12px 0 0">O estoque continua um só, contado junto.${J.L.some(x=>x.tp==='cnpj')?' As fichas técnicas também são as mesmas; só o faturamento aparece separado por CNPJ.':''} ${ljTr(c)?'Para mandar mercadoria para outra unidade ou receber do centro de distribuição, use Estoque, Transferências.':'Se tiver outra unidade ou um centro de distribuição, aparece em Estoque a tela de Transferências.'}</p>
   <p class="err" id="ljErr" role="alert"></p>`}
 document.addEventListener('click',e=>{if(!user||!user.c||location.hash!=='#empresa')return;const c=user.c,J=ljS(c);
   const q=e.target.closest('[data-ljq]');if(q){J.q=q.dataset.ljq;ljS(c);save(c);ljDraw();nav();if(J.q==='sim')setTimeout(()=>$('#ljNm')&&$('#ljNm').focus(),50);return}
   const x=e.target.closest('[data-ljx]');if(x){J.L=J.L.filter(y=>y.id!==x.dataset.ljx);if(J.L.length<2)J.q=J.L.length?'sim':null;save(c);ljDraw();nav();return}
-  if(e.target.closest('#ljAdd')){const n=$('#ljNm').value.trim();if(!n){$('#ljErr').textContent='Escreva o nome da loja.';$('#ljNm').focus();return}if(J.L.some(y=>nrm(y.n)===nrm(n))){$('#ljErr').textContent='Já tem uma loja com esse nome.';return}
-    J.L.push({id:'l'+Date.now().toString(36),n,tp:$('#ljTp').value,cnpj:''});save(c);ljDraw();nav();miniOk('Loja adicionada');setTimeout(()=>$('#ljNm')&&$('#ljNm').focus(),50)}});
-document.addEventListener('change',e=>{if(!user||!user.c||location.hash!=='#empresa')return;const c=user.c,J=ljS(c),t=e.target,id=t.dataset.ljn||t.dataset.ljt||t.dataset.ljc;if(!id)return;const x=J.L.find(y=>y.id===id);if(!x)return;
-  if(t.dataset.ljn){const n=t.value.trim();if(!n){t.value=x.n;return}x.n=n}else if(t.dataset.ljt)x.tp=t.value;else{const d=t.value.replace(/\D/g,'');if(d&&d.length!==14){$('#ljErr').textContent='O CNPJ precisa ter 14 números.';return}$('#ljErr').textContent='';x.cnpj=d===c.cnpj?'':d}
+  if(e.target.closest('#ljAdd')){const tp=$('#ljTp').value,d=tp==='cnpj'?$('#ljCnpj').value.replace(/\D/g,''):'';let n=$('#ljNm').value.trim();
+    if(tp==='cnpj'){const er=ljCnpjErr(c,J,d);if(er){$('#ljErr').textContent=er;$('#ljCnpj').focus();return}if(!n)n=ljNm(J.L.find(y=>y.id==='p')||{n:c.nome});if(J.L.some(y=>nrm(y.n)===nrm(n)))n+=ljFim(d)}
+    if(!n){$('#ljErr').textContent='Escreva o nome da loja.';$('#ljNm').focus();return}if(J.L.some(y=>nrm(y.n)===nrm(n))){$('#ljErr').textContent='Já tem uma loja com esse nome.';return}
+    J.L.push({id:'l'+Date.now().toString(36),n,tp,cnpj:d});save(c);ljDraw();nav();miniOk('Loja adicionada');setTimeout(()=>$('#ljNm')&&$('#ljNm').focus(),50)}});
+document.addEventListener('change',e=>{if(!user||!user.c||location.hash!=='#empresa')return;const c=user.c,J=ljS(c),t=e.target;if(t.id==='ljTp'){const on=t.value==='cnpj';$('#ljCnL').style.display=on?'':'none';$('#ljNm').placeholder=on?'Vazio = nome desta conta':'Ex.: Smash da Vila';$('#ljErr').textContent='';return}const id=t.dataset.ljn||t.dataset.ljt||t.dataset.ljc;if(!id)return;const x=J.L.find(y=>y.id===id);if(!x)return;
+  if(t.dataset.ljn){const n=t.value.trim();if(!n){t.value=x.n;return}x.n=n}else if(t.dataset.ljt)x.tp=t.value;else{const d=t.value.replace(/\D/g,''),er=x.tp==='cnpj'?ljCnpjErr(c,J,d,x.id):'';if(er){$('#ljErr').textContent=er;return}if(x.tp==='cnpj'&&x.cnpj&&x.n.endsWith(ljFim(x.cnpj)))x.n=x.n.slice(0,-ljFim(x.cnpj).length)+ljFim(d);if(d&&d.length!==14){$('#ljErr').textContent='O CNPJ precisa ter 14 números.';return}$('#ljErr').textContent='';x.cnpj=d===c.cnpj?'':d}
   save(c);ljDraw();nav()});
 /* faturamento por loja */
 function ljFatIn(c,key){const F=fzS(c),V=(F.fatL||{})[key]||{};return `<div class="ljfi">${ljVen(c).map(x=>`<label><span>${esc(ljNm(x))}<small>${LJTS[x.tp]}${x.cnpj?' · outro CNPJ':''}</small></span><input data-fzfl="${x.id}" inputmode="decimal" placeholder="0,00" value="${esc(String(V[x.id]||''))}"></label>`).join('')}</div>`}
@@ -13716,7 +13722,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.c
   if(REAL&&SB){const {error}=await SB.rpc('portal_cfg_set',{p_k:'agilizone',p_dados:nv});if(error){miniOk('Não consegui salvar agora. Tente de novo, por favor.');return}}
   AGZCFG=nv;localStorage.setItem('c79-agzcfg',JSON.stringify(nv));miniOk('Salvo. Os mentorados já veem o texto novo.')});
 setTimeout(()=>agzCfgLoad(),0);
-const C79_BUILD='20261222204858';
+const C79_BUILD='20261222212627';
 /* 22/12, pedido do Ademar: a versão nova NUNCA recarrega a tela sozinha (atrapalhava quem estava no meio de algo). O portal só avisa; recarregar é sempre no toque em "Atualizar".
    "Depois" esconde o aviso por 1 hora. Antes de recarregar, o que ainda estava sendo salvo é enviado; se há algo digitado sem salvar, pergunta antes. */
 let verDep=0,verInd=false;
