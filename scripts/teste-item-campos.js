@@ -33,7 +33,7 @@ const URL = process.env.URL || 'http://127.0.0.1:8079/index.html', SHOTS = proce
   await p.waitForTimeout(1500); await p.reload(); await p.waitForFunction(() => window.__ev); await p.waitForTimeout(1000);
   if (!await ev('!!(user&&user.c)')) await login();
   t('continua salvo depois de recarregar', await ev(`!!(user&&user.c)&&estS(user.c).it.some(x=>x.cat==='Bebidas'&&x.uc==='pacote'&&x.cf===6)`));
-  await ev(`esV='lista';esOpen=null;esCat='';location.hash='estoque';estoque()`); await p.waitForTimeout(400);
+  await ev(`esV='itens';esOpen=null;esCat='';location.hash='estoque';estoque()`); await p.waitForTimeout(400);
   const vm = '#v-estoque button[data-esmore]', n = await ev('esN'); if (await p.locator(vm).count()) { await p.locator(vm).click(); await p.waitForTimeout(200); t('"Ver mais itens" da lista continua funcionando', await ev('esN') === n + 40) } else console.log('--   lista sem "Ver mais" para testar');
   t('sem erro de JavaScript', !erros.length, erros);
   await b.close(); console.log(bad ? bad + ' falha(s)' : 'TUDO OK'); process.exit(bad ? 1 : 0);
