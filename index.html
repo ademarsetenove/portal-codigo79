@@ -3563,6 +3563,8 @@ const EQITENS=[['equipe','Login da equipe (Colaborador)'],['eqlinks','Links para
 let ABERTOS=(()=>{try{const v=JSON.parse(localStorage.getItem('c79-abertos')||'null');return Array.isArray(v)?v:[]}catch(e){return []}})();
 /* Escolha por cliente (21/12): clientes.lib = {m:[...]} lista TUDO o que aquele cliente usa (menus, partes "Em breve" e acesso da equipe).
    Com {m}, o cliente não segue mais o "O que os clientes veem" geral. null ou lista antiga ([...]) seguem como antes. */
+/* o que vem do banco: lista antiga ([...]) ou a escolha do cliente ({m:[...]}); outra coisa = segue o geral */
+const libIn=v=>Array.isArray(v)||(v&&Array.isArray(v.m))?v:null;
 const libRaw=c=>{if(!c)return null;let L=c.lib;if(L==null&&!c.real){try{L=(consS().lib||{})[c.cnpj]}catch(e){}}return L==null?null:L},libObj=c=>{const L=libRaw(c);return L&&!Array.isArray(L)&&Array.isArray(L.m)?L:null},libMe=()=>user&&user.c&&!user.cons&&!user.demo?libObj(user.c):null;
 const abOn=k=>ABERTOS.includes(k),EQMSG='O acesso da equipe ainda está sendo preparado com carinho. Por enquanto, quem usa o portal é o dono. Logo, logo a sua equipe também vai poder entrar.',eqOk=cn=>{if(digits(String(cn||''))===MASTER)return true;const o=libMe();if(o&&digits(String(user.c.cnpj))===digits(String(cn||'')))return o.m.includes('equipe');return abOn('equipe')},eqLinks=()=>{if(ebAberto())return true;const o=libMe();return o?o.m.includes('eqlinks'):abOn('eqlinks')};
 const ebAberto=()=>!user||!user.c||!!user.cons||!!user.demo||(user.c.cnpj===MASTER&&!verMent),emBreve=h=>{if(!EMBREVE[h]||ebAberto())return false;const o=libMe();return o?!o.m.includes(h):!abOn(h)};
@@ -12840,7 +12842,7 @@ document.addEventListener('click',e=>{const t=e.target;
 addEventListener('keydown',e=>{if(e.key==='Escape'&&document.querySelector('.camo'))camClose()});
 addEventListener('hashchange',()=>{if(document.querySelector('.camo'))camClose()});
 /* aviso de versão nova: compara com /version.json (sem cache) */
-const C79_BUILD='20261222161603';
+const C79_BUILD='20261222161706';
 /* 17/12: no iPad (app na tela inicial) a página fica viva por dias e o focus não dispara. Ao abrir ou voltar para o portal, se tem versão nova e a pessoa não está digitando, atualiza sozinho. */
 const verBusy=()=>{const a=document.activeElement;let cnt=false;try{cnt=!!(esCnt&&Object.keys(esCnt).length)||pushFail||!!rtTimer||Object.keys(cliT).length>0}catch(e){}return cnt||!!(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&a.value)||!!document.querySelector('dialog[open],.camo,.drw:not([hidden])')};
 async function verUp(){try{if(navigator.serviceWorker){const R=await navigator.serviceWorker.getRegistrations();await Promise.all(R.map(x=>x.update().catch(()=>{})))}if(window.caches){const K=await caches.keys();await Promise.all(K.map(k=>caches.delete(k)))}}catch(er){}location.reload()}
@@ -12911,7 +12913,7 @@ async function cliPush0(cn){if(VA)return false;const c=CLIENTES.find(x=>x.cnpj==
     Object.keys(loc).forEach(k=>{if(!(k in N)&&!ks.includes(k)&&base[k]!==undefined)delete loc[k]});
     rtLoading=true;LS.set('c79-'+cn,loc);rtLoading=false;rtStatus('Salvo');if(own){pendAfter(c,d0);pushOk()}return true}
   catch(x){rtLoading=false;if(sbAuthErr(x)){if(own)sbAuthFail();rtStatus('Sua sessão expirou. Entre de novo para salvar.');return false}if(own)pushErr();rtStatus('Não foi possível salvar agora. Confira a internet; vamos tentar de novo.');setTimeout(()=>cliSched(cn),8000);return false}}
-async function consLoadReal(){if(!SB)return;const [a,b,d,lb]=await Promise.all([SB.rpc('consultor_clientes'),SB.rpc('consultor_planos'),SB.from('consultor_dados').select('k,dados'),SB.rpc('consultor_libs')]);if(a.error)throw a.error;const LB={};((lb&&lb.data)||[]).forEach(r=>LB[r.cnpj]=Array.isArray(r.lib)?r.lib:null);
+async function consLoadReal(){if(!SB)return;const [a,b,d,lb]=await Promise.all([SB.rpc('consultor_clientes'),SB.rpc('consultor_planos'),SB.from('consultor_dados').select('k,dados'),SB.rpc('consultor_libs')]);if(a.error)throw a.error;const LB={};((lb&&lb.data)||[]).forEach(r=>LB[r.cnpj]=libIn(r.lib));
   const PM={};(b.data||[]).forEach(r=>PM[r.cnpj]=r.plano);const CD={};(d.data||[]).forEach(r=>CD[r.k]=r.dados);
   const C=CD.cons&&typeof CD.cons==='object'&&!Array.isArray(CD.cons)?CD.cons:{};C.disp=C.disp||{1:[9,10,11,14,15,16],2:[9,10,11,14,15,16],3:[9,10,11,14,15,16],4:[9,10,11,14,15,16],5:[9,10,11,14,15],6:[9,10]};C.notas=C.notas||{};C.et=C.et||{};C.ctr=C.ctr||{};C.enc=C.enc||{};consS.o=C;
   EXTRA_MATS.length=0;if(Array.isArray(CD.mats))EXTRA_MATS.push(...CD.mats);
@@ -12952,7 +12954,7 @@ async function rtEntrar(cn,auto){const {data:ss}=await SB.auth.getSession();cons
   const PL=pendTake(c.cnpj);rtLoading=true;if(est&&est.dados&&Object.keys(est.dados).length){const D=est.dados;if(!D.compras){D.compras=[];D.contas=[];D.pratos=[];D.meta=c.meta;D.esI='';D.esF='';D.form=null;D.chat=[];D.tasks=[]}LS.set('c79-'+c.cnpj,D);c._s=null;st(c)}else{localStorage.removeItem('c79-'+c.cnpj);c._s=null;st(c).zr=1}rtLoading=false;
   if(pf.papel==='gerente'){const s=st(c),G=s.gers||[],n=+pf.socio||1;let g=G.find(x=>+x.n===n);if(!g)g={n,nome:pf.nome||'Gerente',code:'',senha:true,perms:[],pv:1};g.senha=true;ACC[c.cnpj]=Object.assign(ACC[c.cnpj]||{},{ger:G});c._base=JSON.stringify(s);user={c,real:true,ger:g};pendApply(c,PL);rtVendas(c,false);location.hash='inicio';route();return true}
   user={c,real:true,socio:{n:+pf.socio||1,nome:pf.nome||''}};pendApply(c,PL);gersReal(c);SB.rpc('materiais_cliente').then(({data})=>{if(Array.isArray(data)){EXTRA_MATS.length=0;EXTRA_MATS.push(...data)}},()=>{});if(zr||!est||!est.dados||!Object.keys(est.dados).length)rtPush();
-  abLoad();SB.rpc('meu_lib').then(({data,error})=>{if(error||!user||user.c!==c)return;const nv=Array.isArray(data)?data:null;if(JSON.stringify(nv)!==JSON.stringify(c.lib||null)){c.lib=nv;try{nav();route()}catch(er){}}}).catch(()=>{});setTimeout(()=>fotoMig(c).catch(()=>{}),1500);setTimeout(()=>{try{radarPub(c)}catch(er){}},4000);
+  abLoad();SB.rpc('meu_lib').then(({data,error})=>{if(error||!user||user.c!==c)return;const nv=libIn(data);if(JSON.stringify(nv)!==JSON.stringify(c.lib||null)){c.lib=nv;try{nav();route()}catch(er){}}}).catch(()=>{});setTimeout(()=>fotoMig(c).catch(()=>{}),1500);setTimeout(()=>{try{radarPub(c)}catch(er){}},4000);
   rtMergeResp(c);rtVendas(c,true);location.hash=location.hash&&!['#entrar','#','#consultor'].includes(location.hash)?location.hash:'inicio';route();return true}
 async function rtVendasLoad(c){const T=new Date(),ini=new Date(T.getFullYear(),T.getMonth()-1,1).toISOString();let R=[];for(let i=0;i<30;i++){const {data,error}=await SB.from('vendas').select(c._vx===false?'criado_em,status,tipo,canal,total,desc_ifood,desc_loja,loja':'criado_em,status,tipo,canal,total,desc_ifood,desc_loja,loja,pagamentos,motivo,cli_id,cli_nome,cli_tel,origem').eq('cnpj',c.cnpj).gte('criado_em',ini).order('criado_em').range(i*1000,i*1000+999);if(error){if(i===0&&c._vx!==false){c._vx=false;return rtVendasLoad(c)}return null}R=R.concat(data||[]);if(!data||data.length<1000)break}return R}
 let vdTimer=null;
@@ -13230,7 +13232,7 @@ async function cvEntrar(ss){
   try{const {data:pf,error:e0}=await SB.from('perfis').select('papel,nome,login,ativo').eq('user_id',ss.user.id).maybeSingle();if(e0)throw e0;if(!pf||pf.papel!=='consultor'||pf.ativo===false){fora();return}
     const [a,b,m]=await Promise.all([SB.from('clientes').select('cnpj,nome,dono,cidade,uf,segmento,plano,lib').eq('cnpj',CVN).maybeSingle(),SB.from('estado').select('dados,atualizado_em').eq('cnpj',CVN).maybeSingle(),SB.from('consultor_dados').select('dados').eq('k','mats').maybeSingle()]);
     if(a.error||b.error)throw a.error||b.error;if(!a.data){cvCapa('Não encontrei este cliente.',1);return}
-    CLIENTES.length=0;const c=rtCliente(a.data),D=b.data&&b.data.dados,tem=!!(D&&Object.keys(D).length);c.lib=Array.isArray(a.data.lib)?a.data.lib:null;c._at=b.data&&b.data.atualizado_em||null;
+    CLIENTES.length=0;const c=rtCliente(a.data),D=b.data&&b.data.dados,tem=!!(D&&Object.keys(D).length);c.lib=libIn(a.data.lib);c._at=b.data&&b.data.atualizado_em||null;
     c._base=JSON.stringify(D||{});const PL=pendTake(c.cnpj);
     rtLoading=true;try{if(tem){if(!D.compras){D.compras=[];D.contas=[];D.pratos=[];D.meta=c.meta;D.esI='';D.esF='';D.form=null;D.chat=[];D.tasks=[]}LS.set('c79-'+c.cnpj,D);c._s=null;st(c)}else{localStorage.removeItem('c79-'+c.cnpj);c._s=null;st(c).zr=1}}finally{rtLoading=false}
     ACC[c.cnpj]={code:'',senha:true,ger:st(c).gers||[]};

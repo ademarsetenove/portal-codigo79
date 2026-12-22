@@ -21,7 +21,7 @@ window.supabase={createClient:()=>C}})();`;
 (async () => {
   const b = await chromium.launch();
   const ctx = await b.newContext(process.env.CEL ? { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 } : { viewport: { width: 1366, height: 850 }, deviceScaleFactor: process.env.FOTOS ? 2 : 1 });
-  const cli = { [A]: { cnpj: A, nome: 'Cantina Alfa', dono: 'Bia Alfa', cidade: 'Patos', uf: 'PB', segmento: 'Massas', plano: 'consultoria', lib: null, com_acesso: true }, [B]: { cnpj: B, nome: 'Grill Beta', dono: 'Caio Beta', cidade: 'Natal', uf: 'RN', segmento: 'Carnes', plano: 'consultoria', lib: ['estoque', 'fichas', 'cpf'], com_acesso: true } };
+  const cli = { [A]: { cnpj: A, nome: 'Cantina Alfa', dono: 'Bia Alfa', cidade: 'Patos', uf: 'PB', segmento: 'Massas', plano: 'consultoria', lib: null, com_acesso: true }, [B]: { cnpj: B, nome: 'Grill Beta', dono: 'Caio Beta', cidade: 'Natal', uf: 'RN', segmento: 'Carnes', plano: 'consultoria', lib: { m: ['estoque', 'fichas', 'cpf', 'caixa'] }, com_acesso: true } };
   const db = { estado: { [A]: { cnpj: A, atualizado_em: '2026-12-21T10:00:00Z', dados: est('Alfa') }, [B]: { cnpj: B, atualizado_em: '2026-12-21T10:00:00Z', dados: est('Beta', { cpfShare: true }) } } }, log = [];
   await ctx.exposeFunction('__db', s => { const o = JSON.parse(s), R = d => JSON.stringify({ data: d === undefined ? null : d, error: null }); log.push(o);
     if (o.t === 'perfis') return R(o.single ? (o.uid === 'cons' ? { papel: 'consultor', nome: null, login: null, ativo: true } : null) : []);
@@ -66,6 +66,7 @@ window.supabase={createClient:()=>C}})();`;
   /* segundo cliente ao mesmo tempo */
   const r = await abre(B); const mb = await r.evaluate(() => document.querySelector('#nav').textContent);
   t('outro cliente abre na aba dele, com o primeiro ainda aberto', await ev(r, `user.c.nome`) === 'Grill Beta' && await ev(q, `user.c.nome`) === 'Cantina Alfa');
+  t('a escolha própria do cliente ({m:[...]}) vale no portal de verdade: Caixa do dia aberto só para ele', await ev(r, `!emBreve('caixa')&&can('caixa')`) && await ev(q, `emBreve('caixa')`) && await ev(p, `!!libObj(CLIENTES.find(c=>c.cnpj==='${B}'))`));
   t('respeita o que foi liberado para o cliente', !/Financeiro/.test(mb) && /Fichas/.test(mb), mb); t('Seu CPF aparece quando o dono compartilhou', /Seu CPF/.test(mb));
   await ev(r, `location.hash='cpf'`); await r.waitForTimeout(500); const antes = JSON.stringify(db.estado[B].dados.cpf || null); await r.evaluate(() => { const i = document.querySelector('#v-cpf #hab input'); if (i) i.click() }); await r.waitForTimeout(1800);
   t('Seu CPF é só para olhar', JSON.stringify(db.estado[B].dados.cpf || null) === antes);
