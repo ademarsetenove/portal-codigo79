@@ -53,7 +53,7 @@ const URL = process.env.URL || 'http://127.0.0.1:8079/index.html', SHOTS = proce
   await abre({ uc: 'pacote', cf: 12, emb: [{ n: 'Fardo com 24', f: 24 }] }); await toca('[data-esmvk="2"]'); await p.waitForTimeout(150); await p.fill('#esMq', '2'); await salva(); r = await it();
   t('outra embalagem cadastrada também entra', r.q === 48 && r.em === '2 × Fardo com 24', r);
 
-  await abre({}); t('compra e conta igual: sem escolha', (await op()).length === 0 && /Quantidade \(unidade\)/.test(await txt()));
+  await abre({}); t('compra e conta igual: só a unidade e o botão de outra embalagem', JSON.stringify(await op()) === '["Unidade"]' && await p.locator('[data-embout]').count() === 1 && /Quantidade \(unidade\)/.test(await txt()));
   await abre({ uc: 'pacote', cf: 12, q: 10 }, 'out'); t('saída continua na unidade de contagem', (await op()).length === 0 && /Quantidade \(unidade\)/.test(await txt()));
   await p.fill('#esMq', '4'); await salva(); t('saída de 4 tira 4', (await it()).q === 6, await it());
   t('sem rolagem lateral', await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
