@@ -1291,6 +1291,18 @@ button:active,.btn:active,a:active,.insr:active{transform:scale(.97);transition-
 .gokp{grid-template-columns:repeat(3,minmax(0,1fr))}.gokp .bskc b.gotop{font-size:clamp(14px,1.5vw,18px);white-space:normal;line-height:1.2}
 @media(max-width:600px){.gokp .bskc{padding:12px}.gokp .bskc b{font-size:20px}.gokp .bskc b.gotop{font-size:14px}.gopv .gpi{font-size:12px;padding:3px 9px}.goseg button{font-size:13px;padding:9px 4px}}
 .gbadge{margin-left:auto;min-width:20px;height:20px;border-radius:999px;background:#C24A3A;color:#fff;font:700 11.5px Manrope,sans-serif;display:inline-grid;place-items:center;padding:0 6px}
+/* 23/12: contagem ao vivo */
+.vivp{margin:20px 0!important;border:2px solid #2E8B6E!important;border-radius:18px!important}
+.vivp.pz{border-color:#D08A1E!important}
+.vivp h2{display:flex;align-items:center;gap:10px;margin:0 0 4px}
+.vivd{width:12px;height:12px;border-radius:50%;background:#2E8B6E;flex:none;animation:vivp 1.6s ease-out infinite}
+.vivp.pz .vivd,.vivr.pz .vivd{background:#D08A1E;animation:none}
+@keyframes vivp{0%{box-shadow:0 0 0 0 rgba(46,139,110,.5)}100%{box-shadow:0 0 0 12px rgba(46,139,110,0)}}
+@media(prefers-reduced-motion:reduce){.vivd{animation:none}}
+.vivr{padding:10px 0}.vivr+.vivr{border-top:1px solid var(--line)}
+.vivr p{margin:0;font-size:16px;line-height:1.4;overflow-wrap:anywhere}
+.vivr small{display:block;color:#5E6670;font-size:13px;margin-top:2px}.vivr.pz small{color:#8A4B00}
+.vivb{display:block;height:8px;border-radius:999px;background:#E3EAEE;margin-top:8px;overflow:hidden}.vivb i{display:block;height:100%;border-radius:999px;background:#2E8B6E}.vivr.pz .vivb i{background:#D08A1E}
 .icnt{margin:24px 0!important;border:2px solid #2F4156!important;border-radius:18px!important;background:linear-gradient(180deg,#E8F0F5 0,#fff 70px)!important;box-shadow:0 10px 28px rgba(47,65,86,.14)!important}
 .inv1{margin-top:14px;border:1px solid rgba(255,255,255,.22);border-radius:14px;padding:14px;background:rgba(255,255,255,.06)}.inv1.hoje,.inv1.vesp{border-color:#8EC3D6;background:rgba(142,195,214,.14)}.inv1.late{border-color:#D08A1E;background:rgba(208,138,30,.14)}
 .inv1h{display:flex;gap:12px;align-items:center}.inv1h>div{display:flex;flex-direction:column;gap:2px}.inv1h b{color:#fff;font-size:15.5px}.inv1h small{color:#C8D9E6;font-size:12.5px;line-height:1.4}
@@ -7521,6 +7533,7 @@ function estCntHub(c,E){const G=eGrp(E),L=E.it;
   if(esGEd)return estGrpEd(c,E);if(esSpG&&!esCntOp){const g=G.find(x=>x.id===esSpG);if(g&&gSS(g))return estSetH(c,E,g);esSpG=''}if(esCntOp){const k=E.cont.find(z=>z.at===esCntOp);if(k)return estCntDet(c,E,k);esCntOp=null}
   const ord=G.slice().sort((a,b)=>gDue(b).due-gDue(a).due||a.n.localeCompare(b.n));
   $('#esB').innerHTML=`<div class="head"><div>${esBack('','Voltar ao estoque')}<h1>Contagem</h1><p>O inventário é obrigatório e conta as categorias que você escolher. Os grupos de contagem ajudam no dia a dia, nos itens que giram mais.</p></div></div>
+  <div class="vivs">${vivH(c)}</div>
   ${estInvCard(E)}
   ${abcSugH(E)}
   ${setEdH(c,E)}
@@ -8577,7 +8590,7 @@ function inicio(){
   if(att.length>3)att.length=3;
   $('#iAttN').textContent=att.length||'';$('#iAttN').hidden=!att.length;
   $('#iAtt').innerHTML=att.length?att.map((x,i)=>`<a href="#${x[2]}"${x[5]?` data-esup="${x[5]}"`:''} class="ac ${x[0]==='b'?'urg':'warn'}${x[2]==='cpf'?' cpfc':''}" style="animation-delay:${i*.07}s"><span class="ai">${ico(CTA[x[2]][1])}</span><span class="at"><b>${x[3]||TIT[x[2]]}</b><span>${x[4]||CTA[x[2]][0]}</span></span><span class="ab" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>`).join(''):'<div class="ac okc"><span class="ai">'+ico('inicio')+'</span><span class="at"><b>Tudo em dia</b><span>Nada pendente agora. Bom trabalho, parceiro.</span></span></div>';
-  {const q=$('#iCnt');if(q){q.innerHTML=user.ger?'':`<div id="iWa"></div>`+cntDonoH(c)+`<div id="iDp">${dpAlertH(c)}</div>`;wpIniFill(user.c)}}{const a=$('#iAniv');if(a)a.innerHTML=psAnivH(c)}{const m=$('#iMsg');if(m)m.hidden=!!user.ger}$('#iEN').innerHTML=user.ger?'':vmCardH()+ecoCardH(c)+nivCardH(c);{const F=$('#iFale');if(F){F.innerHTML=user.ger?'':(pedCardH(c)||faleVazioH(c));F.hidden=!F.innerHTML}const D2=$('#iD2');if(D2)D2.classList.toggle('so1',!$('#iEnc')||$('#iEnc').hidden||!$('#iEnc').innerHTML.trim()||!F||F.hidden)}{const pl=soPlat(c),en=$('#iEnc'),tk=$('#tasks');if(en&&pl)en.hidden=true;const tp=tk&&tk.closest('.panel');if(tp)tp.hidden=pl}cupRun($('#iEN'));
+  {const q=$('#iCnt');if(q){q.innerHTML=user.ger?'':`<div id="iWa"></div><div class="vivs">${vivH(c)}</div>`+cntDonoH(c)+`<div id="iDp">${dpAlertH(c)}</div>`;wpIniFill(user.c)}}{const a=$('#iAniv');if(a)a.innerHTML=psAnivH(c)}{const m=$('#iMsg');if(m)m.hidden=!!user.ger}$('#iEN').innerHTML=user.ger?'':vmCardH()+ecoCardH(c)+nivCardH(c);{const F=$('#iFale');if(F){F.innerHTML=user.ger?'':(pedCardH(c)||faleVazioH(c));F.hidden=!F.innerHTML}const D2=$('#iD2');if(D2)D2.classList.toggle('so1',!$('#iEnc')||$('#iEnc').hidden||!$('#iEnc').innerHTML.trim()||!F||F.hidden)}{const pl=soPlat(c),en=$('#iEnc'),tk=$('#tasks');if(en&&pl)en.hidden=true;const tp=tk&&tk.closest('.panel');if(tp)tp.hidden=pl}cupRun($('#iEN'));
   $('#iActs').innerHTML=[['compras','compras','Dar entrada'],['fichas','fichas','Nova ficha'],['financeiro','conta','Lançar gasto'],['assistente','assistente','Perguntar ao Tito']].filter(x=>can(x[0])).map(x=>`<a href="#${x[0]}"><span>${ico(x[1])}</span>${x[2]}</a>`).join('');
   animBars=true;drawFat();animBars=false;countUp();
 }
@@ -12939,6 +12952,39 @@ function pushNow(c){if(!REAL||!user||!c||user.c!==c)return Promise.resolve(true)
 function cntSent(c,msg,mini){const show=()=>mini?miniOk(msg):fogos(msg);if(!REAL){show();return}miniOk('Enviando a contagem…');pushNow(c).then(ok=>{if(ok!==false)show();else pendBar()})}
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-pendlogin]')){/* sessão expirou: volta para o login; o que não foi salvo continua guardado neste aparelho (pendTake ao entrar) */pushFail=false;try{sbAuthLost=false}catch(er){}pendBar();const sr=$('#sair');if(sr)sr.click();else{user=null;location.hash='entrar'}return}if(e.target.closest&&e.target.closest('[data-pendgo]')&&user&&user.c){miniOk('Tentando enviar…');pushNow(user.c)}});
 addEventListener('online',()=>{if(pushFail&&user&&user.c)pushNow(user.c)});
+/* ===== 23/12, pedido do Ademar: contagem ao vivo ("Fulano está contando Hortifruti agora") =====
+   O aparelho de quem conta (portal ou link do inventário) manda um sinal a cada 20 s, ou 5 s depois de contar mais um item: quem, o quê e quantos itens. As quantidades não vão.
+   O dono vê no Início e em Estoque › Contagem, que conferem a cada 10 s. Fica em tabela própria (cont_vivo), sem mexer no salvamento.
+   Sem sinal há 1 min ou sem ninguém tocar na tela há 3 min, vira "parou há X min"; depois de 30 min sem sinal some. */
+let vivMe=null,vivQ=Promise.resolve(),vivC={cn:'',L:[],t:0,at:0};
+const vivK=x=>x.quem+'|'+x.g+'|'+(x.s||'');
+const vivDono=()=>!!(user&&user.c&&!user.ger&&!user.ct&&!user.cv&&!user.demo&&!VA);
+function vivCur(){if($('#ivV')){if(ivPrev||!ivI||!ivNm||ivOk||!ivL)return null;return {l:ivL,cn:ivL.split('-')[0],quem:ivNm,g:'inv',s:'',n:ivI.it.filter(x=>ivQ[x.id]!=null).length,tot:ivI.it.length,d:'link'}}
+  if(!user||!user.c||user.cons||user.cv||user.ct||user.demo||VA||!esCnt||!esCntG||esPrev&&esPrev===esCntG)return null;
+  const c=user.c,E=estS(c),g=esCntG==='inv'?null:eGrp(E).find(x=>x.id===esCntG);if(esCntG!=='inv'&&!g)return null;const I=g?E.it.filter(x=>g.it.includes(x.id)):invIts(E);
+  return {cn:c.cnpj,quem:quemSou(),g:esCntG,s:esCntS||'',n:I.filter(x=>esCnt[x.id]!=null).length,tot:I.length,d:cntDev(),fora:location.hash!=='#estoque'}}
+function vivSend(x,p){const d=Object.assign({quem:x.quem,g:x.g,s:x.s||''},p);
+  if(REAL){vivQ=vivQ.then(()=>x.l?SB.rpc('cont_vivo_link',{p_l:x.l,p:d}):SB.rpc('cont_vivo_bate',{p:d})).catch(()=>{});return}
+  const k='c79-viv-'+x.cn,now=Date.now(),A=LS.get(k,[]),o=A.find(y=>vivK(y)===vivK(d)),B=A.filter(y=>y!==o);if(!d.fim)B.push(Object.assign(d,{ini:o?o.ini:now,at:now,mex:now-(d.par||0)*1000}));LS.set(k,B)}
+function vivTick(){try{const x=vivCur(),now=Date.now();
+  if(vivMe&&(!x||vivK(x)!==vivK(vivMe.x)||x.cn!==vivMe.x.cn)){const m=vivMe.x;vivMe=null;/* saiu da tela com números guardados: continua lá como "parou", porque ainda não salvou */if(m.l?!!ivOk:!(user&&user.c&&cntDrAll(user.c)[m.g+'|'+m.s]))vivSend(m,{fim:1})}
+  if(!x||x.fora||document.hidden)return;if(!vivMe)vivMe={x,ini:now,at:0,n:-1};
+  if(now-vivMe.at<(x.n!==vivMe.n?4500:20000))return;vivMe.x=x;vivMe.at=now;vivMe.n=x.n;
+  vivSend(x,{n:x.n,tot:x.tot,d:x.d,par:Math.max(0,Math.round((now-Math.max(vivMe.ini,syUi))/1000))})}catch(e){}}
+async function vivLoad(force){if(!vivDono()||document.hidden)return;const c=user.c,cn=c.cnpj,h=location.hash;if(!(h==='#inicio'||h==='#estoque'&&esV==='cnt'&&!esCnt))return;if(!force&&vivC.cn===cn&&Date.now()-vivC.at<9500)return;
+  if(vivC.cn!==cn)vivC={cn,L:[],t:0,at:0};vivC.at=Date.now();let L;
+  if(REAL){try{const {data,error}=await SB.rpc('cont_vivo_ver',{p_cnpj:cn});if(!error)L=data||[]}catch(e){}}
+  else{const now=Date.now(),sg=t=>Math.floor((now-t)/1000);L=LS.get('c79-viv-'+cn,[]).filter(y=>sg(y.at)<1800).map(y=>({...y,ini:sg(y.ini),seg:sg(y.at),par:sg(y.mex)}))}
+  if(!user||user.c!==c||vivC.cn!==cn)return;if(L)Object.assign(vivC,{L,t:Date.now()});vivShow(c)}
+function vivShow(c){const h=vivH(c);document.querySelectorAll('.vivs').forEach(e=>{if(e._h!==h){e.innerHTML=h;e._h=h}})}
+function vivH(c){try{if(!vivDono()||vivC.cn!==c.cnpj||!vivC.t)return '';const E=estS(c),dt=Math.floor((Date.now()-vivC.t)/1000),me=vivMe?vivK(vivMe.x):'';
+  const R=vivC.L.map(x=>({...x,nm:cntDrNome(c,x),seg:x.seg+dt,par:x.par+dt,h0:vivC.t-x.ini*1000})).filter(x=>x.nm&&x.seg<1800&&vivK(x)!==me&&!(x.quem===quemSou()&&x.seg>60));if(!R.length)return '';
+  R.forEach(x=>x.on=x.seg<60&&x.par<180);R.sort((a,b)=>b.on-a.on||a.h0-b.h0);const nOn=R.filter(x=>x.on).length;
+  return `<div class="panel vivp${nOn?'':' pz'}" role="status"><h2><span class="vivd" aria-hidden="true"></span>${nOn?'Contagem ao vivo':'Contagem parada no meio'}</h2>${R.map(x=>{const p=esc(String(x.quem).split(' ').slice(0,2).join(' ')),mi=Math.max(1,Math.floor(x.par/60)),hm=new Date(x.h0).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+    return `<div class="vivr${x.on?'':' pz'}"><p>${x.on?`<b>${p}</b> está contando <b>${esc(x.nm)}</b> agora`:`<b>${p}</b> parou em <b>${esc(x.nm)}</b> há ${mi} min`}</p><small>${x.n} de ${x.tot} itens · começou às ${hm}${x.d==='link'?' · pelo link':x.d==='celular'?' · no celular':x.d==='computador'?' · no computador':''}${x.on?'':' · ainda não salvou'}</small><span class="vivb" aria-hidden="true"><i style="width:${x.tot?Math.min(100,Math.round(x.n/x.tot*100)):0}%"></i></span></div>`}).join('')}</div>`}catch(e){return ''}}
+setInterval(()=>{vivTick();vivLoad()},2500);
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-escsv],[data-spsv],[data-escntx],[data-escntg],[data-esinv],[data-spset],[data-ghcnt],[data-cntdrgo]'))setTimeout(vivTick,300)});
+addEventListener('hashchange',()=>setTimeout(()=>vivLoad(true),200));document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(()=>{vivTick();vivLoad(true)},400)});
 /* registro das contagens para o dono: quem abriu, quem salvou e o que não chegou */
 function cntLogH(c,E){const now=Date.now(),L=(E.clog||[]).filter(z=>now-z.at<7*864e5);if(!L.length)return '';const G=eGrp(E),S=eSet(E),hm=t=>new Date(t).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}),pn=n=>String(n||'Alguém').split(' ').slice(0,2).join(' ');
   const nm=g=>g==='inv'?'Inventário':(G.find(x=>x.id===g)||{}).n||'Grupo apagado',hoje=iso(new Date()),by={};
@@ -13743,7 +13789,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.c
   if(REAL&&SB){const {error}=await SB.rpc('portal_cfg_set',{p_k:'agilizone',p_dados:nv});if(error){miniOk('Não consegui salvar agora. Tente de novo, por favor.');return}}
   AGZCFG=nv;localStorage.setItem('c79-agzcfg',JSON.stringify(nv));miniOk('Salvo. Os mentorados já veem o texto novo.')});
 setTimeout(()=>agzCfgLoad(),0);
-const C79_BUILD='20261223002949';
+const C79_BUILD='20261223130942';
 /* 22/12, pedido do Ademar: a versão nova NUNCA recarrega a tela sozinha (atrapalhava quem estava no meio de algo). O portal só avisa; recarregar é sempre no toque em "Atualizar".
    "Depois" esconde o aviso por 1 hora. Antes de recarregar, o que ainda estava sendo salvo é enviado; se há algo digitado sem salvar, pergunta antes. */
 let verDep=0,verInd=false;
