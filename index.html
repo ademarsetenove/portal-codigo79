@@ -13732,7 +13732,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.c
   if(REAL&&SB){const {error}=await SB.rpc('portal_cfg_set',{p_k:'agilizone',p_dados:nv});if(error){miniOk('Não consegui salvar agora. Tente de novo, por favor.');return}}
   AGZCFG=nv;localStorage.setItem('c79-agzcfg',JSON.stringify(nv));miniOk('Salvo. Os mentorados já veem o texto novo.')});
 setTimeout(()=>agzCfgLoad(),0);
-const C79_BUILD='20261222225319';
+const C79_BUILD='20261223002835';
 /* 22/12, pedido do Ademar: a versão nova NUNCA recarrega a tela sozinha (atrapalhava quem estava no meio de algo). O portal só avisa; recarregar é sempre no toque em "Atualizar".
    "Depois" esconde o aviso por 1 hora. Antes de recarregar, o que ainda estava sendo salvo é enviado; se há algo digitado sem salvar, pergunta antes. */
 let verDep=0,verInd=false;
