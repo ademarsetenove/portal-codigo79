@@ -21,12 +21,13 @@ for(const [nm,W] of [['celular',390],['computador',1280]]){
  await ir('fichas');await p.evaluate(()=>document.querySelector('#fTabs [data-t="ifood"]').click());await p.waitForTimeout(300);t('Preço no iFood com o aviso',await faixa()&&!/Estamos deixando essa parte/.test(await p.innerText('#fichas')));await foto('ifood');
  await p.evaluate(()=>document.querySelector('#fTabs [data-t="pratos"]').click());await p.waitForTimeout(300);t('Produtos prontos sem o aviso',!(await faixa()));
  await ir('pessoas');await p.evaluate(()=>document.querySelector('[data-psv="treino"]').click());await p.waitForTimeout(300);t('Treinamento com o aviso',await faixa()&&!/Estamos terminando/.test(await p.innerText('#v-pessoas')));await foto('treino');
- await ev(`psV='equipe';location.hash='inicio';route()`);await p.waitForTimeout(400);await ev(`NVX.est=true;NVX.dia=true;nav()`);
- const mn=await p.evaluate(()=>({tst:[...document.querySelectorAll('#nav .nvtst')].map(e=>(e.closest('a,button').getAttribute('href')||e.closest('a,button').dataset.esnav)),eb:[...document.querySelectorAll('#nav [data-soon]')].map(e=>e.dataset.soon)}));
- t('menu: 6 etiquetas "Função em teste"',mn.tst.slice().sort().join()==='#caixa,#dia,#financeiro,#gerente,#whats,cmv',mn);t('menu: só Trilha e CRM seguem Em breve',mn.eb.sort().join()==='crm,mentoria',mn);
+ await ev(`psV='equipe';location.hash='inicio';route()`);await p.waitForTimeout(400);
+ const abre=k=>ev(`NVX={${k}:true};nav()`),mn={tst:[],eb:[]};
+ for(const k of ['est','ven','fin','equ']){await abre(k);const m=await p.evaluate(()=>({tst:[...document.querySelectorAll('#nav .nvtst')].map(e=>{const a=e.closest('a,button');return a.getAttribute('href')||a.dataset.esnav||'dia:'+a.dataset.dianav}),eb:[...document.querySelectorAll('#nav [data-soon]')].map(e=>e.dataset.soon)}));mn.tst.push(...m.tst);mn.eb=[...new Set(mn.eb.concat(m.eb))]}
+ t('menu: 7 etiquetas "Função em teste"',mn.tst.slice().sort().join()==='#caixa,#financeiro,#gerente,#whats,cmv,dia:proc,dia:rotina',mn);t('menu: só Trilha e CRM seguem Em breve',mn.eb.sort().join()==='crm,mentoria',mn);
  await ev(`navOp(true)`);await p.waitForTimeout(500);t('menu sem texto cortado',await p.evaluate(()=>[...document.querySelectorAll('#nav .nvtst')].every(e=>{const a=e.closest('a,button'),r=e.getBoundingClientRect(),q=a.getBoundingClientRect();return r.right<=q.right+1&&a.scrollWidth<=a.clientWidth+1})));
- await p.evaluate(()=>document.querySelector('#nav a[href="#financeiro"]').scrollIntoView({block:'center'}));await foto('menu');
- await p.evaluate(()=>document.querySelector('#nav a[href="#whats"]').scrollIntoView({block:'center'}));await foto('menu-fim');await ev(`navOp(false)`);
+ await abre('fin');await p.evaluate(()=>document.querySelector('#nav a[href="#financeiro"]').scrollIntoView({block:'center'}));await foto('menu');
+ await abre('equ');await p.evaluate(()=>document.querySelector('#nav a[href="#whats"]').scrollIntoView({block:'center'}));await foto('menu-fim');await ev(`navOp(false)`);
  t('login da equipe e links abertos',await ev(`eqOk(CLIENTES[${i}].cnpj)&&eqLinks()`));
  // equipe do cliente
  await ev(`user={c:CLIENTES[${i}],ger:{nome:'Ana Teste',cg:'gerente',perms:['caixa','financeiro','estoque','fichas'],pv:1,pk2:1,pk3:1,pk4:1}}`);let x=await ir('caixa');t('gerente do cliente vê o aviso no Caixa',x==='#caixa'&&await faixa()&&await p.evaluate(()=>!!document.querySelector('#nav a[href="#caixa"] .nvtst')),x);
