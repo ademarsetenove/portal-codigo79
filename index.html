@@ -1041,7 +1041,7 @@ html[data-theme=dark] .lg-l{display:none!important}html:not([data-theme=dark]) .
 .ctpbox{display:grid;gap:10px;grid-template-columns:minmax(0,1fr)}.ctpbox h2{margin:0;padding-right:40px;font-size:20px;overflow-wrap:anywhere}.ctpbox .note{margin:0}.ctpbox .essr{margin:0}.ctpbox .gmore{margin-top:0}#ctpQ{width:100%;box-sizing:border-box;font:inherit;font-size:15px;padding:10px 14px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}.ctpr .gmore{padding:10px 6px}.ctpbox>.gmore{justify-self:start}.ctpl{display:grid;gap:8px;max-height:min(46svh,440px);overflow:auto;overscroll-behavior:contain}
 .ctpr{position:relative;display:flex;align-items:center;gap:4px;border:1px solid var(--line);border-radius:12px;background:#fff;padding:0 8px 0 32px;min-height:52px}.ctpr .essr{flex:1;padding:6px 0}.ctpg{all:unset;box-sizing:border-box;flex:1;min-width:0;padding:9px 0;cursor:pointer;display:grid;gap:1px}.ctpg b{font-size:15px;overflow-wrap:anywhere}.ctpg small{font-size:12.5px;color:var(--mut)}.ctpg:focus-visible,.ctpp:focus-visible{outline:2px solid var(--b2);outline-offset:2px;border-radius:10px}
 .ctpp{position:relative;display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left;border:1px solid var(--line);border-radius:12px;background:#fff;padding:11px 12px 11px 44px;font:600 14.5px Manrope,sans-serif;color:var(--ink);cursor:pointer}.ctpp[hidden]{display:none}.ctpp span{min-width:0;overflow-wrap:anywhere}.ctpp small{font-weight:600;font-size:12px;color:var(--mut);text-align:right}.ctpp::before{content:'';position:absolute;left:12px;top:50%;transform:translateY(-50%);box-sizing:border-box;width:20px;height:20px;border-radius:6px;border:2px solid #B9C7D2;background:#fff}.ctpp[aria-pressed=true]{border-color:var(--b2);background:#F4F8FB}.ctpp[aria-pressed=true]::before{background:var(--b2);border-color:var(--b2)}.ctpp[aria-pressed=true]::after{content:'';position:absolute;left:19px;top:calc(50% - 7px);width:6px;height:11px;box-sizing:border-box;border:solid #fff;border-width:0 3px 3px 0;transform:rotate(45deg)}
-body:has(#ctpMod) .undot,body:has(#ctpMod) .mini,body:has(#dupMod) .undot,body:has(#dupMod) .mini{z-index:130}
+body:has(#ctpMod) .undot,body:has(#ctpMod) .mini{z-index:130}
 .fdup{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}.fdup h2{margin:0;padding-right:40px;font-size:20px;overflow-wrap:anywhere}.fdup .note{margin:0}.fdup form{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}.fdup .fduf{display:grid;gap:6px;border:0;margin:0;padding:0;min-width:0;font:700 13px Manrope,sans-serif;color:var(--ink)}.fdup .fduf legend{padding:0;margin:0 0 6px}.fdup .fduf input,.fdup .fduf select{width:100%;box-sizing:border-box;font:600 16px Manrope,sans-serif;border:1px solid var(--line);border-radius:10px;padding:11px 12px;background:#fff;color:var(--ink)}.fdup .fcn button{min-height:44px;overflow-wrap:anywhere}.fdup .err{margin:0}.fdup .err:empty{display:none}
 .fpcw select{width:100%;max-width:340px;font:600 15px Manrope,sans-serif;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#fff;color:var(--ink)}.fpcw .essr{flex-wrap:wrap;align-items:center;margin:0;width:100%;max-width:460px}.fpcw .gmore{margin-top:0}.fpcw .essr input{flex:1 1 180px}
 @media(max-width:639px){.insh:has([data-ctpopen]) .btn.ghost{flex:1 1 calc(50% - 5px);padding-left:6px;padding-right:6px}}
@@ -9459,11 +9459,15 @@ const duOrig=c=>{const P=st(c).pratos,p=P[duM.i];return p&&p.n===duM.n?p:P.find(
 const duLjs=(c,p)=>{if(!ljOn(c))return [];const V=ljVen(c),S=p.lj||[];return S.length?V.filter(x=>!S.includes(x.id)):V};
 const duTemNm=(c,n)=>st(c).pratos.some(q=>nrm(q.n).trim()===nrm(n).trim());
 function duNome(c){if(duM.ed)return duM.nm;const l=duM.w==='lj'?ljVen(c).find(x=>x.id===duM.lj):null,d=duM.w==='lj'?l&&ljNm(l):duM.cat==='__nova'?duM.nova.trim():duM.cat;if(!d)return duM.n;let n=`${duM.n} (${d})`,k=2;while(duTemNm(c,n))n=`${duM.n} (${d} ${k++})`;return n}
+/* 26/12, pedido do Ademar: a cópia foi para a categoria do delivery e continuou "vendida no salão". Agora a janela pergunta onde vai ser vendido e já sugere: o canal da maioria dos produtos da categoria (na loja escolhida), senão o que o nome da categoria diz, senão o do original. */
+function duCn(c){if(duM.cnEd)return duM.cn;const o=duOrig(c),de=o&&o.cn||'',k=duM.cat==='__nova'?duM.nova:duM.cat;if(!k||(o&&k===fPc(o)))return de;const lj=duM.w==='lj'?duM.lj:'',P=st(c).pratos.filter(q=>fPc(q)===k&&(!lj||!(q.lj&&q.lj.length)||q.lj.includes(lj)));
+  if(P.length){const N={};P.forEach(q=>{const x=q.cn||'';N[x]=(N[x]||0)+1});const [x,n]=Object.entries(N).sort((a,b)=>b[1]-a[1])[0];if(n*2>P.length)return x}
+  const t=nrm(k),A=[/ifood|marketplace/.test(t)&&'mkt',/delivery/.test(t)&&'delivery',/salao/.test(t)&&'salao'].filter(Boolean);return A.length===1?A[0]:de}
 function duFecha(){duM=null;document.getElementById('dupMod')?.remove()}
 function duAbre(){const c=user.c,p=curRec(c);if(!p||drwMode!=='ficha')return;const m=$('#fMp');if(m&&m.value!==(p.mp||'')){p.mp=m.value;save(c)}
-  duM={i:curFicha,n:p.n,w:'cat',lj:'',cat:'',nova:'',nm:'',ed:false,p:p.p>0?(+p.p).toFixed(2).replace('.',','):''};const L=duLjs(c,p);if(L.length){duM.w='lj';duM.cat=fPc(p);if(L.length===1)duM.lj=L[0].id}
+  duM={i:curFicha,n:p.n,w:'cat',lj:'',cat:'',nova:'',nm:'',ed:false,cn:'',cnEd:false,p:p.p>0?(+p.p).toFixed(2).replace('.',','):''};const L=duLjs(c,p);if(L.length){duM.w='lj';duM.cat=fPc(p);if(L.length===1)duM.lj=L[0].id}
   duTela();document.querySelector('#dupMod .cvx')?.focus()}
-function duTela(er){if(!duM)return;const c=user.c,p=duOrig(c);if(!p){duFecha();return}const L=duLjs(c,p),k=fPc(p),lj=duM.w==='lj',C=pCats(c).filter(x=>lj||x!==k),l=lj&&L.find(x=>x.id===duM.lj);
+function duTela(er){if(!duM)return;const c=user.c,p=duOrig(c);if(!p){duFecha();return}const L=duLjs(c,p),k=fPc(p),lj=duM.w==='lj',C=pCats(c).filter(x=>lj||x!==k),l=lj&&L.find(x=>x.id===duM.lj),cn=duCn(c);
   let m=document.getElementById('dupMod');if(!m){m=document.createElement('div');m.id='dupMod';m.className='cvmod';document.body.appendChild(m)}
   const y=m.querySelector('.cvbox')?.scrollTop||0;
   m.innerHTML=`<div class="cvbox fdup" role="dialog" aria-modal="true" aria-label="Duplicar ${esc(p.n)}"><button type="button" class="cvx" data-dupx aria-label="Fechar">✕</button><h2>Duplicar ${esc(p.n)}</h2>
@@ -9471,6 +9475,7 @@ function duTela(er){if(!duM)return;const c=user.c,p=duOrig(c);if(!p){duFecha();r
   ${lj?`<fieldset class="fduf"><legend>Qual loja</legend><div class="yn fcn">${L.map(x=>`<button type="button" data-duplj="${esc(x.id)}" aria-pressed="${duM.lj===x.id}">${esc(ljNm(x))}</button>`).join('')}</div>${l&&!(p.lj||[]).length?`<p class="note">O original está em todas as lojas, então ele também aparece em ${esc(ljNm(l))}. Para mudar isso, escolha as lojas na ficha dele.</p>`:''}</fieldset>`:''}
   <label class="fduf">Categoria<select id="dupC">${lj?`<option value="">Sem categoria</option>`:`<option value="" disabled${duM.cat?'':' selected'}>Escolha a categoria</option>`}${C.map(x=>`<option value="${esc(x)}"${x===duM.cat?' selected':''}>${esc(x)}</option>`).join('')}<option value="__nova"${duM.cat==='__nova'?' selected':''}>+ Criar categoria</option></select></label>
   ${duM.cat==='__nova'?`<label class="fduf">Nome da nova categoria<input id="dupCn" maxlength="40" value="${esc(duM.nova)}"></label>`:''}
+  <label class="fduf">Onde vai ser vendido<select id="dupV">${[['salao',FCN.salao],['delivery',FCN.delivery],['mkt',FCN.mkt],['','Em todos, igual']].map(([v,t])=>`<option value="${v}"${v===cn?' selected':''}>${t}</option>`).join('')}</select></label>
   <label class="fduf">Nome da cópia<input id="dupN" spellcheck="true" lang="pt-BR" autocapitalize="sentences" value="${esc(duNome(c))}"></label>
   <label class="fduf">Preço de venda (R$)<input id="dupP" inputmode="decimal" value="${esc(duM.p)}"></label>
   <p class="note">Vão junto os insumos, a embalagem, o preparo e a foto. Depois, mudar uma ficha não muda a outra.</p><p class="err" id="dupErr" role="alert">${esc(er||'')}</p>
@@ -9480,7 +9485,7 @@ function duFaz(){const c=user.c,s=st(c),p=duOrig(c);if(!p){duFecha();return}cons
   if(duM.cat==='__nova'&&!duM.nova.trim())return er('Escreva o nome da categoria.','#dupCn');
   const n=$('#dupN').value.replace(/\s+/g,' ').trim(),v=num($('#dupP').value);if(!n)return er('Escreva o nome da cópia.','#dupN');
   if(duTemNm(c,n))return er('Já existe um produto com esse nome. Mude o nome da cópia, por favor.','#dupN');if(!(v>0))return er('Escreva o preço de venda.','#dupP');
-  const bkC=s.pcats?s.pcats.slice():null,k=duM.cat==='__nova'?ctpNova(c,duM.nova):duM.cat,q=JSON.parse(JSON.stringify(p));q.n=n;q.p=v;['tw','nv','cwc'].forEach(x=>delete q[x]);ctpSet(q,k);if(l)q.lj=[l.id];
+  const cn=$('#dupV').value,bkC=s.pcats?s.pcats.slice():null,k=duM.cat==='__nova'?ctpNova(c,duM.nova):duM.cat,q=JSON.parse(JSON.stringify(p));q.n=n;q.p=v;['tw','nv','cwc'].forEach(x=>delete q[x]);ctpSet(q,k);if(l)q.lj=[l.id];if(cn!==(p.cn||'')){if(cn)q.cn=cn;else delete q.cn;/* como na versão de outro canal */if(cn==='salao')q.egOn=false;else if(cn&&!q.embOn){q.embOn=true;q.emb=+q.emb||0;q.ei=q.ei||[]}}
   const de=p.n,i=s.pratos.indexOf(p)+1;s.pratos.splice(i,0,q);save(c);duFecha();fichas();abrirFicha(i);
   undoToast(`Cópia criada em ${l?ljNm(l):k}. Você já está nela.`,()=>{const z=st(c),cop=z.pratos.includes(q)?q:z.pratos.find(x=>x.n===n),ab=!$('#fDrw').hidden&&drwMode==='ficha'?curRec(c):null;if(cop)z.pratos.splice(z.pratos.indexOf(cop),1);if(k&&!(bkC||[]).includes(k)&&!z.pratos.some(x=>fPc(x)===k)){if(bkC)z.pcats=bkC;else delete z.pcats}save(c);
     if(ab){const o=ab===cop?z.pratos.findIndex(x=>x.n===de):z.pratos.indexOf(ab);if(o>=0)curFicha=o;else fecharFicha()}fichas()},()=>{})}
@@ -9488,8 +9493,8 @@ document.addEventListener('click',e=>{const t=e.target;if(!t.closest||!user||!us
   if(t.id==='dupMod'||t.closest('[data-dupx]')){duFecha();return}
   let b=t.closest('[data-dupw]');if(b){if(duM.w===b.dataset.dupw)return;duM.w=b.dataset.dupw;const p=duOrig(user.c);duM.cat=duM.w==='lj'&&p?fPc(p):'';duTela();document.querySelector(`#dupMod [data-dupw="${duM.w}"]`)?.focus();return}
   b=t.closest('[data-duplj]');if(b){duM.lj=b.dataset.duplj;duTela();[...document.querySelectorAll('#dupMod [data-duplj]')].find(x=>x.dataset.duplj===duM.lj)?.focus()}});
-document.addEventListener('input',e=>{if(!duM)return;const t=e.target;if(t.id==='dupN'){duM.nm=t.value;duM.ed=!!t.value.trim()}else if(t.id==='dupP')duM.p=t.value;else if(t.id==='dupCn'){duM.nova=t.value;if(!duM.ed)$('#dupN').value=duNome(user.c)}});
-document.addEventListener('change',e=>{if(duM&&e.target.id==='dupC'){duM.cat=e.target.value;duTela();$(duM.cat==='__nova'?'#dupCn':'#dupC')?.focus()}});
+document.addEventListener('input',e=>{if(!duM)return;const t=e.target;if(t.id==='dupN'){duM.nm=t.value;duM.ed=!!t.value.trim()}else if(t.id==='dupP')duM.p=t.value;else if(t.id==='dupCn'){duM.nova=t.value;if(!duM.ed)$('#dupN').value=duNome(user.c);$('#dupV').value=duCn(user.c)}});
+document.addEventListener('change',e=>{if(duM&&e.target.id==='dupV'){duM.cn=e.target.value;duM.cnEd=true;return}if(duM&&e.target.id==='dupC'){duM.cat=e.target.value;duTela();$(duM.cat==='__nova'?'#dupCn':'#dupC')?.focus()}});
 document.addEventListener('submit',e=>{if(duM&&e.target.id==='dupF'){e.preventDefault();duFaz()}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&duM){e.stopImmediatePropagation();duFecha()}},true);addEventListener('hashchange',()=>{if(duM)duFecha()});
 function ficha(){
@@ -13975,7 +13980,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.c
   if(REAL&&SB){const {error}=await SB.rpc('portal_cfg_set',{p_k:'agilizone',p_dados:nv});if(error){miniOk('Não consegui salvar agora. Tente de novo, por favor.');return}}
   AGZCFG=nv;localStorage.setItem('c79-agzcfg',JSON.stringify(nv));miniOk('Salvo. Os mentorados já veem o texto novo.')});
 setTimeout(()=>agzCfgLoad(),0);
-const C79_BUILD='20261226154037';
+const C79_BUILD='20261226154632';
 /* 22/12, pedido do Ademar: a versão nova NUNCA recarrega a tela sozinha (atrapalhava quem estava no meio de algo). O portal só avisa; recarregar é sempre no toque em "Atualizar".
    "Depois" esconde o aviso por 1 hora. Antes de recarregar, o que ainda estava sendo salvo é enviado; se há algo digitado sem salvar, pergunta antes. */
 let verDep=0,verInd=false;
