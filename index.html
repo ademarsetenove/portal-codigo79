@@ -13982,7 +13982,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.c
   if(REAL&&SB){const {error}=await SB.rpc('portal_cfg_set',{p_k:'agilizone',p_dados:nv});if(error){miniOk('Não consegui salvar agora. Tente de novo, por favor.');return}}
   AGZCFG=nv;localStorage.setItem('c79-agzcfg',JSON.stringify(nv));miniOk('Salvo. Os mentorados já veem o texto novo.')});
 setTimeout(()=>agzCfgLoad(),0);
-const C79_BUILD='20261226154700';
+const C79_BUILD='20261226154836';
 /* 22/12, pedido do Ademar: a versão nova NUNCA recarrega a tela sozinha (atrapalhava quem estava no meio de algo). O portal só avisa; recarregar é sempre no toque em "Atualizar".
    "Depois" esconde o aviso por 1 hora. Antes de recarregar, o que ainda estava sendo salvo é enviado; se há algo digitado sem salvar, pergunta antes. */
 let verDep=0,verInd=false;
@@ -14028,13 +14028,28 @@ function cliSched(cn){clearTimeout(cliT[cn]);cliT[cn]=setTimeout(()=>{delete cli
 /* 18/12: junta o que eu mudei com o que outra pessoa salvou ao mesmo tempo (dono, gerente e equipe no mesmo restaurante).
    Antes, quem salvava por último trocava a parte inteira (ex.: todo o estoque) e a entrada do outro sumia.
    b = como estava quando eu carreguei, l = como está aqui, r = como está no banco agora. */
-function m3(b,l,r,k,rs){const J=JSON.stringify,jb=J(b),jl=J(l),jr=J(r);
+/* 26/12: produto duplicava ao editar. O banco devolve os campos em outra ordem ({n,p,cat} volta {n,p,ing,cat}) e a comparação pelo texto achava que outra pessoa tinha mudado o produto; sem id, ficavam as duas versões.
+   m3J compara sem olhar a ordem dos campos, e as listas sem id (m3N) casam o item pelo nome. */
+const m3J=v=>JSON.stringify(v,(k,x)=>x&&typeof x==='object'&&!Array.isArray(x)?Object.keys(x).sort().reduce((o,q)=>(o[q]=x[q],o),{}):x);
+const m3N=new Set(['pratos','prod','combos','fornC','gers','socios','cats']);
+/* junta uma lista pelo nome (n). Nome repetido conta como 1º, 2º...; nome trocado no mesmo lugar da lista é o mesmo item. Volta null se a lista não serve */
+function m3Nome(B,l,r,rs){const ok=A=>A.every(x=>x&&typeof x==='object'&&!Array.isArray(x)&&x.id==null&&x.n!=null&&x.n!=='');if(!ok(B)||!ok(l)||!ok(r))return null;
+  const ch=A=>{const m={};return A.map(x=>{const n=String(x.n);m[n]=(m[n]||0)+1;return n+'\u0000'+m[n]})},KB=ch(B),SB0=new Set(KB);
+  const troca=A=>{const K=ch(A),S=new Set(K);return A.length!==B.length?K:K.map((q,i)=>!SB0.has(q)&&!S.has(KB[i])?KB[i]:q)};
+  const KL=troca(l),KR=troca(r),mp=(K,A)=>new Map(K.map((q,i)=>[q,A[i]])),Bm=mp(KB,B),Rm=mp(KR,r),visto=new Set(),out=[];
+  l.forEach((x,i)=>{const q=KL[i];if(!Rm.has(q)){if(!Bm.has(q)||m3J(x)!==m3J(Bm.get(q)))out.push(x);return}
+    /* dois itens novos ainda com o nome de fábrica ("Novo combo") são itens diferentes */
+    if(!rs&&!Bm.has(q)&&/^Nov[oa] /.test(x.n)&&m3J(x)!==m3J(Rm.get(q))){out.push(x);return}
+    visto.add(q);out.push(m3(Bm.get(q),x,Rm.get(q),undefined,rs))});
+  r.forEach((x,i)=>{const q=KR[i];if(!visto.has(q)&&(!Bm.has(q)||(!KL.includes(q)&&m3J(x)!==m3J(Bm.get(q)))))out.push(x)});return out}
+function m3(b,l,r,k,rs){const J=m3J,jb=J(b),jl=J(l),jr=J(r);
   if(jl===jb)return r;if(jr===jb||jl===jr)return l;
   const isO=v=>v&&typeof v==='object'&&!Array.isArray(v);
   if(Array.isArray(l)&&Array.isArray(r)){const B=Array.isArray(b)?b:[],idOf=x=>isO(x)&&x.id!=null?String(x.id):null;
     const uni=A=>A.every(x=>idOf(x)!=null)&&new Set(A.map(idOf)).size===A.length;if(uni(l)&&uni(r)&&uni(B)){const Bm=new Map(B.map(x=>[idOf(x),x])),Rm=new Map(r.map(x=>[idOf(x),x])),seen=new Set(),out=[];
       l.forEach(x=>{const i=idOf(x);seen.add(i);if(Rm.has(i))out.push(m3(Bm.get(i),x,Rm.get(i),undefined,rs));else if(!Bm.has(i)||J(x)!==J(Bm.get(i)))out.push(x)});
       r.forEach(x=>{const i=idOf(x);if(seen.has(i))return;if(!Bm.has(i)||J(x)!==J(Bm.get(i)))out.push(x)});return out}
+    if(m3N.has(k)){const v=m3Nome(B,l,r,rs);if(v)return v}
     const cnt=a=>{const m=new Map();a.forEach(x=>{const j=J(x);m.set(j,(m.get(j)||0)+1)});return m},CB=cnt(B),CL=cnt(l),tira=new Map(),out=[];
     CB.forEach((n,j)=>{const d=n-(CL.get(j)||0);if(d>0)tira.set(j,d)});
     r.forEach(x=>{const j=J(x),d=tira.get(j);if(d){tira.set(j,d-1);return}out.push(x)});
