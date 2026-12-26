@@ -123,11 +123,16 @@ function hojeFor() {
   const fimMes = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 0)).getUTCDate();
   return { ymd, dow: d.getUTCDay(), t0, hora: d.getUTCHours(), dia: d.getUTCDate(), fimMes };
 }
-type Grp = { n?: string; fr?: string; dias?: number[]; last?: number };
+type Grp = { n?: string; fr?: string; dias?: number[]; last?: number; hr?: string };
+// 26/12 (pedido do Ademar), igual ao portal: até as 5h ainda é a contagem da noite anterior, e a contagem feita mais de 6 h antes do horário não fecha o dia.
+function valeDesde(g: Grp, h: ReturnType<typeof hojeFor>) {
+  const m = /^(\d{1,2}):(\d{2})$/.exec(String(g.hr || "")), v = m ? (+m[1]! * 60 + +m[2]!) * 6e4 : 0;
+  return h.hora < 5 ? h.t0 : h.t0 + Math.max(5 * 36e5, v - 6 * 36e5);
+}
 function devida(g: Grp, h: ReturnType<typeof hojeFor>) {
   const last = g.last || 0;
-  if (g.fr === "dia") return last < h.t0;
-  if (g.fr === "sem") return (g.dias && g.dias.length ? g.dias : [1]).includes(h.dow) && last < h.t0;
+  if (g.fr === "dia") return last < valeDesde(g, h);
+  if (g.fr === "sem") return (g.dias && g.dias.length ? g.dias : [1]).includes(h.dow) && last < valeDesde(g, h);
   if (g.fr === "quinz" || g.fr === "mes") { if (!last) return true; return last + (g.fr === "quinz" ? 15 : 30) * 864e5 <= Date.now(); }
   return false;
 }
