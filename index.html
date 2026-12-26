@@ -1315,6 +1315,8 @@ button:active,.btn:active,a:active,.insr:active{transform:scale(.97);transition-
 .inv1d{flex:0 0 38px;width:38px;height:38px;border-radius:10px;background:#8EC3D6;color:#1F2D3D;display:grid;place-items:center;font:700 15px Sora,sans-serif}
 .inv1s{margin:10px 0 0;font-weight:600;color:#fff;font-size:14px}.inv1.late .inv1s{color:#FFD9A0}.inv1 .dias{display:flex!important;flex-wrap:wrap}.inv1 select{height:40px;border-radius:10px;padding:0 10px;min-width:220px;max-width:100%}.inv1 .note{margin:10px 0 0;font-size:12.5px}.inv1a{margin-top:10px}
 .ivesp{display:flex;align-items:center;gap:12px;margin:16px 0!important;border:2px solid #567C8D!important;border-radius:18px!important;background:linear-gradient(180deg,#E8F0F5 0,#fff 80px)!important}.ivesp .inv1d{background:#2F4156;color:#fff}.ivesp .nm{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.ivesp .nm b{color:#2F4156;font-size:15px}.ivesp .nm small{color:var(--mut,#5b6b7a);font-size:12.5px}
+.cfal{display:flex;align-items:center;gap:14px;margin:16px 0!important;border:1px solid #E3C4B4!important;border-left:5px solid var(--bad)!important;background:#FDF6F2!important}.cfal .nm{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}.cfal .nm>b{color:#2F4156;font-size:15px}.cfal ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}.cfal li{display:flex;flex-direction:column;font-size:14px;color:#2F4156}.cfal small{color:var(--mut,#5b6b7a);font-size:12.5px}
+@media(max-width:560px){.cfal{flex-wrap:wrap}.cfal .btn{width:100%;text-align:center}}
 @media(max-width:560px){.ivesp{flex-wrap:wrap}.ivesp .btn{width:100%;text-align:center}}
 .gcnt.vesp{border-color:#8EC3D6;background:#F1F7FA}.gcnt.vesp .gcki{background:#2F4156;color:#fff}
 .icnt.hasl{border-color:#D92D20!important;background:linear-gradient(180deg,#FDEDEB 0,#fff 70px)!important}
@@ -7145,7 +7147,8 @@ const SETD=[['s_salao','Salão'],['s_deliv','Delivery'],['s_camara','Câmara fri
 function eSet(E){if(!Array.isArray(E.setr))E.setr=SETD.map(([id,n])=>({id,n,on:1}));return E.setr}
 const gSS=g=>!!(g&&Array.isArray(g.ss)&&g.ss.length);
 function gSetL(E,g){const S=eSet(E);return (g.ss||[]).map(id=>S.find(s=>s.id===id)).filter(s=>s&&s.on)}
-function gSpCur(E,g){const t0=g.spAt||0,R={};(E.sp||[]).forEach(r=>{if(r.g===g.id&&r.at>t0&&(!R[r.s]||r.at>=R[r.s].at))R[r.s]=r});return R}
+/* 26/12: em grupo com dia marcado, setor contado em outro dia não entra na contagem de hoje */
+function gSpCur(E,g){const t0=Math.max(g.spAt||0,g.fr==='dia'||g.fr==='sem'?cntD0().getTime()+CNTV-1:0),R={};(E.sp||[]).forEach(r=>{if(r.g===g.id&&r.at>t0&&(!R[r.s]||r.at>=R[r.s].at))R[r.s]=r});return R}
 const setMine=s=>!user||!user.ger||!s.resp||pvSame(s.resp,user.ger.nome);
 const setNm=(E,id)=>{const s=eSet(E).find(x=>x.id===id);return s?s.n:'Setor'};
 const spDh=t=>new Date(t).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}).replace(',',' às');
@@ -7190,19 +7193,33 @@ function setEdH(c,E){const S=eSet(E);if(user.ger||user.cons)return '';const G=((
   <div class="setl">${S.map(s=>`<div class="setr${s.on?'':' off'}"><input value="${esc(s.n)}" data-setn="${esc(s.id)}" aria-label="Nome do setor"><select data-setr="${esc(s.id)}" aria-label="Quem conta este setor"><option value="">Qualquer pessoa da equipe</option>${G.map(z=>`<option value="${esc(z.nome)}"${z.nome===s.resp?' selected':''}>Só ${esc(z.nome)}</option>`).join('')}${s.resp&&!G.some(z=>z.nome===s.resp)?`<option value="${esc(s.resp)}" selected>Só ${esc(s.resp)}</option>`:''}</select><button type="button" class="btn sm${s.on?' ghost':''}" data-seton="${esc(s.id)}">${s.on?'Desativar':'Ativar'}</button></div>`).join('')}</div>
   <div class="setadd"><input id="setNw" placeholder="Novo setor (ex.: Bar, Estoque seco)"><button type="button" class="btn sm" data-setadd>+ Criar setor</button></div></div>`}
 /* 17/12 (pedido do Ademar): o dono não conta. O cartão do grupo mostra a situação (feita, começa em X h, na hora, atrasada), "Relembrar" pelo WhatsApp de quem conta e "Excluir". O horário fica na edição (g.hr). */
-/* 17/12 (pedido do Ademar): contagem do dia que não foi feita continua aparecendo nos dias seguintes, em vermelho, até ser feita. gMiss = início do último dia marcado (antes de hoje) que ficou sem contagem; 0 se nada pendente. Só conta dias depois que o grupo foi criado. */
+/* 26/12 (pedido do Ademar): contagem que não foi feita NÃO passa para o dia seguinte na tela da equipe. A gerente contava de manhã a de ontem, o portal dava a de hoje como feita e a da noite não era contada. Quem fica sabendo é o dono, no aviso "Contagem não feita" (cntFaltaH).
+   Dia da contagem: vai das 5h às 5h, porque a loja fecha depois da meia-noite (mesma regra do Comparar semana).
+   Grupo com horário: só fecha o dia a contagem feita a partir de 6 h antes do horário. A feita antes disso entra no estoque, mas a do horário continua aberta. */
+const CNTV=5*36e5,CNTANT=6*36e5;
+const cntD0=()=>{const T=new Date(Date.now()-CNTV);T.setHours(0,0,0,0);return T};
+const gHrMs=g=>{const m=/^(\d{1,2}):(\d{2})$/.exec(String(g.hr||''));if(!m)return null;const v=(+m[1]*60+ +m[2])*6e4;return v<CNTV?v+864e5:v};
+const gNoDia=(g,D)=>g.fr==='dia'||(g.fr==='sem'&&(g.dias&&g.dias.length?g.dias:[1]).includes(D.getDay()));
+/* a partir de quando uma contagem vale para o dia D */
+const gIni=(g,D)=>{const h=gNoDia(g,D)?gHrMs(g):null;return D.getTime()+(h==null?CNTV:Math.max(CNTV,h-CNTANT))};
 function gCr(g){const id=String(g.id||'');if(/^g[0-9a-z]{8}/.test(id)){const t=parseInt(id.slice(1,9),36);if(t>1.6e12&&t<=Date.now())return t}return g.last?0:Infinity}
-function gMiss(g){if(g.fr!=='dia'&&g.fr!=='sem')return 0;const T=new Date();T.setHours(0,0,0,0);const t0=T.getTime(),last=g.last||0,cr=gCr(g);if(last>=t0)return 0;const D=g.fr==='sem'?(g.dias&&g.dias.length?g.dias:[1]):null;
-  for(let i=1;i<=7;i++){const P=new Date(T);P.setDate(P.getDate()-i);if(D&&!D.includes(P.getDay()))continue;const p0=P.getTime();return last<p0&&cr<p0+864e5?p0:0}return 0}
-const gMissT=p=>{const T=new Date();T.setHours(0,0,0,0);return T.getTime()-p<=864e5+36e5?'ontem':'no dia '+dBR(iso(new Date(p+12*36e5))).replace(/\/\d{4}$/,'')};
+/* contagens que ficaram sem fazer nos últimos 7 dias, depois do último "Entendi" do dono (E.cfv) */
+function cntFalta(E){const R=[];eGrp(E).filter(g=>(g.it||[]).length&&(g.fr==='dia'||g.fr==='sem')).forEach(g=>{const cr=gCr(g),A=[...(E.cont||[]).filter(k=>k.g===g.id).map(k=>k.at),g.last||0],F=[];
+  for(let i=1;i<=7;i++){const D=cntD0();D.setDate(D.getDate()-i);const d0=D.getTime(),fim=d0+864e5+CNTV;if(d0<=(E.cfv||0)||!gNoDia(g,D)||cr>=d0+(gHrMs(g)??864e5))continue;const a=gIni(g,D);if(A.some(t=>t>=a&&t<fim))continue;const an=A.filter(t=>t>=d0+CNTV&&t<a).pop();F.push({i,D,an})}
+  if(F.length)R.push({g,F})});return R}
+function cntFaltaH(c){try{if(!user||user.ger||user.cv)return '';const L=cntFalta(estS(c));if(!L.length)return '';
+  const dt=f=>(f.i===1?'ontem':WDN[f.D.getDay()].toLowerCase()+' '+String(f.D.getDate()).padStart(2,'0')+'/'+String(f.D.getMonth()+1).padStart(2,'0'))+(f.an?` (só contou às ${new Date(f.an).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}, antes da hora)`:'');
+  const n=L.reduce((a,x)=>a+x.F.length,0);
+  return `<div class="panel cfal gan" style="--d:0" role="status"><div class="nm"><b>${n===1?'1 contagem não foi feita':n+' contagens não foram feitas'}</b><ul>${L.map(({g,F})=>`<li><strong>${esc(g.n)}</strong><small>${g.resp?esc(g.resp.split(' ')[0])+' · ':''}${esc(F.map(dt).join(', '))}</small></li>`).join('')}</ul><small>Só você vê este aviso. Para a equipe aparece só a contagem do dia.</small></div>${user.cons?'':'<button type="button" class="btn sm ghost" data-cfok>Entendi</button>'}</div>`}catch(e){console.error(e);return ''}}
+document.addEventListener('click',e=>{if(!e.target.closest||!e.target.closest('[data-cfok]')||!user||!user.c||user.ger||user.cons)return;const D=cntD0();D.setDate(D.getDate()-1);estS(user.c).cfv=D.getTime();save(user.c);document.querySelectorAll('.cfal').forEach(x=>x.remove())});
 function gSit(g,E){const r=gSit0(g,E);if(r.k==='ok'||!gSS(g))return r;const S=gSetL(E,g),R=gSpCur(E,g),n=S.filter(s=>R[s.id]).length;if(!n)return r;return {k:r.k==='late'?'late':'now',t:`${n} de ${S.length} setores · falta ${S.filter(s=>!R[s.id]).map(s=>s.n).join(', ')}`}}
-function gSit0(g,E){const d=gDue(g),T=new Date();T.setHours(0,0,0,0);const t0=T.getTime(),hm=String(g.hr||'');
+function gSit0(g,E){const d=gDue(g),T=cntD0(),t0=gIni(g,T),hm=String(g.hr||'');
   const lastC=(E.cont||[]).filter(k=>k.g===g.id&&k.at>=t0).pop();if(lastC||(g.last||0)>=t0){const at=lastC?lastC.at:g.last,h=new Date(at).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});return {k:'ok',t:`Feita às ${h}${lastC&&lastC.r?' · '+lastC.r.split(' ')[0]:''}`}}
-  {const ms=gMiss(g);if(ms&&!d.due)return {k:'late',t:'Não feita '+gMissT(ms)}}
   if(!d.due)return {k:'nx',t:d.t+(/^Próxima/.test(d.t)&&hm?' às '+hm:'')};
   if(d.t==='Atrasada')return {k:'late',t:'Atrasada'};
   if(!/^\d{1,2}:\d{2}$/.test(hm))return {k:'now',t:'Contar hoje'};
-  const [h,m]=hm.split(':').map(Number),st0=t0+(h*60+m)*6e4,df=st0-Date.now();
+  const df=T.getTime()+gHrMs(g)-Date.now(),an=(E.cont||[]).filter(k=>k.g===g.id&&k.at>=T.getTime()+CNTV&&k.at<t0).pop();
+  if(df>0&&an)return {k:'wait',t:`Contada às ${new Date(an.at).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})} · falta a das ${hm}`};
   if(df>0){const mi=Math.round(df/6e4);return {k:'wait',t:mi<60?`Começa em ${mi} min`:`Começa em ${Math.floor(mi/60)} h${mi%60?' '+String(mi%60).padStart(2,'0'):''}`}}
   return -df<=2*3600e3?{k:'now',t:'Na hora de contar'}:{k:'late',t:`Atrasada desde as ${hm}`}}
 function gRespZ(c,g){const G=((ACC[c.cnpj]||{}).ger||[]).filter(z=>z&&z.nome);return G.find(z=>z.nome===g.resp)||null}
@@ -7211,7 +7228,7 @@ function gLembH(c,g){if(!g.resp)return `<button type="button" class="btn sm" dat
   const n=g.resp.split(' ')[0],hm=g.hr?` às ${g.hr}`:'',txt=`${rnd1(INVOI(n))}\n\nPassando para lembrar da contagem "${g.n}" de hoje${hm}. Ela ajuda muito a gente a comprar só o necessário e a enxergar onde está perdendo dinheiro.\n\nPor favor, entre no portal e toque em Contagem:\n${location.origin}${location.pathname}\n\n${rnd1(INVFIM)}`;
   return `<a class="btn sm gwa" href="https://wa.me/${w.length<=11?'55':''}${w}?text=${encodeURIComponent(txt)}" target="_blank" rel="noopener">Relembrar ${esc(n)}</a>`}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-esgdelc]');if(!b||!user||!user.c||user.ger)return;const c=user.c,E=estS(c),g=eGrp(E).find(x=>x.id===b.dataset.esgdelc);if(!g)return;if(g.abc){E.abcDel=E.abcDel||{};E.abcDel[g.abc]=1}E.grp=eGrp(E).filter(x=>x.id!==g.id);save(c);estoque()});
-function gDue(g){const T=new Date();T.setHours(0,0,0,0);const t0=T.getTime(),last=g.last||0;
+function gDue(g){const T=cntD0(),t0=gIni(g,T),last=g.last||0;
   if(g.fr==='livre')return {due:false,t:g.last?'Última: '+relT(g.last):'Ainda não contado'};
   if(g.fr==='dia')return last>=t0?{due:false,t:'Feita hoje'}:{due:true,t:'Contar hoje'};
   if(g.fr==='sem'){const d=g.dias&&g.dias.length?g.dias:[1];if(d.includes(T.getDay()))return last>=t0?{due:false,t:'Feita hoje'}:{due:true,t:'Contar hoje'};for(let i=1;i<8;i++){const w=(T.getDay()+i)%7;if(d.includes(w))return {due:false,t:'Próxima: '+(i===1?'amanhã':WDN[w].toLowerCase())}}}
@@ -7539,7 +7556,7 @@ function estCntHub(c,E){const G=eGrp(E),L=E.it;
   if(esGEd)return estGrpEd(c,E);if(esSpG&&!esCntOp){const g=G.find(x=>x.id===esSpG);if(g&&gSS(g))return estSetH(c,E,g);esSpG=''}if(esCntOp){const k=E.cont.find(z=>z.at===esCntOp);if(k)return estCntDet(c,E,k);esCntOp=null}
   const ord=G.slice().sort((a,b)=>gDue(b).due-gDue(a).due||a.n.localeCompare(b.n));
   $('#esB').innerHTML=`<div class="head"><div>${esBack('','Voltar ao estoque')}<h1>Contagem</h1><p>O inventário é obrigatório e conta as categorias que você escolher. Os grupos de contagem ajudam no dia a dia, nos itens que giram mais.</p></div></div>
-  <div class="vivs">${vivH(c)}</div>
+  <div class="vivs">${vivH(c)}</div>${cntFaltaH(c)}
   ${estInvCard(E)}
   ${abcSugH(E)}
   ${setEdH(c,E)}
@@ -8596,7 +8613,7 @@ function inicio(){
   if(att.length>3)att.length=3;
   $('#iAttN').textContent=att.length||'';$('#iAttN').hidden=!att.length;
   $('#iAtt').innerHTML=att.length?att.map((x,i)=>`<a href="#${x[2]}"${x[5]?` data-esup="${x[5]}"`:''} class="ac ${x[0]==='b'?'urg':'warn'}${x[2]==='cpf'?' cpfc':''}" style="animation-delay:${i*.07}s"><span class="ai">${ico(CTA[x[2]][1])}</span><span class="at"><b>${x[3]||TIT[x[2]]}</b><span>${x[4]||CTA[x[2]][0]}</span></span><span class="ab" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>`).join(''):'<div class="ac okc"><span class="ai">'+ico('inicio')+'</span><span class="at"><b>Tudo em dia</b><span>Nada pendente agora. Bom trabalho, parceiro.</span></span></div>';
-  {const q=$('#iCnt');if(q){q.innerHTML=user.ger?'':`<div id="iWa"></div><div class="vivs">${vivH(c)}</div>`+cntDonoH(c)+`<div id="iDp">${dpAlertH(c)}</div>`;wpIniFill(user.c)}}{const a=$('#iAniv');if(a)a.innerHTML=psAnivH(c)}{const m=$('#iMsg');if(m)m.hidden=!!user.ger}$('#iEN').innerHTML=user.ger?'':vmCardH()+ecoCardH(c)+nivCardH(c);{const F=$('#iFale');if(F){F.innerHTML=user.ger?'':(pedCardH(c)||faleVazioH(c));F.hidden=!F.innerHTML}const D2=$('#iD2');if(D2)D2.classList.toggle('so1',!$('#iEnc')||$('#iEnc').hidden||!$('#iEnc').innerHTML.trim()||!F||F.hidden)}{const pl=soPlat(c),en=$('#iEnc'),tk=$('#tasks');if(en&&pl)en.hidden=true;const tp=tk&&tk.closest('.panel');if(tp)tp.hidden=pl}cupRun($('#iEN'));
+  {const q=$('#iCnt');if(q){q.innerHTML=user.ger?'':`<div id="iWa"></div><div class="vivs">${vivH(c)}</div>`+cntFaltaH(c)+cntDonoH(c)+`<div id="iDp">${dpAlertH(c)}</div>`;wpIniFill(user.c)}}{const a=$('#iAniv');if(a)a.innerHTML=psAnivH(c)}{const m=$('#iMsg');if(m)m.hidden=!!user.ger}$('#iEN').innerHTML=user.ger?'':vmCardH()+ecoCardH(c)+nivCardH(c);{const F=$('#iFale');if(F){F.innerHTML=user.ger?'':(pedCardH(c)||faleVazioH(c));F.hidden=!F.innerHTML}const D2=$('#iD2');if(D2)D2.classList.toggle('so1',!$('#iEnc')||$('#iEnc').hidden||!$('#iEnc').innerHTML.trim()||!F||F.hidden)}{const pl=soPlat(c),en=$('#iEnc'),tk=$('#tasks');if(en&&pl)en.hidden=true;const tp=tk&&tk.closest('.panel');if(tp)tp.hidden=pl}cupRun($('#iEN'));
   $('#iActs').innerHTML=[['compras','compras','Dar entrada'],['fichas','fichas','Nova ficha'],['financeiro','conta','Lançar gasto'],['assistente','assistente','Perguntar ao Tito']].filter(x=>can(x[0])).map(x=>`<a href="#${x[0]}"><span>${ico(x[1])}</span>${x[2]}</a>`).join('');
   animBars=true;drawFat();animBars=false;countUp();
 }
@@ -12962,7 +12979,7 @@ function agGen(G,m,from){const T=from||iso(addD(0)),E=(escM(G,m)||allDays(m).fil
 function agRow(x,T){return `<div class="gdi ${x.feito?'ok':x.d<T?'late':''}"><button type="button" class="gck${x.feito?' on':''}" data-agok="${x.id}" ${x.d>T?'disabled':''} aria-pressed="${!!x.feito}" aria-label="${x.feito?'Desmarcar':'Marcar como feito'}: ${esc(x.t)}">${CK}</button><span class="nm"><b>${esc(x.t)}</b><small>${x.feito?'Feito '+relT(x.feito):x.d<T?'Não foi feito':x.ia?'Sugestão do '+AGN:'Você colocou'}</small></span>${!x.ia&&!x.feito?`<button type="button" class="x" data-agx="${x.id}" aria-label="Tirar">×</button>`:''}</div>`}
 /* 17/12, pedido do Ademar: as contagens do dia (grupos e inventário) em que a pessoa é a responsável aparecem em "Hoje na sua agenda" */
 /* 17/12, pedido do Ademar: o dono vê no Início as contagens de hoje (horário, quanto falta, não iniciada / iniciada / atrasada / concluída). E.cini guarda quando alguém abriu a contagem pelo portal. */
-function cntIni(c,k,s){try{const E=estS(c);cntLog(c,k,'ab',s?{s}:null);E.cini=E.cini||{};const T=new Date();T.setHours(0,0,0,0);const o=E.cini[k];if(!(o&&o.at>=T.getTime()))E.cini[k]={at:Date.now(),r:user&&user.ger?user.ger.nome||'':'Você'};save(c)}catch(e){}}
+function cntIni(c,k,s){try{const E=estS(c);cntLog(c,k,'ab',s?{s}:null);E.cini=E.cini||{};const T=new Date();T.setHours(0,0,0,0);const o=E.cini[k],g=eGrp(E).find(x=>x.id===k);if(!(o&&o.at>=(g?gIni(g,cntD0()):T.getTime())))E.cini[k]={at:Date.now(),r:user&&user.ger?user.ger.nome||'':'Você'};save(c)}catch(e){}}
 /* ===== 18/12, pedido do Ademar (o Hortifruti da Clara de 17/12 sumiu): antecipar perda de contagem =====
    1) Rascunho: cada número digitado fica guardado neste aparelho (por pessoa e por grupo). Se a página recarregar, o celular fechar a aba ou a bateria acabar, a contagem continua de onde parou.
    2) Registro (E.clog): quem abriu, salvou ou saiu sem salvar cada contagem, a hora e o aparelho. O dono vê em Contagem › "Quem abriu e quem salvou".
@@ -13045,13 +13062,13 @@ function cntLogH(c,E){const now=Date.now(),L=(E.clog||[]).filter(z=>now-z.at<7*8
     const lk=ev[ev.length-1].k,st=sv.some(z=>!chega(z))?['bad','Salva no aparelho, mas não chegou ao sistema']:lk==='sv'||lk==='fc'?['ok','Salva']:lk==='fx'?['bad','Saiu sem salvar']:r.d===hoje?['wait','Aberta, ainda não salva']:['bad','Aberta e não salva'];
     const sn=r.s?(S.find(x=>x.id===r.s)||{}).n:'',vb=z=>z.k==='ab'?'abriu':z.k==='rs'?`continuou de onde parou (${z.n} já contados)`:z.k==='sv'?`salvou ${z.n||0} ${z.n===1?'item':'itens'}${chega(z)?'':' (não chegou)'}`:z.k==='fc'?'somou os setores e lançou no estoque':`saiu sem salvar (${z.n} ${z.n===1?'item digitado':'itens digitados'})`;
     const E2=ev.slice(-6);return `<div class="clgr"><div class="clgh"><b>${esc(nm(r.g))}${sn?' · '+esc(sn):''}</b><span class="clgs ${st[0]}">${st[1]}</span></div><small>${r.d===hoje?'Hoje':dBR(r.d)}</small><ul>${E2.map(z=>`<li>${hm(z.at)} · ${esc(pn(z.quem))} ${vb(z)} ${z.d==='celular'?'no celular':'no computador'}</li>`).join('')}</ul></div>`}).join('')}</div></div>`}
-function cntDonoH(c){try{const E=estS(c),T=new Date();T.setHours(0,0,0,0);const t0=T.getTime(),now=Date.now(),R=[],hm=t=>new Date(t).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}),pn=n=>n?String(n).split(' ')[0]:'',ci=k=>{const o=(E.cini||{})[k];return o&&o.at>=t0?o:null};
-  const falta=hr=>{if(!/^\d{1,2}:\d{2}$/.test(hr||''))return null;const [h,m]=hr.split(':').map(Number),d=t0+(h*60+m)*6e4-now;return d};
+function cntDonoH(c){try{const E=estS(c),T=new Date();T.setHours(0,0,0,0);const t0=T.getTime(),now=Date.now(),R=[],hm=t=>new Date(t).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}),pn=n=>n?String(n).split(' ')[0]:'',ci=(k,a)=>{const o=(E.cini||{})[k];return o&&o.at>=(a||t0)?o:null};
+  const falta=(hr,g)=>{if(!/^\d{1,2}:\d{2}$/.test(hr||''))return null;if(g)return cntD0().getTime()+gHrMs(g)-now;const [h,m]=hr.split(':').map(Number),d=t0+(h*60+m)*6e4-now;return d};
   const fmt=ms=>{const mi=Math.round(ms/6e4);return mi<60?`${mi} min`:`${Math.floor(mi/60)} h${mi%60?' '+String(mi%60).padStart(2,'0'):''}`};
-  const st=(k,hr,done,doneAt,doneR,late0,rp)=>{const ow=x=>x&&x!=='Você'&&!pvSame(x,rp)?' · por '+pn(x):'';if(done)return ['ok',`Concluída às ${hm(doneAt)}${ow(doneR)}`];const o=ci(k);if(o)return ['ini',`Iniciada às ${hm(o.at)}${ow(o.r)}`];const d=falta(hr);if(late0)return ['late','Atrasada, ainda não iniciada'];if(d==null)return ['wait','Ainda não iniciada'];return d>0?['wait',`Faltam ${fmt(d)} · não iniciada`]:['late',`Passou da hora (${hr}) e não foi iniciada`]};
+  const st=(k,hr,done,doneAt,doneR,late0,rp,g)=>{const ow=x=>x&&x!=='Você'&&!pvSame(x,rp)?' · por '+pn(x):'';if(done)return ['ok',`Concluída às ${hm(doneAt)}${ow(doneR)}`];const o=ci(k,g&&gIni(g,cntD0()));if(o)return ['ini',`Iniciada às ${hm(o.at)}${ow(o.r)}`];const d=falta(hr,g);if(late0)return ['late','Atrasada, ainda não iniciada'];if(d==null)return ['wait','Ainda não iniciada'];return d>0?['wait',`Faltam ${fmt(d)} · não iniciada`]:['late',`Passou da hora (${hr}) e não foi iniciada`]};
   const v=eInv(E),S1=inv1St(E);{const lc=(E.cont||[]).filter(k=>k.g==='inv'&&k.at>=t0).pop(),done=(v.last||0)>=t0,d0=invDue(E),m1=S1.due||S1.k==='ok',d=d0.due?d0:S1.due?S1:d0,rp=m1?inv1Resp(E):v.resp;if(done||d.due){const s=st('inv',v.hr,done,lc?lc.at:v.last,lc&&lc.r,!!d.late,rp);if(S1.k==='late'&&!done)s[1]=S1.t+' · ainda não iniciado';R.push({n:m1?'Inventário do dia 1º':'Inventário',hr:v.hr,resp:rp,s})}}
   const VS=S1.k==='vesp'&&E.it&&E.it.length?`<div class="panel ivesp gan" style="--d:1"><span class="inv1d" aria-hidden="true">1º</span><div class="nm"><b>Amanhã é dia 1º: inventário para começar o mês</b><small>${inv1Resp(E)?`${esc(inv1Resp(E).split(' ')[0])} já vê o aviso no portal. Se quiser, mande também pelo WhatsApp.`:'Escolha quem faz no Estoque › Contagem.'}</small></div>${inv1Resp(E)&&!user.cons?inv1WaH(c,E,'vesp'):`<a class="btn sm ghost" href="#estoque" data-esnav="cnt">Escolher</a>`}</div>`:'';
-  eGrp(E).filter(g=>(g.it||[]).length).forEach(g=>{const S=gSit(g,E);if(S.k==='nx')return;const lc=(E.cont||[]).filter(k=>k.g===g.id&&k.at>=t0).pop();const ms=S.k==='ok'?0:gMiss(g);let s=st(g.id,g.hr,S.k==='ok',lc?lc.at:g.last,lc&&lc.r,S.k==='late'&&(!g.hr||!!ms),g.resp);if(ms)s=[s[0]==='ini'?'ini':'late',`Não feita ${gMissT(ms)} · `+(s[1]==='Atrasada, ainda não iniciada'?'ainda não iniciada':s[1].charAt(0).toLowerCase()+s[1].slice(1))];R.push({n:g.n,hr:g.hr,resp:g.resp,s})});
+  eGrp(E).filter(g=>(g.it||[]).length).forEach(g=>{const S=gSit(g,E);if(S.k==='nx')return;const lc=(E.cont||[]).filter(k=>k.g===g.id&&k.at>=gIni(g,cntD0())).pop(),s=st(g.id,g.hr,S.k==='ok',lc?lc.at:g.last,lc&&lc.r,S.k==='late'&&!g.hr,g.resp,g);if(s[0]==='wait'&&/^Contada/.test(S.t))s[1]=S.t;R.push({n:g.n,hr:g.hr,resp:g.resp,s})});
   if(!R.length)return VS;const o={late:0,wait:1,ini:2,ok:3};R.sort((a,b)=>o[a.s[0]]-o[b.s[0]]||String(a.hr||'99').localeCompare(String(b.hr||'99')));const nOk=R.filter(r=>r.s[0]==='ok').length;
   return `<div class="panel icnt gan${R.some(r=>r.s[0]==='late')?' hasl':''}" style="--d:1"><div class="bsh"><h2><span class="ich" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4h6v3H9z"/><path d="M9 12l2 2 4-4"/></svg></span>Contagens de hoje</h2><span class="note">${nOk} de ${R.length} concluída${R.length>1?'s':''}</span></div><div class="icntl">${R.map(r=>`<a class="icr ${r.s[0]}" href="#estoque" data-esnav="cnt"><span class="hr">${r.hr?esc(r.hr):'—'}</span><span class="nm"><b>${esc(r.n)}</b><small>${r.resp?esc(r.resp)+' · ':''}${esc(r.s[1])}</small></span><span class="dot" aria-hidden="true"></span></a>`).join('')}</div></div>`+VS}catch(e){console.error(e);return ''}}
 function cntHojeH(c){try{if(!user||!user.ger)return '';const me=user.ger.nome||'',E=estS(c),T=new Date();T.setHours(0,0,0,0);const t0=T.getTime(),pode=can('estoque'),R=[];
@@ -13839,7 +13856,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.c
   if(REAL&&SB){const {error}=await SB.rpc('portal_cfg_set',{p_k:'agilizone',p_dados:nv});if(error){miniOk('Não consegui salvar agora. Tente de novo, por favor.');return}}
   AGZCFG=nv;localStorage.setItem('c79-agzcfg',JSON.stringify(nv));miniOk('Salvo. Os mentorados já veem o texto novo.')});
 setTimeout(()=>agzCfgLoad(),0);
-const C79_BUILD='20261223192038';
+const C79_BUILD='20261226144424';
 /* 22/12, pedido do Ademar: a versão nova NUNCA recarrega a tela sozinha (atrapalhava quem estava no meio de algo). O portal só avisa; recarregar é sempre no toque em "Atualizar".
    "Depois" esconde o aviso por 1 hora. Antes de recarregar, o que ainda estava sendo salvo é enviado; se há algo digitado sem salvar, pergunta antes. */
 let verDep=0,verInd=false;
