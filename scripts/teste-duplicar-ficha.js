@@ -39,6 +39,14 @@ const URL = process.env.URL || 'http://127.0.0.1:8079/index.html', SHOTS = proce
   await toca('.undot button'); t('Desfazer tira também a categoria criada', !(await ev('pCats(user.c).includes("Especiais")')));
   await toca('.fxvimg [data-dupo]'); await p.keyboard.press('Escape'); await p.waitForTimeout(200); t('Esc fecha só a janela', !(await p.locator('#dupMod').count()) && await p.locator('#fDrw').isVisible());
   await toca('.fxvimg [data-dupo]'); await p.goBack(); await p.waitForTimeout(500); t('Voltar fecha só a janela', !(await p.locator('#dupMod').count()) && await p.locator('#fDrw').isVisible());
+  // onde vai ser vendido (26/12): segue a categoria, e a pessoa pode trocar
+  await ev(`(()=>{const c=user.c,s=st(c);s.pratos.push({n:'Mesa Burger',p:30,cat:'Burgers Salão',cn:'salao',lj:['b'],ing:[['Blend 160 g','un',1,6]]},{n:'Casa Burger',p:30,cat:'Linha casa',cn:'delivery',lj:['b'],ing:[['Blend 160 g','un',1,6]]});s.pcats.push('Só iFood');save(c);fichas()})()`);
+  const cn = () => p.inputValue('#dupV'); await abre('Mesa Burger'); await toca('.fxvimg [data-dupo]'); t('começa com o canal do original', (await cn()) === 'salao'); await toca('[data-dupw=cat]');
+  await p.selectOption('#dupC', 'Linha casa'); t('segue o canal dos produtos da categoria', (await cn()) === 'delivery', await cn()); await foto('5-canal');
+  await p.selectOption('#dupC', 'Só iFood'); t('categoria vazia: segue o nome dela', (await cn()) === 'mkt', await cn());
+  await p.selectOption('#dupC', '__nova'); await p.fill('#dupCn', 'Combos delivery'); t('categoria nova: segue o nome digitado', (await cn()) === 'delivery');
+  await p.selectOption('#dupV', ''); await p.selectOption('#dupC', 'Linha casa'); t('o que a pessoa escolheu não muda sozinho', (await cn()) === ''); await p.selectOption('#dupV', 'delivery'); await toca('#dupF [type=submit]');
+  q = (await P()).find(x => x.n === 'Mesa Burger (Linha casa)'); o = (await P()).find(x => x.n === 'Mesa Burger'); t('a cópia nasce no canal certo, com a embalagem ligada', q && q.cn === 'delivery' && q.cat === 'Linha casa' && q.embOn === true, q); t('o original continua no salão', o.cn === 'salao' && !o.embOn);
   await abre('Suco'); await toca('.fxvimg [data-dupo]'); t('produto em todas as lojas: oferece todas', (await p.locator('[data-duplj]').count()) === 2); await toca('#dupF [type=submit]'); t('sem loja, pede para escolher', /Escolha a loja/.test(await p.innerText('#dupErr')));
   await toca('[data-duplj=p]'); t('avisa que o original também aparece lá', /também aparece em Burgueria Sete Nove/.test(await p.innerText('#dupMod')));
   t('sem rolagem lateral', await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth && [...document.querySelectorAll('#dupMod .cvbox')].every(x => x.scrollWidth <= x.clientWidth))); await toca('[data-dupx]');
