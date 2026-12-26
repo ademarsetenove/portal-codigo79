@@ -31,7 +31,7 @@ const URL = process.env.URL || 'http://127.0.0.1:8079/index.html', SHOTS = proce
   t('combo de 38% fica na meta e o de 44% não', (await p.locator('#fichas .fst.ok').count()) === 1 && (await p.locator('#fichas .fst.bad').count()) === 1);
   t('a tela diz a meta dos combos e a geral', /40% · combos/.test(await txt('#metaV')) && /geral do restaurante é 34%/.test(await txt('#metaCn')), await txt('#metaCn'));
   await ev(`abrirCb(1)`); await p.waitForTimeout(300);
-  if (!await p.locator('[data-cbf=cm]').isVisible()) await toca('#fEdit .fxed summary');
+  if (!await p.locator('[data-cbf=cm]').isVisible()) { await toca('#fEdit .fxed summary'); await p.waitForTimeout(200) }
   await p.fill('[data-cbf=cm]', '45'); await p.locator('[data-cbf=cm]').dispatchEvent('change'); await p.waitForTimeout(300); m = await M();
   t('meta só de um combo: 45%, o outro continua em 40%', m.K[0] === 40 && m.K[1] === 45 && m.geral === 34, m);
   t('ficha do combo diz "Dentro da meta de 45%"', /Dentro da meta de 45%/.test(await txt('#fEdit')));
