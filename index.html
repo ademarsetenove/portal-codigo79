@@ -5438,19 +5438,29 @@ const mCnK=()=>['salao','delivery','mkt'].includes(fCnF)?fCnF:'';const mLjK=(c,p
    PRODUTO: metaOf = canal (s.metaC[loja ou '*'][canal]) → loja (s.metaL) → geral. COMBO: cbMeta = a do combo (k.cm) → a dos combos (s.metaC['*'].combo) → geral.
    metaFx é a metaOf sem olhar os filtros abertos em Fichas técnicas: usar fora daquela tela, para o número não mudar com o filtro. */
 const cmvMeta=c=>{const v=+st(c).meta;return v>0?v:35};
-const metaDe=(c,p,lj,cn)=>{const s=st(c),C=s.metaC||{},M=s.metaL||{},on=ljOn(c),L=on?lj||(p&&p.lj&&p.lj.length===1?p.lj[0]:''):'',k=(p&&p.cn)||cn;if(k){const v=+((C[L||'*']||{})[k]||(C['*']||{})[k]);if(v>0)return v}return +M[L]>0?+M[L]:cmvMeta(c)};
+/* de onde sai a meta do produto: {n: força (3 canal da loja, 2 canal em todas as lojas, 1 loja, 0 geral), l: loja, k: canal, v: %} */
+const metaSr=(c,p,lj,cn)=>{const s=st(c),C=s.metaC||{},M=s.metaL||{},on=ljOn(c),L=on?lj||(p&&p.lj&&p.lj.length===1?p.lj[0]:''):'',k=(p&&p.cn)||cn;if(k){if(L&&+(C[L]||{})[k]>0)return {n:3,l:L,k,v:+C[L][k]};if(+(C['*']||{})[k]>0)return {n:2,l:'*',k,v:+C['*'][k]}}return L&&+M[L]>0?{n:1,l:L,v:+M[L]}:{n:0,v:cmvMeta(c)}};
+const metaDe=(c,p,lj,cn)=>metaSr(c,p,lj,cn).v;
 const metaOf=(c,p)=>metaDe(c,p,fLj,mCnK());
 const metaFx=(c,p)=>metaDe(c,p,'','');
 const cbMetaG=c=>{const v=+((st(c).metaC||{})['*']||{}).combo;return v>0?v:cmvMeta(c)};
 const cbMeta=(c,k)=>k&&+k.cm>0?+k.cm:cbMetaG(c);
 const prMeta=(c,k)=>{const a=String(k.alvo||'');if(a.startsWith('Combo: '))return cbMeta(c,cbS(c).find(x=>'Combo: '+x.n===a));return metaFx(c,st(c).pratos.find(p=>p.n===a))};
-/* qual meta a barra de Fichas técnicas está mudando: {o: objeto, k: chave}; sem o = a geral */
-const metaAlvo=(c,cria)=>{const s=st(c),L=ljOn(c)&&fLj?fLj:'',cn=fTab==='combos'?'combo':mCnK();if(cn){const l=cn==='combo'?'*':L||'*';if(cria)(s.metaC=s.metaC||{})[l]=s.metaC[l]||{};return {o:(s.metaC||{})[l]||{},k:cn}}if(L){if(cria)s.metaL=s.metaL||{};return {o:s.metaL||{},k:L}}return {o:null}};
-const metaNm=c=>{if(fTab==='combos')return 'combos';const L=ljOn(c)&&fLj?ljS(c).L.find(y=>y.id===fLj):null,cn=mCnK();return [cn?(cn==='mkt'?'iFood':FCN[cn]):'',L?ljNm(L):''].filter(Boolean).join(' · ')||'geral'};
+/* 26/12: a barra tem que mexer no que está na lista. Os produtos da lista e, com uma categoria escolhida, a meta própria que todos eles
+   já seguem (ex.: categoria só do Salão, com meta do Salão): é essa que a barra mostra e muda, mesmo sem escolher o canal. */
+const metaLst=c=>st(c).pratos.filter(p=>ljPOk(c,p)&&(!fCnF||!p.cn||p.cn===fCnF)&&(!fPCat||(fPc(p)||'-')===fPCat));
+const metaInf=c=>{if(fTab!=='pratos'||!fPCat)return null;const S=metaLst(c).map(p=>metaSr(c,p,fLj,mCnK())),a=S[0];if(!a||!a.n||S.some(x=>x.n!==a.n||x.l!==a.l||x.k!==a.k)||(!a.k&&mCnK()))return null;return {l:ljOn(c)&&fLj||a.l,k:a.k||''}};
+/* qual meta a barra de Fichas técnicas está mudando: l = loja, k = canal ('combo' na aba Combos); os dois vazios = a geral */
+const metaT=c=>{if(fTab==='combos')return {l:'*',k:'combo'};const L=ljOn(c)&&fLj?fLj:'',k=mCnK();return metaInf(c)||{l:k?L||'*':L,k}};
+const metaAlvo=(c,cria)=>{const s=st(c),{l,k}=metaT(c);if(k){if(cria)(s.metaC=s.metaC||{})[l]=s.metaC[l]||{};return {o:(s.metaC||{})[l]||{},k}}if(l){if(cria)s.metaL=s.metaL||{};return {o:s.metaL||{},k:l}}return {o:null}};
+const metaNm=c=>{if(fTab==='combos')return 'combos';const {l,k}=metaT(c),L=l&&l!=='*'?ljS(c).L.find(y=>y.id===l):null;return [k?(k==='mkt'?'iFood':FCN[k]):'',L?ljNm(L):''].filter(Boolean).join(' · ')||'geral'};
+/* metas próprias de produtos da lista que não acompanham a barra (mais específicas que a dela e com outro número) */
+const metaFora=c=>{if(fTab!=='pratos')return [];const {l,k}=metaT(c),n=k?(l==='*'?2:3):l?1:0,v=metaCur(c),R={};metaLst(c).forEach(p=>{const x=metaSr(c,p,fLj,mCnK());if(x.n>n&&x.v!==v)R[x.l+'|'+(x.k||'')]=x});return Object.values(R)};
+const metaForaNm=(c,x)=>{const L=x.l!=='*'&&x.l!==fLj?ljS(c).L.find(y=>y.id===x.l):null;return [x.k?(x.k==='mkt'?'iFood':FCN[x.k]):'',L?ljNm(L):''].filter(Boolean).join(' · ')+' '+nf(x.v)+'%'};
 /* produto sem ficha (sem insumo com quantidade ou com custo zero) nunca entra como "na meta": aparece "sem ficha, falta cadastrar" */
 const fSemF=p=>!p||!(p.ing||[]).some(g=>g&&g[0]&&+g[2]>0)||!(custo(p)>0);
 const fNaMeta=(c,p)=>!fSemF(p)&&+p.p>0&&custo(p)/p.p*100<=metaFx(c,p);
-const metaCur=c=>fTab==='combos'?cbMetaG(c):metaOf(c,null);
+const metaCur=c=>{if(fTab==='combos')return cbMetaG(c);const {l,k}=metaT(c);return metaDe(c,null,l==='*'?'':l,k)};
 const ljPOk=(c,p)=>!fLj||!ljOn(c)||!(p.lj&&p.lj.length)||p.lj.includes(fLj);
 /* estoque: transferências */
 function ljTrfV(c,E){const J=ljS(c),O=J.L.filter(x=>x.id!=='p'),T=ljTf;if(!T.lj||!O.some(x=>x.id===T.lj))T.lj=(O.find(x=>x.tp==='unidade'||x.tp==='cd')||O[0]||{}).id||'';
@@ -9091,7 +9101,7 @@ function fichas(){
   if(ctpM)ctpTela();
   try{eInsSync(user.c)}catch(e){console.error(e)}const c=user.c,s=st(c);$('#meta').max=metaNm(c)==='geral'?45:60;$('#meta').value=metaCur(c);$('#metaV').textContent=nf(metaCur(c))+'% · '+metaNm(c);$('#meta').closest('.fmeta').hidden=!(fTab==='pratos'||fTab==='combos');
   const P=s.pratos.map((p,i)=>({p,i,sf:fSemF(p),cm:fSemF(p)?0:custo(p)/p.p*100,mt:metaOf(c,p)})),ac=P.filter(x=>!x.sf&&x.cm>x.mt),sfN=P.filter(x=>x.sf).length;
-  {const mc=$('#metaCn');if(mc){const A=metaAlvo(c),pr=!!(A.o&&+A.o[A.k]>0);mc.hidden=!(fTab==='pratos'||fTab==='combos');mc.innerHTML=mc.hidden?'':`<span class="mch">${!A.o?'A geral vale no Início, na DRE e em tudo que não tem meta própria.':pr?`${fTab==='combos'?'Vale para os combos sem meta própria':'Vale só para este filtro'}. A geral do restaurante é ${nf(cmvMeta(c))}%.`:`Ainda sem meta própria: segue a de ${nf(metaCur(c))}%. Arraste a barra para criar.`}</span>${pr&&!user.ct?'<button type="button" data-metax>Tirar esta meta própria</button>':''}`}}
+  {const mc=$('#metaCn');if(mc){const A=metaAlvo(c),pr=!!(A.o&&+A.o[A.k]>0);mc.hidden=!(fTab==='pratos'||fTab==='combos');mc.innerHTML=mc.hidden?'':`<span class="mch">${!A.o?'A geral vale no Início, na DRE e em tudo que não tem meta própria.':pr?`${fTab==='combos'?'Vale para os combos sem meta própria':metaInf(c)?`Vale para ${esc(metaNm(c))}, não só para esta categoria`:'Vale só para este filtro'}. A geral do restaurante é ${nf(cmvMeta(c))}%.`:`Ainda sem meta própria: segue a de ${nf(metaCur(c))}%. Arraste a barra para criar.`}</span>${pr&&!user.ct?'<button type="button" data-metax>Tirar esta meta própria</button>':''}`;const F=mc.hidden?[]:metaFora(c);if(F.length)mc.innerHTML+=`<span class="mch">Têm meta própria e não acompanham a barra: <b>${F.map(x=>esc(metaForaNm(c,x))).join(', ')}</b>.</span>${user.ct?'':`<button type="button" data-metatd>Usar ${nf(metaCur(c))}% em todos</button>`}`}}
   $('#fTitle').textContent=!P.length?'Seus produtos prontos':ac.length?`${ac.length} de ${P.length} produtos prontos acima da meta de CMV${sfN?` · ${sfN} sem ficha`:''}`:sfN?`${sfN} de ${P.length} ${P.length>1?'produtos prontos':'produto pronto'} sem ficha, falta cadastrar`:`Todos os ${P.length} produtos prontos dentro da meta`;
   prodSync(c);const IN=Object.values(insS(c));
   if(fTab!=='pratos'){$('#fTitle').textContent=fTab==='prod'?'Sua produção própria':fTab==='insumos'?`Seus insumos`:fTab==='combos'?'Seus combos':'Suas promoções';$('#fTitle').nextElementSibling.textContent=fTab==='prod'?'O que você mesmo prepara, como maionese, molhos e massas. Vira insumo para usar nos produtos.':fTab==='insumos'?'Cadastre do jeito que você compra. O portal converte para a receita.':fTab==='combos'?'Junte produtos prontos e veja o CMV e quanto sobra do combo.':'Escolha a força da promoção e veja se ela vale a pena.'}else $('#fTitle').nextElementSibling.textContent='Toque num produto pronto para ver a ficha, o CMV e quanto sobra de cada venda.';
@@ -9547,6 +9557,10 @@ $('#fEdit').onclick=e=>{const c=user.c,s=st(c),p=curRec(c);
   else if(e.target.id==='delF'){if(drwMode==='prod'){prodS(c).splice(curProd,1);curProd=0}else{s.pratos.splice(curFicha,1);curFicha=0}save(c);fecharFicha();fichas()}
   else{const b=e.target.closest('.x');if(b){p.ing.splice(+b.dataset.j,1);save(c);fichas()}}};
 $('#meta').oninput=e=>{const c=user.c,A=metaAlvo(c,1),v=+e.target.value;if(A.o)A.o[A.k]=v;else st(c).meta=v;save(c);fichas()};
+/* todos os produtos da lista passam a seguir a barra. Meta de canal que vale para todas as lojas não é apagada quando só uma loja está aberta. */
+document.addEventListener('click',e=>{if(!e.target.closest||!e.target.closest('[data-metatd]')||!user||!user.c||user.ct)return;const c=user.c,s=st(c),v=metaCur(c),F=metaFora(c),bk=JSON.stringify([s.metaC||{},s.metaL||{}]);if(!F.length)return;
+  F.forEach(x=>{if(!x.k)delete s.metaL[x.l];else if(x.l==='*'&&ljOn(c)&&fLj)(s.metaC[fLj]=s.metaC[fLj]||{})[x.k]=v;else delete s.metaC[x.l][x.k]});
+  save(c);fichas();undoToast(`Todos os produtos da lista agora seguem ${nf(v)}%.`,()=>{[s.metaC,s.metaL]=JSON.parse(bk);save(c);fichas()},()=>{})});
 document.addEventListener('click',e=>{if(!e.target.closest||!e.target.closest('[data-metax]')||!user||!user.c)return;const c=user.c,A=metaAlvo(c),v=A.o&&A.o[A.k];if(!v)return;delete A.o[A.k];save(c);fichas();undoToast('Meta própria tirada.',()=>{A.o[A.k]=v;save(c);fichas()},()=>{})});
 $('#fExp').onclick=()=>{if(fTab==='eng'){engExp(user.c);return}if(fTab==='ifood'){ifdExp(ifdModel(user.c));return}const c=user.c,s=st(c),q=v=>'"'+String(v).replace(/"/g,'""')+'"',n=v=>String(+(+v).toFixed(2)).replace('.',',');
   const R=[['Produto pronto','Preço de venda','Insumo','Unidade','Quantidade','Custo unitário','Total do insumo','Custo do produto pronto','CMV %','Meta %']];
@@ -13856,7 +13870,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.c
   if(REAL&&SB){const {error}=await SB.rpc('portal_cfg_set',{p_k:'agilizone',p_dados:nv});if(error){miniOk('Não consegui salvar agora. Tente de novo, por favor.');return}}
   AGZCFG=nv;localStorage.setItem('c79-agzcfg',JSON.stringify(nv));miniOk('Salvo. Os mentorados já veem o texto novo.')});
 setTimeout(()=>agzCfgLoad(),0);
-const C79_BUILD='20261226144424';
+const C79_BUILD='20261226145042';
 /* 22/12, pedido do Ademar: a versão nova NUNCA recarrega a tela sozinha (atrapalhava quem estava no meio de algo). O portal só avisa; recarregar é sempre no toque em "Atualizar".
    "Depois" esconde o aviso por 1 hora. Antes de recarregar, o que ainda estava sendo salvo é enviado; se há algo digitado sem salvar, pergunta antes. */
 let verDep=0,verInd=false;
