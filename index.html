@@ -3158,6 +3158,7 @@ span.foto.fxv-ph{cursor:default}
 .mcmk input{min-height:40px}
 .mkt .mklb{display:block}.mkt .mklb b{font-size:16px}
 @media (max-width:640px){.cff input{width:84px}.cfpre{grid-template-columns:1fr}}
+/* itens do combo no celular: tudo numa linha (o X caía para baixo) */@media(max-width:520px){.ing.cbit .r{grid-template-columns:minmax(0,1fr) 3em 4.8em 22px}.ing.cbit .r .tt{white-space:nowrap;font-size:13.5px}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -8881,10 +8882,16 @@ function insS(c){const s=st(c);if(!s.insumos){const I={};(s.pratos||[]).forEach(
   const X=(n,o)=>{const k=n.toLowerCase();if(I[k]||o.add)I[k]={n,...o}};X('Pescada amarela',{cq:1,cu:'kg',pr:37.2,rd:60});X('Camarão médio limpo',{cq:2,cu:'kg',pr:110.4,rd:60});
   if(!I['bacon'])I['bacon']={n:'Bacon',cq:1,cu:'kg',pr:42,rd:45};if(!I['farinha de trigo'])I['farinha de trigo']={n:'Farinha de trigo',cq:5,cu:'kg',pr:24.9,rd:100};s.insumos=I}if(!s.bebOk){const I=s.insumos;[['Refrigerante lata',12,37.2],['Água mineral 500 ml',12,18],['Suco de lata',6,27]].forEach(([n,q,p])=>{const k=n.toLowerCase();if(!I[k])I[k]={n,cq:q,cu:'un',pr:p,rd:100,cat:'Bebidas'}});s.bebOk=1}return s.insumos}
 const CB0={'Chefe Burger':[{n:'Combo smash + fritas + refri',p:44.9,it:[{n:'Smash burger',q:1},{n:'Batata frita (porção)',q:1},{n:'Refrigerante lata',q:1}]}],'Bruna Confeitaria':[{n:'Café com leite + fatia de bolo',p:19,it:[{n:'Café com leite',q:1},{n:'Fatia de bolo de chocolate',q:1}]}]};
-function cbS(c){const s=st(c);if(!s.combos&&CB0[c.nome])s.combos=JSON.parse(JSON.stringify(CB0[c.nome]));if(!s.combos){const P=s.pratos;s.combos=P.length>1?[{n:`Combo ${P[0].n.split(' (')[0]} + ${P[P.length-1].n}`,p:+(P[0].p+P[P.length-1].p*.8).toFixed(2),it:[{n:P[0].n,q:1},{n:P[P.length-1].n,q:1}]}]:[]}return s.combos}
+function cbS(c){const s=st(c);if(!s.combos&&CB0[c.nome])s.combos=JSON.parse(JSON.stringify(CB0[c.nome]));if(!s.combos)s.combos=[];return s.combos}
+/* 26/12, pedido do Ademar: o combo novo já vinha gravado com o primeiro produto do cardápio. Agora é um rascunho (cbN), sem item marcado, que entra na lista quando tem item e preço. */
+let cbN=null;
+const cbCur=c=>cbN||cbS(c)[curCb];
+function cbGrava(c){if(cbN){if(!(cbN.p>0&&cbN.it.some(x=>x.n))){fichas();return}if(!cbN.n)cbN.n='Combo '+cbN.it.filter(x=>x.n).map(x=>x.n).join(' + ');cbS(c).push(cbN);curCb=cbS(c).length-1;cbN=null;fxEdO=true;fxFica('#cbP',()=>{save(c);fichas()});miniOk('Combo criado!');return}save(c);fichas()}
+/* redesenha a gaveta deixando no mesmo lugar o campo que a pessoa está vendo (a ficha pronta ganha a foto no topo) */
+function fxFica(sel,f){const y=()=>{const e=$(sel);return e?e.getBoundingClientRect().top:0},y0=y();f();let d=y()-y0,e=$('#fEdit');while(e&&d&&!(e.scrollHeight>e.clientHeight+1&&/auto|scroll/.test(getComputedStyle(e).overflowY)))e=e.parentElement;if(e&&d)e.scrollTop+=d}
 function cbItCusto(c,n){const p=st(c).pratos.find(y=>y.n===n);if(p)return custo(p);const i=insS(c)[n.toLowerCase()];return i?insCost(i):0}
 function cbCusto(c,k){return k.it.reduce((a,x)=>a+cbItCusto(c,x.n)*x.q,0)}
-const cbOpts=(c,sel)=>{const s=st(c),B=Object.values(insS(c)).filter(i=>insCat(c,i)==='Bebidas').sort((a,b)=>a.n.localeCompare(b.n));return `<optgroup label="Produtos prontos">${s.pratos.map(y=>`<option${y.n===sel?' selected':''}>${esc(y.n)}</option>`).join('')}</optgroup>${B.length?`<optgroup label="Bebidas">${B.map(i=>`<option${i.n===sel?' selected':''}>${esc(i.n)}</option>`).join('')}</optgroup>`:''}`};
+const cbOpts=(c,sel)=>{const ph=sel?'':'<option value="" selected disabled>Escolha o item</option>';const s=st(c),B=Object.values(insS(c)).filter(i=>insCat(c,i)==='Bebidas').sort((a,b)=>a.n.localeCompare(b.n));return ph+`<optgroup label="Produtos prontos">${s.pratos.map(y=>`<option${y.n===sel?' selected':''}>${esc(y.n)}</option>`).join('')}</optgroup>${B.length?`<optgroup label="Bebidas">${B.map(i=>`<option${i.n===sel?' selected':''}>${esc(i.n)}</option>`).join('')}</optgroup>`:''}`};
 let curCb=0,curPr=0,prN=null;
 /* seletor de insumos */
 function pickShow(inp,all){pickHide();const c=user.c,q=inp.value.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').trim(),I=Object.values(insS(c)).filter(i=>!pickFora(c,i)).sort((a,b)=>a.n.localeCompare(b.n));
@@ -8956,8 +8963,7 @@ function prLj(c,k){if(!ljOn(c))return '';const V=ljVen(c);if(k.lj)return V.some(
 const prPrato=(c,k,n)=>{const lj=prLj(c,k),P=st(c).pratos.filter(p=>p.n===n);return P.find(p=>prNoLj(p,lj))||P[0]};
 function prAlvos(c,lj){const s=st(c),V=new Set();return s.pratos.filter(p=>prNoLj(p,lj)).map(p=>({n:p.n,p:p.p,ct:custo(p)})).concat(cbS(c).filter(k=>prCbLj(c,k,lj)).map(k=>({n:'Combo: '+k.n,p:k.p,ct:cbCusto(c,k)}))).filter(a=>a.n&&!V.has(a.n)&&V.add(a.n))}
 /* guarda a mudança; o rascunho entra na lista quando já tem produto e preço (ou o que o cliente ganha) */
-function prGrava(c){if(prN){if(!prCalc(c,prN)){fichas();return}prS(c).push(prN);curPr=prS(c).length-1;prN=null;fxEdO=true;const y=()=>{const e=$('#prA');return e?e.getBoundingClientRect().top:0},y0=y();save(c);fichas();
-  /* a ficha pronta ganha a foto no topo: o campo que a pessoa está vendo fica no mesmo lugar */let d=y()-y0,e=$('#fEdit');while(e&&d&&!(e.scrollHeight>e.clientHeight+1&&/auto|scroll/.test(getComputedStyle(e).overflowY)))e=e.parentElement;if(e&&d)e.scrollTop+=d;miniOk('Promoção criada!');return}save(c);fichas()}
+function prGrava(c){if(prN){if(!prCalc(c,prN)){fichas();return}prS(c).push(prN);curPr=prS(c).length-1;prN=null;fxEdO=true;fxFica('#prA',()=>{save(c);fichas()});miniOk('Promoção criada!');return}save(c);fichas()}
 const NIV=[['Leve',36,39,'🙂'],['Média',40,43,'😎'],['Agressiva',44,48,'🔥']];
 /* 18/12: o "você ganha" da promoção desconta taxa do marketplace, imposto, cupom e entrega (não só o custo da ficha).
    No iFood o desconto da promoção é cupom da loja: sai da base. Na loja (delivery próprio e salão) desconta imposto e maquininha. */
@@ -8992,23 +8998,23 @@ function prDrw(){const c=user.c,k=prCur(c);if(!k){fecharFicha();return}const on=
   <div class="ideias" style="margin:10px 0 16px">${I.length?I.map((x,i)=>`<div class="idea"><p>${x.t}<br><span class="note">CMV ${pct(x.cm)}</span></p><button type="button" class="btn sm" data-idea="${i}">Usar</button></div>`).join(''):`<p class="note">${esp?'Escolha a loja para ver as dicas dela.':'Nenhuma combinação dos seus produtos cai neste nível. Tente outro.'}</p>`}</div>`}
   ${prN?'<button class="btn ghost sm" data-pract="sair" type="button">Fechar sem criar</button>':'<button class="btn ghost sm" data-pract="del" type="button">Excluir promoção</button>'}`;prDrw.I=I;if(!prN)try{fxWrapG(prVis(c,k),'Editar promoção','loja, produto, preço e prazo',!r)}catch(e){console.error(e)}}
 function abrirPr(i){prN=i<0?{alvo:'',pp:0,ate:iso(addD(7)),nv:1}:null;curPr=Math.max(0,i);fxEdO=null;drwMode='promo';$('#fDrw').hidden=false;document.body.style.overflow='hidden';prDrw();setTimeout(()=>$('#fDrw .drw-x').focus(),50)}
-function cbDrw(){const c=user.c,s=st(c),k=cbS(c)[curCb];if(!k){fecharFicha();return}const ct=cbCusto(c,k),cm=k.p?ct/k.p*100:0,ok=ct>0&&cm<=cbMeta(c,k),rev=k.it.some(x=>!s.pratos.find(y=>y.n===x.n)),soma=k.it.reduce((a,x)=>{const p=s.pratos.find(y=>y.n===x.n);return a+(p?p.p*x.q:0)},0);
+function cbDrw(){const c=user.c,s=st(c),k=cbCur(c);if(!k){fecharFicha();return}const tem=k.it.some(x=>x.n),ct=cbCusto(c,k),cm=k.p?ct/k.p*100:0,ok=ct>0&&cm<=cbMeta(c,k),rev=k.it.some(x=>x.n&&!s.pratos.find(y=>y.n===x.n)),soma=k.it.reduce((a,x)=>{const p=s.pratos.find(y=>y.n===x.n);return a+(p?p.p*x.q:0)},0);
   const alvo=cbMeta(c,k),ex=ct/(alvo/100),n90=Math.ceil(ex-.9)+.9,n99=Math.ceil(ex-.99)+.99,O=[['Preço cheio',Math.ceil(ex)],['Final ,90',+n90.toFixed(2)],['Final ,99',+n99.toFixed(2)]];
-  $('#fEdit').innerHTML=`<div class="fx-h">${fotoHTML(k.foto,'cb')}<div class="field" style="flex:1"><label for="cbN">Nome do combo</label><input id="cbN" spellcheck="true" lang="pt-BR" autocapitalize="sentences" data-cbf="n" value="${esc(k.n)}"></div></div>
+  $('#fEdit').innerHTML=`${cbN?'<h2 style="margin:0 40px 12px 0">Novo combo</h2>':''}<div class="fx-h">${fotoHTML(k.foto,'cb')}<div class="field" style="flex:1"><label for="cbN">Nome do combo</label><input id="cbN" spellcheck="true" lang="pt-BR" autocapitalize="sentences" data-cbf="n" placeholder="Ex.: Combo da casa" value="${esc(k.n)}"></div></div>
   <div class="cbstep"><span class="cbn">1</span><div><h3>O que vai no combo</h3><p class="note">Escolha os produtos e as bebidas.</p></div></div>
   <div class="ing cbit">${k.it.map((x,j)=>`<div class="r"><select data-cbj="${j}" data-cbk="n" aria-label="Item do combo">${cbOpts(c,x.n)}</select><input data-cbj="${j}" data-cbk="q" inputmode="numeric" value="${x.q}" aria-label="Quantidade"><span class="tt">${brl2(cbItCusto(c,x.n)*x.q)}<small>custo</small></span><button type="button" class="x" data-cbx="${j}" aria-label="Remover">✕</button></div>`).join('')||'<p class="note">Nenhum item ainda.</p>'}</div>
   <button class="btn ghost sm" data-cbact="add" type="button" style="margin:10px 0 4px">+ Adicionar item</button>
-  <div class="cbstep"><span class="cbn">2</span><div><h3>Preço do combo</h3><p class="note">Custo dos itens: <b>${brl2(ct)}</b>${soma&&!rev?` · separados saem por ${brl2(soma)}`:''}</p></div></div>
-  <div class="sug"><label class="sug-q">Qual CMV você quer atingir? <span class="pctin"><input data-cbf="cm" inputmode="decimal" value="${String(alvo).replace('.',',')}" aria-label="CMV que você quer atingir"><b>%</b></span></label>
+  ${!tem?'<p class="note" style="margin:10px 0 16px">Escolha o primeiro item para ver o custo e montar o preço.</p>':`<div class="cbstep"><span class="cbn">2</span><div><h3>Preço do combo</h3><p class="note">Custo dos itens: <b>${brl2(ct)}</b>${soma&&!rev?` · separados saem por ${brl2(soma)}`:''}</p></div></div>
+  <div class="sug">${ct>0?`<label class="sug-q">Qual CMV você quer atingir? <span class="pctin"><input data-cbf="cm" inputmode="decimal" value="${String(alvo).replace('.',',')}" aria-label="CMV que você quer atingir"><b>%</b></span></label>
     <p class="note" style="margin:0 0 8px">${+k.cm>0?`Esta é a meta só deste combo. <button type="button" class="cbmx" data-cbact="cmx">Usar a meta dos combos (${nf(cbMetaG(c))}%)</button>`:'É a meta dos seus combos. Se mudar aqui, vale só para este combo.'}</p>
     <div class="sug-o">${O.map(([t,v])=>`<button type="button" class="${Math.abs(k.p-v)<.005?'on':''}" data-cbact="sug" data-v="${v}"><span>${t}</span><b>${brl2(v)}</b><small>CMV ${pct(ct/v*100)}</small></button>`).join('')}</div>
-    <p class="note" style="margin:8px 0 0">Terminar em ,90 ou ,99 faz o preço parecer menor: o cliente lê ${brl2(n90).split(',')[0]} e não ${brl2(Math.ceil(n90))}.${soma&&!rev&&n90>soma?` <b style="color:var(--bad)">Atenção: fica acima dos produtos separados (${brl2(soma)}).</b>`:''}</p>
-    <div class="cbp"><label for="cbP">Preço que vou cobrar</label><input id="cbP" data-cbf="p" inputmode="decimal" value="${(+k.p).toFixed(2).replace('.',',')}"><span class="cmv ${ok?'up':'down'}">CMV ${pct(cm)}</span></div>
-    ${soma&&!rev&&k.p>soma?'<p class="note" style="margin:6px 0 0;color:var(--bad)"><b>O combo está mais caro que comprar separado.</b></p>':soma&&!rev?`<p class="note" style="margin:6px 0 0">Desconto para o cliente: ${pct((1-k.p/soma)*100)}.</p>`:''}</div>
-  ${mcHTML(c,k.p,ct,'combo')}
-  <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:4px"><button class="btn ghost sm" data-cbact="del" type="button">Excluir combo</button></div>
-  <p class="note" style="margin:14px 0 0">O custo vem das fichas dos produtos e do preço das bebidas nos insumos. Mudou lá, o combo atualiza sozinho.</p>`;try{fxWrapG(cbVis(c,k),'Editar combo','itens, quantidades e preço',!k.it.some(x=>x.n))}catch(e){console.error(e)}}
-function abrirCb(i){curCb=i;fxEdO=null;drwMode='combo';$('#fDrw').hidden=false;document.body.style.overflow='hidden';cbDrw();setTimeout(()=>$('#fDrw .drw-x').focus(),50)}
+    <p class="note" style="margin:8px 0 0">Terminar em ,90 ou ,99 faz o preço parecer menor: o cliente lê ${brl2(n90).split(',')[0]} e não ${brl2(Math.ceil(n90))}.${soma&&!rev&&n90>soma?` <b style="color:var(--bad)">Atenção: fica acima dos produtos separados (${brl2(soma)}).</b>`:''}</p>`:'<p class="note" style="margin:0 0 8px">Os itens ainda estão sem ficha, então falta o custo para sugerir um preço.</p>'}
+    <div class="cbp"><label for="cbP">Preço que vou cobrar</label><input id="cbP" data-cbf="p" inputmode="decimal" placeholder="0,00" value="${k.p>0?(+k.p).toFixed(2).replace('.',','):''}">${k.p>0?`<span class="cmv ${ok?'up':'down'}">CMV ${ct>0?pct(cm):'—'}</span>`:''}</div>
+    ${soma&&!rev&&k.p>soma?'<p class="note" style="margin:6px 0 0;color:var(--bad)"><b>O combo está mais caro que comprar separado.</b></p>':soma&&!rev&&k.p>0?`<p class="note" style="margin:6px 0 0">Desconto para o cliente: ${pct((1-k.p/soma)*100)}.</p>`:''}</div>
+  ${k.p>0?mcHTML(c,k.p,ct,'combo'):''}`}
+  <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:4px">${cbN?'<button class="btn ghost sm" data-cbact="sair" type="button">Fechar sem criar</button>':'<button class="btn ghost sm" data-cbact="del" type="button">Excluir combo</button>'}</div>
+  <p class="note" style="margin:14px 0 0">O custo vem das fichas dos produtos e do preço das bebidas nos insumos. Mudou lá, o combo atualiza sozinho.</p>`;if(!cbN)try{fxWrapG(cbVis(c,k),'Editar combo','itens, quantidades e preço',!k.it.some(x=>x.n))}catch(e){console.error(e)}}
+function abrirCb(i){cbN=i<0?{n:'',p:0,it:[{n:'',q:1}]}:null;curCb=Math.max(0,i);fxEdO=null;drwMode='combo';$('#fDrw').hidden=false;document.body.style.overflow='hidden';cbDrw();setTimeout(()=>$('#fDrw .drw-x').focus(),50)}
 const CAT0=['Frio','Seco','Bebidas','Descartáveis'];
 function catsS(c){const s=st(c);if(!s.cats)s.cats=CAT0.slice();if(!s.cats.includes('Bebidas')&&!s.bebCat){s.cats.splice(2,0,'Bebidas');s.bebCat=1}return s.cats}
 function catGuess(n){const t=n.toLowerCase();if(/refri|suco|[áa]gua|cerveja|bebida|energ[ée]tico|ch[aá] gelado/.test(t))return 'Bebidas';if(/embalag|descart|copo|guardanapo|saco|luva|canudo|pote|tampa|marmita/.test(t))return 'Descartáveis';
@@ -9049,7 +9055,7 @@ function convApply(c,r){const s=st(c),I=insS(c),old=I[r.n.toLowerCase()];I[r.n.t
 const r90=v=>Math.ceil(v-.9)+.9; /* 17/12, pedido do Ademar: o preço sugerido segue o final do preço que o cliente cadastrou (cheio, ,99, ,90...). Sempre arredonda para cima. Sem preço cadastrado, usa ,90 */ const pFin=(v,ref)=>{if(!isFinite(v))return v;const c=ref>0?Math.round(ref*100)%100:90;return +(Math.ceil(v-c/100-1e-9)+c/100).toFixed(2)};
 const fotoHTML=(ft,k)=>`<label class="foto${ft?' tem':''}" title="${ft?'Trocar foto':'Colocar foto'}"><input type="file" accept="image/*" data-foto="${k}" hidden>${ft?`<img src="${ft}" alt="">`:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4zM12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8z"/></svg>'}<span>${ft?'Trocar':'Foto'}</span></label>`;
 const avHTML=(ft,n)=>ft?`<span class="av ft" aria-hidden="true"><img src="${ft}" alt=""></span>`:`<span class="av" aria-hidden="true">${esc(n.charAt(0).toUpperCase())}</span>`;
-function fotoAlvo(k){const c=user.c;if(k.startsWith('est:')){return estS(c).it.find(x=>x.id===k.slice(4))||null}if(k==='rec')return curRec(c);if(k==='cb')return cbS(c)[curCb];if(k.startsWith('ins:')){const I=insS(c)[k.slice(4).toLowerCase()];return I||insDrw}return null}
+function fotoAlvo(k){const c=user.c;if(k.startsWith('est:')){return estS(c).it.find(x=>x.id===k.slice(4))||null}if(k==='rec')return curRec(c);if(k==='cb')return cbCur(c);if(k.startsWith('ins:')){const I=insS(c)[k.slice(4).toLowerCase()];return I||insDrw}return null}
 function fotoLer(file,cb){const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{/* 17/12: a foto inteira (até 800 px), sem cortar no quadrado, para dar para enquadrar depois com "Ajustar foto" */const M=800,k=Math.min(1,M/Math.max(im.width,im.height)),cv=document.createElement('canvas');cv.width=Math.round(im.width*k);cv.height=Math.round(im.height*k);const x=cv.getContext('2d');x.drawImage(im,0,0,cv.width,cv.height);const d=cv.toDataURL('image/jpeg',.8);fotoUp(d).then(cb,()=>cb(d))};im.src=r.result};r.readAsDataURL(file)}
 /* 17/12, pedido do Ademar: zoom e posição da foto ("Ajustar foto"). O enquadramento vai no fim do endereço da foto (#fz=zoom,x,y), sem reenviar a foto. Vale em todo lugar onde a foto aparece. */
 const fzOf=u=>{const m=String(u||'').match(/#fz=([\d.]+),([\d.]+),([\d.]+)$/);return m?{z:+m[1],x:+m[2],y:+m[3]}:{z:1,x:50,y:50}};
@@ -9229,7 +9235,7 @@ function insDrw(n){const c=user.c,s=st(c),I=insS(c)[n.toLowerCase()],P=s.pratos.
   ${P.length?`<p class="note" style="margin:14px 0 0">Usado em: ${P.map(p=>esc(p.n)).join(', ')}. Ao salvar, o custo atualiza nessas fichas.</p>`:''}
   ${I?'<button type="button" class="btn ghost sm" id="insDel" style="margin-top:14px">Excluir insumo</button>':''}`;convCalc($('#fEdit .conv'))}
 function abrirIns(n){drwMode='ins';drwIns=n;$('#fDrw').hidden=false;document.body.style.overflow='hidden';insDrw(n);setTimeout(()=>$('#fDrw .drw-x').focus(),50)}
-function fecharFicha(){prN=null;$('#fDrw').hidden=true;document.body.style.overflow='';
+function fecharFicha(){prN=cbN=null;try{(st(user.c).combos||[]).forEach(k=>{if(k.it.some(x=>!x.n))k.it=k.it.filter(x=>x.n)})}catch(e){}$('#fDrw').hidden=true;document.body.style.overflow='';
   /* 20/12 (teste completo): abrir "+ Cadastre o produto" e fechar sem mexer deixava um "Novo produto" de R$ 30 sobrando na lista */
   try{if(user&&user.c&&!VA&&!(typeof demoOn==='function'&&demoOn())){const s=st(user.c),P=s.pratos||[],n0=P.length;s.pratos=P.filter(p=>!(p&&p.nv&&p.n==='Novo produto'&&!(p.ing||[]).some(g=>g&&g[0])&&!p.foto&&!p.mp));if(s.pratos.length!==n0){save(user.c);if(location.hash==='#fichas')setTimeout(()=>{try{fichas()}catch(e){}},0)}}}catch(e){}}
 function fEsItem(c,I){if(!eUni(c)||!I||!I.eid)return null;return estS(c).it.find(x=>x.id===I.eid)||null}
@@ -9496,7 +9502,7 @@ function fxWrapG(hero,lbl,sub,vz){const ed=$('#fEdit');if(!ed)return;const op=fx
 function cbVis(c,k){const s=st(c),ct=cbCusto(c,k),cm=k.p?ct/k.p*100:0,ok=ct>0&&cm<=cbMeta(c,k),soma=k.it.reduce((a,x)=>{const p=s.pratos.find(y=>y.n===x.n);return a+(p?p.p*x.q:0)},0),IS=insS(c);
   const T=k.it.filter(x=>x.n).map(x=>{const p=s.pratos.find(y=>y.n===x.n),I=IS[String(x.n).toLowerCase()];return fxTile(p?p.foto:I&&I.foto,x.n,`${x.q}×`,brl2(cbItCusto(c,x.n)*x.q))}).join('');
   return fxTop('Combo',k.n,ok,!(ct>0)?'Sem custo: falta montar o combo com produtos que têm ficha':k.it.length?(ok?`Dentro da meta de ${nf(cbMeta(c,k))}%`:`Acima da meta de ${nf(cbMeta(c,k))}%`):'',[['Preço do combo',brl2(k.p)],['Custo',brl2(ct)],['CMV',k.it.length?pct(cm):'—',k.it.length?(ok?'up':'down'):'']],fxPh(k.foto,'cb'))
-   +`<div class="fxv-sec"><h3>O que vai no combo <small>${k.it.length?`${k.it.length} ${k.it.length>1?'itens':'item'}`:''}</small></h3>${T?`<div class="fxv-ig">${T}</div>`:'<p class="note">Ainda sem itens. Abra "Editar combo" e escolha os produtos e as bebidas.</p>'}${soma&&k.it.length?`<p class="note fxv-nt">Separados saem por ${brl2(soma)}${k.p<soma?`: o cliente economiza ${brl2(soma-k.p)} (${pct((1-k.p/soma)*100)}).`:'. O combo está mais caro que comprar separado.'}</p>`:''}</div>`}
+   +`<div class="fxv-sec"><h3>O que vai no combo <small>${(n=>n?`${n} ${n>1?'itens':'item'}`:'')(k.it.filter(x=>x.n).length)}</small></h3>${T?`<div class="fxv-ig">${T}</div>`:'<p class="note">Ainda sem itens. Abra "Editar combo" e escolha os produtos e as bebidas.</p>'}${soma&&k.it.length?`<p class="note fxv-nt">Separados saem por ${brl2(soma)}${k.p<soma?`: o cliente economiza ${brl2(soma-k.p)} (${pct((1-k.p/soma)*100)}).`:'. O combo está mais caro que comprar separado.'}</p>`:''}</div>`}
 function prVis(c,k){const s=st(c),r=prCalc(c,k),fo=n=>{if(!n)return '';if(n.startsWith('Combo: ')){const b=cbS(c).find(x=>'Combo: '+x.n===n);return b&&b.foto}const p=prPrato(c,k,n);return p&&p.foto},gan=k.brinde!=null,lj=ljOn(c)&&ljVen(c).find(x=>x.id===prLj(c,k)),ativa=fromIso(k.ate)>=addD(0);
   const LJ=lj?' · '+esc(ljNm(lj)):'';
   if(!r)return fxTop('Promoção'+LJ,k.alvo||'Promoção sem produto',false,!k.alvo?'Falta escolher o produto':gan?'Falta escolher o que o cliente ganha':k.pp>0?'O produto não está mais no cardápio desta loja':'Falta o preço',[],fxPh(k.alvo?fo(k.alvo):'',''));
@@ -9511,14 +9517,14 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-mcn]');if(
 $('#fTabs').onclick=$('#fChips').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.t){if(fTab!==b.dataset.t){fQ='';const F=$('#fichas');F.classList.add('anim');clearTimeout(F._a);F._a=setTimeout(()=>F.classList.remove('anim'),900)}fTab=b.dataset.t}else if(b.dataset.flj!=null)fLj=b.dataset.flj;else if(b.dataset.f)fFil=b.dataset.f;fichas()};
 $('#fichas').onclick=e=>{const b=e.target.closest('button');if(!b)return;const c=user.c,s=st(c);if(b.dataset.cat!=null){fCat=b.dataset.cat;fichas();return}if(b.dataset.prod){abrirProd(+b.dataset.prod);return}if(b.id==='novoProd'){prodS(c).push({n:'Nova produção',rq:1,ru:'kg',ing:[['','kg',0,0]]});save(c);fichas();abrirProd(prodS(c).length-1);return}
   if(b.dataset.pr){abrirPr(+b.dataset.pr);return}if(b.id==='novoPr'){abrirPr(-1);return}
-  if(b.dataset.cb){abrirCb(+b.dataset.cb);return}if(b.id==='novoCb'){const P=s.pratos;cbS(c).push({n:'Novo combo',p:P[0]?+(P[0].p*1.3).toFixed(2):30,it:P[0]?[{n:P[0].n,q:1}]:[]});save(c);fichas();abrirCb(cbS(c).length-1);return}
+  if(b.dataset.cb){abrirCb(+b.dataset.cb);return}if(b.id==='novoCb'){abrirCb(-1);return}
   if(b.dataset.ins){const I=insS(c)[b.dataset.ins.toLowerCase()];if(I&&I.prod){const k=prodS(c).findIndex(x=>x.n.toLowerCase()===b.dataset.ins.toLowerCase());if(k>=0){abrirProd(k);return}}abrirIns(b.dataset.ins);return}if(b.id==='novoI'){abrirIns('');return}
   if(b.id==='novaF'){s.pratos.push({n:'Novo produto',p:30,ing:[['','kg',0,0]],nv:1,...(fPCat&&fPCat!=='-'?{cat:fPCat}:{})});save(c);if(fPCat==='-')fPCat='';fFil='todos';fichas();abrirFicha(s.pratos.length-1)}else abrirFicha(+b.dataset.i)};
 $('#fDrw').addEventListener('click',e=>{if(e.target.closest('[data-close]'))fecharFicha()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#fDrw').hidden)fecharFicha()});
 $('#fEdit').addEventListener('input',e=>{if(e.target.id==='prNv'){const c=user.c,k=prCur(c),v=+e.target.value;if(k.nv===v)return;k.nv=v;if(!prN)save(c);prDrw();if(v===2)fogoBurst($('#fEdit .niv'))}});
 $('#fEdit').onchange=e=>{if(e.target.closest('.esqm')||e.target.id==='fMp'||e.target.id==='fPcI')return;if(e.target.id==='fPcS'){const c=user.c,v=e.target.value;if(v==='__nova'){fPcN=true;ficha();$('#fPcI')?.focus();return}ctpSet(curRec(c),v);save(c);fichas();return}if(drwMode==='promo'){const c=user.c,k=prCur(c),t=e.target,f=t.dataset.prf;if(t.id==='prNv'){fichas();return}if(f==='alvo'){if(k.alvo!==t.value){const lj=prLj(c,k);if(lj)k.lj=lj;k.alvo=t.value;k.pp=0/* o preço era do outro produto */}}else if(f==='brinde')k.brinde=t.value;else if(f==='pp'){const v=num(t.value);if(v>0)k.pp=v}else if(f==='ent'){const v=num(t.value);if(v>=0)k.ent=v}else if(f==='ate'&&t.value)k.ate=t.value;prGrava(c);return}
-  if(drwMode==='combo'){const c=user.c,k=cbS(c)[curCb],t=e.target;if(t.dataset.cbf==='n')k.n=t.value.trim()||k.n;else if(t.dataset.cbf==='p'){const v=num(t.value);if(v>0)k.p=v}else if(t.dataset.cbf==='cm'){const v=num(t.value);if(v>=10&&v<=80)k.cm=v;else if(!t.value.trim())delete k.cm}else if(t.dataset.cbj!=null){const x=k.it[+t.dataset.cbj];if(t.dataset.cbk==='n')x.n=t.value;else{const v=Math.round(num(t.value));if(v>0)x.q=v}}save(c);fichas();return}
+  if(drwMode==='combo'){const c=user.c,k=cbCur(c),t=e.target;if(t.dataset.cbf==='n')k.n=t.value.trim()||k.n;else if(t.dataset.cbf==='p'){const v=num(t.value);if(v>0)k.p=v}else if(t.dataset.cbf==='cm'){const v=num(t.value);if(v>=10&&v<=80)k.cm=v;else if(!t.value.trim())delete k.cm}else if(t.dataset.cbj!=null){const x=k.it[+t.dataset.cbj];if(t.dataset.cbk==='n')x.n=t.value;else{const v=Math.round(num(t.value));if(v>0)x.q=v}}cbGrava(c);return}
   if(e.target.id==='prdQ'||e.target.id==='prdU'){const c=user.c,p=prodS(c)[curProd];if(e.target.id==='prdQ'){const v=num(e.target.value);if(v>0)p.rq=v}else p.ru=e.target.value;save(c);fichas();return}
   if(e.target.closest('.conv')||(drwMode!=='ficha'&&drwMode!=='prod')){const b=e.target.closest('.conv');if(b)convCalc(b);return}const c=user.c,s=st(c),p=curRec(c),t=e.target;
   if(t.id==='fEgv'||t.id==='fCpv'||t.id==='fCiv'){const v=num(t.value);if(v>=0){if(t.id==='fEgv'){p.egv=v;taxS(c).egv=v}else if(t.id==='fCiv')p.civ=v;else{p.cpv=v;taxS(c).cpv=v}}save(c);fichas();return}
@@ -9561,11 +9567,12 @@ $('#fEdit').onclick=e=>{const c=user.c,s=st(c),p=curRec(c);
     const psg=e.target.closest('[data-prsg]');if(psg){prCur(c).pp=+psg.dataset.prsg;prGrava(c);return}const idb=e.target.closest('[data-idea]');if(idb){const x=prDrw.I[+idb.dataset.idea],k=prCur(c),lj=prLj(c,k);if(lj)k.lj=lj;k.alvo=x.k.alvo;k.pp=x.k.pp;if(x.k.brinde)k.brinde=x.k.brinde;else delete k.brinde;prGrava(c);miniOk('Promoção montada!');return}
     if(e.target.closest('[data-pract=sair]')){fecharFicha();return}
     if(e.target.closest('[data-pract=del]')){prS(c).splice(curPr,1);save(c);fecharFicha();fichas()}return}
-  if(drwMode==='combo'){const k=cbS(c)[curCb],a=e.target.closest('[data-cbact]'),x=e.target.closest('[data-cbx]');
-    if(x){k.it.splice(+x.dataset.cbx,1);save(c);fichas();return}if(!a)return;
-    if(a.dataset.cbact==='sug'){k.p=+a.dataset.v;save(c);fichas();miniOk(`Preço do combo: ${brl2(k.p)}`)}
-    else if(a.dataset.cbact==='preco'){k.p=+a.dataset.v;save(c);fichas();miniOk('Preço ajustado. Combo dentro da meta!')}
-    else if(a.dataset.cbact==='add'){const P=s.pratos.find(y=>!k.it.some(z=>z.n===y.n))||s.pratos[0];if(P)k.it.push({n:P.n,q:1});save(c);fichas()}
+  if(drwMode==='combo'){const k=cbCur(c),a=e.target.closest('[data-cbact]'),x=e.target.closest('[data-cbx]');
+    if(x){k.it.splice(+x.dataset.cbx,1);cbGrava(c);return}if(!a)return;
+    if(a.dataset.cbact==='sair'){fecharFicha();return}
+    if(a.dataset.cbact==='sug'){k.p=+a.dataset.v;cbGrava(c);miniOk(`Preço do combo: ${brl2(k.p)}`)}
+    else if(a.dataset.cbact==='preco'){k.p=+a.dataset.v;cbGrava(c);miniOk('Preço ajustado. Combo dentro da meta!')}
+    else if(a.dataset.cbact==='add'){if(!k.it.some(z=>!z.n))k.it.push({n:'',q:1});/* linha vazia: quem escolhe é a pessoa. Só vai para o banco com item escolhido */fichas()}
     else if(a.dataset.cbact==='cmx'){const v=k.cm;delete k.cm;save(c);fichas();undoToast(`${k.n}: agora usa a meta dos combos.`,()=>{k.cm=v;save(c);fichas()},()=>{})}
     else if(a.dataset.cbact==='del'){cbS(c).splice(curCb,1);save(c);fecharFicha();fichas()}return}
   if(drwMode!=='ficha'&&drwMode!=='prod')return;
@@ -13893,7 +13900,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.c
   if(REAL&&SB){const {error}=await SB.rpc('portal_cfg_set',{p_k:'agilizone',p_dados:nv});if(error){miniOk('Não consegui salvar agora. Tente de novo, por favor.');return}}
   AGZCFG=nv;localStorage.setItem('c79-agzcfg',JSON.stringify(nv));miniOk('Salvo. Os mentorados já veem o texto novo.')});
 setTimeout(()=>agzCfgLoad(),0);
-const C79_BUILD='20261226150111';
+const C79_BUILD='20261226150349';
 /* 22/12, pedido do Ademar: a versão nova NUNCA recarrega a tela sozinha (atrapalhava quem estava no meio de algo). O portal só avisa; recarregar é sempre no toque em "Atualizar".
    "Depois" esconde o aviso por 1 hora. Antes de recarregar, o que ainda estava sendo salvo é enviado; se há algo digitado sem salvar, pergunta antes. */
 let verDep=0,verInd=false;
