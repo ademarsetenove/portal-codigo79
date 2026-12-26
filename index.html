@@ -4137,7 +4137,8 @@ const dataBlob=u=>{const [h,b]=u.split(','),m=h.match(/:(.*?);/)[1],bin=atob(b),
 const mdExt=b=>/mp4/.test(b.type)?'mp4':/webm/.test(b.type)?'webm':/quicktime/.test(b.type)?'mov':'jpg';
 async function mdSave(c,blob,pasta){if(REAL&&typeof SB!=='undefined'&&SB&&user&&user.real){const path=`${ptCn(c)}/${pasta||'msg'}/${iso(new Date())}/${crypto.randomUUID()}.${mdExt(blob)}`;const {error}=await SB.storage.from('midia').upload(path,blob,{contentType:blob.type||'image/jpeg'});if(error)throw error;return 'sb:'+path}return mdPutLocal(blob)}
 const mdCache={};
-async function mdUrl(ref){if(!ref)return '';if(ref.startsWith('data:')||ref.startsWith('blob:')||ref.startsWith('http'))return ref;if(mdCache[ref]&&(!mdCache[ref+'@']||Date.now()-mdCache[ref+'@']<50*6e4))return mdCache[ref];
+/* 26/12: o ajuste da foto (#fz=zoom,x,y) não faz parte do nome do arquivo: sai antes de pedir o link e volta no fim. Com ele no pedido, o Storage não achava a foto e ela sumia. */
+async function mdUrl(ref){if(!ref)return '';const fz=ref.match(/^(?:sb|idb):[^#]*(#fz=[\d.,]+)$/);if(fz){const u=await mdUrl(ref.slice(0,-fz[1].length));return u&&u+fz[1]}if(ref.startsWith('data:')||ref.startsWith('blob:')||ref.startsWith('http'))return ref;if(mdCache[ref]&&(!mdCache[ref+'@']||Date.now()-mdCache[ref+'@']<50*6e4))return mdCache[ref];
   if(ref.startsWith('idb:')){const b=await mdGetLocal(ref.slice(4));return b?(mdCache[ref]=URL.createObjectURL(b)):''}
   if(ref.startsWith('sb:')&&typeof SB!=='undefined'&&SB){const u=await mdSign(ref.slice(3));if(u)mdCache[ref+'@']=Date.now();return u?(mdCache[ref]=u):''}return ''}
 /* 14/12: junta os pedidos de link das fotos num só (antes eram 130 de uma vez ao abrir a tela) */
@@ -13902,7 +13903,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.c
   if(REAL&&SB){const {error}=await SB.rpc('portal_cfg_set',{p_k:'agilizone',p_dados:nv});if(error){miniOk('Não consegui salvar agora. Tente de novo, por favor.');return}}
   AGZCFG=nv;localStorage.setItem('c79-agzcfg',JSON.stringify(nv));miniOk('Salvo. Os mentorados já veem o texto novo.')});
 setTimeout(()=>agzCfgLoad(),0);
-const C79_BUILD='20261226151548';
+const C79_BUILD='20261226152421';
 /* 22/12, pedido do Ademar: a versão nova NUNCA recarrega a tela sozinha (atrapalhava quem estava no meio de algo). O portal só avisa; recarregar é sempre no toque em "Atualizar".
    "Depois" esconde o aviso por 1 hora. Antes de recarregar, o que ainda estava sendo salvo é enviado; se há algo digitado sem salvar, pergunta antes. */
 let verDep=0,verInd=false;
