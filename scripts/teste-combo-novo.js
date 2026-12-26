@@ -22,6 +22,7 @@ const URL = process.env.URL || 'http://127.0.0.1:8079/index.html', SHOTS = proce
   await nova(); await p.fill('#cbN', 'Dupla'); await p.locator('#cbN').dispatchEvent('change'); await p.waitForTimeout(150); await esc(0, 'Intenso');
   t('escolheu o item: mostra o custo, preço vazio, ainda sem gravar', /14,00/.test(await txt('#fEdit')) && await p.inputValue('#cbP') === '' && (await CB()).length === 0 && !/NaN|Infinity/.test(await txt('#fEdit')), await txt('#fEdit'));
   await toca('[data-cbact=add]'); await p.waitForTimeout(200); t('adicionar item abre uma linha vazia', await p.inputValue('[data-cbj="1"][data-cbk=n]') === ''); await esc(1, 'Batata'); await foto('2-itens-combo');
+  t('cada item cabe numa linha, sem nada por cima', await p.evaluate(() => [...document.querySelectorAll('.cbit .r')].every(r => { const B = [...r.children].map(e => e.getBoundingClientRect()); return B.every((b, i) => !i || (b.left >= B[i - 1].right - 1 && b.top < B[0].bottom)) })));
   const topo = () => p.evaluate(() => document.querySelector('#cbP').getBoundingClientRect().top);
   await p.locator('#cbP').scrollIntoViewIfNeeded(); await p.fill('#cbP', '60'); const y0 = await topo(); await p.locator('#cbP').dispatchEvent('change'); await p.waitForTimeout(300); let L = await CB();
   t('com item e preço, entra na lista', L.length === 1 && L[0].n === 'Dupla' && L[0].p === 60 && L[0].it.map(x => x.n).join() === 'Intenso,Batata', L);

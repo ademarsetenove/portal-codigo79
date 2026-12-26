@@ -3158,7 +3158,7 @@ span.foto.fxv-ph{cursor:default}
 .mcmk input{min-height:40px}
 .mkt .mklb{display:block}.mkt .mklb b{font-size:16px}
 @media (max-width:640px){.cff input{width:84px}.cfpre{grid-template-columns:1fr}}
-/* itens do combo no celular: tudo numa linha (o X caía para baixo) */@media(max-width:520px){.ing.cbit .r{grid-template-columns:minmax(0,1fr) 3em 4.8em 22px}.ing.cbit .r .tt{white-space:nowrap;font-size:13.5px}}
+/* itens do combo no celular: tudo numa linha (o X caía para baixo) */@media(max-width:520px){#fEdit .ing.cbit .r{grid-template-columns:minmax(0,1fr) 3em 5em 24px!important}#fEdit .ing.cbit .r .tt{white-space:nowrap;font-size:13.5px}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -13900,7 +13900,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.c
   if(REAL&&SB){const {error}=await SB.rpc('portal_cfg_set',{p_k:'agilizone',p_dados:nv});if(error){miniOk('Não consegui salvar agora. Tente de novo, por favor.');return}}
   AGZCFG=nv;localStorage.setItem('c79-agzcfg',JSON.stringify(nv));miniOk('Salvo. Os mentorados já veem o texto novo.')});
 setTimeout(()=>agzCfgLoad(),0);
-const C79_BUILD='20261226150349';
+const C79_BUILD='20261226150417';
 /* 22/12, pedido do Ademar: a versão nova NUNCA recarrega a tela sozinha (atrapalhava quem estava no meio de algo). O portal só avisa; recarregar é sempre no toque em "Atualizar".
    "Depois" esconde o aviso por 1 hora. Antes de recarregar, o que ainda estava sendo salvo é enviado; se há algo digitado sem salvar, pergunta antes. */
 let verDep=0,verInd=false;
