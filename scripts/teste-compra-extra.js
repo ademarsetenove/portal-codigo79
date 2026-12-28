@@ -86,6 +86,25 @@ const URL = process.env.URL || 'http://127.0.0.1:8079/index.html', SHOTS = proce
   await ev(`(()=>{const c=user.c,k='d:'+exOf(c).id;exGo();pvAfterImg(c,k,{n:'Fornecedor Zap',k:'f'})})()`); await w(900);
   P = await ped(); t('mandou para o fornecedor: pergunta quando chega', await p.locator('.exag').isVisible() && P.every(z => !z.fz && z.f === 'Fornecedor Zap'), P);
   await p.click('[data-exagok]'); await w(400); t('os dois ficam agendados', (await ped()).every(z => z.ent));
+  // escolher a medida de compra (28/12): conta em pacote, compra em caixa com 36, mas hoje vai comprar pacote
+  await ev(`(()=>{const c=user.c,E=estS(c),x=E.it.find(x=>x.id==='${ids[5]}');Object.assign(x,{u:'pacote',uc:'caixa',cf:36,q:21,min:36,ideal:60,pr:10,pm:10,mult:0});delete x.emb;st(c).pedD=[];exAdd(c,x);save(c);exGo()})()`); await w(400);
+  const l1 = async () => (await ped())[0].L[0], mu = `[data-exmu="${ids[5]}"]`, qx = `[data-exq="${ids[5]}"]`, op = tx => p.selectOption(mu, { label: tx });
+  t('começa na medida do cadastro', (await l1()).q === 36 && await p.$eval(mu, s => s.selectedOptions[0].text) === 'caixa com 36', await p.$eval(mu, s => [...s.options].map(o => o.text)));
+  await op('pacote'); await w(300);
+  t('em pacote, sugere só o que falta', (await l1()).q === 39 && await p.inputValue(qx) === '39', await l1());
+  await p.fill(qx, '40'); await w(600); t('40 pacotes grava 40', (await l1()).q === 40, await l1()); await shot('10-medida'); await lat('medida');
+  t('a lista do WhatsApp sai em pacotes', await ev(`(()=>{const z=pvImgSrc(user.c,'d:'+exOf(user.c).id).L[0];return z.q+'|'+z.pu+'|'+z.t})()`) === '40 pacotes|pacote|400', await ev(`pvImgSrc(user.c,'d:'+exOf(user.c).id).L[0]`));
+  await op('caixa com 36'); await w(300); t('voltar para caixa arredonda para cima', (await l1()).q === 72, await l1());
+  await op('+ Outra embalagem'); await w(300); t('abre outra embalagem', await p.locator('.embdl').isVisible());
+  await p.click('.embdl [data-scx]'); await w(200); t('cancelar mantém a caixa', await p.$eval(mu, s => s.selectedOptions[0].text) === 'caixa com 36' && !await p.locator('.embdl').count());
+  await op('+ Outra embalagem'); await w(200); await p.click('[data-embtp="Fardo"]'); await p.fill('[data-embf="qt"]', '10'); await p.click('[data-embsv]'); await w(400);
+  t('embalagem nova entra na lista', (await l1()).mu.f === 10 && (await l1()).q % 10 === 0 && /10/.test(await p.$eval(mu, s => s.selectedOptions[0].text)), await l1()); await shot('11-outra-embalagem'); await lat('outra embalagem');
+  await op('pacote'); await p.fill(qx, '40'); await w(600);
+  t('o cadastro do item não muda', await ev(`(()=>{const x=estS(user.c).it.find(x=>x.id==='${ids[5]}');return x.uc+x.cf+x.u})()`) === 'caixa36pacote');
+  t('o link de quem recebe não fala em caixa', await ev(`(()=>{const o=recSnap(user.c,recSrc(user.c,'d:'+exOf(user.c).id),{}).L[0];return o.q===40&&o.mt===''})()`));
+  await ev(`(()=>{const pd=exOf(user.c);delete pd.fz;save(user.c);pvRcvOpen('d:'+pd.id)})()`); await w(400);
+  t('receber mostra 40 pacotes', await p.inputValue('[data-cpq="0"]') === '40' && !/caixas? de/.test(await p.innerText('.cpin')), await p.innerText('.cpin')); await shot('12-receber');
+  await p.click('[data-pvok]'); await w(400); t('entram 40 pacotes no estoque', await ev(`estS(user.c).it.find(x=>x.id==='${ids[5]}').q`) === 61);
   // selecionar vários
   await ev(`(()=>{st(user.c).pedD=[];save(user.c);esV='itens';esOpen=null;estoque()})()`); await p.click('[data-esselm]'); await w(200);
   for (const i of [0, 1, 2, 3]) await p.click(`[data-essel="${ids[i]}"]`);
