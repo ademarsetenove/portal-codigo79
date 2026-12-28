@@ -70,6 +70,22 @@ const URL = process.env.URL || 'http://127.0.0.1:8079/index.html', SHOTS = proce
   t('"Compra extra" não vira fornecedor', !r.f && !r.mf && r.o === 'Compra extra' && !r.forn, r);
   P = await ped(); const ab = P.filter(z => z.fz);
   t('o que não achou continua na lista aberta', ab.length === 1 && ab[0].L.length === 1 && ab[0].L[0].id === ids[1], P);
+  // pedir ao fornecedor e agendar o recebimento, sem dar entrada (28/12)
+  await ev(`(()=>{st(user.c).pedD=[];st(user.c).fornC=[{n:'Fornecedor Zap',tel:'83999990000',v:'Bia'}];const c=user.c,E=estS(c);[0,1].forEach(i=>exAdd(c,E.it.find(x=>x.id===${JSON.stringify(ids)}[i])));save(c);exGo()})()`); await w(400);
+  await p.evaluate(() => scrollTo(0, 1e5)); await shot('7-botoes');
+  await p.click('.pvform [data-exag]'); await w(300);
+  await p.selectOption('#exAf', 'Fornecedor Zap'); await p.fill('#exAh', '14:00'); await shot('8-agendar'); await lat('agendar'); await p.click('[data-exagok]'); await w(500);
+  P = await ped(); t('agendar fecha a lista sem dar entrada', P.length === 1 && !P[0].fz && !P[0].chg && P[0].ent && P[0].eh === '14:00' && P[0].f === 'Fornecedor Zap', P);
+  t('está em Pedidos para receber', await ev('pvTab') === 'receber' && /Fornecedor Zap/.test(await p.innerText('#esB'))); if (SHOTS) await w(2500); await shot('9-para-receber'); await lat('para receber');
+  await ev(`(()=>{const c=user.c;exAdd(c,estS(c).it.find(x=>x.id==='${ids[2]}'));save(c)})()`); P = await ped();
+  t('o próximo item começa outra lista', P.length === 2 && P.filter(z => z.fz).length === 1 && P.find(z => !z.fz).L.length === 2, P);
+  await p.click('.pvc [data-pvfze]'); await w(400);
+  t('Editar abre o pedido certo', await p.locator('[data-exq]').count() === 2);
+  await p.fill(`[data-exq="${ids[1]}"]`, '7'); await w(600); await p.click('.pvbt [data-pvtab="receber"]'); await w(300);
+  P = await ped(); t('editar não tira de Para receber', P.find(z => z.L.length === 2 && !z.fz)?.L[1].q > 0 && P.filter(z => z.fz).length === 1, P);
+  await ev(`(()=>{const c=user.c,k='d:'+exOf(c).id;exGo();pvAfterImg(c,k,{n:'Fornecedor Zap',k:'f'})})()`); await w(900);
+  P = await ped(); t('mandou para o fornecedor: pergunta quando chega', await p.locator('.exag').isVisible() && P.every(z => !z.fz && z.f === 'Fornecedor Zap'), P);
+  await p.click('[data-exagok]'); await w(400); t('os dois ficam agendados', (await ped()).every(z => z.ent));
   // selecionar vários
   await ev(`(()=>{st(user.c).pedD=[];save(user.c);esV='itens';esOpen=null;estoque()})()`); await p.click('[data-esselm]'); await w(200);
   for (const i of [0, 1, 2, 3]) await p.click(`[data-essel="${ids[i]}"]`);
