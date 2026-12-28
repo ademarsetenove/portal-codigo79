@@ -82,15 +82,24 @@ Deno.serve(async (req) => {
     if (error) throw new Error(error.message);
     return data && { ...data, agora: Date.now() }; // hora certa para o relógio da TV
   };
+  // mesas abertas e itens vendidos: se falhar, a tela segue só com o faturamento
+  const extras = async () => {
+    try {
+      const { data, error } = await sb.rpc("meta_extras").abortSignal(AbortSignal.timeout(4000));
+      if (error) throw new Error(error.message);
+      return data;
+    } catch (e) { console.error("extras:", (e as Error).message); return null; }
+  };
+  const responde = async (t: unknown) => json({ ...(t as object), extras: await extras() });
   try {
     const antes = await totais();
     if (!antes) return json(null); // código errado
     // a vez é disputada no próprio banco: só uma tela por vez chama o Cardápio Web
     const { data: vez } = await sb.from("integracao_sync").update({ vivo_em: new Date().toISOString() }).eq("cnpj", CNPJ)
       .or(`vivo_em.is.null,vivo_em.lt.${new Date(Date.now() - (b?.agora === true ? 2000 : 9000)).toISOString()}`).select("cnpj");
-    if (!vez?.length) return json(antes);
-    try { await lerNovos(); } catch (e) { console.error("ao vivo:", (e as Error).message); return json(antes); }
-    return json(await totais());
+    if (!vez?.length) return responde(antes);
+    try { await lerNovos(); } catch (e) { console.error("ao vivo:", (e as Error).message); return responde(antes); }
+    return responde(await totais());
   } catch (e) {
     console.error((e as Error).message);
     return json({ erro: "não consegui ler agora" }, 500);
