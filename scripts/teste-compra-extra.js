@@ -86,6 +86,22 @@ const URL = process.env.URL || 'http://127.0.0.1:8079/index.html', SHOTS = proce
   await ev(`(()=>{const c=user.c,k='d:'+exOf(c).id;exGo();pvAfterImg(c,k,{n:'Fornecedor Zap',k:'f'})})()`); await w(900);
   P = await ped(); t('mandou para o fornecedor: pergunta quando chega', await p.locator('.exag').isVisible() && P.every(z => !z.fz && z.f === 'Fornecedor Zap'), P);
   await p.click('[data-exagok]'); await w(400); t('os dois ficam agendados', (await ped()).every(z => z.ent));
+  // dar nome para cada compra (28/12), na lista aberta e nas já pedidas
+  await ev(`(()=>{const c=user.c,E=estS(c),T=pvT0();st(c).pedD=[];[['Fornecedor Zap',T],['',T]].forEach(([f,d],i)=>{exId=null;exAdd(c,E.it.find(x=>x.id===${JSON.stringify(ids)}[i]));const pd=st(c).pedD[i];pd.id='nm'+i;pd.at=Date.now()+i;delete pd.fz;pd.ent=d;if(f)pd.f=f});exAdd(c,E.it.find(x=>x.id==='${ids[2]}'));save(c);exGo()})()`); await w(400);
+  await p.click('h1 [data-exnm]'); t('o campo abre vazio na lista sem nome', await p.inputValue('.exnmi') === ''); await p.fill('.exnmi', 'compra do  ano novo'); await shot('13-nome-editando'); await lat('nome'); await p.keyboard.press('Enter'); await w(300);
+  t('nome da lista aberta', (await ped()).find(z => z.fz).nm === 'Compra do ano novo' && /Compra do ano novo/.test(await p.innerText('#esB h1')), await p.innerText('#esB h1'));
+  await ev(`pvGo('fazer')`); await w(400); t('cartão da lista com o nome', /Compra do ano novo/.test(await p.innerText('.pvc')));
+  await ev(`pvGo('receber')`); await w(400);
+  await p.click('[data-exnm="nm0"]'); t('já vem com o fornecedor escrito', await p.inputValue('.exnmi') === 'Fornecedor Zap'); await p.fill('.exnmi', 'Bebidas da festa'); await p.click('.pvday >> visible=true'); await w(300); t('o fornecedor aparece embaixo na hora', /Fornecedor: Fornecedor Zap/.test(await p.innerText('#esB')));
+  await p.click('[data-exnm="nm1"]'); await p.fill('.exnmi', 'Supermercado'); await p.keyboard.press('Enter'); await w(300);
+  P = await ped(); t('nome nas já pedidas, sem mexer no fornecedor', P[0].nm === 'Bebidas da festa' && P[0].f === 'Fornecedor Zap' && P[1].nm === 'Supermercado' && P[1].f === 'Compra extra', P);
+  await ev('pvRe()'); await w(300); { const x = await p.innerText('#esB'); t('mostra o nome e o fornecedor', /Bebidas da festa/.test(x) && /Fornecedor: Fornecedor Zap/.test(x) && /Supermercado/.test(x)) } if (SHOTS) await w(2500); await shot('14-nomes'); await lat('nomes');
+  await p.click('[data-exnm="nm1"]'); await p.fill('.exnmi', 'Outro'); await p.keyboard.press('Escape'); await w(200); t('Esc não muda', (await ped())[1].nm === 'Supermercado');
+  t('imagem para o fornecedor não leva o nome', await ev(`pvImgSrc(user.c,'d:nm0').f+'|'+pvImgSrc(user.c,'d:nm1').f`) === 'Fornecedor Zap|Supermercado');
+  t('Início mostra o nome', await ev(`/Bebidas da festa \\(Fornecedor Zap\\)/.test(pvIniH(user.c))&&/Supermercado/.test(pvIniH(user.c))`));
+  await p.click('[data-exnm="nm0"]'); await p.fill('.exnmi', ''); await p.keyboard.press('Enter'); await w(200); t('apagar o nome volta para o fornecedor', (await ped())[0].nm === '' && /Fornecedor Zap/.test(await p.innerText('[data-exnm="nm0"]')));
+  await ev(`pvRcvOpen('d:nm1')`); await w(400); t('tela de receber com o nome', /Supermercado/.test(await p.innerText('#esB h1')));
+  await p.click('[data-pvok]'); await w(500); t('o nome não vira fornecedor', await ev(`(()=>{const m=estS(user.c).mov.filter(z=>z.t==='in').pop();return !m.f&&!cfvAll(user.c).some(F=>F.n==='Supermercado')&&/Supermercado/.test(pvOkH(user.c))})()`));
   // escolher a medida de compra (28/12): conta em pacote, compra em caixa com 36, mas hoje vai comprar pacote
   await ev(`(()=>{const c=user.c,E=estS(c),x=E.it.find(x=>x.id==='${ids[5]}');Object.assign(x,{u:'pacote',uc:'caixa',cf:36,q:21,min:36,ideal:60,pr:10,pm:10,mult:0});delete x.emb;st(c).pedD=[];exAdd(c,x);save(c);exGo()})()`); await w(400);
   const l1 = async () => (await ped())[0].L[0], mu = `[data-exmu="${ids[5]}"]`, qx = `[data-exq="${ids[5]}"]`, op = tx => p.selectOption(mu, { label: tx });
