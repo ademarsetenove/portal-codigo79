@@ -2,6 +2,7 @@
 // Público: GET ?t=<token> e POST {t, resp} para a pessoa aceitar ou recusar receber mensagens.
 // Dono (login): POST {acao:'status'} e POST {acao:'enviar', ids, tipo, texto}.
 // Agendador (de hora em hora): POST {acao:'lembretes'} com o header x-c79-cron. Cada pessoa recebe no horário dela (hora, de Fortaleza); se uma rodada falhar, as 2 horas seguintes ainda mandam.
+import { escalaTx, type Horas } from "./escala.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { webhook } from "./gastos.ts";
 declare const EdgeRuntime: { waitUntil(p: Promise<unknown>): void };
@@ -155,8 +156,6 @@ const lista = (a: string[]) => a.length <= 1 ? (a[0] || "") : a.slice(0, -1).joi
 type GrpW = Grp & { id?: string; wa?: boolean; resp?: string; hr?: string };
 type Av = { on?: boolean; ids?: string[]; hr?: number; dia?: number };
 type Ct = { id: string; cnpj: string; nome: string; telefone: string; tipos: string[] };
-const DS = ["seg", "ter", "qua", "qui", "sex", "sáb", "dom"];
-const TN: Record<string, string> = { F: "folga", M: "manhã", T: "tarde", N: "noite", D: "dobra", "1": "turma 1", "2": "turma 2", "3": "turma 3" };
 const nrm = (s: unknown) => String(s ?? "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
 const mesmo = (a: unknown, b: unknown) => { const x = nrm(a), y = nrm(b); return !!x && !!y && (x === y || x.split(" ")[0] === y.split(" ")[0]); };
 const tel8 = (t: unknown) => String(t ?? "").replace(/\D/g, "").slice(-8);
@@ -231,10 +230,11 @@ async function lembretes(sb: Sb) {
       const d2 = new Date(h.t0 + 2 * 864e5 + 3 * 3600e3), m = new Date(d2.getTime() - ((d2.getUTCDay() + 6) % 7) * 864e5);
       const Wk = m.toISOString().slice(0, 10);
       const S = (((D.dia as { esc?: Record<string, Record<string, string[]>> })?.esc) || {})[Wk] || {};
+      const H = (((D.dia as { eh?: Record<string, Record<string, Horas>> })?.eh) || {})[Wk] || {};
       for (const p of eq) {
         const v = S[p.id]; const c = porPessoa(p);
         if (!c || !Array.isArray(v) || !v.some(Boolean)) continue;
-        const dias = v.map((t, i) => `${DS[i]} ${TN[t] || "-"}`).join(", ");
+        const dias = escalaTx(v, H[p.id]);
         conta(await enviar(sb, cnpj, c, "escala", [pri(c), rest, dias], `${c.id}:escala:${Wk}`));
       }
     }
