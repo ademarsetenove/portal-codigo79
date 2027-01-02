@@ -35,6 +35,7 @@ const R = [], ok = (c, m, x) => { R.push(!!c); console.log((c ? 'OK    ' : 'FALH
   await click('[data-gpx="1|1|dia.proc"]'); g = await ger(1); ok(g.perms.includes('dia') && !g.sub.dia, '11. Processos e Checklist separados', g.sub);
   await p.evaluate(() => document.querySelectorAll('.gc')[1].querySelector('.gpi.on:not(.fix)').click()); await esp(200); g = await ger(1); ok(!g.perms.includes('estoque') && !(g.sub || {}).estoque && g.perms.includes('cotacao') && g.perms.includes('semana'), '12. tirar Estoque não mexe em Compras', g);
   ok(await p.evaluate(() => [...document.querySelectorAll('.gc')[2].querySelectorAll('.gpgrp')].map(x => x.textContent).join()) === 'Compras da semana 1 de 7', '13. quem só tem Entrada de compras aparece no quadro');
+  await click('[data-gpx="0|0|estoque."]'); g = await ger(0); ok(g.perms.includes('estoque') && g.sub.estoque.length === 8 && !g.sub.estoque.includes(''), '13b. tirar só a Visão geral não tira o Estoque', g.sub); await click('[data-gpx="0|1|estoque."]'); g = await ger(0); ok(!g.sub, '13c. e volta', g.sub);
   // menus parciais
   await como(2); ok(J(await menu()) === '[]' && await p.evaluate(() => [...document.querySelectorAll('#nav a')].map(a => a.getAttribute('href')).join()) === '#gdem,#gag,#compras,#financeiro'.replace('#gdem', '#ghoje,#gdem'), '14. bloco com uma parte só vira link direto', await p.evaluate(() => [...document.querySelectorAll('#nav a')].map(a => a.getAttribute('href')).join()));
   const base = { nome: 'X', cg: 'outro', pv: 1, pk2: 1, pk3: 1, pk4: 1 };

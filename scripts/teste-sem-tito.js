@@ -30,7 +30,7 @@ for (const [nm, W] of [['celular', 390], ['computador', 1280]]) {
   t('currículos separados', await ev(`psCandF(user.c).length>0&&psCandF(user.c).every(x=>!x.exp)`) && /Mostrando: sem experiência/.test(await p.textContent('.pstito')), await p.textContent('.pstito')); t('currículos sem o nome', !(await sobra()).length, await sobra());
   if (SH) { await p.evaluate(() => document.querySelector('.pstito').scrollIntoView({ block: 'center' })); await w(300); await foto('curriculos') }
   // sócio com escolha antiga que incluía o Tito: não conta e não vira "vê tudo"
-  t('sócio: escolha antiga não libera mais nada', await ev(`(()=>{const v=SOCV.map(z=>z[0]).filter(k=>k!=='financeiro').concat('assistente');return socVk(v).length===SOCV.length-1&&!socVk(v).includes('financeiro')})()`));
+  t('sócio: escolha antiga não libera mais nada', await ev(`(()=>{const P=socG({n:2,v:['estoque','assistente']}).perms;return P.includes('estoque')&&!P.includes('financeiro')&&!P.includes('assistente')})()`));
   t('conversas guardadas', await ev(`st(user.c).chat[0][1]==='guardado'&&st(user.c).form.dor==='CMV'`));
   // equipe
   await ev(`user={c:CLIENTES[${i}],ger:{n:1,nome:'Carlos Lima',cg:'gerente',perms:PERMS.map(x=>x[0]),pv:1,pk2:1,pk3:1,pk4:1}};location.hash='ghoje';route()`); await w(300);
