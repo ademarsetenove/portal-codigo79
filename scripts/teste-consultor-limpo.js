@@ -14,14 +14,14 @@ for(const [nm,W] of [['celular',390],['computador',1280]]){
  // links e botões visíveis que levariam a uma tela guardada
  const sobra=()=>p.evaluate(F=>[...document.querySelectorAll('a[href^="#"],[data-pgnav]')].filter(a=>a.getBoundingClientRect().width&&(a.dataset.pgnav||F.includes(a.getAttribute('href').slice(1)))).map(a=>a.outerHTML.slice(0,120)),FORA);
  await ev(`$('#asCons').onclick()`);await w(500);
- t('consultor cai em Clientes',await tela()==='#clientes v-clientes',await tela());
+ t('o Ademar cai no Painel de Direção',await tela()==='#direcao v-direcao',await tela());
  if(W<800){await p.click('#mnb');await w(400)}await foto('1-menu');
  const M=await p.evaluate(()=>[...document.querySelectorAll('#nav a,#nav button')].filter(a=>a.getBoundingClientRect().width).map(a=>a.textContent.trim()));
- t('menu só com as quatro telas',M.filter(x=>!/^Instalar o app$/.test(x)).join('|')==='Clientes|Calendário|Pedidos de acesso|Uso do portal',M);
+ t('menu do Painel de Direção',M.filter(x=>!/^Instalar o app$/.test(x)).join('|')==='Início do painel|Código 79|Calendário|Clientes|Pedidos de acesso|Uso do portal|Conteúdos Digitais|Sete9 Cozinhas|Produto Bom|Newsletter|Vida Pessoal',M);
  if(W<800){await p.keyboard.press('Escape');await w(300)}
  for(const h of ['clientes','cal','pedidos','uso']){await ev(`location.hash='${h}'`);await w(400);t(`${h} abre e não aponta para tela guardada`,await tela()===`#${h} v-${h}`&&!(await sobra()).length,[await tela(),await sobra()]);if(h!=='clientes')await foto('2-'+h)}
- for(const h of FORA){await ev(`location.hash='${h}'`);await w(120);const x=await tela();if(x!=='#clientes v-clientes')t('link antigo #'+h+' leva a Clientes',false,x)}
- t('links antigos levam a Clientes',await tela()==='#clientes v-clientes');
+ for(const h of FORA){await ev(`location.hash='${h}'`);await w(120);const x=await tela();if(x!=='#direcao v-direcao')t('link antigo #'+h+' leva ao Painel',false,x)}
+ t('links antigos levam ao Painel',await tela()==='#direcao v-direcao');await ev(`location.hash='clientes'`);await w(300);
  await ev(`abrirCli(0)`);await w(300);t('ficha do cliente abre sem apontar para tela guardada',await p.locator('#bEdit .bsblk').count()>=3&&!(await sobra()).length,await sobra());await foto('3-cliente');
  await p.click('#bEdit [data-bact="encedit"]');await ev(`$('#eDia').value=iso(addD(5));$('#eHora').value='10:00';$('#eModo [data-v="presencial"]').click()`);await p.click('#bEdit [data-bact="encsave"]');await w(300);
  t('marca encontro pela ficha, sem pergunta de viagem',await ev(`!!consS().enc[CLIENTES[0].cnpj]`)&&!/hosped/i.test(await p.innerText('#bEdit')));

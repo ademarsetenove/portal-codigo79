@@ -50,7 +50,7 @@ window.supabase={createClient:()=>C}})();`;
   t('o menu mostra os "Em breve" como o dono vê', /Em breve/i.test(menu), menu);
   t('só este cliente é carregado na aba', await ev(q, `CLIENTES.length===1&&CLIENTES[0].cnpj==='${A}'`));
   t('materiais: só os dele e os de todos', await ev(q, `EXTRA_MATS.map(x=>x.t).join()`) === 'Só do Alfa,De todos');
-  t('a aba do consultor continua no Backstage', await ev(p, `!!user.cons&&!user.c&&location.hash==='#clientes'`) && /Backstage/i.test(await p.evaluate(() => document.querySelector('#nav').textContent)));
+  t('a aba do consultor continua no Backstage', await ev(p, `!!user.cons&&!user.c&&location.hash==='#clientes'`) && /Painel de Direção/i.test(await p.evaluate(() => document.querySelector('#nav').textContent)));
   t('Seu CPF não aparece sem o dono compartilhar', !/Seu CPF/.test(menu)); await ev(q, `location.hash='cpf'`); await q.waitForTimeout(400); t('nem pelo endereço', await ev(q, `location.hash==='#inicio'`));
   t('só entrar não grava nada', !log.some(o => o.op !== 'select' && !/^fn:|^consultor_dados/.test(o.t)), log.filter(o => o.op !== 'select'));
   t('nenhuma função do servidor roda sozinha na conta do dono', !log.some(o => /^fn:|uso_registrar|radar_publicar|convite_/.test(o.t)), log.filter(o => /^fn:|rpc:/.test(o.t)).map(o => o.t));
