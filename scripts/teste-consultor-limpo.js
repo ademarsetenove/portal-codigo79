@@ -1,4 +1,4 @@
-/* Área do consultor enxuta (02/01/2027): só Clientes, Pedidos de acesso e Uso do portal. Rodar: `python3 -m http.server 8079` e `node scripts/teste-consultor-limpo.js` (prints na pasta SHOTS, se definida). */
+/* Área do consultor enxuta (02/01/2027): só Clientes, Calendário, Pedidos de acesso e Uso do portal. Rodar: `python3 -m http.server 8079` e `node scripts/teste-consultor-limpo.js` (prints na pasta SHOTS, se definida). */
 const { chromium } = require('playwright');
 const URL = process.env.URL || 'http://127.0.0.1:8079/index.html', SH = process.env.SHOTS;
 const FORA = ['painel','mapa','agendac','bsfin','materiais','paginas','viagens','parceiros','palestras','concorrentes'];
@@ -17,9 +17,9 @@ for(const [nm,W] of [['celular',390],['computador',1280]]){
  t('consultor cai em Clientes',await tela()==='#clientes v-clientes',await tela());
  if(W<800){await p.click('#mnb');await w(400)}await foto('1-menu');
  const M=await p.evaluate(()=>[...document.querySelectorAll('#nav a,#nav button')].filter(a=>a.getBoundingClientRect().width).map(a=>a.textContent.trim()));
- t('menu só com as três telas',M.filter(x=>!/^Instalar o app$/.test(x)).join('|')==='Clientes|Pedidos de acesso|Uso do portal',M);
+ t('menu só com as quatro telas',M.filter(x=>!/^Instalar o app$/.test(x)).join('|')==='Clientes|Calendário|Pedidos de acesso|Uso do portal',M);
  if(W<800){await p.keyboard.press('Escape');await w(300)}
- for(const h of ['clientes','pedidos','uso']){await ev(`location.hash='${h}'`);await w(400);t(`${h} abre e não aponta para tela guardada`,await tela()===`#${h} v-${h}`&&!(await sobra()).length,[await tela(),await sobra()]);if(h!=='clientes')await foto('2-'+h)}
+ for(const h of ['clientes','cal','pedidos','uso']){await ev(`location.hash='${h}'`);await w(400);t(`${h} abre e não aponta para tela guardada`,await tela()===`#${h} v-${h}`&&!(await sobra()).length,[await tela(),await sobra()]);if(h!=='clientes')await foto('2-'+h)}
  for(const h of FORA){await ev(`location.hash='${h}'`);await w(120);const x=await tela();if(x!=='#clientes v-clientes')t('link antigo #'+h+' leva a Clientes',false,x)}
  t('links antigos levam a Clientes',await tela()==='#clientes v-clientes');
  await ev(`abrirCli(0)`);await w(300);t('ficha do cliente abre sem apontar para tela guardada',await p.locator('#bEdit .bsblk').count()>=3&&!(await sobra()).length,await sobra());await foto('3-cliente');

@@ -1,0 +1,17 @@
+/* Calendário: salva no banco, junta celular e computador e aguenta ficar sem internet (banco simulado). Rodar como o teste-calendario.js. */
+const { chromium } = require('playwright');
+const URL = process.env.URL || 'http://127.0.0.1:8079/index.html';
+(async () => { const b = await chromium.launch(), DB = {}, R = []; let fora = false; const t = (n, ok, d) => { R.push(!!ok); console.log(ok ? 'OK    ' : 'FALHOU', n, ok ? '' : JSON.stringify(d)) };
+  const abrir = async () => { const c = await b.newContext({ viewport: { width: 1300, height: 850 } }), p = await c.newPage(); p.setDefaultTimeout(5000); p.errs = []; p.on('pageerror', e => p.errs.push(e.message));
+    const H = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*', 'access-control-expose-headers': '*' };
+    await c.route(/supabase\.co/, async r => { const q = r.request(); if (q.method() === 'OPTIONS') return r.fulfill({ status: 200, headers: H }); if (!/cal_itens/.test(q.url())) return r.fulfill({ status: 200, headers: H, json: [] }); if (fora) return r.abort();
+      if (q.method() === 'POST') { const B = q.postDataJSON(); B.forEach(x => DB[x.id] = x); return r.fulfill({ status: 201, headers: H, body: '' }) } return r.fulfill({ status: 200, headers: H, json: Object.values(DB).filter(x => !x.apagado_em) }) });
+    await p.route(/index\.html/, async r => { const res = await r.fetch(); let x = await res.text(); x = x.replace('<script>\n{\nconst $=', '<script>\n{\nwindow.__ev=s=>eval(s);const $='); await r.fulfill({ response: res, body: x }) });
+    await p.goto(URL + '?real=1#entrar'); await p.waitForFunction(() => window.__ev); p.ev = s => p.evaluate(s => window.__ev(s), s);
+    await p.ev(`SB.auth.getSession=async()=>({data:{session:{access_token:'x',expires_at:Date.now()/1000+3600,user:{id:'u'}}}});user={cons:true,real:true,lg:null,nm:'Ademar'};location.hash='cal';route()`); await p.waitForSelector('#klQ'); await p.waitForTimeout(400); return p };
+  const marca = async (p, s) => { await p.fill('#klQ', s); await p.press('#klQ', 'Enter'); await p.waitForTimeout(500) }, L = p => p.ev(`Object.values(KL.L).map(r=>r.dados.t).sort().join()`), puxa = async p => { await p.ev('kPull()'); await p.waitForTimeout(400) };
+  const A = await abrir(), B = await abrir(); await marca(A, 'Primeiro hoje 10h'); t('salva no banco', Object.values(DB).some(x => x.dados.t === 'Primeiro' && x.tipo === 'ev'), DB);
+  await marca(B, 'Segundo hoje 11h'); await puxa(A); await puxa(B); t('os dois aparelhos ficam iguais, nada some', await L(A) === 'Primeiro,Segundo' && await L(B) === 'Primeiro,Segundo', [await L(A), await L(B)]);
+  await A.ev(`kTx(()=>kPut(Object.keys(KL.L).find(k=>KL.L[k].dados.t==='Segundo'),'ev',null))`); await A.waitForTimeout(400); await puxa(B); t('excluído some no outro', await L(B) === 'Primeiro', await L(B));
+  fora = true; await marca(A, 'Sem internet amanhã 9h'); t('sem internet fica guardado', await A.ev('Object.keys(KL.pend).length') === 1); fora = false; await puxa(A); await A.waitForTimeout(600); t('sobe quando volta', Object.values(DB).some(x => x.dados.t === 'Sem internet') && await A.ev('Object.keys(KL.pend).length') === 0, await A.ev('KL.pend'));
+  t('sem erro', !A.errs.concat(B.errs).length, A.errs.concat(B.errs)); console.log(R.filter(Boolean).length + ' de ' + R.length + ' passaram.'); await b.close(); process.exit(R.every(Boolean) ? 0 : 1) })();
