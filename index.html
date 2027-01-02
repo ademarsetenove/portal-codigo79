@@ -14315,7 +14315,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.c
   if(REAL&&SB){const {error}=await SB.rpc('portal_cfg_set',{p_k:'agilizone',p_dados:nv});if(error){miniOk('Não consegui salvar agora. Tente de novo, por favor.');return}}
   AGZCFG=nv;localStorage.setItem('c79-agzcfg',JSON.stringify(nv));miniOk('Salvo. Os mentorados já veem o texto novo.')});
 setTimeout(()=>agzCfgLoad(),0);
-const C79_BUILD='20270102034629';
+const C79_BUILD='20270102040001';
 /* 22/12, pedido do Ademar: a versão nova NUNCA recarrega a tela sozinha (atrapalhava quem estava no meio de algo). O portal só avisa; recarregar é sempre no toque em "Atualizar".
    "Depois" esconde o aviso por 1 hora. Antes de recarregar, o que ainda estava sendo salvo é enviado; se há algo digitado sem salvar, pergunta antes. */
 let verDep=0,verInd=false;
@@ -15371,15 +15371,17 @@ const kAnda=n=>{const d=fromIso(KL.d);KL.d=KL.vv==='dia'?kAdd(KL.d,n):KL.vv==='s
 const kVer=v=>{KL.v=v;KL.q='';KL.bq=false;kUi();calend()};
 
 /* --- passar o mouse no dia mostra o que tem nele (02/01/2027, pedido do Ademar). Só no computador; o quadro não recebe clique, então não atrapalha --- */
-function kHovH(d){const L=kOcc(d,d).sort((p,q)=>q.bar-p.bar||p.a-q.a),T=kTfs().filter(t=>!t.ok&&t.d===d),k=kCor(d),tr=kTrv(d),f=kFer(d);if(!L.length&&!T.length&&!tr&&!f&&!(k&&k.n))return '';const M=L.slice(0,7);
+function kHovH(d){const L=kOcc(d,d).sort((p,q)=>q.bar-p.bar||p.a-q.a),T=kTfs().filter(t=>!t.ok&&t.d===d),k=kCor(d),tr=kTrv(d),f=kFer(d);const M=L.slice(0,7);
   return `<div class="klht"><b>${kDt(d)}</b>${tr?'<em class="tv">Travado</em>':''}${k&&k.n&&!k.fer?`<em class="dc-${k.c}">${esc(k.n)}</em>`:''}${f?`<em class="dc-amarelo">${f}</em>`:''}</div>${M.map(o=>{const s=kSub(o.e),n=(o.e.obs||'').trim();return `<div class="klhi" style="${kSty(o.e.cat)}"><i></i><div><b>${esc(o.e.t)}</b><small>${kQd(o)}</small>${s?`<small>${esc(s)}</small>`:''}${n?`<small class="ob">${esc(n.length>140?n.slice(0,140)+'...':n)}</small>`:''}</div></div>`}).join('')}${L.length>7?`<small class="ms">e mais ${L.length-7}</small>`:''}${T.map(t=>`<div class="klhi tf"><i></i><div><b>${esc(t.t)}</b><small>A fazer</small></div></div>`).join('')}${L.length||T.length?'':'<small class="ms">Nada marcado.</small>'}`}
 const kHovX=()=>{clearTimeout(KL.ht);KL.hd='';const p=$('#klHov');if(p)p.remove()};
-function kHov(d,n){const h=kHovH(d);let p=$('#klHov');if(!h||!n.isConnected){if(p)p.remove();return}if(!p){p=document.createElement('div');p.id='klHov';p.setAttribute('aria-hidden','true');$('#v-cal').appendChild(p)}p.innerHTML=h;
-  const R=n.getBoundingClientRect(),w=p.offsetWidth,a=p.offsetHeight;p.style.left=Math.max(8,R.right+8+w<=innerWidth-8?R.right+8:R.left-8-w>=8?R.left-8-w:innerWidth-8-w)+'px';p.style.top=Math.max(8,Math.min(R.top,innerHeight-8-a))+'px'}
-document.addEventListener('pointermove',e=>{if(location.hash!=='#cal'||e.pointerType!=='mouse')return;const t=e.target;if(e.buttons||e.shiftKey||KL.sm||kMob()||!t.closest||!t.closest('#v-cal')||$('#klD')){if(KL.hd)kHovX();return}
-  /* mês, mês pequeno e cabeçalho da semana; nos botões de pintar e travar fica só a dica deles */
-  const z=t.closest('.klwk,.klmm,.klgh'),q=z&&!t.closest('.kltv')?(z.matches('.klwk')?kSob(e):(x=>x&&{n:x,d:x.dataset.kir||x.dataset.kdia})(t.closest('[data-kir],[data-kdia]'))):null;if(!q){if(KL.hd)kHovX();return}
-  const o=t.closest('.klwk [title]');if(o)o.removeAttribute('title');if(KL.hd===q.d)return;clearTimeout(KL.ht);KL.hd=q.d;KL.ht=setTimeout(()=>{if(KL.hd===q.d&&!$('#klD'))kHov(q.d,document.querySelector(`#v-cal ${z.matches('.klwk')?'.klwk [data-kday':z.matches('.klmm')?'.klmm [data-kir':'.klgh [data-kdia'}="${q.d}"]`)||q.n)},$('#klHov')?60:220)});
+function kHov(d,n,y){const h=kHovH(d);let p=$('#klHov');if(!n){if(p)p.remove();return}if(!p){p=document.createElement('div');p.id='klHov';p.setAttribute('aria-hidden','true');$('#v-cal').appendChild(p)}p.innerHTML=h;
+  const R=n.getBoundingClientRect(),w=p.offsetWidth,a=p.offsetHeight;p.style.left=Math.max(8,R.right+8+w<=innerWidth-8?R.right+8:R.left-8-w>=8?R.left-8-w:innerWidth-8-w)+'px';p.style.top=Math.max(8,Math.min(y==null?R.top:y,innerHeight-8-a))+'px'}
+document.addEventListener('pointermove',e=>{if(location.hash!=='#cal'||e.pointerType==='touch')return;const t=e.target;if(e.buttons||e.shiftKey||!t.closest||!t.closest('#v-cal')||$('#klD')){if(KL.hd)kHovX();return}
+  /* mês, semana, mês pequeno e faixa de dias, em qualquer largura de janela (a tela dividida no computador também é mouse); na visão Dia tudo já está à vista */
+  const z=t.closest('.klwk,.klgr,.klmm,.klfx'),g=z&&z.matches('.klwk,.klgr'),x=t.closest('[data-kir],[data-kdia]'),q=!z||z.matches('.klgr')&&KL.vv==='dia'?null:g&&kSob(e)||(x?{n:x,d:x.dataset.kir||x.dataset.kdia}:null);if(!q){if(KL.hd)kHovX();return}
+  const o=t.closest('.klwk [title],.klgr [title]');if(o&&!o.matches('.kltv'))o.removeAttribute('title');if(KL.hd===q.d&&(KL.hn===z.className||$('#klHov')))return;clearTimeout(KL.ht);KL.hd=q.d;KL.hn=z.className;const y=q.n.dataset.kcol?e.clientY-30:null,c=q.n.dataset.kcol?'kcol':q.n.dataset.kday?'kday':q.n.dataset.kir?'kir':'kdia';
+  /* a tela pode ter sido redesenhada na espera: procura o dia de novo */
+  KL.ht=setTimeout(()=>{if(KL.hd===q.d&&!$('#klD'))kHov(q.d,q.n.isConnected?q.n:document.querySelector(`#v-cal [data-${c}="${q.d}"]`),y)},$('#klHov')?60:220)});
 document.addEventListener('pointerdown',kHovX,true);document.addEventListener('scroll',()=>{if(KL.hd)kHovX()},true);document.addEventListener('keydown',()=>{if(KL.hd)kHovX()},true);document.documentElement.addEventListener('pointerleave',()=>{if(KL.hd)kHovX()});addEventListener('hashchange',kHovX);
 
 /* --- cliques --- */
