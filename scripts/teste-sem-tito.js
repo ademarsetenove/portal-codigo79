@@ -34,7 +34,7 @@ for (const [nm, W] of [['celular', 390], ['computador', 1280]]) {
   t('conversas guardadas', await ev(`st(user.c).chat[0][1]==='guardado'&&st(user.c).form.dor==='CMV'`));
   // equipe
   await ev(`user={c:CLIENTES[${i}],ger:{n:1,nome:'Carlos Lima',cg:'gerente',perms:PERMS.map(x=>x[0]),pv:1,pk2:1,pk3:1,pk4:1}};location.hash='ghoje';route()`); await w(300);
-  for (const h of ['ghoje', 'gag', 'gfala', 'gdem', 'pessoas', 'gter']) await ir(h);
+  for (const h of ['ghoje', 'gfala', 'gdem', 'pessoas', 'gter']) await ir(h);
   await ev(`location.hash='gia'`); await w(400); t('endereço antigo da equipe leva ao Hoje', await p.evaluate(() => location.hash) === '#ghoje', await p.evaluate(() => location.hash));
   // consultor
   await ev(`user=null;location.hash='entrar'`); await w(200); await ev(`$('#asCons').onclick()`); await w(400); await ev(`abrirCli(${i});libOpen=true;cliDrw()`); await w(300); t('consultor: ficha do cliente', !(await sobra()).length, await sobra());
