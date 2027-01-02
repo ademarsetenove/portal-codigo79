@@ -25,7 +25,7 @@ const SH='/home/user/work/shots';
  await p.evaluate(()=>document.querySelector('#iWa')?.scrollIntoView({block:'center'}));await p.waitForTimeout(300);
  await fecha();await p.screenshot({path:`${SH}/3-inicio-acabou-${nm}.png`});
  // consultor
- await ev(`(()=>{user.cons=true;user.c=null;location.hash='bsfin'})()`);await p.waitForTimeout(1000);
+ await ev(`(()=>{user.cons=true;user.c=null;BSV.push('bsfin');location.hash='bsfin'})()`);await p.waitForTimeout(1000);
  await p.evaluate(()=>{const b=document.querySelector('[data-gcv="wa"]');b&&b.click()});await p.waitForTimeout(800);
  await p.evaluate(()=>{const b=document.querySelector('[data-wppay]');b&&b.click()});await p.waitForTimeout(500);
  await fecha();await p.screenshot({path:`${SH}/4-backstage-whatsapp-${nm}.png`,fullPage:nm==='computador'});
