@@ -3347,6 +3347,11 @@ body.kldrg{cursor:grabbing;user-select:none}
 .kllg{display:flex;flex-wrap:wrap;gap:6px 16px;margin:10px 2px 0;font-size:13px;color:var(--ink)}.kllg span{display:inline-flex;align-items:center;gap:6px}.kllg i{width:14px;height:14px;border-radius:4px;background:var(--dc);border:1px solid rgba(31,45,61,.14)}
 @media(max-width:900px){.klwk .klvt{display:none}.klfx button.lv{background:var(--dc)}.klfx .lv :is(b,small){color:var(--ink)!important}.klfx .lv.sl{box-shadow:inset 0 0 0 3px var(--ink)}.kldg.lv>.kdt em{margin:0}}
 @media(max-width:1500px){.klhd .klbt.kltv{font-size:0;gap:0;padding:0 11px}}
+/* vários dias escolhidos */
+#v-cal .klwk>.dd.ks,#v-cal .klmm button.ks,#v-cal .klhh.ks,#v-cal .klfx button.ks{box-shadow:inset 0 0 0 3px #1f5f8f}#v-cal .klwk>.dd.ks::after{content:"";position:absolute;inset:3px;background:rgba(31,95,143,.1);pointer-events:none}
+#klSel{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(22px + env(safe-area-inset-bottom));z-index:60;display:flex;align-items:center;gap:10px;background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:16px;box-shadow:0 10px 30px rgba(31,45,61,.28);padding:10px 10px 10px 18px;max-width:calc(100vw - 24px);box-sizing:border-box}#klSel span{min-width:0;margin-right:6px}#klSel small{display:block;font-size:12.5px;color:var(--mut)}#klSel b{white-space:nowrap}
+body:has(#klSel) .klfab{display:none}body:has(#klSel):not(:has(.kldw)) .undot{bottom:calc(100px + env(safe-area-inset-bottom))!important}
+@media(max-width:900px){#klSel{width:calc(100vw - 24px)}#klSel span{flex:1}}
 /* <<< calendário css */
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
@@ -14306,7 +14311,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.c
   if(REAL&&SB){const {error}=await SB.rpc('portal_cfg_set',{p_k:'agilizone',p_dados:nv});if(error){miniOk('Não consegui salvar agora. Tente de novo, por favor.');return}}
   AGZCFG=nv;localStorage.setItem('c79-agzcfg',JSON.stringify(nv));miniOk('Salvo. Os mentorados já veem o texto novo.')});
 setTimeout(()=>agzCfgLoad(),0);
-const C79_BUILD='20270102031813';
+const C79_BUILD='20270102034422';
 /* 22/12, pedido do Ademar: a versão nova NUNCA recarrega a tela sozinha (atrapalhava quem estava no meio de algo). O portal só avisa; recarregar é sempre no toque em "Atualizar".
    "Depois" esconde o aviso por 1 hora. Antes de recarregar, o que ainda estava sendo salvo é enviado; se há algo digitado sem salvar, pergunta antes. */
 let verDep=0,verInd=false;
@@ -15082,7 +15087,7 @@ setTimeout(()=>{let on=false;try{on=sessionStorage.getItem('c79-demo')==='1'}cat
 /* ===== Calendário do consultor (01/01/2027, pedido do Ademar: calendário e agenda próprios, sem o Google) =====
    Cada compromisso é uma linha em cal_itens (tipo ev, tf = tarefa, cfg), privada de quem criou. Assim o celular e o computador podem mexer ao mesmo tempo sem um apagar o do outro.
    Fica uma cópia no aparelho: sem internet dá para ver e marcar, e o pendente sobe depois. Encontro marcado na ficha do cliente (encC) aparece aqui só para ver. */
-const KL={v:'',d:'',L:{},pend:{},at:0,key:'',hid:[],q:'',f:null,wy:null,dr:null,noClk:0,busy:false};
+const KL={v:'',d:'',L:{},pend:{},at:0,key:'',hid:[],q:'',f:null,wy:null,dr:null,noClk:0,busy:false,sel:new Set(),sm:false,sd:null};
 const KCATS=[{id:'via',n:'Viagens',c:'#23716c'},{id:'reu',n:'Reuniões',c:'#2b4f78'},{id:'cli',n:'Clientes',c:'#4a7183'},{id:'tra',n:'Trabalho',c:'#62549a'},{id:'eve',n:'Palestras e eventos',c:'#8f6212'},{id:'pes',n:'Pessoal',c:'#a5443a'}];
 const KDS=['dom','seg','ter','qua','qui','sex','sáb'],KDL=['domingo','segunda','terça','quarta','quinta','sexta','sábado'],KMS=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
 const KREP={d:'Todo dia',u:'De segunda a sexta',w:'Toda semana','2w':'A cada 2 semanas',m:'Todo mês',y:'Todo ano'};
@@ -15180,7 +15185,8 @@ const kLimpa=e=>{const o={t:e.t,cat:e.cat,ad:!!e.ad,d:e.d,d2:e.d2||e.d,h:e.ad?''
 const kTrv=d=>!!KL.L['trv:'+d],kTrvs=(a,b)=>{for(let x=a;x<=b;x=kAdd(x,1))if(kTrv(x))return x;return ''};
 /* dias travados que um compromisso pega, também nas repetições do próximo ano */
 const kTrvE=e=>{if(!e.d||!e.d2||e.d2<e.d)return '';const sp=kDif(e.d,e.d2);if(!e.rep)return kTrvs(e.d,e.d2);const r=Object.keys(KL.L).filter(k=>k.startsWith('trv:')).map(k=>k.slice(4)).sort();return r.find(t=>{for(let i=0;i<=sp;i++){const x=kAdd(t,-i);if(x>=e.d&&!(e.rep.ate&&x>e.rep.ate)&&!(e.ex||[]).includes(x)&&kBate(e.rep.f,e.d,x))return true}return false})||''};
-function kTrava(d){const on=kTrv(d),u=kTx(()=>kPut('trv:'+d,'cfg',on?null:{trv:1}));undoToast(`${on?'Dia destravado':'Dia travado'}: ${kDt(d)}.`,u)}
+const kLs=d=>Array.isArray(d)?d:[d],kDn=L=>L.length===1?kDt(L[0]):`${L.length} dias`;
+function kTrava(d){const L=kLs(d),on=L.every(kTrv),u=kTx(()=>L.forEach(x=>kPut('trv:'+x,'cfg',on?null:{trv:1})));undoToast(L.length>1?`${L.length} dias ${on?'destravados':'travados'}.`:`${on?'Dia destravado':'Dia travado'}: ${kDt(L[0])}.`,u)}
 /* --- pintar o dia (02/01/2027, pedido do Ademar): a caixinha inteira na cor que ele escolher. Linha 'cor:<data>' {c,n}; c vazio = sem cor.
    Sem escolha dele, vale a cor do compromisso (pin) e depois a do feriado nacional. Travado (vermelho) fica por cima. Nomes das cores: linha 'cores' --- */
 const KCO=[['azul','Agenda livre para marcar compromisso'],['lilas','Viagem de avião'],['amarelo','Feriado'],['verde',''],['rosa',''],['laranja',''],['turquesa',''],['cinza','']],KCH={azul:'Azul claro',lilas:'Lilás',amarelo:'Amarelo',verde:'Verde',rosa:'Rosa',laranja:'Laranja',turquesa:'Turquesa',cinza:'Cinza'};
@@ -15190,9 +15196,21 @@ function kCor(x){if(kTrv(x))return null;const m=KL.L['cor:'+x];if(m)return KCH[m
 const kLvr=x=>{const k=kCor(x);return !!k&&k.c==='azul'&&/livre/i.test(kCoN('azul'))},kDC=x=>{if(kTrv(x))return ' tv';const k=kCor(x);return k?' lv dc-'+k.c:''},kDA=x=>{if(kTrv(x))return ', travado';const k=kCor(x);return k?', '+esc(k.n||KCH[k.c]):''};
 /* texto dentro da caixinha quando o dia não tem compromisso */
 const kCoT=(x,f)=>{const k=kCor(x);return k&&(f||!k.fer)&&k.n?`<span class="klvt" title="${esc(k.n)}">${esc(k.n)}</span>`:''};
-function kPinta(d,c,n){const t=c?n||kCoN(c)||KCH[c]:'',u=kTx(()=>{const auto=kPinE(d)||kFer(d);kPut('cor:'+d,'cfg',c?(n?{c,n}:{c}):auto?{c:''}:null);if(c&&kTrv(d))kPut('trv:'+d,'cfg',null)});undoToast(c?`${kDt(d)}: ${t}.`:`Cor tirada: ${kDt(d)}.`,u)}
-const kLvB=(d,tx)=>{const k=kCor(d);return `<button type="button" class="${tx?'klbt ':''}kltv klvb${k?' on dc-'+k.c:''}" data-klv="${d}" title="Pintar o dia"${tx?'':` aria-label="Pintar ${kDt(d)}"`}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.500s6 6.300 6 10.500a6 6 0 0 1-12 0C6 9.800 12 3.500 12 3.500z"/></svg>${tx?'Pintar o dia':''}</button>`};
-function kPinW(d,ed){const m=KL.L['cor:'+d],k=kCor(d);KL.pd=d;kDw(kCab(ed?'Nomes das cores':'Pintar '+kDt(d))+`<div class="klfb">${ed?KCO.map(([c])=>`<label class="klpi dc-${c}"><i></i><input data-kcr="${c}" maxlength="50" value="${esc(kCoN(c))}" placeholder="${KCH[c]}" aria-label="Nome da cor ${KCH[c].toLowerCase()}"></label>`).join(''):`<label class="klfd"><span>O que é este dia? (opcional)</span><input id="kcN" maxlength="50" autocomplete="off" value="${esc(m&&m.dados.n||'')}" placeholder="São João, folga, gravação"></label><div class="klpg" role="group" aria-label="Cor">${KCO.map(([c])=>`<button type="button" class="dc-${c}" data-kcp="${c}" aria-pressed="${!!k&&k.c===c}">${esc(kCoN(c)||KCH[c])}</button>`).join('')}</div><button type="button" class="kllk" data-kce>Mudar os nomes das cores</button>`}</div><div class="klff">${ed?'<button type="button" class="klbt pr" data-kcg>Salvar</button>':`${k?'<button type="button" class="klbt" data-kcp="">Tirar a cor</button>':''}<button type="button" class="klbt" data-ktv="${d}">${kTrv(d)?'Destravar o dia':'Travar o dia'}</button>`}</div>`,1)}
+function kPinta(d,c,n){const L=kLs(d),t=c?n||kCoN(c)||KCH[c]:'',u=kTx(()=>L.forEach(x=>{const auto=kPinE(x)||kFer(x);kPut('cor:'+x,'cfg',c?(n?{c,n}:{c}):auto?{c:''}:null);if(c&&kTrv(x))kPut('trv:'+x,'cfg',null)}));undoToast(c?`${kDn(L)}: ${t}.`:`Cor tirada: ${kDn(L)}.`,u)}
+const kLvB=(d,tx)=>{const k=kCor(d);return `<button type="button" class="${tx?'klbt ':''}kltv klvb${k?' on dc-'+k.c:''}" data-klv="${d}" title="Pintar o dia. Para pintar vários juntos, segure Shift e clique nos dias"${tx?'':` aria-label="Pintar ${kDt(d)}"`}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.500s6 6.300 6 10.500a6 6 0 0 1-12 0C6 9.800 12 3.500 12 3.500z"/></svg>${tx?'Pintar o dia':''}</button>`};
+function kPinW(d,ed){const L=kLs(d),K=L.map(kCor),igual=K.every(k=>k&&k.c===(K[0]||{}).c),m=L.length===1&&KL.L['cor:'+L[0]],k=K.find(x=>x);KL.pd=L;kDw(kCab(ed?'Nomes das cores':'Pintar '+kDn(L))+`<div class="klfb">${ed?KCO.map(([c])=>`<label class="klpi dc-${c}"><i></i><input data-kcr="${c}" maxlength="50" value="${esc(kCoN(c))}" placeholder="${KCH[c]}" aria-label="Nome da cor ${KCH[c].toLowerCase()}"></label>`).join(''):`<label class="klfd"><span>${L.length>1?'O que são estes dias?':'O que é este dia?'} (opcional)</span><input id="kcN" maxlength="50" autocomplete="off" value="${esc(m&&m.dados.n||'')}" placeholder="São João, folga, gravação"></label><div class="klpg" role="group" aria-label="Cor">${KCO.map(([c])=>`<button type="button" class="dc-${c}" data-kcp="${c}" aria-pressed="${igual&&k.c===c}">${esc(kCoN(c)||KCH[c])}</button>`).join('')}</div>${L.length>1?'':'<button type="button" class="klbt" data-kvd>Pintar vários dias juntos</button>'}<button type="button" class="kllk" data-kce>Mudar os nomes das cores</button>`}</div><div class="klff">${ed?'<button type="button" class="klbt pr" data-kcg>Salvar</button>':`${k?'<button type="button" class="klbt" data-kcp="">Tirar a cor</button>':''}<button type="button" class="klbt" data-ktm>${L.every(kTrv)?'Destravar':'Travar'} ${L.length>1?'os dias':'o dia'}</button>`}</div>`,1)}
+/* --- vários dias juntos (02/01/2027, pedido do Ademar): Shift e clique escolhe um por um, Shift e arrastar pega os do caminho. Sem Shift (celular): "Pintar vários dias juntos" liga o modo em que cada toque escolhe --- */
+const kSelD=t=>{const a=t.closest('#v-cal :is([data-kir],[data-kdia],[data-kday],[data-kcol],[data-klv],[data-ktv])');return a?a.dataset.kir||a.dataset.kdia||a.dataset.kday||a.dataset.kcol||a.dataset.klv||a.dataset.ktv:''};
+function kSelU(){const S=KL.sel,n=S.size;if(!n&&!KL.sm&&!$('#klSel'))return;document.querySelectorAll('#v-cal :is([data-kday],[data-kir])').forEach(x=>x.classList.toggle('ks',S.has(x.dataset.kday||x.dataset.kir)));document.querySelectorAll('#v-cal .klhh').forEach(x=>x.classList.toggle('ks',S.has(x.querySelector('[data-kdia]').dataset.kdia)));
+  let b=$('#klSel');if(!n&&!KL.sm){if(b)b.remove();return}if(!b){b=document.createElement('div');b.id='klSel';b.setAttribute('role','status');$('#v-cal').appendChild(b)}
+  b.innerHTML=`<span><b>${n===1?'1 dia escolhido':n?n+' dias escolhidos':'Toque nos dias'}</b>${KL.sm&&n?'<small>Toque em outros dias para juntar</small>':''}</span><button type="button" class="klbt pr" data-ksp${n?'':' disabled'}>Pintar</button><button type="button" class="klib" data-ksx aria-label="Cancelar">${KI.x}</button>`}
+function kSelX(){KL.sel.clear();KL.sm=false;KL.sd=null;kSelU()}
+const kSelT=d=>{KL.sel.has(d)?KL.sel.delete(d):KL.sel.add(d);kSelU()},kSelP=()=>{const L=[...KL.sel].sort();if(L.length)kPinW(L)};
+const kSobD=e=>{const q=kSob(e);return kSelD(e.target)||(q&&q.d)||''};
+document.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'||e.button||!(e.shiftKey||KL.sm)||location.hash!=='#cal'||$('#klD')||!e.target.closest('#v-cal'))return;const d=kSobD(e);if(!d)return;e.preventDefault();KL.sd={i:d,u:d,b:new Set(KL.sel),on:!KL.sel.has(d)};kSelT(d)},true);
+document.addEventListener('mousedown',e=>{if(KL.sd)e.preventDefault()},true);
+document.addEventListener('pointermove',e=>{const s=KL.sd;if(!s)return;const t=document.elementFromPoint(e.clientX,e.clientY),d=t&&kSobD({target:t,clientX:e.clientX,clientY:e.clientY});if(!d||d===s.u)return;s.u=d;KL.sel.clear();s.b.forEach(x=>KL.sel.add(x));const [a,z]=[s.i,d].sort();for(let x=a;x<=z;x=kAdd(x,1))s.on?KL.sel.add(x):KL.sel.delete(x);kSelU()},true);
+['pointerup','pointercancel'].forEach(k=>document.addEventListener(k,()=>{if(KL.sd){KL.sd=null;KL.noClk=Date.now()}},true));
 /* o que cada cor quer dizer, embaixo do mês */
 const kLeg=(p,u)=>{const S=new Set();for(let x=p;x<=u;x=kAdd(x,1)){const k=kCor(x);if(k&&kCoN(k.c))S.add(k.c)}return S.size?`<div class="kllg">${KCO.filter(([c])=>S.has(c)).map(([c])=>`<span class="dc-${c}"><i></i>${esc(kCoN(c))}</span>`).join('')}</div>`:''};
 const kTvB=(d,tx)=>kLvB(d,tx)+`<button type="button" class="${tx?'klbt kltv':'kltv'}${kTrv(d)?' on':''}" data-ktv="${d}" aria-pressed="${kTrv(d)}" title="${kTrv(d)?'Destravar o dia':'Travar o dia'}"${tx?'':` aria-label="${kTrv(d)?'Destravar':'Travar'} ${kDt(d)}"`}>${KI.t}${tx?(kTrv(d)?'Destravar o dia':'Travar o dia'):''}</button>`;
@@ -15228,7 +15246,7 @@ function calend(){kInit();const B=$('#klB');if(!B)return;if(!KL.d)KL.d=kHj();if(
   let v=KL.v;if(kMob()&&v==='semana')v='dia';if(!kMob()&&v==='tarefas')v='semana';if(!['dia','semana','mes','lista','tarefas'].includes(v))v='dia';KL.vv=v;
   const sc=$('#klM .klsc');if(sc)KL.sy=sc.scrollTop;const q=KL.q.trim();$('#klW').classList.toggle('tf',v==='tarefas'&&!q);kTop(v,q);kRail();
   $('#klM').innerHTML=q?kLista(q):v==='mes'?kMes():v==='lista'?kLista(''):v==='tarefas'?'':kGrade(v==='dia'?[KL.d]:[...Array(7)].map((_,i)=>kAdd(kSeg(KL.d),i)));
-  const s2=$('#klM .klsc');if(s2&&!kMob())s2.scrollTop=KL.sy!=null?KL.sy:7*KHH-8;if(kReal()&&Date.now()-KL.at>15e3)kPull()}
+  const s2=$('#klM .klsc');if(s2&&!kMob())s2.scrollTop=KL.sy!=null?KL.sy:7*KHH-8;kSelU();if(kReal()&&Date.now()-KL.at>15e3)kPull()}
 function kTop(v,q){const d=fromIso(KL.d),a=fromIso(kSeg(KL.d)),b=fromIso(kAdd(kSeg(KL.d),6)),mA=x=>KMS[x.getMonth()];
   const tt=q?'Busca':v==='dia'?`${KDL[d.getDay()]}, ${d.getDate()} de ${mA(d)}`:v==='semana'?(a.getMonth()===b.getMonth()?`${a.getDate()} a ${b.getDate()} de ${mA(a)} de ${a.getFullYear()}`:`${a.getDate()} de ${mA(a).slice(0,3)} a ${b.getDate()} de ${mA(b).slice(0,3)} de ${b.getFullYear()}`):v==='mes'?`${mA(d)} de ${d.getFullYear()}`:v==='lista'?'Próximos compromissos':'A fazer';
   const nav=!q&&['dia','semana','mes'].includes(v),un=v==='dia'?'dia':v==='semana'?'semana':'mês';
@@ -15349,12 +15367,13 @@ const kAnda=n=>{const d=fromIso(KL.d);KL.d=KL.vv==='dia'?kAdd(KL.d,n):KL.vv==='s
 const kVer=v=>{KL.v=v;KL.q='';KL.bq=false;kUi();calend()};
 
 /* --- cliques --- */
-document.addEventListener('click',e=>{const t=e.target,D=t.closest('#klD'),V=t.closest('#v-cal');if(!D&&!V)return;if(Date.now()-KL.noClk<250)return;const c=s=>t.closest(s);let b;
+document.addEventListener('click',e=>{const t=e.target,D=t.closest('#klD'),V=t.closest('#v-cal');if(!D&&!V)return;if(Date.now()-KL.noClk<250&&!t.closest('#klSel'))return;const c=s=>t.closest(s);let b;
   if(D){if(t===D&&!KL.f||c('[data-kx]')){kFecha();return}
-    if(b=c('[data-kcp]')){const d=KL.pd,n=$('#kcN').value.trim();kFecha();kPinta(d,b.dataset.kcp,n);return}
+    if(b=c('[data-kcp]')){const d=KL.pd,n=$('#kcN').value.trim();kFecha();kSelX();kPinta(d,b.dataset.kcp,n);return}
     if(c('[data-kce]')){kPinW(KL.pd,1);return}
     if(c('[data-kcg]')){const o={};document.querySelectorAll('#klD [data-kcr]').forEach(i=>o[i.dataset.kcr]=i.value.trim());kTx(()=>kPut('cores','cfg',o));kPinW(KL.pd);return}
-    if(b=c('[data-ktv]')){kFecha();kTrava(b.dataset.ktv);return}
+    if(c('[data-ktm]')){const d=KL.pd;kFecha();kSelX();kTrava(d);return}
+    if(c('[data-kvd]')){const d=KL.pd[0];kFecha();KL.sm=true;KL.sel=new Set([d]);if(!['mes','semana'].includes(KL.vv)&&kMob())kVer('mes');else kSelU();return}
     if(b=c('[data-kfp]')){const E=kRd();if(b.dataset.kfp)E.pin=b.dataset.kfp;else delete E.pin;kFD();return}
     if(b=c('[data-kfc]')){const E=kRd();if(b.dataset.kfc==='via'&&E.cat!=='via'){E.lem=E.lem==null?null:1440;E.ad=true}else if(E.cat==='via'&&b.dataset.kfc!=='via'){E.ad=false;if(E.lem>60)E.lem=30;E.d2=E.d}E.cat=b.dataset.kfc;kFD();return}
     if(c('[data-ksv]')){kSalva();return}if(c('[data-kdel]')){const o=KL.f.o;kFecha();kTira(o);return}
@@ -15370,6 +15389,9 @@ document.addEventListener('click',e=>{const t=e.target,D=t.closest('#klD'),V=t.c
     if(c('[data-kcm]')){KL.cc.push({id:kId(),n:'',c:'#3f7d4e'});kCats(KL.cc);const I=document.querySelectorAll('#klD [data-kcn]');I[I.length-1].focus();return}
     if(b=c('[data-kcx]')){KL.cc.splice(+b.dataset.kcx,1);kCats(KL.cc);return}
     if(c('[data-kcs]')){const L=KL.cc.filter(x=>x.n.trim()).map(x=>Object.assign(x,{n:x.n.trim()}));kFecha();kCfS({cats:L},'Categorias salvas.');return}return}
+  if(c('[data-ksx]')){kSelX();return}if(c('[data-ksp]')){kSelP();return}
+  if(e.shiftKey||KL.sm){const d=kSelD(t)||(t.closest('.klwk')?(kSob(e)||{}).d:'');if(d){kSelT(d);return}}
+  if((b=c('[data-klv]'))&&KL.sel.has(b.dataset.klv)){kSelP();return}
   if(b=c('[data-klv]')){kPinW(b.dataset.klv);return}
   if(b=c('[data-ktv]')){kTrava(b.dataset.ktv);return}
   if(c('[data-kqk]')){kQuick();return}if(c('[data-knew]')){kForm({});return}if(b=c('[data-kv]')){kVer(b.dataset.kv);return}if(c('[data-khj]')){KL.d=kHj();KL.sy=null;calend();return}if(b=c('[data-kgo]')){kAnda(+b.dataset.kgo);return}
@@ -15386,14 +15408,14 @@ document.addEventListener('change',e=>{const t=e.target;if(t.dataset.ktd!=null){
   if(!t.closest||!t.closest('#klD'))return;if(t.id==='kwN'){kWaN();return}{const w={kwD:'dia',kwV:'vesp',kwL:'livre',kwHd:'hd',kwHv:'hv'}[t.id];if(w){kWaS({[w]:t.type==='checkbox'?t.checked:+t.value});kWaP();return}}if(t.id==='klDu'){kLiv(+t.value);return}if(t.id==='klHi'||t.id==='klHf'){kCfS(t.id==='klHi'?{hi:+t.value}:{hf:+t.value});kLiv();return}if(!KL.f)return;
   if(t.id==='kfLe'&&t.value!==''&&window.Notification&&Notification.permission==='default')try{Notification.requestPermission()}catch(x){}
   kRd();if(t.id==='kfT'&&!KL.f.o&&!KL.f.cm&&!KL.f.e.cli){const k=kCliN(t.value);if(k){KL.f.e.cli=k;$('#kfC').value=k}}if(t.id==='kfC')KL.f.cm=1;kCliV();if(['kfAd','kfR','kfK','kfL'].includes(t.id)){if(t.id==='kfAd'){const E=KL.f.e;if(E.lem!=null)E.lem=E.ad?0:30}kFD()}else{const E=KL.f.e;if($('#kfD2'))$('#kfD2').value=E.d2;if($('#kfH2'))$('#kfH2').value=E.h2;kAv()}});
-document.addEventListener('keydown',e=>{if(e.isComposing||location.hash!=='#cal'&&!$('#klD'))return;const t=e.target,D=$('#klD');
+document.addEventListener('keydown',e=>{if(e.isComposing||location.hash!=='#cal'&&!$('#klD'))return;const t=e.target,D=$('#klD');if(!D&&e.key==='Escape'&&(KL.sel.size||KL.sm)){kSelX();return}
   if(D){if(e.key==='Escape'){e.preventDefault();kFecha()}else if(e.key==='Enter'&&t.id==='kfT'){e.preventDefault();kSalva()}else if(e.key==='Tab'){const F=[...D.querySelectorAll('button,input,select,textarea,a[href]')],a=F[0],z=F[F.length-1];if(e.shiftKey&&t===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&t===z){e.preventDefault();a.focus()}}return}
   if(t.id==='klQ'&&e.key==='Enter'){e.preventDefault();kQuick();return}if(t.id==='klNt'&&e.key==='Enter'){e.preventDefault();const x=t.value.trim();if(x){kTx(()=>kPut(kId(),'tf',{t:x,d:'',at:Date.now()}));$('#klNt').focus()}return}
   if(t.matches('input,textarea,select')||e.ctrlKey||e.metaKey||e.altKey)return;const k=e.key.toLowerCase(),f={n:()=>kForm({}),h:()=>{KL.d=kHj();calend()},d:()=>kVer('dia'),s:()=>kVer('semana'),m:()=>kVer('mes'),l:()=>kVer('lista'),arrowleft:()=>kAnda(-1),arrowright:()=>kAnda(1),'/':()=>$('#klQ').focus()}[k];if(f&&!(k.startsWith('arrow')&&KL.vv==='lista')){e.preventDefault();f()}});
 {let w=innerWidth;addEventListener('resize',()=>{if(innerWidth===w||location.hash!=='#cal'||!$('#klB').firstChild)return;w=innerWidth;if(!document.querySelector('#v-cal input:focus'))calend()})}
 
 /* --- arrastar com o mouse: criar, mudar de dia ou hora, aumentar; tarefa vira compromisso --- */
-document.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'||e.button||location.hash!=='#cal'||$('#klD')||kMob())return;const t=e.target;if(!t.closest('#v-cal'))return;const ev=t.closest('#klM [data-kk]'),tk=t.closest('[data-kt]'),col=t.closest('[data-kcol]');
+document.addEventListener('pointerdown',e=>{if(KL.sd||e.pointerType!=='mouse'||e.button||location.hash!=='#cal'||$('#klD')||kMob())return;const t=e.target;if(!t.closest('#v-cal'))return;const ev=t.closest('#klM [data-kk]'),tk=t.closest('[data-kt]'),col=t.closest('[data-kcol]');
   if(ev){if(ev.matches('.klit')||ev.hasAttribute('data-ro'))return;const o=kFind(ev.dataset.kk);if(!o)return;const q=kSob(e);KL.dr={m:t.closest('.klrz')?'rz':'mv',o,el:ev,g:q&&q.min!=null&&!o.bar?kDif(o.d,q.d)*1440+q.min-o.a:0,d0:q?q.d:o.d}}
   else if(tk){if(t.closest('button,input,label')||tk.classList.contains('ok'))return;KL.dr={m:'tk',id:tk.dataset.kt,el:tk}}else if(col){KL.dr={m:'no',d0:col.dataset.kcol,a:kSob(e).min}}else return;KL.dr.x=e.clientX;KL.dr.y=e.clientY});
 function kSob(e){const n=document.elementsFromPoint(e.clientX,e.clientY).find(x=>x.matches('[data-kcol],[data-kday]'));if(!n)return null;if(n.dataset.kcol)return {n,d:n.dataset.kcol,min:Math.max(0,Math.min(1440,Math.round((e.clientY-n.getBoundingClientRect().top)/KHH*4)*15))};return {n,d:n.dataset.kday}}
