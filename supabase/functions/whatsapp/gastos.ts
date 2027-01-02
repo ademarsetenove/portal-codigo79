@@ -1,5 +1,5 @@
 // Gastos pelo WhatsApp: o dono (ou quem ele liberar) manda a foto do comprovante,
-// o Tito lê valor, data e estabelecimento e pergunta a categoria numa lista.
+// a IA lê valor, data e estabelecimento e pergunta a categoria numa lista.
 import Anthropic from "npm:@anthropic-ai/sdk";
 import type { createClient } from "npm:@supabase/supabase-js@2";
 type Sb = ReturnType<typeof createClient>;
@@ -91,7 +91,7 @@ async function perguntarCategoria(to: string, row: { id: string; valor: number; 
   const base = ["Combustível", "Diaristas e freelancers", "Energia", "Gás", "Material de limpeza", "Manutenção do veículo", "Conserto de equipamentos", "Água"];
   const op: string[] = [];
   [row.sug, ...usados, ...base].forEach((n) => { if (n && !op.includes(n) && cats.some((c) => c.n === n) && op.length < 9) op.push(n); });
-  const linhas: { id: string; title: string; description?: string }[] = op.map((n, i) => ({ id: `g:${row.id}:${i}`, title: n.length > 24 ? n.slice(0, 23) + "…" : n, ...(n === row.sug ? { description: "Sugestão do Tito" } : {}) }));
+  const linhas: { id: string; title: string; description?: string }[] = op.map((n, i) => ({ id: `g:${row.id}:${i}`, title: n.length > 24 ? n.slice(0, 23) + "…" : n, ...(n === row.sug ? { description: "Sugestão" } : {}) }));
   linhas.push({ id: `g:${row.id}:o`, title: "Outra categoria", description: "Você escreve o nome" });
   const corpo = `Achei ${brl(row.valor)}${row.estab ? ` em ${row.estab}` : ""}, no dia ${dBR(row.data)}.\nEm qual categoria do DRE eu lanço?`;
   await graph(`/${PHONE}/messages`, { messaging_product: "whatsapp", to, type: "interactive", interactive: { type: "list", body: { text: corpo }, footer: { text: "Para cancelar, escreva cancelar" }, action: { button: "Escolher categoria", sections: [{ title: "Categorias", rows: linhas }] } } });
