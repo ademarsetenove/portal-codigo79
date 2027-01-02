@@ -1310,6 +1310,8 @@ button:active,.btn:active,a:active,.insr:active{transform:scale(.97);transition-
 .vivr p{margin:0;font-size:16px;line-height:1.4;overflow-wrap:anywhere}
 .vivr small{display:block;color:#5E6670;font-size:13px;margin-top:2px}.vivr.pz small{color:#8A4B00}
 .vivb{display:block;height:8px;border-radius:999px;background:#E3EAEE;margin-top:8px;overflow:hidden}.vivb i{display:block;height:100%;border-radius:999px;background:#2E8B6E}.vivr.pz .vivb i{background:#D08A1E}
+.fchr{display:flex;justify-content:flex-end;margin:-10px 0 20px}.fchp{display:flex;align-items:center;gap:14px 20px;flex-wrap:wrap;margin:16px 0!important;border:1px solid #C9D6E0!important;border-left:5px solid #2F4156!important;background:#F3F7FA!important}.fchp .nm{flex:1 1 320px;min-width:0}.fchp h2{margin:0 0 4px;font-size:18px;color:#2F4156}.fchp small{font-size:14px;color:#4a5a69;line-height:1.5}.fchb{display:flex;gap:10px;flex-wrap:wrap}.fchd{display:flex;gap:12px;flex-wrap:wrap;margin-top:14px}.fchd label{display:flex;flex-direction:column;gap:6px;font-size:13.5px;font-weight:600;color:#2F4156;flex:0 1 210px}.fchd input{font:inherit;font-size:16px;font-weight:500;padding:10px 12px;border:1px solid #C9D6E0;border-radius:10px;background:#fff;color:#2F4156;min-width:0;width:100%}.fchm{margin:12px 0 0;font-size:14px;font-weight:600;color:#2F4156}
+@media(max-width:560px){.fchr{margin:-8px 0 18px}.fchr .btn,.fchb,.fchb .btn{width:100%}.fchb .btn{flex:1 1 130px;width:auto;text-align:center}.fchd label{flex:1 1 100%}}
 .icnt{margin:24px 0!important;border:2px solid #2F4156!important;border-radius:18px!important;background:linear-gradient(180deg,#E8F0F5 0,#fff 70px)!important;box-shadow:0 10px 28px rgba(47,65,86,.14)!important}
 .inv1{margin-top:14px;border:1px solid rgba(255,255,255,.22);border-radius:14px;padding:14px;background:rgba(255,255,255,.06)}.inv1.hoje,.inv1.vesp{border-color:#8EC3D6;background:rgba(142,195,214,.14)}.inv1.late{border-color:#D08A1E;background:rgba(208,138,30,.14)}
 .inv1h{display:flex;gap:12px;align-items:center}.inv1h>div{display:flex;flex-direction:column;gap:2px}.inv1h b{color:#fff;font-size:15.5px}.inv1h small{color:#C8D9E6;font-size:12.5px;line-height:1.4}
@@ -4333,7 +4335,7 @@ let ckV='hoje',ckEd=null,ckRun=null,ckSel=null,ckBusy=false;
 function cklS(c){const s=st(c);if(!s.ckl){s.ckl={L:[]};const D=diaS(c),mk=(n,tn,hr,L)=>({id:'k'+Math.random().toString(36).slice(2,9),at:Date.now(),n,tn,hr,dias:[0,1,2,3,4,5,6],resp:'',on:true,it:L.map((t,i)=>({id:'i'+i,t,tp:'ck',dica:''}))});
   if(D.ck&&D.ck.ab&&D.ck.ab.length)s.ckl.L.push(mk('Abertura','ab','11:00',D.ck.ab));if(D.ck&&D.ck.fe&&D.ck.fe.length)s.ckl.L.push(mk('Fechamento','fe','23:59',D.ck.fe));save(c)}return s.ckl}
 const ckDw=d=>(fromIso(d).getDay()+6)%7;
-const ckDue=(k,d)=>k.on!==false&&k.tn!=='rec'&&(!k.at||d>=iso(new Date(k.at)))&&(k.tn==='sem'?(k.dias||[0]).includes(ckDw(d)):(k.dias||[]).includes(ckDw(d)));
+const ckDue=(k,d)=>!(user&&user.c&&fchDia(estS(user.c),d))&&k.on!==false&&k.tn!=='rec'&&(!k.at||d>=iso(new Date(k.at)))&&(k.tn==='sem'?(k.dias||[0]).includes(ckDw(d)):(k.dias||[]).includes(ckDw(d)));
 const ckResp=(c,k)=>!k.resp?'Qualquer pessoa':k.resp.startsWith('p:')?((psTeam(c).find(p=>'p:'+p.id===k.resp)||{}).n||'Pessoa'):k.resp;
 const ckFor=(k,p)=>!k.resp||k.resp===p.f||k.resp==='p:'+p.id;
 function ckxLocal(c){return LS.get('c79-ckx-'+ptCn(c),[])}
@@ -7523,18 +7525,25 @@ const gHrMs=g=>{const m=/^(\d{1,2}):(\d{2})$/.exec(String(g.hr||''));if(!m)retur
 const gNoDia=(g,D)=>g.fr==='dia'||(g.fr==='sem'&&(g.dias&&g.dias.length?g.dias:[1]).includes(D.getDay()));
 /* a partir de quando uma contagem vale para o dia D */
 const gIni=(g,D)=>{const h=gNoDia(g,D)?gHrMs(g):null;return D.getTime()+(h==null?CNTV:Math.max(CNTV,h-CNTANT))};
+/* ===== 02/01/2027, pedido do Ademar: "Loja fechada até o dia X". Enquanto a loja está fechada não existe contagem nem inventário para fazer, nada vira atraso, o portal não bloqueia e a função whatsapp não manda aviso.
+   E.fch=[{id,de,ate,at,por}] com os dias incluídos (AAAA-MM-DD). Os períodos antigos ficam guardados: o que caiu num dia fechado nunca é cobrado depois. O estoque é um só para todas as lojas do cliente, então vale para todas. ===== */
+function fchDia(E,d){return (Array.isArray(E&&E.fch)?E.fch:[]).find(x=>x&&x.de<=d&&d<=x.ate)||null}
+/* primeiro dia aberto a partir de d */
+function fchAb(E,d){let x,n=0;while((x=fchDia(E,d))&&n++<40){const D=fromIso(x.ate);D.setDate(D.getDate()+1);d=iso(D)}return d}
+const fchHj=E=>fchDia(E,iso(new Date())),fchCnt=E=>fchDia(E,iso(cntD0())),
+  fchDM=d=>d.slice(8)+'/'+d.slice(5,7),fchDt=d=>WDNL[fromIso(d).getDay()]+', '+fchDM(d),fchT=(E,x)=>{const D=fromIso(fchAb(E,x.ate));D.setDate(D.getDate()-1);return 'Loja fechada até '+fchDM(iso(D))};
 function gCr(g){const id=String(g.id||'');if(/^g[0-9a-z]{8}/.test(id)){const t=parseInt(id.slice(1,9),36);if(t>1.6e12&&t<=Date.now())return t}return g.last?0:Infinity}
 /* contagens que ficaram sem fazer nos últimos 7 dias, depois do último "Entendi" do dono (E.cfv) */
 function cntFalta(E){const R=[];eGrp(E).filter(g=>(g.it||[]).length&&(g.fr==='dia'||g.fr==='sem')).forEach(g=>{const cr=gCr(g),A=[...(E.cont||[]).filter(k=>k.g===g.id).map(k=>k.at),g.last||0],F=[];
-  for(let i=1;i<=7;i++){const D=cntD0();D.setDate(D.getDate()-i);const d0=D.getTime(),fim=d0+864e5+CNTV;if(d0<=(E.cfv||0)||!gNoDia(g,D)||cr>=d0+(gHrMs(g)??864e5))continue;const a=gIni(g,D);if(A.some(t=>t>=a&&t<fim))continue;const an=A.filter(t=>t>=d0+CNTV&&t<a).pop();F.push({i,D,an})}
+  for(let i=1;i<=7;i++){const D=cntD0();D.setDate(D.getDate()-i);const d0=D.getTime(),fim=d0+864e5+CNTV;if(d0<=(E.cfv||0)||!gNoDia(g,D)||fchDia(E,iso(D))||cr>=d0+(gHrMs(g)??864e5))continue;const a=gIni(g,D);if(A.some(t=>t>=a&&t<fim))continue;const an=A.filter(t=>t>=d0+CNTV&&t<a).pop();F.push({i,D,an})}
   if(F.length)R.push({g,F})});return R}
 function cntFaltaH(c){try{if(!user||user.ger||user.cv)return '';const L=cntFalta(estS(c));if(!L.length)return '';
   const dt=f=>(f.i===1?'ontem':WDN[f.D.getDay()].toLowerCase()+' '+String(f.D.getDate()).padStart(2,'0')+'/'+String(f.D.getMonth()+1).padStart(2,'0'))+(f.an?` (só contou às ${new Date(f.an).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}, antes da hora)`:'');
   const n=L.reduce((a,x)=>a+x.F.length,0);
   return `<div class="panel cfal gan" style="--d:0" role="status"><div class="nm"><b>${n===1?'1 contagem não foi feita':n+' contagens não foram feitas'}</b><ul>${L.map(({g,F})=>`<li><strong>${esc(g.n)}</strong><small>${g.resp?esc(g.resp.split(' ')[0])+' · ':''}${esc(F.map(dt).join(', '))}</small></li>`).join('')}</ul><small>Só você vê este aviso. Para a equipe aparece só a contagem do dia.</small></div>${user.cons?'':'<button type="button" class="btn sm ghost" data-cfok>Entendi</button>'}</div>`}catch(e){console.error(e);return ''}}
 document.addEventListener('click',e=>{if(!e.target.closest||!e.target.closest('[data-cfok]')||!user||!user.c||user.ger||user.cons)return;const D=cntD0();D.setDate(D.getDate()-1);estS(user.c).cfv=D.getTime();save(user.c);document.querySelectorAll('.cfal').forEach(x=>x.remove())});
-function gSit(g,E){const r=gSit0(g,E);if(r.k==='ok'||!gSS(g))return r;const S=gSetL(E,g),R=gSpCur(E,g),n=S.filter(s=>R[s.id]).length;if(!n)return r;return {k:r.k==='late'?'late':'now',t:`${n} de ${S.length} setores · falta ${S.filter(s=>!R[s.id]).map(s=>s.n).join(', ')}`}}
-function gSit0(g,E){const d=gDue(g),T=cntD0(),t0=gIni(g,T),hm=String(g.hr||'');
+function gSit(g,E){const r=gSit0(g,E);if(r.k==='ok'||!gSS(g)||fchCnt(E))return r;const S=gSetL(E,g),R=gSpCur(E,g),n=S.filter(s=>R[s.id]).length;if(!n)return r;return {k:r.k==='late'?'late':'now',t:`${n} de ${S.length} setores · falta ${S.filter(s=>!R[s.id]).map(s=>s.n).join(', ')}`}}
+function gSit0(g,E){const d=gDue(g,E),T=cntD0(),t0=gIni(g,T),hm=String(g.hr||'');
   const lastC=(E.cont||[]).filter(k=>k.g===g.id&&k.at>=t0).pop();if(lastC||(g.last||0)>=t0){const at=lastC?lastC.at:g.last,h=new Date(at).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});return {k:'ok',t:`Feita às ${h}${lastC&&lastC.r?' · '+lastC.r.split(' ')[0]:''}`}}
   if(!d.due)return {k:'nx',t:d.t+(/^Próxima/.test(d.t)&&hm?' às '+hm:'')};
   if(d.t==='Atrasada')return {k:'late',t:'Atrasada'};
@@ -7544,16 +7553,40 @@ function gSit0(g,E){const d=gDue(g),T=cntD0(),t0=gIni(g,T),hm=String(g.hr||'');
   if(df>0){const mi=Math.round(df/6e4);return {k:'wait',t:mi<60?`Começa em ${mi} min`:`Começa em ${Math.floor(mi/60)} h${mi%60?' '+String(mi%60).padStart(2,'0'):''}`}}
   return -df<=2*3600e3?{k:'now',t:'Na hora de contar'}:{k:'late',t:`Atrasada desde as ${hm}`}}
 function gRespZ(c,g){const G=((ACC[c.cnpj]||{}).ger||[]).filter(z=>z&&z.nome);return G.find(z=>z.nome===g.resp)||null}
-function gLembH(c,g){if(!g.resp)return `<button type="button" class="btn sm" data-esged="${g.id}">Escolher quem conta</button>`;const z=gRespZ(c,g),w=digits(z&&z.wa||'');
+function gLembH(c,g){if(fchCnt(estS(c)))return '';if(!g.resp)return `<button type="button" class="btn sm" data-esged="${g.id}">Escolher quem conta</button>`;const z=gRespZ(c,g),w=digits(z&&z.wa||'');
   if(!w)return `<span class="note gnowa">Sem WhatsApp de ${esc(g.resp.split(' ')[0])}. Cadastre em Acesso da equipe.</span>`;
   const n=g.resp.split(' ')[0],hm=g.hr?` às ${g.hr}`:'',txt=`${rnd1(INVOI(n))}\n\nPassando para lembrar da contagem "${g.n}" de hoje${hm}. Ela ajuda muito a gente a comprar só o necessário e a enxergar onde está perdendo dinheiro.\n\nPor favor, entre no portal e toque em Contagem:\n${location.origin}${location.pathname}\n\n${rnd1(INVFIM)}`;
   return `<a class="btn sm gwa" href="https://wa.me/${w.length<=11?'55':''}${w}?text=${encodeURIComponent(txt)}" target="_blank" rel="noopener">Relembrar ${esc(n)}</a>`}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-esgdelc]');if(!b||!user||!user.c||user.ger)return;const c=user.c,E=estS(c),g=eGrp(E).find(x=>x.id===b.dataset.esgdelc);if(!g)return;if(g.abc){E.abcDel=E.abcDel||{};E.abcDel[g.abc]=1}E.grp=eGrp(E).filter(x=>x.id!==g.id);save(c);estoque()});
-function gDue(g){const T=cntD0(),t0=gIni(g,T),last=g.last||0;
+function gDue(g,E){E=E||(user&&user.c?estS(user.c):{});const T=cntD0(),t0=gIni(g,T),last=g.last||0;
   if(g.fr==='livre')return {due:false,t:g.last?'Última: '+relT(g.last):'Ainda não contado'};
+  {const F=fchCnt(E);if(F)return {due:false,t:fchT(E,F)}}
   if(g.fr==='dia')return last>=t0?{due:false,t:'Feita hoje'}:{due:true,t:'Contar hoje'};
-  if(g.fr==='sem'){const d=g.dias&&g.dias.length?g.dias:[1];if(d.includes(T.getDay()))return last>=t0?{due:false,t:'Feita hoje'}:{due:true,t:'Contar hoje'};for(let i=1;i<8;i++){const w=(T.getDay()+i)%7;if(d.includes(w))return {due:false,t:'Próxima: '+(i===1?'amanhã':WDN[w].toLowerCase())}}}
-  const n=g.fr==='quinz'?15:30;if(!last)return {due:true,t:'Fazer a primeira'};const nx=last+n*864e5;return nx<=Date.now()?{due:true,t:Math.floor((Date.now()-nx)/864e5)>0?'Atrasada':'Contar hoje'}:{due:false,t:'Próxima: '+dBR(iso(new Date(nx)))}}
+  if(g.fr==='sem'){const d=g.dias&&g.dias.length?g.dias:[1];if(d.includes(T.getDay()))return last>=t0?{due:false,t:'Feita hoje'}:{due:true,t:'Contar hoje'};for(let i=1;i<150;i++){const N=new Date(T);N.setDate(N.getDate()+i);const w=N.getDay();if(d.includes(w)&&!fchDia(E,iso(N)))return {due:false,t:'Próxima: '+(i===1?'amanhã':i<8?WDN[w].toLowerCase():fchDM(iso(N)))}}return {due:false,t:'Sem data'}}
+  const n=g.fr==='quinz'?15:30;if(!last)return {due:true,t:'Fazer a primeira'};let nx=last+n*864e5;{const k=iso(new Date(nx)),a=fchAb(E,k);if(a!==k)nx=fromIso(a).setHours(0,0,0,0)}return nx<=Date.now()?{due:true,t:Math.floor((Date.now()-nx)/864e5)>0?'Atrasada':'Contar hoje'}:{due:false,t:'Próxima: '+dBR(iso(new Date(nx)))}}
+/* Cartão "Loja fechada" (Início do dono e Contagem). p=1: cartão aberto, fechado ou marcado; p=2: o botão, quando não há nada marcado */
+let fchF=null;
+const fchAtv=E=>{const h=iso(new Date());return (Array.isArray(E.fch)?E.fch:[]).filter(x=>x.ate>=h).sort((a,b)=>a.de.localeCompare(b.de))[0]||null};
+function fchRes(E,F){const h=iso(new Date());if(!F.de||!F.ate)return ['','Escolha o último dia em que a loja fica fechada.'];if(F.ate<F.de)return ['','O último dia precisa ser depois do primeiro.'];if(F.ate<h&&!F.pas)return ['','O último dia já passou. Escolha hoje ou um dia depois.'];
+  if((fromIso(F.ate)-fromIso(F.de))/864e5>120)return ['','O máximo é de 120 dias por vez.'];const D=fromIso(F.ate);D.setDate(D.getDate()+1);return ['ok',F.ate<h?`O que ficou sem fazer entre ${fchDM(F.de)} e ${fchDM(F.ate)} deixa de ser cobrado.`:`Reabre na ${fchDt(iso(D))}. Nesse dia, tudo volta sozinho.`]}
+function fchH(c,p){if(!user||user.ger||user.cv||user.ct)return '';const E=estS(c),x=fchAtv(E),ed=chDono(),h=iso(new Date());
+  if(p===2)return ed&&!x&&!fchF?'<div class="fchr"><button type="button" class="btn ghost sm" data-fchop>Loja fechada até o dia…</button></div>':'';
+  if(fchF&&ed){const R=fchRes(E,fchF);return `<div class="panel fchp gan" id="fchP"><div class="nm"><h2>Até que dia a loja fica fechada?</h2><small>Nesses dias não tem contagem, inventário nem checklist, e os avisos pelo WhatsApp param. Vale para todas as suas lojas.</small>
+    <div class="fchd"><label>Fechada desde<input type="date" id="fchDe" value="${esc(fchF.de)}"></label><label>Até o dia (ainda fechada)<input type="date" id="fchAte" value="${esc(fchF.ate)}"></label></div><p class="fchm" id="fchM" aria-live="polite">${esc(R[1])}</p></div>
+    <div class="fchb"><button type="button" class="btn" data-fchsv${R[0]?'':' disabled'}>Salvar</button><button type="button" class="btn ghost" data-fchcx>Cancelar</button></div></div>`}
+  if(!x)return '';const on=x.de<=h,vt=fchAb(E,x.ate);
+  return `<div class="panel fchp gan" role="status"><div class="nm"><h2>${on?'Loja fechada até '+fchDt(x.ate):`A loja fecha de ${fchDM(x.de)} a ${fchDM(x.ate)}`}</h2><small>${on?`Contagens, inventário, checklists e avisos pelo WhatsApp estão parados. Tudo volta sozinho na ${fchDt(vt)}.`:`Nesses dias as contagens e os avisos param. Tudo volta sozinho na ${fchDt(vt)}.`}</small></div>
+    ${ed?`<div class="fchb"><button type="button" class="btn sm ghost" data-fchop>Mudar os dias</button><button type="button" class="btn sm ghost" data-fchre>${on?'Reabrir hoje':'Cancelar'}</button></div>`:''}</div>`}
+const fchRe=()=>{const y=scrollY;route();scrollTo(0,y)};
+document.addEventListener('input',e=>{if(!fchF||!e.target.matches||!e.target.matches('#fchDe,#fchAte'))return;fchF[e.target.id==='fchDe'?'de':'ate']=e.target.value;const R=fchRes(estS(user.c),fchF),m=$('#fchM'),b=document.querySelector('[data-fchsv]');if(m)m.textContent=R[1];if(b)b.disabled=!R[0]});
+document.addEventListener('click',e=>{const t=e.target;if(!t.closest||!user||!user.c||!chDono())return;const c=user.c,E=estS(c),h=iso(new Date());
+  if(t.closest('[data-fchop]')){const x=fchAtv(E),lk=!!t.closest('.lockb');fchF=x?{id:x.id,de:x.de,ate:x.ate}:{de:lk?iso(invPrazo(E).d):h,ate:lk?h:'',pas:lk};if(lk){esV='cnt';esCnt=null;location.hash='estoque'}fchRe();setTimeout(()=>{const P=$('#fchP');if(P)P.scrollIntoView({behavior:'smooth',block:'center'})},60);return}
+  if(t.closest('[data-fchcx]')){fchF=null;fchRe();return}
+  const sv=t.closest('[data-fchsv]'),re=t.closest('[data-fchre]');if(!sv&&!re)return;
+  const ant=(Array.isArray(E.fch)?E.fch:[]).map(x=>({...x}));let msg;
+  if(sv){if(!fchF||!fchRes(E,fchF)[0])return;const N={id:fchF.id||'f'+Date.now().toString(36),de:fchF.de,ate:fchF.ate,at:Date.now(),por:quemSou()};E.fch=[...ant.filter(x=>x.id!==N.id),N].slice(-24);msg=N.ate<h?'Pronto, esses dias não são mais cobrados.':`Loja fechada até ${fchDM(N.ate)}. Os lembretes voltam dia ${fchDM(fchAb(E,N.ate))}.`}
+  else{const x=fchAtv(E);if(!x)return;if(x.de>=h)E.fch=ant.filter(y=>y.id!==x.id);else{const D=addD(0);D.setDate(D.getDate()-1);E.fch=ant.map(y=>y.id===x.id?{...y,ate:iso(D),at:Date.now()}:y)}msg=x.de<=h?'Loja aberta. Os lembretes voltaram.':'Fechamento cancelado.'}
+  fchF=null;save(c);fchRe();undoToast(msg,()=>{estS(c).fch=ant;save(c);fchRe()})});
 const INVF=[['sem','Toda semana'],['quinz','A cada 15 dias'],['mes','Uma vez por mês']];
 const eInv=E=>E.inv||(E.inv={fr:'sem',dia:1,last:0});
 let esInvI=0;
@@ -7582,21 +7615,22 @@ document.addEventListener('click',e=>{const t=e.target;if(!t.closest||!user||!us
 /* a contagem própria chegou até 24 h depois do inventário: leva a diferença dela para o valor daquele inventário, uma vez por item */
 function invForaAj(E,at,dif){const k=E.cont.filter(z=>z.g==='inv'&&z.at<=at).sort((a,b)=>b.at-a.at)[0];if(!k||!Array.isArray(k.fora)||at-k.at>864e5)return;const F=new Set(k.fora),ja=new Set(k.fj||[]);let ch=false;
   dif.forEach(({x,d})=>{if(!F.has(x.cat)||ja.has(x.id))return;ja.add(x.id);ch=true;k.v=+((+k.v||0)+d).toFixed(2);if(k.vc!=null&&eCmvOn(x))k.vc=+((+k.vc)+d).toFixed(2)});if(ch)k.fj=[...ja]}
-function invDue(E){const v=eInv(E),T=new Date();T.setHours(0,0,0,0);const t0=T.getTime(),last=v.last||0,f=d=>dBR(iso(d));
-  if(v.fr==='sem'){const D=new Date(T);D.setDate(D.getDate()-((D.getDay()-(v.dia??1)+7)%7));const d0=D.getTime();if(last>=d0){const N=new Date(D);N.setDate(N.getDate()+7);return {due:false,t:'Próximo: '+WDN[N.getDay()].toLowerCase()+', '+f(N)}}return d0<t0?{due:true,late:true,t:'Atrasado desde '+f(D)}:{due:true,t:'Hoje é dia de inventário'}}
-  const n=v.fr==='quinz'?15:30;if(!last)return {due:true,t:'Faça o primeiro'};const N=new Date(last+n*864e5);N.setHours(0,0,0,0);return N.getTime()>t0?{due:false,t:'Próximo: '+f(N)}:N.getTime()<t0?{due:true,late:true,t:'Atrasado desde '+f(N)}:{due:true,t:'Hoje é dia de inventário'}}
+function invDue(E){const v=eInv(E),T=new Date();T.setHours(0,0,0,0);const t0=T.getTime(),last=v.last||0,f=d=>dBR(iso(d));{const F=fchHj(E);if(F)return {due:false,t:fchT(E,F)}}
+  if(v.fr==='sem'){const D=new Date(T);D.setDate(D.getDate()-((D.getDay()-(v.dia??1)+7)%7));const d0=D.getTime();if(last>=d0||fchDia(E,iso(D))){const N=new Date(D);let i=0;do N.setDate(N.getDate()+7);while(fchDia(E,iso(N))&&++i<20);return {due:false,t:'Próximo: '+WDN[N.getDay()].toLowerCase()+', '+f(N)}}return d0<t0?{due:true,late:true,t:'Atrasado desde '+f(D)}:{due:true,t:'Hoje é dia de inventário'}}
+  const n=v.fr==='quinz'?15:30;if(!last)return {due:true,t:'Faça o primeiro'};const N=fromIso(fchAb(E,iso(new Date(last+n*864e5))));N.setHours(0,0,0,0);return N.getTime()>t0?{due:false,t:'Próximo: '+f(N)}:N.getTime()<t0?{due:true,late:true,t:'Atrasado desde '+f(N)}:{due:true,t:'Hoje é dia de inventário'}}
 /* ===== Inventário do dia 1º (17/12, pedido do Ademar): fixo para todos os clientes, além do inventário da rotina.
    É o mesmo inventário (mesma tela, mesmo link, mesmos grupos). Conta como feito qualquer inventário completo no dia 1º.
    No último dia do mês, avisa: "amanhã você precisa fazer o inventário para começar o mês". É a base do CMV e da DRE do mês. ===== */
 const eInv1=E=>{const v=eInv(E);return v.m1||(v.m1={})};
 const inv1Resp=E=>eInv1(E).resp||eInv(E).resp||'';
 const MESL=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
-function inv1St(E,ts){const T=new Date(ts||Date.now());T.setHours(0,0,0,0);const t0=T.getTime(),dd=T.getDate(),v=eInv(E),last=v.last||0,fim=new Date(T.getFullYear(),T.getMonth()+1,0).getDate(),prox=new Date(T.getFullYear(),T.getMonth()+1,1),pm=MESL[prox.getMonth()];
+function inv1St(E,ts){const T=new Date(ts||Date.now());T.setHours(0,0,0,0);const t0=T.getTime(),dd=T.getDate(),v=eInv(E),last=v.last||0,fim=new Date(T.getFullYear(),T.getMonth()+1,0).getDate(),prox=new Date(T.getFullYear(),T.getMonth()+1,1),px0=iso(prox);for(let i=0;i<12&&fchDia(E,iso(prox));i++)prox.setMonth(prox.getMonth()+1);const pm=MESL[prox.getMonth()],nx={k:'nx',t:`Próximo: 1º de ${pm}`,mes:pm};
+  if(fchDia(E,iso(T))||(dd===fim&&px0!==iso(prox))||(dd<=5&&fchDia(E,iso(T).slice(0,8)+'01')&&dd!==fim))return nx;
   if(dd===1)return last>=t0?{k:'ok',t:'Feito hoje · começou o mês com o estoque contado',mes:MESL[T.getMonth()]}:{k:'hoje',due:true,t:'Hoje é dia 1º: inventário para começar o mês',mes:MESL[T.getMonth()]};
   if(dd===fim)return {k:'vesp',t:`Amanhã é dia 1º de ${pm}: inventário para começar o mês`,mes:pm};
   const d1=new Date(T.getFullYear(),T.getMonth(),1).getTime();
   if(dd<=5&&last<d1&&v.since&&v.since<d1)return {k:'late',due:true,late:true,t:`Não feito no dia 1º de ${MESL[T.getMonth()]}`,mes:MESL[T.getMonth()]};
-  return {k:'nx',t:`Próximo: 1º de ${pm}`,mes:pm}}
+  return nx}
 const INV1V=['Amanhã é dia 1º e você precisa fazer o inventário para começar o mês. É com essa contagem que a gente fecha o CMV e o resultado do mês certinho.\n\nPor favor, reserve um tempinho amanhã para contar tudo com calma. Quando chegar a hora, é só abrir o link abaixo no celular e, no final, tocar em "Mandar o inventário".',
  'Passando para avisar que amanhã, dia 1º, tem o inventário para começar o mês. Ele é muito importante: é a foto do estoque que abre o mês novo.\n\nPor favor, amanhã abra o link abaixo no celular, conte item por item e, no fim, toque em "Mandar o inventário".'],
  INV1H=['Hoje é dia 1º, dia do inventário para começar o mês. É com essa contagem que a gente fecha o CMV e o resultado do mês certinho.\n\nPor favor, abra o link abaixo no celular, conte cada item com calma e, no final, toque em "Mandar o inventário".',
@@ -7614,11 +7648,11 @@ function inv1BoxH(c,E){const S=inv1St(E),v=eInv(E),G=((ACC[c.cnpj]||{}).ger||[])
 document.addEventListener('change',e=>{if(e.target.matches&&e.target.matches('[data-inv1r]')&&user&&user.c&&!user.ger){const E=estS(user.c),m=eInv1(E);m.resp=e.target.value||'';save(user.c);estoque();miniOk(`${(inv1Resp(E)||'Ninguém').split(' ')[0]} faz o inventário do dia 1º.`)}});
 /* ===== Inventário obrigatório: bloqueia o portal do dono se passar do prazo (pedido do Ademar, 08/12) ===== */
 function invPrazo(E){const v=eInv(E),hr=v.hr||'23:59',[h,m]=hr.split(':').map(Number),T=new Date();T.setHours(0,0,0,0);const t0=T.getTime(),last=v.last||0;let D;
-  if(v.fr==='sem'){D=new Date(T);D.setDate(D.getDate()-((D.getDay()-(v.dia??1)+7)%7))}else{const n=v.fr==='quinz'?15:30;D=new Date((last||v.since||Date.now())+(last?n*864e5:0));D.setHours(0,0,0,0)}
-  const lim=new Date(D);lim.setHours(h||0,m||0,59,999);return {d:D,lim:lim.getTime(),feito:last>=D.getTime()&&!!last}}
-function invLock(c){if(!c||!user||user.ct||user.ger||user.cons||user.cv)return null;const E=estS(c);if(!E.it||!E.it.length)return null;const v=eInv(E);if(!v.since){v.since=Date.now();save(c);return null}
+  if(v.fr==='sem'){D=new Date(T);D.setDate(D.getDate()-((D.getDay()-(v.dia??1)+7)%7))}else{const n=v.fr==='quinz'?15:30;D=fromIso(fchAb(E,iso(new Date((last||v.since||Date.now())+(last?n*864e5:0)))));D.setHours(0,0,0,0)}
+  const lim=new Date(D);lim.setHours(h||0,m||0,59,999);return {d:D,lim:lim.getTime(),feito:(last>=D.getTime()&&!!last)||!!fchDia(E,iso(D))}}
+function invLock(c){if(!c||!user||user.ct||user.ger||user.cons||user.cv)return null;const E=estS(c);if(!E.it||!E.it.length)return null;const v=eInv(E);if(!v.since){v.since=Date.now();save(c);return null}if(fchHj(E))return null;
   const P=invPrazo(E);if(P.feito||Date.now()<=P.lim||P.lim<v.since||v.lib===P.lim)return null;return P}
-function invLockBar(c,P){return `<div class="lockb" role="alert"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><div><b>Portal bloqueado até o inventário ser feito</b><span>O inventário de ${WDN[P.d.getDay()].toLowerCase()}, ${dBR(iso(P.d))}, precisava ser feito até ${eInv(estS(c)).hr||'23:59'}. O resultado depende de você: conte o estoque e tudo volta a abrir na hora.</span></div><div class="lockbb"><button type="button" class="btn" data-esinv>Fazer o inventário agora</button><button type="button" class="btn" data-invlk>Mandar o link para um funcionário</button>${ehMaster()?`<button type="button" class="btn ghost" data-invlib="${P.lim}">Desbloquear (só a conta principal)</button>`:''}</div></div>`}
+function invLockBar(c,P){return `<div class="lockb" role="alert"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><div><b>Portal bloqueado até o inventário ser feito</b><span>O inventário de ${WDN[P.d.getDay()].toLowerCase()}, ${dBR(iso(P.d))}, precisava ser feito até ${eInv(estS(c)).hr||'23:59'}. O resultado depende de você: conte o estoque e tudo volta a abrir na hora.</span></div><div class="lockbb"><button type="button" class="btn" data-esinv>Fazer o inventário agora</button><button type="button" class="btn" data-invlk>Mandar o link para um funcionário</button><button type="button" class="btn ghost" data-fchop>A loja estava fechada</button>${ehMaster()?`<button type="button" class="btn ghost" data-invlib="${P.lim}">Desbloquear (só a conta principal)</button>`:''}</div></div>`}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-invlib]');if(!b||!ehMaster())return;const c=user.c,v=eInv(estS(c));v.lib=+b.dataset.invlib;save(c);document.documentElement.classList.remove('invlock');miniOk('Desbloqueado. No próximo prazo do inventário, a regra volta a valer.');location.hash='inicio';route()});
 /* ===== Seu nível de dono ===== */
 function donoDia(c){if(!user||user.ct||user.ger||user.cons||user.cv||user.c!==c)return;const s=st(c),d=iso(new Date());s.dias=s.dias||[];if(s.dias[s.dias.length-1]!==d){s.dias.push(d);if(s.dias.length>60)s.dias=s.dias.slice(-60);save(c)}}
@@ -7887,7 +7921,7 @@ function estCntHub(c,E){const G=eGrp(E),L=E.it;
   if(esGEd)return estGrpEd(c,E);if(esSpG&&!esCntOp){const g=G.find(x=>x.id===esSpG);if(g&&gSS(g))return estSetH(c,E,g);esSpG=''}if(esCntOp){const k=E.cont.find(z=>z.at===esCntOp);if(k)return estCntDet(c,E,k);esCntOp=null}
   const ord=G.slice().sort((a,b)=>gDue(b).due-gDue(a).due||a.n.localeCompare(b.n));
   $('#esB').innerHTML=`<div class="head"><div>${esBack('','Voltar ao estoque')}<h1>Contagem</h1><p>O inventário é obrigatório e conta as categorias que você escolher. Os grupos de contagem ajudam no dia a dia, nos itens que giram mais.</p></div></div>
-  <div class="vivs">${vivH(c)}</div>${cntFaltaH(c)}
+  <div class="vivs">${vivH(c)}</div>${fchH(c,1)}${fchH(c,2)}${cntFaltaH(c)}
   ${estInvCard(E)}
   ${abcSugH(E)}
   ${setEdH(c,E)}
@@ -8948,7 +8982,7 @@ function inicio(){
   if(att.length>3)att.length=3;
   $('#iAttN').textContent=att.length||'';$('#iAttN').hidden=!att.length;
   $('#iAtt').innerHTML=att.length?att.map((x,i)=>`<a href="#${x[2]}"${x[5]?` data-esup="${x[5]}"`:''} class="ac ${x[0]==='b'?'urg':'warn'}${x[2]==='cpf'?' cpfc':''}" style="animation-delay:${i*.07}s"><span class="ai">${ico(CTA[x[2]][1])}</span><span class="at"><b>${x[3]||TIT[x[2]]}</b><span>${x[4]||CTA[x[2]][0]}</span></span><span class="ab" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>`).join(''):'<div class="ac okc"><span class="ai">'+ico('inicio')+'</span><span class="at"><b>Tudo em dia</b><span>Nada pendente agora. Bom trabalho, parceiro.</span></span></div>';
-  {const q=$('#iCnt');if(q){q.innerHTML=user.ger?'':`<div id="iWa"></div><div class="vivs">${vivH(c)}</div>`+cntFaltaH(c)+cntDonoH(c)+`<div id="iDp">${dpAlertH(c)}</div>`;wpIniFill(user.c)}}{const a=$('#iAniv');if(a)a.innerHTML=psAnivH(c)}{const m=$('#iMsg');if(m)m.hidden=!!user.ger}$('#iEN').innerHTML=user.ger?'':vmCardH()+ecoCardH(c)+nivCardH(c);{const F=$('#iFale');if(F){F.innerHTML=user.ger?'':(pedCardH(c)||faleVazioH(c));F.hidden=!F.innerHTML}const D2=$('#iD2');if(D2)D2.classList.toggle('so1',!$('#iEnc')||$('#iEnc').hidden||!$('#iEnc').innerHTML.trim()||!F||F.hidden)}{const pl=soPlat(c),en=$('#iEnc'),tk=$('#tasks');if(en&&pl)en.hidden=true;const tp=tk&&tk.closest('.panel');if(tp)tp.hidden=pl}cupRun($('#iEN'));
+  {const q=$('#iCnt');if(q){q.innerHTML=user.ger?'':`<div id="iWa"></div><div class="vivs">${vivH(c)}</div>`+fchH(c,1)+cntFaltaH(c)+cntDonoH(c)+fchH(c,2)+`<div id="iDp">${dpAlertH(c)}</div>`;wpIniFill(user.c)}}{const a=$('#iAniv');if(a)a.innerHTML=psAnivH(c)}{const m=$('#iMsg');if(m)m.hidden=!!user.ger}$('#iEN').innerHTML=user.ger?'':vmCardH()+ecoCardH(c)+nivCardH(c);{const F=$('#iFale');if(F){F.innerHTML=user.ger?'':(pedCardH(c)||faleVazioH(c));F.hidden=!F.innerHTML}const D2=$('#iD2');if(D2)D2.classList.toggle('so1',!$('#iEnc')||$('#iEnc').hidden||!$('#iEnc').innerHTML.trim()||!F||F.hidden)}{const pl=soPlat(c),en=$('#iEnc'),tk=$('#tasks');if(en&&pl)en.hidden=true;const tp=tk&&tk.closest('.panel');if(tp)tp.hidden=pl}cupRun($('#iEN'));
   $('#iActs').innerHTML=[['compras','compras','Dar entrada'],['fichas','fichas','Nova ficha'],['financeiro','conta','Lançar gasto'],['assistente','assistente','Perguntar ao Tito']].filter(x=>can(x[0])).map(x=>`<a href="#${x[0]}"><span>${ico(x[1])}</span>${x[2]}</a>`).join('');
   animBars=true;drawFat();animBars=false;countUp();
 }
@@ -13556,6 +13590,7 @@ function cntDonoH(c){try{const E=estS(c),T=new Date();T.setHours(0,0,0,0);const 
   return `<div class="panel icnt gan${R.some(r=>r.s[0]==='late')?' hasl':''}" style="--d:1"><div class="bsh"><h2><span class="ich" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4h6v3H9z"/><path d="M9 12l2 2 4-4"/></svg></span>Contagens de hoje</h2><span class="note">${nOk} de ${R.length} concluída${R.length>1?'s':''}</span></div><div class="icntl">${R.map(r=>`<a class="icr ${r.s[0]}" href="#estoque" data-esnav="cnt"><span class="hr">${r.hr?esc(r.hr):'—'}</span><span class="nm"><b>${esc(r.n)}</b><small>${r.resp?esc(r.resp)+' · ':''}${esc(r.s[1])}</small></span><span class="dot" aria-hidden="true"></span></a>`).join('')}</div></div>`+VS}catch(e){console.error(e);return ''}}
 function cntHojeH(c){try{if(!user||!user.ger)return '';const me=user.ger.nome||'',E=estS(c),T=new Date();T.setHours(0,0,0,0);const t0=T.getTime(),pode=can('estoque'),R=[];
   const row=(id,tt,sub,k)=>`<div class="gdi gcnt${k==='late'?' late':k==='ok'?' ok':k==='vesp'?' vesp':''}"><span class="gcki" aria-hidden="true">${k==='ok'?CK:'<svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4h6v3H9zM8.5 12l2 2 4-4M8.5 17h7"/></svg>'}</span><span class="nm"><b>${esc(tt)}</b><small>${esc(sub)}</small></span>${k==='ok'||k==='vesp'||!pode?'':`<button type="button" class="btn sm" data-ghcnt="${esc(id)}">Contar agora</button>`}</div>`;
+  const FC=fchCnt(E);if(FC)return `<p class="note fchg">${fchT(E,FC)}. Não tem contagem até lá: elas voltam na ${fchDt(fchAb(E,iso(cntD0())))}.</p>`;
   const v=eInv(E),S1=inv1St(E),m1=inv1Resp(E)&&pvSame(inv1Resp(E),me)&&S1.k!=='nx';
   if(m1){if(S1.k==='vesp')R.push(row('inv1v','Amanhã: inventário para começar o mês',`Oi, ${me.split(' ')[0]}! Amanhã é dia 1º e você precisa fazer o inventário para começar o mês. Por favor, reserve um tempinho. Muito obrigado!`,'vesp'));
     else if(S1.k==='ok')R.push(row('inv','Inventário do dia 1º','Feito hoje · muito obrigado!','ok'));
@@ -14019,7 +14054,7 @@ function dpMes(c,key){const [y,m]=key.split('-').map(Number),a=iso(new Date(y,m-
 const dpCfg=c=>{const s=st(c);if(!s.dpCfg)s.dpCfg={lim:0};return s.dpCfg};
 /* dias em que ninguém lançou nem respondeu "não teve", dos últimos 14 dias desde que a área começou a ser usada (hoje não conta: o dia não acabou) */
 function dpSemResp(c){const A=dpAllRec(c),cfg=dpCfg(c),ini=[cfg.ini,...A.map(x=>x.dia)].filter(Boolean).sort()[0];if(!ini)return [];const D=new Set(A.map(x=>x.dia)),R=[],T=fromIso(dpNow().dia);
-  for(let i=1;i<=14;i++){const d=new Date(T);d.setDate(d.getDate()-i);const k=iso(d);if(k<ini)break;if(!D.has(k))R.push(k)}return R}
+  for(let i=1;i<=14;i++){const d=new Date(T);d.setDate(d.getDate()-i);const k=iso(d);if(k<ini)break;if(!D.has(k)&&!fchDia(estS(c),k))R.push(k)}return R}
 function dpAlertH(c){if(!c||!user||user.cons||!dpMoney()||!can('desp'))return '';const lim=+dpCfg(c).lim||0;if(!(lim>0))return '';
   const t=dpNow().dia,S=dpSum(c,t,t);if(S.v<=lim)return '';return `<a class="panel dpalert gan" href="#desp" style="--d:0"><b>O desperdício de hoje passou do limite</b><small>${brl2(S.v)} jogados fora hoje, em ${S.n} lançamento${S.n!==1?'s':''}. Seu limite é ${brl2(lim)} por dia. Toque para ver as fotos.</small></a>`}
 function dpFresh(){dpF={q:1,u:'',mot:'',obs:'',ft:'',emb:0,cru:null}}
@@ -14339,7 +14374,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.c
   if(REAL&&SB){const {error}=await SB.rpc('portal_cfg_set',{p_k:'agilizone',p_dados:nv});if(error){miniOk('Não consegui salvar agora. Tente de novo, por favor.');return}}
   AGZCFG=nv;localStorage.setItem('c79-agzcfg',JSON.stringify(nv));miniOk('Salvo. Os mentorados já veem o texto novo.')});
 setTimeout(()=>agzCfgLoad(),0);
-const C79_BUILD='20270102122735';
+const C79_BUILD='20270102123649';
 /* 22/12, pedido do Ademar: a versão nova NUNCA recarrega a tela sozinha (atrapalhava quem estava no meio de algo). O portal só avisa; recarregar é sempre no toque em "Atualizar".
    "Depois" esconde o aviso por 1 hora. Antes de recarregar, o que ainda estava sendo salvo é enviado; se há algo digitado sem salvar, pergunta antes. */
 let verDep=0,verInd=false;

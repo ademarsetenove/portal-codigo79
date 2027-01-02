@@ -136,10 +136,14 @@ function devida(g: Grp, h: ReturnType<typeof hojeFor>) {
   if (g.fr === "quinz" || g.fr === "mes") { if (!last) return true; return last + (g.fr === "quinz" ? 15 : 30) * 864e5 <= Date.now(); }
   return false;
 }
+// 02/01/2027 (pedido do Ademar): "Loja fechada até o dia X" (est.fch no portal, dias incluídos). Nesses dias nenhum lembrete sai, e o que caiu num dia fechado não é cobrado depois.
+type Fch = { de?: string; ate?: string }[];
+const fechada = (F: Fch | undefined, ymd: string) => Array.isArray(F) && F.some((x) => !!x?.de && !!x?.ate && x.de <= ymd && ymd <= x.ate);
+const ymdFor = (t: number) => new Date(t - 3 * 3600e3).toISOString().slice(0, 10);
 type Inv = { fr?: string; dia?: number; last?: number };
-function invDevido(v: Inv | undefined, h: ReturnType<typeof hojeFor>) {
+function invDevido(v: Inv | undefined, h: ReturnType<typeof hojeFor>, F?: Fch) {
   const i = v || { fr: "sem", dia: 1, last: 0 }, last = i.last || 0;
-  if ((i.fr || "sem") === "sem") { const d0 = h.t0 - ((h.dow - (i.dia ?? 1) + 7) % 7) * 864e5; return last < d0; }
+  if ((i.fr || "sem") === "sem") { const d0 = h.t0 - ((h.dow - (i.dia ?? 1) + 7) % 7) * 864e5; return last < d0 && !fechada(F, ymdFor(d0)); }
   if (!last) return true;
   return last + (i.fr === "quinz" ? 15 : 30) * 864e5 <= Date.now();
 }
@@ -171,7 +175,9 @@ async function lembretes(sb: Sb) {
     const { data: est } = await sb.from("estado").select("dados").eq("cnpj", cnpj).maybeSingle();
     const D = (est?.dados || {}) as Record<string, unknown>;
     const W = (D.wav || {}) as Record<string, Av>;
-    const E = (D.est || {}) as { it?: { q?: number; min?: number }[]; grp?: GrpW[]; inv?: Inv };
+    const E = (D.est || {}) as { it?: { q?: number; min?: number }[]; grp?: GrpW[]; inv?: Inv; fch?: Fch };
+    // Antes das 5h ainda é o dia anterior, como nas contagens.
+    if (fechada(E.fch, ymdFor(h.hora < 5 ? h.t0 - 1 : h.t0))) continue;
     // 20/12 (pedido do Ademar): cada grupo de contagem tem o seu "Avisar no WhatsApp?" (g.wa), para quem conta (g.resp), no horário da contagem (g.hr).
     const hrG = (g: GrpW) => { const x = parseInt(String(g.hr || "08"), 10); return isFinite(x) && x <= h.hora && x >= h.hora - 2; };
     const gWa = (E.grp || []).filter((g) => g.wa && g.resp && devida(g, h) && hrG(g));
@@ -190,10 +196,10 @@ async function lembretes(sb: Sb) {
     }
     if (hrOk(W.contagem)) {
       const dia1 = h.dia === 1 && ((E.inv?.last || 0) < h.t0);
-      const grupos = [...(dia1 ? ["Inventário do início do mês (todos os itens)"] : invDevido(E.inv, h) ? ["Inventário (todos os itens)"] : []), ...(E.grp || []).filter((g) => !g.wa && devida(g, h)).map((g) => g.n || "Contagem")];
+      const grupos = [...(dia1 ? ["Inventário do início do mês (todos os itens)"] : invDevido(E.inv, h, E.fch) ? ["Inventário (todos os itens)"] : []), ...(E.grp || []).filter((g) => !g.wa && devida(g, h)).map((g) => g.n || "Contagem")];
       for (const c of doPainel(W.contagem)) {
         if (grupos.length) conta(await enviar(sb, cnpj, c, "contagem", [pri(c), rest, lista(grupos.slice(0, 6))], `${c.id}:contagem:${h.ymd}`));
-        if (h.dia === h.fimMes && (E.it || []).length) conta(await enviar(sb, cnpj, c, "inv_mes", [pri(c), rest], `${c.id}:inv_mes:${h.ymd}`));
+        if (h.dia === h.fimMes && (E.it || []).length && !fechada(E.fch, ymdFor(h.t0 + 864e5))) conta(await enviar(sb, cnpj, c, "inv_mes", [pri(c), rest], `${c.id}:inv_mes:${h.ymd}`));
       }
     }
     if (hrOk(W.zerados)) {
