@@ -67,7 +67,7 @@ window.supabase={createClient:()=>C}})();`;
   const r = await abre(B); const mb = await r.evaluate(() => document.querySelector('#nav').textContent);
   t('outro cliente abre na aba dele, com o primeiro ainda aberto', await ev(r, `user.c.nome`) === 'Grill Beta' && await ev(q, `user.c.nome`) === 'Cantina Alfa');
   t('a escolha própria do cliente ({m:[...]}) vale no portal de verdade: Caixa do dia aberto só para ele', await ev(r, `!emBreve('caixa')&&can('caixa')`) && await ev(q, `emBreve('caixa')`) && await ev(p, `!!libObj(CLIENTES.find(c=>c.cnpj==='${B}'))`));
-  t('respeita o que foi liberado para o cliente', !/Financeiro/.test(mb) && /Fichas/.test(mb), mb); t('Seu CPF aparece quando o dono compartilhou', /Seu CPF/.test(mb));
+  t('respeita o que foi liberado para o cliente', !/Financeiro/.test(mb) && /Fichas/.test(mb), mb); t('Seu CPF não aparece mais (02/01/2027)', !/Seu CPF/.test(mb));
   await ev(r, `location.hash='cpf'`); await r.waitForTimeout(500); const antes = JSON.stringify(db.estado[B].dados.cpf || null); await r.evaluate(() => { const i = document.querySelector('#v-cpf #hab input'); if (i) i.click() }); await r.waitForTimeout(1800);
   t('Seu CPF é só para olhar', JSON.stringify(db.estado[B].dados.cpf || null) === antes);
   /* abre todas as telas */
