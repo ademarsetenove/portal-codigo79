@@ -3,7 +3,7 @@
 const { chromium } = require('playwright');
 const URL = process.env.URL || 'http://127.0.0.1:8079/index.html', SH = process.env.SHOTS;
 const ABERTOS = ['caixa','estcmv','treino','financeiro','fichasifood','dia','pessoas','gerente','acessos','whats','equipe','eqlinks'];
-const TOPO = ['Início','Seu CPF','Estoque','Compras da semana','Fichas técnicas','Vendas','Financeiro','Equipe','Configurações','Trilha e materiais'];
+const TOPO = ['Início','Estoque','Compras da semana','Fichas técnicas','Vendas','Financeiro','Equipe','Configurações','Trilha e materiais'];
 const DENTRO = { est: ['Visão geral','Lista de itens','Contagem','Desperdício'], sem: ['Preciso comprar','Cotação','Entrada de compras','Fornecedores'], ven: ['Faturamento','Entregas','Avaliações','Seu CRM'], fin: ['Financeiro e DRE','Caixa do dia','Contador'], equ: ['Minha equipe','Contratações','Processos','Checklist','Acompanhar a equipe','Acesso da equipe','WhatsApp da equipe'], cfg: ['Dados da empresa','Configurações','Integrações'] };
 const TELAS = { desp: 'est', fornecedores: 'sem', cotacao: 'sem', compras: 'sem', faturamento: 'ven', entregas: 'ven', avaliacoes: 'ven', financeiro: 'fin', caixa: 'fin', contador: 'fin', pessoas: 'equ', dia: 'equ', gerente: 'equ', acessos: 'equ', whats: 'equ', empresa: 'cfg', config: 'cfg', integracoes: 'cfg' };
 const SEL = k => k === 'est' ? '#nav [data-nvest]' : k === 'sem' ? '#nav .nvx>a.nvsem' : `#nav [data-nvbl="${k}"]`;
@@ -22,7 +22,7 @@ await Promise.all([['celular', 390], ['estreito', 360], ['computador', 1280]].ma
   const foto = async n => { if (SH) { await tira(); await p.waitForTimeout(500); await p.screenshot({ path: `${SH}/${n}-${nm}.png` }) } };
   const i = await ev(`CLIENTES.findIndex(c=>c.cnpj!==MASTER&&!c.novo)`);
   await ev(`invLock=()=>null;ABERTOS=${JSON.stringify(ABERTOS)};user={c:CLIENTES[${i}]};location.hash='inicio';route();nav()`); await p.waitForTimeout(500);
-  t('10 itens no menu do dono', (await topo()).join() === TOPO.join(), await topo());
+  t('9 itens no menu do dono', (await topo()).join() === TOPO.join(), await topo());
   await ev('navOp(true)'); await p.waitForTimeout(500); await foto('menu');
   for (const k in DENTRO) {
     await p.click(SEL(k)); await p.waitForTimeout(450); const L = await sub(k);
@@ -42,7 +42,7 @@ await Promise.all([['celular', 390], ['estreito', 360], ['computador', 1280]].ma
   await ev(`psV='equipe';location.hash='inicio';route()`); await p.waitForTimeout(150); await ev('navOp(true)'); await p.waitForTimeout(350); await p.click(SEL('equ')); await p.click('#nav [data-psnav="ct"]'); await p.waitForTimeout(350);
   t('Contratações abre Vagas', await ev(`location.hash==='#pessoas'&&psV==='vagas'`)); t('Contratações marcada', await p.evaluate(() => document.querySelector('#nav .nvs [aria-current=page]').textContent) === 'Contratações');
   // cliente com poucas partes liberadas: bloco de uma tela só vira item solto
-  await ev(`user.c.lib={m:['cpf','estoque','faturamento','empresa']};location.hash='inicio';route();nav()`); await p.waitForTimeout(250); { const L = await topo(); t('cliente com menos partes: Financeiro e Equipe só com o que tem', !L.includes('Equipe') && L.includes('Contador') && !L.includes('Financeiro'), L) } await ev(`delete user.c.lib`);
+  await ev(`user.c.lib={m:['estoque','faturamento','empresa']};location.hash='inicio';route();nav()`); await p.waitForTimeout(250); { const L = await topo(); t('cliente com menos partes: Financeiro e Equipe só com o que tem', !L.includes('Equipe') && L.includes('Contador') && !L.includes('Financeiro'), L) } await ev(`delete user.c.lib`);
   // consultor vendo o cliente
   await ev(`user={cons:1,c:CLIENTES[${i}]};nav()`); { const L = await topo(); t('consultor vendo o cliente tem os blocos', ['Vendas', 'Financeiro', 'Equipe'].every(x => L.includes(x)), L) }
   t('sem erro de JavaScript', !errs.length, errs); await ctx.close() }));
