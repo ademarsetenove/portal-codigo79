@@ -2,7 +2,10 @@
 // As contas de data e repetição são as mesmas do portal (kBate e kOcc, no index.html).
 export type Ev = { t?: string; cat?: string; ad?: boolean; d: string; d2?: string; h?: string; h2?: string; loc?: string; cli?: string; via?: { de?: string; para?: string; hi?: string; hv?: string }; rep?: { f: string; ate?: string | null } | null; ex?: string[] };
 export type Item = { id: string; tipo: string; dados: Record<string, unknown> };
-export type Wa = { on?: boolean; tel?: string; dia?: boolean; hd?: number; vesp?: boolean; hv?: number; livre?: boolean };
+export type Wa = { on?: boolean; tel?: string; dia?: boolean; hd?: number; vesp?: boolean; hv?: number; livre?: boolean; pes?: Pes[] };
+// Outra pessoa que recebe a agenda: só as categorias escolhidas para ela (cats). Categoria que não está na lista não vai.
+export type Pes = { id: string; n?: string; tel?: string; on?: boolean; cats?: string[] };
+export const para = (p: Pes, itens: Item[], enc: Ev[]) => { const C = p.cats || []; return { itens: itens.filter((i) => i.tipo === "ev" ? C.includes(String(i.dados.cat || "")) : i.id.startsWith("trv:")), enc: C.includes("cli") ? enc : [] }; };
 const DL = ["domingo", "segunda", "terça", "quarta", "quinta", "sexta", "sábado"];
 const MS = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
 const dt = (s: string) => new Date(s + "T12:00:00Z");
