@@ -2214,7 +2214,7 @@ button.gmore{background:none;border:0;padding:0;font-family:inherit;cursor:point
 .cfvpl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.cfvlk{display:flex;gap:8px;align-items:center}.cfvlk input{flex:1;min-width:0;font:inherit;font-size:15px;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:inherit}
 @media(max-width:760px){.cfvl{grid-template-columns:1fr}.cfvs{flex-direction:column;align-items:stretch}.cfvs .esvq{max-width:none}}
 @media(max-width:600px){.cfvpl,.escpl{grid-template-columns:1fr}.cfvvr{grid-template-columns:1fr 34px;grid-template-areas:'p x' 'n n' 't t'}.cfvvr .cfvvn{grid-area:n}.cfvvr .cfvvt{grid-area:t}.cfvvr .cfvpr{grid-area:p}.cfvvr .cfvvx{grid-area:x}.cfvf .emg{grid-template-columns:1fr}.cfvhb{width:100%;display:grid;grid-template-columns:1fr 1fr}.cfvhb .btn{flex:1;justify-content:center;text-align:center}}
-.eszr{display:flex;justify-content:flex-end;margin:22px 0 0}.eszrb{color:#B4432F!important;font-size:13.5px}
+.eszr{display:flex;justify-content:flex-end;margin:22px 0 0}.eszrb{color:#B4432F!important;font-size:13.5px}.cmpp .chzr{margin:12px 0 0}.cmpp .chzb{margin:14px 0 0}
 .eszrp{border:1px solid #E7B9AE;background:#FFF8F6;margin-top:18px}.eszrp h2{margin:0 0 8px;color:#8E2F1E}.eszrp p{margin:0 0 8px;font-size:14.5px}.eszrl{display:flex;flex-direction:column;gap:6px;font-size:13.5px;color:#3b4a58;margin-top:10px;max-width:280px}.eszrl input{font:inherit;font-size:16px;letter-spacing:.08em;padding:10px 12px;border:1px solid #E7B9AE;border-radius:10px;background:#fff}
 .eszrok{background:#B4432F!important;border-color:#B4432F!important}.eszrok:disabled{opacity:.45;cursor:not-allowed}
 .esix{border:1px solid #C8D9E6;margin-bottom:14px}.esix h2{margin:0}.esimh{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.esimh .note{margin:4px 0 0}
@@ -7804,9 +7804,19 @@ document.addEventListener('click',e=>{if(location.hash!=='#estoque'||!user||!use
    A semana vai de segunda a domingo; contagem feita até 5h da manhã conta no dia anterior (fim do expediente). No grupo, o inventário também vale como contagem, só com os itens do grupo.
    Se a semana só tem uma contagem, a última de antes entra como ponto de partida. */
 let esHG='',esHM='h',esHW=0;
+/* 02/01, pedido do Ademar: botão de zerar o histórico de contagens. Nada sai de E.cont: o CMV, a DRE, a agenda e o inventário obrigatório dependem dele.
+   E.chz={at,ant} só diz a partir de quando o histórico e a comparação mostram; Desfazer (24 h) volta para o que era antes. */
+let esHz=false;
+const chV=E=>E.chz&&E.chz.at?E.cont.filter(k=>k.at>E.chz.at):E.cont,chDono=()=>!!user&&!user.ger&&!user.cons;
+function chzH(E){const z=E.chz,n=chV(E).length;if(!chDono())return '';
+  const un=z&&Date.now()-z.at<864e5?`<div class="eszrban chzb"><span>Histórico zerado ${dtHM(z.at)}.</span><button type="button" class="gmore" data-chzun>Desfazer</button></div>`:'';
+  if(!n)return un;if(!esHz)return un+'<div class="eszr chzr"><button type="button" class="gmore eszrb" data-chz>Zerar histórico</button></div>';
+  return un+`<div class="panel eszrp" id="chzP"><h2>Zerar o histórico de contagens?</h2><p>${n!==1?`As <b>${n} contagens</b> saem`:'A <b>1 contagem</b> sai'} da lista e da comparação da semana, de todos os grupos e do inventário. O histórico recomeça na próxima contagem.</p>
+    <p class="note">As quantidades do estoque, os grupos, o CMV e a DRE não mudam. Dá para desfazer por 24 horas.</p>
+    <div class="esreca"><button type="button" class="btn eszrok" data-chzok>Zerar histórico</button><button type="button" class="btn ghost" data-chzx>Cancelar</button></div></div>`}
 const cmpFull=k=>k.g==='inv'||k.g==='',cmpWk=t=>{const d=new Date(t-5*36e5);d.setHours(0,0,0,0);d.setDate(d.getDate()-(d.getDay()+6)%7);return d.getTime()},cmpAdd=(w,n)=>{const d=new Date(w);d.setDate(d.getDate()+n);return d.getTime()};
-const cmpGs=E=>[...eGrp(E).filter(g=>E.cont.some(k=>k.g===g.id)).sort((a,b)=>a.n.localeCompare(b.n,'pt')).map(g=>({id:g.id,n:g.n})),...(E.cont.some(cmpFull)?[{id:'inv',n:'Inventário'}]:[])];
-function cmpData(E,G,W){const C=E.cont.filter(k=>G==='inv'?cmpFull(k):k.g===G||cmpFull(k)).sort((a,b)=>a.at-b.at),at=new Set(C.map(k=>k.at)),Q={};
+const cmpGs=E=>[...eGrp(E).filter(g=>chV(E).some(k=>k.g===g.id)).sort((a,b)=>a.n.localeCompare(b.n,'pt')).map(g=>({id:g.id,n:g.n})),...(chV(E).some(cmpFull)?[{id:'inv',n:'Inventário'}]:[])];
+function cmpData(E,G,W){const C=chV(E).filter(k=>G==='inv'?cmpFull(k):k.g===G||cmpFull(k)).sort((a,b)=>a.at-b.at),at=new Set(C.map(k=>k.at)),Q={};
   E.mov.forEach(m=>{if(m.t==='cnt'&&at.has(m.at))(Q[m.at]=Q[m.at]||{})[m.id]=+m.q||0});
   const g=eGrp(E).find(x=>x.id===G),ids=G==='inv'?null:new Set(g?g.it:[]);if(ids)C.forEach(k=>{if(k.g===G&&cmpWk(k.at)===W)Object.keys(Q[k.at]||{}).forEach(id=>ids.add(id))});
   const has=k=>Q[k.at]&&(!ids||Object.keys(Q[k.at]).some(id=>ids.has(id))),V=C.filter(has),wks=[...new Set(V.map(k=>cmpWk(k.at)))];
@@ -7834,14 +7844,14 @@ function cmpH(E,GS){const g=GS.find(x=>x.id===esHG);if(!g)return '<p class="gemp
   return nav+`<p class="note cmpn">${K.length<2?'Só tem uma contagem até aqui. A saída real aparece a partir da segunda.':'Saída real = o que tinha + o que entrou − o que tem agora.'}${nCk?` <b class="ck">${nCk} ${nCk!==1?'itens':'item'} para conferir:</b> tem mais do que deveria. Pode ter faltado lançar uma entrada.`:''}</p>
   <div class="cmptw"><table class="cmpt"><thead><tr><th scope="col">Item</th>${H.map(h=>`<th scope="col">${h.t}<small>${cmpDt(h.c.k.at)} às ${cmpHr(h.c.k.at)}${inv(h.c)}</small></th>`).join('')}${K.length>1?'<th scope="col">Entrou<small>no total</small></th><th scope="col">Saída real<small>no total</small></th>':''}</tr></thead><tbody>${R.map((r,j)=>`${mc&&cat(r,j)?`<tr class="cat"><th colspan="${K.length+(K.length>1?3:1)}">${esc(cat(r,j))}</th></tr>`:''}<tr><th scope="row">${esc(r.x.n)}</th>${r.P.map(p=>p?`<td><b>${cmpU(p.q,r.x)}</b>${p.ent>0?`<small class="en">${cmpEn(p.ent,r.x)}</small>`:''}${p.sai!=null?`<small class="${p.ck?'ck':''}">${cmpSa(p,r.x)}</small>`:''}</td>`:'<td class="nc">não contado</td>').join('')}${K.length>1?`<td>${r.ent>0?cmpU(r.ent,r.x):'—'}</td><td><b>${tot(r)}</b></td>`:''}</tr>`).join('')}</tbody></table></div>
   <div class="cmpm">${R.map((r,j)=>`${mc&&cat(r,j)?`<p class="cat">${esc(cat(r,j))}</p>`:''}<details><summary><span class="nm"><b>${esc(r.x.n)}</b><small>${r.P.map(p=>p?eQ(p.q,r.x.u):'·').join(' → ')} ${esc(uP(2,r.x.u))}${r.ent>0?` <i class="en">+${eQ(r.ent,r.x.u)} de entrada</i>`:''}</small></span>${K.length>1?`<span class="sreal"><small>Saída real</small><b>${tot(r)}</b></span>`:''}</summary><ol>${H.map((h,q)=>{const p=r.P[q];return `${p&&p.sai!=null?`<li class="mv">${p.ent>0?`<span class="en">${cmpEn(p.ent,r.x)}</span>`:''}<span class="${p.ck?'ck':''}">${cmpSa(p,r.x)}</span></li>`:''}<li><span>${h.t}<small>${cmpDt(h.c.k.at)} às ${cmpHr(h.c.k.at)}${inv(h.c)}</small></span><b>${p?cmpU(p.q,r.x):'não contado'}</b></li>`}).join('')}</ol></details>`).join('')}</div>`}
-function cntHistH(E,row){const GS=cmpGs(E),cp=esHM==='c';if(esHG&&!GS.some(g=>g.id===esHG))esHG='';
+function cntHistH(E,row){const HC=chV(E),GS=cmpGs(E),cp=esHM==='c';if(esHG&&!GS.some(g=>g.id===esHG))esHG='';
   /* comparar precisa de um grupo: começa pelo que foi contado mais vezes nos últimos 7 dias */
-  if(cp&&!esHG&&GS.length){const n=id=>E.cont.filter(k=>k.g===id&&k.at>Date.now()-7*864e5).length;esHG=GS.slice().sort((a,b)=>n(b.id)-n(a.id))[0].id}
-  const L=E.cont.filter(k=>!esHG||(esHG==='inv'?cmpFull(k):k.g===esHG)).slice(-8).reverse();
+  if(cp&&!esHG&&GS.length){const n=id=>HC.filter(k=>k.g===id&&k.at>Date.now()-7*864e5).length;esHG=GS.slice().sort((a,b)=>n(b.id)-n(a.id))[0].id}
+  const L=HC.filter(k=>!esHG||(esHG==='inv'?cmpFull(k):k.g===esHG)).slice(-8).reverse();
   return `<h2 class="essh gan" style="--d:2">Histórico de contagens</h2>
-  <div class="panel gan cmpp" style="--d:2">${E.cont.length?`<div class="cmph"><div class="seg2" role="group" aria-label="Como ver as contagens"><button type="button" data-cmpm="h" aria-pressed="${!cp}">Lista</button><button type="button" data-cmpm="c" aria-pressed="${cp}">Comparar semana</button></div>${cp&&GS.length?'<span class="cmpbt"><button type="button" class="btn sm fimgb" data-cmpimg><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 16l5-5 4 4 3-3 6 6M15 9h.01"/></svg>Exportar imagem</button><button type="button" class="gmore" data-cmpx>Exportar planilha</button></span>':''}</div>
+  <div class="panel gan cmpp" style="--d:2">${HC.length?`<div class="cmph"><div class="seg2" role="group" aria-label="Como ver as contagens"><button type="button" data-cmpm="h" aria-pressed="${!cp}">Lista</button><button type="button" data-cmpm="c" aria-pressed="${cp}">Comparar semana</button></div>${cp&&GS.length?'<span class="cmpbt"><button type="button" class="btn sm fimgb" data-cmpimg><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 16l5-5 4 4 3-3 6 6M15 9h.01"/></svg>Exportar imagem</button><button type="button" class="gmore" data-cmpx>Exportar planilha</button></span>':''}</div>
   <div class="eschips cmpg" role="group" aria-label="Grupo de contagem">${cp?'':`<button type="button" data-cmpg="" aria-pressed="${!esHG}">Todos</button>`}${GS.map(g=>`<button type="button" data-cmpg="${esc(g.id)}" aria-pressed="${esHG===g.id}">${esc(g.n)}</button>`).join('')}</div>
-  ${cp?cmpH(E,GS):`<div class="esch">${L.map(row).join('')}</div>`}`:'<p class="gempty">Nenhuma contagem ainda. A primeira aparece aqui assim que você salvar.</p>'}</div>`}
+  ${cp?cmpH(E,GS):`<div class="esch">${L.map(row).join('')}</div>`}`:`<p class="gempty">${E.chz?'Histórico zerado. A próxima contagem':'Nenhuma contagem ainda. A primeira'} aparece aqui assim que você salvar.</p>`}${chzH(E)}</div>`}
 /* 22/12, pedido do Ademar: a comparação da semana como imagem, para mandar ao gerente e debater. Sempre com 1080 de largura para dar para ler no celular; as contagens viram colunas embaixo do nome do item. */
 async function cmpImg(c){const E=estS(c),g=cmpGs(E).find(z=>z.id===esHG);if(!g)return;const D=cmpData(E,g.id,esHW),K=D.K,R=D.R;if(!R.length){miniOk('Nenhuma contagem deste grupo nessa semana.');return}
   try{await Promise.all(['800 46px Sora','700 28px Sora','500 22px Manrope','700 22px Manrope'].map(f=>document.fonts.load(f)))}catch(e){}
@@ -7965,6 +7975,10 @@ document.addEventListener('click',e=>{if(!user||!user.c||(user.ger&&!can('estoqu
     if(($('#esBeAb')||{}).value)eAbc(E,true);esSel=null;esBulk='';save(c);estoque();miniOk(`${S.length} ite${S.length!==1?'ns':'m'} atualizado${S.length!==1?'s':''}.`);return}
   const gf=t.closest('[data-esgofic]');if(gf){fTab=gf.dataset.esgofic;location.hash='fichas';return}
   const us=t.closest('[data-esusesug]');if(us){const x=E.it.find(y=>y.id===us.dataset.esusesug),g=x&&eSug(c,E,x);if(g){x.min=g.mn;delete x.amx;save(c);estoque();miniOk('Mínimo atualizado.')}return}
+  if(t.closest('[data-chz]')&&chDono()){const y=scrollY;esHz=true;estoque();scrollTo(0,y);setTimeout(()=>$('#chzP')?.scrollIntoView({behavior:'smooth',block:'center'}),60);return}
+  if(t.closest('[data-chzx]')){const y=scrollY;esHz=false;estoque();scrollTo(0,y);return}
+  if(t.closest('[data-chzok]')&&esHz&&chDono()){const y=scrollY,ult=Math.max(Date.now(),...E.cont.map(k=>k.at||0));E.chz={at:ult,ant:E.chz?E.chz.at:0};esHz=false;esHG='';esHW=0;esHM='h';save(c);estoque();scrollTo(0,y);miniOk('Histórico de contagens zerado.');return}
+  if(t.closest('[data-chzun]')&&E.chz&&chDono()){const y=scrollY,a=E.chz.ant;if(a)E.chz={at:a,ant:0};else delete E.chz;save(c);estoque();scrollTo(0,y);miniOk('Pronto, o histórico voltou como estava.');return}
   if(t.closest('[data-eszr]')&&!user.cons){esZr=true;estoque();setTimeout(()=>{$('#esZrP')?.scrollIntoView({behavior:'smooth',block:'center'});$('#esZrI')?.focus()},60);return}
   if(t.closest('[data-eszrx]')){esZr=false;estoque();return}
   if(t.closest('[data-eszrok]')&&esZr&&!user.cons){if(($('#esZrI').value||'').trim().toUpperCase()!=='ZERAR')return;const at=Date.now(),q={};E.it.forEach(x=>{if(x.q!==0){q[x.id]=x.q;E.mov.push({id:x.id,t:'zr',q:0,de:x.q,at,o:'pelo dono'});x.q=0}});E.zbk={at,q};esZr=false;save(c);estoque();window.scrollTo(0,0);miniOk(`Estoque zerado: ${Object.keys(q).length} ite${Object.keys(q).length!==1?'ns':'m'}.`);return}
@@ -14325,7 +14339,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.c
   if(REAL&&SB){const {error}=await SB.rpc('portal_cfg_set',{p_k:'agilizone',p_dados:nv});if(error){miniOk('Não consegui salvar agora. Tente de novo, por favor.');return}}
   AGZCFG=nv;localStorage.setItem('c79-agzcfg',JSON.stringify(nv));miniOk('Salvo. Os mentorados já veem o texto novo.')});
 setTimeout(()=>agzCfgLoad(),0);
-const C79_BUILD='20270102122413';
+const C79_BUILD='20270102122735';
 /* 22/12, pedido do Ademar: a versão nova NUNCA recarrega a tela sozinha (atrapalhava quem estava no meio de algo). O portal só avisa; recarregar é sempre no toque em "Atualizar".
    "Depois" esconde o aviso por 1 hora. Antes de recarregar, o que ainda estava sendo salvo é enviado; se há algo digitado sem salvar, pergunta antes. */
 let verDep=0,verInd=false;
