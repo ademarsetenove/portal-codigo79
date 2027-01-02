@@ -11,7 +11,7 @@ const R = [], ok = (c, m, x) => { R.push(!!c); console.log((c ? 'OK    ' : 'FALH
   const ev = s => p.evaluate(s => window.__ev(s), s);
   const click = async s => { await p.evaluate(s => { const e = document.querySelector(s); if (!e) throw new Error('não achei ' + s); e.click() }, s); await esp(400) };
   const sel = async (s, v) => { await p.evaluate(([s, v]) => { const e = document.querySelector(s); e.value = v; if (e.value !== v) throw new Error('sem opção ' + v); e.dispatchEvent(new Event('change', { bubbles: true })) }, [s, v]); await esp(400) };
-  const marca = (s, L) => p.evaluate(([s, L]) => L.forEach(v => document.querySelector(`${s} input[value="${v}"]:not([data-sub])`).click()), [s, L]);
+  const marca = (s, L) => p.evaluate(([s, L]) => L.forEach(v => { const q = k => document.querySelector(`${s} input[data-lf="${k}"]`); v === 'dia' ? [q('dia.proc'), q('dia.rotina')].forEach(x => x.click()) : v === 'estoque' ? document.querySelector(`${s} input[data-pai]`).click() : q(v).click() }), [s, L]);
   const shot = async (n, s) => { if (!SHOTS) return; await esp(2500); await p.evaluate(s => { [...document.querySelectorAll('button')].filter(b => /^Agora não$/.test(b.textContent.trim()) && b.offsetParent).forEach(b => b.click()); document.querySelector(s).scrollIntoView({ block: 'center' }) }, s); await esp(900); await p.screenshot({ path: `${SHOTS}/${n}.png` }) };
   const larg = () => p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), ger = i => ev(`JSON.parse(JSON.stringify(ACC[user.c.cnpj].ger[${i}]))`);
   await p.goto(URL + '#entrar'); await p.waitForFunction(() => window.__ev);
@@ -27,7 +27,7 @@ const R = [], ok = (c, m, x) => { R.push(!!c); console.log((c ? 'OK    ' : 'FALH
   ok(g.cg === id && g.cgo === 'Líder do salão' && g.perms.includes('dia') && g.perms.includes('avaliacoes') && g.sub.estoque.length > 0 && !g.perms.includes('financeiro'), '6. a pessoa recebe o que o cargo vê', g);
   await p.evaluate(() => document.querySelector('.undot button').click()); await esp(300); g = await ger(0); ok(g.cg === 'estoquista' && g.perms.join() === 'estoque' && !g.sub, '7. Desfazer volta', g);
   await sel('[data-gcg="0"]', id); await shot('2-cargos-criados-celular', '#cgP');
-  await click('[data-cged]'); ok(await p.evaluate(() => document.querySelector('.cgd input[data-sub="estoque"]').checked + ',' + document.querySelector('.cgd input[value="dia"]:not([data-sub])').checked) === 'false,true', '8. editar abre com o que estava marcado');
+  await click('[data-cged]'); ok(await p.evaluate(() => document.querySelector('.cgd input[data-sub="estoque"]').checked + ',' + document.querySelector('.cgd input[data-lf="dia.proc"]').checked) === 'false,true', '8. editar abre com o que estava marcado');
   await p.fill('#cgI', 'Líder de salão'); await marca('.cgd', ['fichas']); await ev(`gS(user.c).eq[0].f='Líder do salão'`); await click('.cgd [type=submit]'); g = await ger(0);
   ok(g.cgo === 'Líder de salão' && g.perms.includes('fichas') && await ev(`gS(user.c).eq[0].f`) === 'Líder de salão', '9. nome e acesso novos chegam em quem já tem o cargo', g);
   // cadastro
