@@ -138,7 +138,7 @@ async function gerente(body: { cnpj?: string; codigo?: string; senha?: string })
   if (perfil) {
     const { error } = await sb.auth.admin.updateUserById(perfil.user_id, { password: senha });
     if (error) return json({ erro: "Não foi possível trocar a senha. Tente de novo." }, 500);
-    await sb.from("perfis").update({ ativo: true, nome: conv.nome || null }).eq("user_id", perfil.user_id);
+    await sb.from("perfis").update({ ativo: true, nome: conv.nome || null, senha_prov_em: null }).eq("user_id", perfil.user_id);
   } else {
     const { data: u, error } = await sb.auth.admin.createUser({ email, password: senha, email_confirm: true });
     if (error || !u.user) return json({ erro: "Não foi possível criar o acesso. Tente de novo." }, 500);
