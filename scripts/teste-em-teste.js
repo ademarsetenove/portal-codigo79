@@ -24,7 +24,7 @@ for(const [nm,W] of [['celular',390],['computador',1280]]){
  await ev(`psV='equipe';location.hash='inicio';route()`);await p.waitForTimeout(400);
  const abre=k=>ev(`NVX={${k}:true};nav()`),mn={tst:[],eb:[]};
  for(const k of ['est','ven','fin','equ']){await abre(k);const m=await p.evaluate(()=>({tst:[...document.querySelectorAll('#nav .nvtst')].map(e=>{const a=e.closest('a,button');return a.getAttribute('href')||a.dataset.esnav||'dia:'+a.dataset.dianav}),eb:[...document.querySelectorAll('#nav [data-soon]')].map(e=>e.dataset.soon)}));mn.tst.push(...m.tst);mn.eb=[...new Set(mn.eb.concat(m.eb))]}
- t('menu: 7 etiquetas "Função em teste"',mn.tst.slice().sort().join()==='#caixa,#financeiro,#gerente,#whats,cmv,dia:proc,dia:rotina',mn);t('menu: só Trilha e CRM seguem Em breve',mn.eb.sort().join()==='crm,mentoria',mn);
+ t('menu: 8 etiquetas "Função em teste"',mn.tst.slice().sort().join()==='#caixa,#financeiro,#gerente,#gter,#whats,cmv,dia:proc,dia:rotina',mn);t('menu: só Trilha e CRM seguem Em breve',mn.eb.sort().join()==='crm,mentoria',mn);
  await ev(`navOp(true)`);await p.waitForTimeout(500);t('menu sem texto cortado',await p.evaluate(()=>[...document.querySelectorAll('#nav .nvtst')].every(e=>{const a=e.closest('a,button'),r=e.getBoundingClientRect(),q=a.getBoundingClientRect();return r.right<=q.right+1&&a.scrollWidth<=a.clientWidth+1})));
  await abre('fin');await p.evaluate(()=>document.querySelector('#nav a[href="#financeiro"]').scrollIntoView({block:'center'}));await foto('menu');
  await abre('equ');await p.evaluate(()=>document.querySelector('#nav a[href="#whats"]').scrollIntoView({block:'center'}));await foto('menu-fim');await ev(`navOp(false)`);
