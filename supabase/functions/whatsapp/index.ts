@@ -156,7 +156,7 @@ type GrpW = Grp & { id?: string; wa?: boolean; resp?: string; hr?: string };
 type Av = { on?: boolean; ids?: string[]; hr?: number; dia?: number };
 type Ct = { id: string; cnpj: string; nome: string; telefone: string; tipos: string[] };
 const DS = ["seg", "ter", "qua", "qui", "sex", "sáb", "dom"];
-const TN: Record<string, string> = { F: "folga", M: "manhã", T: "tarde", N: "noite", D: "dobra" };
+const TN: Record<string, string> = { F: "folga", M: "manhã", T: "tarde", N: "noite", D: "dobra", "1": "turma 1", "2": "turma 2", "3": "turma 3" };
 const nrm = (s: unknown) => String(s ?? "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
 const mesmo = (a: unknown, b: unknown) => { const x = nrm(a), y = nrm(b); return !!x && !!y && (x === y || x.split(" ")[0] === y.split(" ")[0]); };
 const tel8 = (t: unknown) => String(t ?? "").replace(/\D/g, "").slice(-8);
