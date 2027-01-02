@@ -135,7 +135,7 @@ button{cursor:pointer}
 .gpi.gps{font-size:11.5px;padding:2px 8px}.gpi small{opacity:.75;font-weight:600}
 .gpsub{flex-basis:100%;display:flex;flex-wrap:wrap;gap:0 12px;margin:-8px 0 4px 26px;padding-left:10px;border-left:2px solid var(--line)}.gpsub label{font-size:13.5px;min-height:30px}
 .perm{display:flex;flex-wrap:wrap;gap:6px 14px;margin:4px 0 12px}
-.perm label{display:flex;gap:8px;align-items:center;font-size:15px;min-height:36px}
+.perm label{display:flex;gap:8px;align-items:center;font-size:15px;min-height:36px}.perm label[hidden]{display:none}
 .perm input{width:20px;height:20px;accent-color:var(--b2)}
 .hero{background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(120deg,#1c2938 0%,#2b4155 55%,#46687a 100%)!important;background-size:32px 32px,32px 32px,100% 100%!important}
 .side{background-image:linear-gradient(rgba(255,255,255,.022) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.022) 1px,transparent 1px);background-size:32px 32px}
@@ -14857,7 +14857,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.c
   if(REAL&&SB){const {error}=await SB.rpc('portal_cfg_set',{p_k:'agilizone',p_dados:nv});if(error){miniOk('Não consegui salvar agora. Tente de novo, por favor.');return}}
   AGZCFG=nv;localStorage.setItem('c79-agzcfg',JSON.stringify(nv));miniOk('Salvo. Os mentorados já veem o texto novo.')});
 setTimeout(()=>agzCfgLoad(),0);
-const C79_BUILD='20270102143840';
+const C79_BUILD='20270102144227';
 /* 22/12, pedido do Ademar: a versão nova NUNCA recarrega a tela sozinha (atrapalhava quem estava no meio de algo). O portal só avisa; recarregar é sempre no toque em "Atualizar".
    "Depois" esconde o aviso por 1 hora. Antes de recarregar, o que ainda estava sendo salvo é enviado; se há algo digitado sem salvar, pergunta antes. */
 let verDep=0,verInd=false;
